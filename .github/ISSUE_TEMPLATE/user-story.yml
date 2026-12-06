@@ -1,0 +1,83 @@
+name: User Story
+description: Một user story trong Product Backlog
+title: "[US-xx] "
+labels: ["type:story"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dùng cho user story trong Product Backlog. Cần đạt Definition of Ready trước khi kéo vào Sprint: đúng mẫu "Là học sinh, tôi muốn... để...", có AC kiểm thử được, SP không quá 5, có người phụ trách.
+  - type: input
+    id: story-id
+    attributes:
+      label: Mã US
+      description: Ví dụ US-24b
+      placeholder: US-xx
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      description: Theo mẫu "Là học sinh, tôi muốn... để..."
+      placeholder: Là học sinh, tôi muốn ... để ...
+    validations:
+      required: true
+  - type: textarea
+    id: ac
+    attributes:
+      label: Tiêu chí chấp nhận (AC)
+      description: Mỗi dòng là một tiêu chí kiểm thử được trên trình duyệt (Given/When/Then nếu có thể).
+      placeholder: |
+        - [ ] Khi ..., thì ...
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options:
+        - Platform
+        - Subjects
+        - Calendar
+        - Plans
+        - Tasks
+        - Cards
+        - Focus
+        - Music
+        - Today
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Ưu tiên (MoSCoW)
+      options:
+        - Must
+        - Should
+        - Could
+    validations:
+      required: true
+  - type: dropdown
+    id: sp
+    attributes:
+      label: Story point
+      description: Lớn hơn 5 thì phải chẻ nhỏ.
+      options:
+        - "1"
+        - "2"
+        - "3"
+        - "5"
+    validations:
+      required: true
+  - type: input
+    id: dependencies
+    attributes:
+      label: Phụ thuộc
+      description: Số issue hoặc mã US phải xong trước.
+      placeholder: "#12, US-04"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Ghi chú kỹ thuật
+      description: Endpoint, bảng dữ liệu, port liên quan. Cập nhật docs/specs, OpenAPI, ERD nếu hành vi thay đổi.

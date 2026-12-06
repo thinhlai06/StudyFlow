@@ -1,0 +1,57 @@
+name: Báo lỗi
+description: Báo một lỗi cần sửa
+title: "[BUG] "
+labels: ["type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Không đưa dữ liệu cá nhân, chuỗi kết nối hay khóa bí mật vào issue. Repo này là public.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Mô tả lỗi
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước tái hiện
+      placeholder: |
+        1. Vào trang ...
+        2. Bấm ...
+        3. Thấy ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Kết quả mong đợi
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Kết quả thực tế
+      description: Kèm ảnh chụp màn hình hoặc lỗi trong Console nếu có.
+    validations:
+      required: true
+  - type: input
+    id: story
+    attributes:
+      label: US liên quan
+      placeholder: US-xx
+  - type: dropdown
+    id: env
+    attributes:
+      label: Môi trường
+      options:
+        - Link deploy (Render)
+        - Chạy local
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Trình duyệt và thiết bị
+      placeholder: Chrome 140, laptop / Safari, iPhone

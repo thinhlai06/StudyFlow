@@ -1,0 +1,48 @@
+name: Setup task
+description: Task thiết lập dự án, hạ tầng hoặc tài liệu (không phải tính năng)
+title: "[S0-xx] "
+labels: ["type:setup"]
+body:
+  - type: input
+    id: task-id
+    attributes:
+      label: Mã task
+      placeholder: S0-xx
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Mục tiêu
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Việc cần làm
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Đầu ra (file/thư mục)
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Tiêu chí xong
+    validations:
+      required: true
+  - type: input
+    id: dependencies
+    attributes:
+      label: Phụ thuộc
+      placeholder: "#1 (S0-01)"
+  - type: input
+    id: branch
+    attributes:
+      label: Nhánh gợi ý
+      placeholder: chore/S0-xx-mo-ta

@@ -1,0 +1,81 @@
+# CODEOWNERS: GitHub tự gọi đúng người review theo thư mục.
+# Quy tắc: dòng đứng SAU thắng dòng đứng trước, nên mặc định đặt ở trên cùng.
+#
+# Chủ module (xem sheet 1 và sheet 2 của KeHoach_StudyFlow_v5):
+#   Thịnh (SM)  @thinhlai06          Platform, Subjects, lõi SM-2 và Streak
+#   Hiếu (PO)   @dtc235140044        Calendar, Plans, Today
+#   Quang Anh   @dangquanganh-0909  Cards
+#   Dũng        @phamdungx1303-dev   Tasks, Focus, Music
+#
+# Các thư mục src/, tests/ chưa tồn tại (tạo ở S0-04). GitHub vẫn chấp nhận
+# mẫu đường dẫn cho thư mục chưa có. Mẫu **/Modules/<Tên>/ khớp ở mọi project
+# (Domain, Application, Infrastructure, Web) và mọi project test.
+#
+# Hiện tại branch protection chưa bật "Require review from Code Owners" và số
+# approve là 0 (nâng lên 1 ở S0-14), nên file này mới chỉ gợi ý người review.
+
+# Mặc định: Thịnh review mọi thứ chưa được gán riêng
+*                                  @thinhlai06
+
+# ===== Khu vực dùng chung: chỉ Thịnh =====
+/.github/                          @thinhlai06
+/ci-cd/                            @thinhlai06
+/docs/adr/                         @thinhlai06
+/docs/architecture/                @thinhlai06
+/docs/process/                     @thinhlai06
+/tools/                            @thinhlai06
+/src/StudyFlow.Web/Program.cs      @thinhlai06
+/src/StudyFlow.Web/Views/Shared/   @thinhlai06
+/src/StudyFlow.Web/wwwroot/css/    @thinhlai06
+**/Shared*/                        @thinhlai06
+**/Migrations/                     @thinhlai06
+*.sln                              @thinhlai06
+/global.json                       @thinhlai06
+/Directory.*.props                 @thinhlai06
+/AGENTS.md                         @thinhlai06
+/CLAUDE.md                         @thinhlai06
+
+# ===== Docs BA do Hiếu (PO) rà và sở hữu =====
+/docs/ba/                          @dtc235140044
+
+# ===== Module: Thịnh (Platform) =====
+**/Modules/Platform/               @thinhlai06
+**/Modules/Subjects/               @thinhlai06
+/docs/api/paths/platform.yaml      @thinhlai06
+/docs/api/paths/subjects.yaml      @thinhlai06
+/docs/api/schemas/platform.yaml    @thinhlai06
+/docs/api/schemas/subjects.yaml    @thinhlai06
+
+# ===== Module: Hiếu (Lịch, Plan, Hôm nay) =====
+**/Modules/Calendar/               @dtc235140044
+**/Modules/Plans/                  @dtc235140044
+**/Modules/Today/                  @dtc235140044
+/docs/api/paths/calendar.yaml      @dtc235140044
+/docs/api/paths/plans.yaml         @dtc235140044
+/docs/api/paths/today.yaml         @dtc235140044
+/docs/api/schemas/calendar.yaml    @dtc235140044
+/docs/api/schemas/plans.yaml       @dtc235140044
+/docs/api/schemas/today.yaml       @dtc235140044
+
+# ===== Module: Quang Anh (Thẻ ghi nhớ) =====
+**/Modules/Cards/                  @dangquanganh-0909
+/docs/api/paths/cards.yaml         @dangquanganh-0909
+/docs/api/paths/review.yaml        @dangquanganh-0909
+/docs/api/schemas/cards.yaml       @dangquanganh-0909
+/docs/api/schemas/review.yaml      @dangquanganh-0909
+
+# ===== Module: Dũng (To-do, Focus, Nhạc) =====
+**/Modules/Tasks/                  @phamdungx1303-dev
+**/Modules/Focus/                  @phamdungx1303-dev
+**/Modules/Music/                  @phamdungx1303-dev
+/docs/api/paths/tasks.yaml         @phamdungx1303-dev
+/docs/api/paths/focus.yaml         @phamdungx1303-dev
+/docs/api/paths/music.yaml         @phamdungx1303-dev
+/docs/api/schemas/tasks.yaml       @phamdungx1303-dev
+/docs/api/schemas/focus.yaml       @phamdungx1303-dev
+/docs/api/schemas/music.yaml       @phamdungx1303-dev
+
+# Lõi SM-2 và Streak nằm trong module của Quang Anh (Cards) và Dũng (Focus)
+# nhưng do Thịnh viết và sở hữu. Các dòng sau đứng cuối nên thắng.
+/src/StudyFlow.Domain/Modules/Cards/Sm2*     @thinhlai06
+/src/StudyFlow.Domain/Modules/Focus/Streak*  @thinhlai06

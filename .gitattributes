@@ -1,0 +1,28 @@
+# Chuan hoa xuong dong: moi file van ban dung LF trong repo.
+* text=auto eol=lf
+
+# File can CRLF tren Windows
+*.sln text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Shell script bat buoc LF (chay trong Docker/Linux)
+*.sh text eol=lf
+
+# File nhi phan: khong sua xuong dong, khong diff dang text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.mp3 binary
+*.ogg binary
+*.pdf binary
+*.xlsx binary
+*.zip binary
