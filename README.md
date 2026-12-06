@@ -33,6 +33,14 @@ Mọi thay đổi đi theo luồng **nhánh mới → Pull Request → `main`**.
 
 Tài liệu đang được dựng ở Sprint 0 (task S0-03 trở đi) và sẽ nằm trong thư mục `docs/`. Mục lục sẽ có ở `docs/README.md`.
 
-## Chạy local và triển khai
+## Chạy local
 
-Sẽ được bổ sung ở các task S0-04 (khung solution), S0-13 (Docker) và S0-14 (hoàn thiện README).
+Cần .NET SDK 10 (xem `global.json`).
+
+```
+dotnet build
+dotnet test
+dotnet run --project src/StudyFlow.Web
+```
+
+Mở `http://localhost:5080/health` để kiểm tra ứng dụng chạy. Chạy bằng Docker và triển khai sẽ được bổ sung ở S0-13 và S0-14.

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Adapter vao: MVC + JSON API. Goi use case cua Application.
+    Chi Program.cs (composition root) duoc dung Infrastructure; Architecture.Tests kiem tra dieu nay.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\StudyFlow.Application\StudyFlow.Application.csproj" />
+    <ProjectReference Include="..\StudyFlow.Infrastructure\StudyFlow.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
