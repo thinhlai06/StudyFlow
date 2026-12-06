@@ -1,0 +1,43 @@
+# Tài liệu StudyFlow
+
+Mục lục và thứ tự đọc cho người và AI agent. Dự án làm theo hướng **spec-driven**: spec, hợp đồng API và dữ liệu có trước, code viết sau.
+
+Ngôn ngữ: tài liệu bằng **tiếng Việt**. Tên file, identifier, OpenAPI và commit bằng **tiếng Anh**. [AGENTS.md](../AGENTS.md) bằng tiếng Anh.
+
+## Thứ tự đọc
+
+1. [AGENTS.md](../AGENTS.md): luật làm việc ngắn gọn cho mọi người và AI agent
+2. [process/git-workflow.md](process/git-workflow.md): nhánh, commit, PR
+3. [process/dor-dod.md](process/dor-dod.md): khi nào một task sẵn sàng và khi nào xong
+4. `ba/`: sản phẩm, user story, quy tắc nghiệp vụ (task S0-06)
+5. `architecture/` và `adr/`: kiến trúc hexagonal và các quyết định (task S0-08)
+6. `data/`, `api/`: ERD, data dictionary, OpenAPI (task S0-07, S0-09)
+7. `ux/`: giao diện, design tokens, icon (task S0-10)
+8. `specs/US-xx-*.md`: spec của đúng user story bạn đang làm
+
+## Mục lục
+
+| Thư mục / file | Nội dung | Trạng thái |
+|---|---|---|
+| [process/git-workflow.md](process/git-workflow.md) | Quy ước Git, nhánh, commit, PR, đồng bộ hằng ngày | Có |
+| [process/dor-dod.md](process/dor-dod.md) | Definition of Ready và Definition of Done | Có |
+| [process/scrum.md](process/scrum.md) | Nghi thức Scrum rút gọn 7 ngày/Sprint | Có |
+| [specs/_template.md](specs/_template.md) | Mẫu spec cho một user story | Có |
+| [adr/0000-template.md](adr/0000-template.md) | Mẫu ADR (quyết định kiến trúc) | Có |
+| `process/sprint-plan.md` | Phân công 3 Sprint | Tạo ở S0-14 |
+| `ba/` | Business Analysis: product brief, personas, phạm vi, 42 dòng backlog, R1-R10, thuật ngữ, NFR | Tạo ở S0-06 |
+| `data/erd.md`, `data/data-dictionary.md` | ERD và từ điển dữ liệu (PostgreSQL) | Tạo ở S0-07 |
+| `architecture/` | Kiến trúc hệ thống, hướng dẫn hexagonal, bản đồ module, bảo mật, triển khai | Tạo ở S0-08 |
+| `adr/0001..0010` | Các ADR nền (hexagonal, PostgreSQL, Docker + Render, ẩn danh, .NET 10, ...) | Tạo ở S0-08 |
+| `api/` | OpenAPI tách theo module | Tạo ở S0-09 |
+| `ux/` | UI/UX spec, design tokens, components, icon guidelines | Tạo ở S0-10 |
+| `runbooks/` | Chạy local, deploy, xử lý sự cố | Tạo ở S0-13 và US-03 |
+| `specs/US-xx-*.md` | Spec từng user story, viết từ mẫu `_template.md` | Tạo trước khi làm US đó |
+
+Quy ước: ô "Tạo ở S0-xx" nghĩa là file đó chưa tồn tại, task tương ứng sẽ tạo ra nó. Đừng tự tạo trước khi đến task đó.
+
+## Quy ước viết tài liệu
+
+- Không dùng emoji. Ký tự như `→` thì được.
+- Mỗi tài liệu có một người sở hữu theo [CODEOWNERS](../.github/CODEOWNERS). Đổi tài liệu của người khác thì báo ở Daily hoặc trong PR.
+- Hành vi thay đổi thì cập nhật spec, OpenAPI, ERD trong **cùng PR** với code. Quyết định kiến trúc mới thì thêm ADR.
