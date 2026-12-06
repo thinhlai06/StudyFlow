@@ -17,7 +17,12 @@
 ## Bảo vệ `main`
 
 - Cấm push hoặc commit thẳng vào `main`, cấm force-push và xóa `main`, áp dụng cả admin.
-- Bắt buộc có PR. CI phải xanh mới merge được (thêm ở S0-05).
+- Bắt buộc có PR. CI phải xanh mới merge được. Các check bắt buộc (workflow `.github/workflows/ci.yml`):
+  - `Build and test`: restore, build, unit test, architecture test, integration test (có Postgres service container)
+  - `No emoji`: không có emoji trong `src/` và `docs/ux/` (`ci-cd/scripts/check-no-emoji.sh` hoặc `.ps1`)
+  - `OpenAPI lint`: Redocly lint `docs/api/openapi.yaml` (bỏ qua khi file chưa có, tạo ở S0-09)
+  - `Secret scan`: gitleaks quét lịch sử git
+  - `PR title`: tiêu đề có dạng `[US-xx] ...` hoặc `[S0-xx] ...`
 - Từ Sprint 1: bắt buộc tối thiểu 1 approve của thành viên khác (nâng ở S0-14).
 - **Chỉ dùng Squash merge.** Nhánh tự xóa sau khi merge.
 - **Người merge là con người.** AI agent chỉ được mở PR, không tự merge.
@@ -35,7 +40,7 @@ Ví dụ: `feat(US-24a): add SM-2 scheduler`, `ci(S0-05): add build and test wor
 ## Pull Request
 
 - Viết **bằng tiếng Việt**: tiêu đề, mô tả, checklist, ghi chú.
-- Tiêu đề: `[US-xx] Mô tả` hoặc `[S0-xx] Mô tả` (CI sẽ kiểm tra từ S0-05).
+- Tiêu đề: `[US-xx] Mô tả` hoặc `[S0-xx] Mô tả` (CI kiểm tra).
 - Điền theo [template](../../.github/PULL_REQUEST_TEMPLATE.md): ID task, mô tả issue tối đa 100 từ, thay đổi chính, checklist AC và DoD, `Closes #<số issue>`.
 - PR nhỏ, dưới khoảng 400 dòng. Review trong 24 giờ. Người review ưu tiên là chủ module liên quan (theo [CODEOWNERS](../../.github/CODEOWNERS)).
 - Có migration thì gắn label `migration`, merge tuần tự, không sửa migration đã merge.
@@ -53,4 +58,4 @@ Trước khi mở PR: rebase `main` lần cuối, chạy `dotnet build` và `dot
 
 ## Không được commit
 
-`bin/`, `obj/`, `.vs/`, file `.env*`, `appsettings.*.local.json`, chuỗi kết nối, khóa API, chứng chỉ. Repo này **public**. Công cụ quét secret (gitleaks) sẽ chặn trong CI từ S0-05.
+`bin/`, `obj/`, `.vs/`, file `.env*`, `appsettings.*.local.json`, chuỗi kết nối, khóa API, chứng chỉ. Repo này **public**. Công cụ quét secret (gitleaks) chặn trong CI.
