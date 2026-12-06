@@ -91,8 +91,19 @@ jobs:
           curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
-      - name: Scan git history
-        run: ./gitleaks git --redact --verbose --no-banner
+      # Chi quet commit cua PR (base..HEAD) de mot nhanh khac co secret khong lam do PR khong lien quan.
+      # Tren push vao main thi quet toan bo lich su cua main (HEAD).
+      - name: Scan commits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="${BASE_SHA}..HEAD"
+          else
+            RANGE="HEAD"
+          fi
+          echo "Quet pham vi: $RANGE"
+          ./gitleaks git --redact --verbose --no-banner --log-opts="$RANGE"
 
   pr-title:
     name: PR title
