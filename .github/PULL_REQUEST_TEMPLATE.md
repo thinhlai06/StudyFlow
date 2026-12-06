@@ -33,6 +33,7 @@ người dùng hoặc nhóm có được gì. Viết cho người chưa đọc i
 - [ ] CI xanh: build, unit test, architecture test, integration test, không emoji, không secret
 - [ ] Dữ liệu lưu và đọc lại đúng sau F5, không lỗi Console hoặc 500
 - [ ] Đạt 100% AC, dùng được trên laptop và điện thoại, icon lấy từ Bootstrap Icons
+- [ ] Có spec `docs/specs/US-xx-*.md`; test viết trước và đã thấy đỏ; mỗi AC có test hoặc cách kiểm tra tay ghi trong PR
 - [ ] Logic thuần có unit test; có test hai không gian ẩn danh nếu thêm dữ liệu mới
 - [ ] Spec, OpenAPI, ERD đã cập nhật nếu hành vi đổi; quyết định kiến trúc mới có ADR
 - [ ] Đã rebase `main`, chạy `dotnet build` và `dotnet test` trước khi mở PR
