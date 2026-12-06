@@ -31,7 +31,7 @@
 **/Migrations/                     @thinhlai06
 *.sln                              @thinhlai06
 /global.json                       @thinhlai06
-/Directory.*.props                 @thinhlai06
+**/Directory.*.props               @thinhlai06
 /AGENTS.md                         @thinhlai06
 /CLAUDE.md                         @thinhlai06
 

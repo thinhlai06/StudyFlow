@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\StudyFlow.Domain\StudyFlow.Domain.csproj" />
+    <ProjectReference Include="..\..\src\StudyFlow.Application\StudyFlow.Application.csproj" />
+    <ProjectReference Include="..\..\src\StudyFlow.Infrastructure\StudyFlow.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\StudyFlow.Web\StudyFlow.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="Mono.Cecil" />
+  </ItemGroup>
+
+</Project>

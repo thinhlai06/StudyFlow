@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Use case + port. Chi phu thuoc Domain. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\StudyFlow.Domain\StudyFlow.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

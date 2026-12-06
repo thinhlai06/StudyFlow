@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Loi thuan: khong phu thuoc project nao, khong EF, khong ASP.NET. -->
+
+</Project>
