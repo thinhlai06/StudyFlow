@@ -44,7 +44,7 @@ Là học sinh, tôi muốn ... để ...
 
 ## Giao diện
 
-<!-- Màn hình, thành phần, trạng thái trống / lỗi / loading, responsive (375px), phím tắt.
+<!-- Màn hình, thành phần, trạng thái trống / lỗi / loading, phím tắt.
      Icon lấy từ Bootstrap Icons, không emoji. Trỏ tới mục tương ứng trong docs/ux/ui-ux-spec.md. -->
 
 ## Kiểm thử

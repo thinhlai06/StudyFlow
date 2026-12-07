@@ -253,7 +253,6 @@ Ghi chú: Sprint 0 chỉ chứa US-01 (3 SP, thực hiện qua các task S0-04, 
 - Chuyển Ngày/Tuần/Tháng, nút Hôm nay/Trước/Sau; tuần bắt đầu từ Thứ 2; giờ hiển thị theo múi giờ người dùng.
 - Sự kiện hiển thị màu theo môn; bấm sự kiện mở xem nhanh chi tiết.
 - Chỉ tải sự kiện trong khoảng đang xem (tham số start/end) và hiển thị mượt với vài trăm sự kiện.
-- Trên điện thoại tự chuyển sang chế độ Ngày/Danh sách.
 
 **Ghi chú kỹ thuật:** FullCalendar (timeGrid/dayGrid), GET /api/calendar/events?start&end; lưu UTC trong DB, đổi theo múi giờ ở client.
 
@@ -285,7 +284,7 @@ Ghi chú: Sprint 0 chỉ chứa US-01 (3 SP, thực hiện qua các task S0-04, 
 
 - Kéo thả đổi giờ/ngày và kéo cạnh để đổi độ dài; lưu ngay và hoàn lại nếu lỗi.
 - Cảnh báo (không chặn) khi sự kiện trùng giờ với sự kiện khác.
-- Hoạt động trên laptop; trên điện thoại dùng form (US-12a).
+- Hoạt động trên laptop.
 
 **Ghi chú kỹ thuật:** FullCalendar editable/eventDrop/eventResize gọi PUT /api/events/{id}; kiểm tra trùng giờ là hàm thuần trong Domain. Bậc cắt 6: bỏ nếu trễ.
 

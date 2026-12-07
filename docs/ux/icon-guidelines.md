@@ -20,9 +20,7 @@ Chỉ dùng **Bootstrap Icons**, **cấm emoji** (xem [ADR-0007](../adr/0007-boo
 | Khoảng cách | Icon và chữ cách nhau 8px (`gap-2`) |
 | Không dùng icon làm tín hiệu duy nhất | Trạng thái quá hạn, lỗi phải có chữ kèm theo |
 
-## Điều hướng chính (sidebar và thanh tab đáy)
-
-Tám mục ở sidebar (từ `lg`). Thanh tab đáy trên điện thoại dùng 5 mục đầu tiên có trong bảng: Hôm nay, Lịch, Việc, Thẻ, Tập trung; icon 20px trong viên thuốc 48x28px.
+## Điều hướng chính (sidebar)
 
 
 | Mục | Tên hiển thị | Icon Bootstrap Icons |

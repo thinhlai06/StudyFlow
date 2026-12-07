@@ -2,7 +2,7 @@
 
 Sơ đồ trang, bố cục chung và hình dạng từng màn hình của StudyFlow. Màu, chữ, khoảng cách: [design-tokens.md](design-tokens.md). Thành phần: [components.md](components.md). Icon: [icon-guidelines.md](icon-guidelines.md). Yêu cầu từng tính năng: [docs/ba/04-user-stories.md](../ba/04-user-stories.md).
 
-> **Trạng thái và nguồn gốc.** Bản mẫu trực quan (7 màn hình: Hôm nay, Hôm nay 375px, Tập trung, Việc, Lịch, Bộ thẻ, Ôn thẻ; có Sáng và Tối) **đã được duyệt ngày 2026-12-07**; tài liệu này mô tả đúng bản đó, rồi bổ sung phần mà bản mẫu không vẽ (trạng thái, lỗi, form, phím tắt). Bản mẫu nằm ngoài repo (canvas thiết kế riêng); wireframe và bảng trong `docs/ux/` là bản lưu trong repo. Thiết kế soạn từ AC của các US, tài liệu chính thức của Bootstrap và WCAG, và một số mẫu công khai đã xem (mục "Nguồn tham khảo" ở cuối). **Chưa kiểm chứng với người dùng thật.** Wireframe là **bố cục**, không phải bản vẽ chi tiết. Spec chi tiết của từng US được phép tinh chỉnh bố cục, miễn cập nhật tài liệu này trước khi code.
+> **Trạng thái và nguồn gốc.** Bản mẫu trực quan (Hôm nay, Tập trung, Việc, Lịch, Bộ thẻ, Ôn thẻ; có Sáng và Tối) **đã được duyệt ngày 2026-12-07**; tài liệu này mô tả đúng bản đó, rồi bổ sung phần mà bản mẫu không vẽ (trạng thái, lỗi, form, phím tắt). Bản mẫu nằm ngoài repo (canvas thiết kế riêng); wireframe và bảng trong `docs/ux/` là bản lưu trong repo. Thiết kế soạn từ AC của các US, tài liệu chính thức của Bootstrap và WCAG, và một số mẫu công khai đã xem (mục "Nguồn tham khảo" ở cuối). **Chưa kiểm chứng với người dùng thật.** Wireframe là **bố cục**, không phải bản vẽ chi tiết. Spec chi tiết của từng US được phép tinh chỉnh bố cục, miễn cập nhật tài liệu này trước khi code.
 
 ## Nguyên tắc
 
@@ -10,7 +10,7 @@ Sơ đồ trang, bố cục chung và hình dạng từng màn hình của Study
 2. **Mở link là dùng.** Không đăng nhập; lần đầu chỉ có một modal chào (tên hiển thị, có "Bỏ qua").
 3. **Tiếng Việt, ngắn, động từ rõ.** Nút là hành động ("Thêm việc", không phải "OK"). Lỗi nói nguyên nhân và cách sửa.
 4. **Không bất ngờ khi xóa.** Mọi xóa và ghi đè hỏi xác nhận, nêu rõ hệ quả (xem [components.md](components.md)).
-5. **Điện thoại là công dân hạng nhất.** Thiết kế và kiểm ở **375px** cùng laptop. Vùng chạm tối thiểu 44px.
+5. **Thiết kế cho laptop.** Chiều rộng từ **1024px**; không làm riêng cho điện thoại (quyết định 2026-12-07). Bản mẫu có một màn 375px vẽ trước đó nay **bỏ**, không dùng làm chuẩn. Nút và vùng bấm cao 44px cho dễ bấm.
 6. **Ba trạng thái luôn có:** đang tải, trống, lỗi.
 7. **Dễ tiếp cận:** bàn phím dùng được mọi chức năng, thấy focus, tương phản đạt chuẩn, không dựa vào màu đơn thuần, không emoji.
 
@@ -51,23 +51,10 @@ Laptop (từ 992px)
 
 Cuối sidebar có thẻ nhỏ "Chuỗi 12 ngày / Giữ nhịp nhé" (icon `fire`), đẩy xuống đáy bằng `margin-top: auto`.
 
-```
-Điện thoại (375px)
-+------------------------------+
-| (logo) StudyFlow   [fire 12] |   thanh trên cùng
-+------------------------------+
-| Tiêu đề trang                |
-| Nội dung một cột             |
-|                              |
-+------------------------------+
-| Nay | Lịch | Việc | Thẻ | Tập trung |   thanh tab cố định ở đáy
-+------------------------------+
-```
-
 - Sidebar rộng 232px từ `lg` trở lên, nền `--sf-surface`, viền phải. Mục đang chọn có nền tint và chữ primary.
-- Dưới `lg`, sidebar được thay bằng **thanh tab đáy** với 5 mục (Hôm nay, Lịch, Việc, Thẻ, Tập trung); chi tiết ở [components.md](components.md), mục "Thanh tab đáy". Plan, Môn học, Cài đặt: xem "Điểm còn mở" cuối tài liệu.
+- Sidebar luôn hiện, không thu gọn thành menu trượt hay thanh tab (không hỗ trợ điện thoại). Cửa sổ hẹp dưới 1024px không được tối ưu.
 - Logo và tên ứng dụng ở đầu sidebar. Cuối sidebar có nút đổi Sáng/Tối khi US-09 được làm.
-- Phần nội dung: tiêu đề trang `h1` bên trái (28px, đậm 700) với một dòng phụ `--sf-muted` bên dưới; nút hành động bên phải (điện thoại: dưới tiêu đề, rộng hết cạnh). Nút chính dùng nền primary, nút phụ viền `--sf-border-strong` chữ `--sf-primary-text`, cao 44px, bo 10px, có icon 18px.
+- Phần nội dung: tiêu đề trang `h1` bên trái (28px, đậm 700) với một dòng phụ `--sf-muted` bên dưới; nút hành động bên phải. Nút chính dùng nền primary, nút phụ viền `--sf-border-strong` chữ `--sf-primary-text`, cao 44px, bo 10px, có icon 18px.
 - Cả ứng dụng có đúng **một `h1` mỗi trang**, có liên kết "Bỏ qua đến nội dung" ở đầu trang cho bàn phím.
 
 ## Màn hình
@@ -102,7 +89,6 @@ Thứ Hai, 7 tháng 12. Hôm nay bạn có 3 việc, 3 lịch và 18 thẻ cần
 - Bốn **thẻ chỉ số** ở hàng đầu (xem [components.md](components.md), "Thẻ chỉ số"), tiếp theo là **biểu đồ cột 7 ngày** (rộng gấp đôi) cạnh **Lịch hôm nay**, rồi **Việc cần làm** cạnh **Bộ thẻ cần ôn**. Mỗi khối là một widget (ViewComponent) của module sở hữu; mỗi khối có liên kết "Xem ..." sang trang đầy đủ. **Widget lỗi hoặc chưa có thì ẩn**, trang vẫn mở.
 - Hai nút ở đầu: "Bắt đầu Pomodoro" (primary) và "Ôn thẻ đến hạn" (viền). Không có thẻ đến hạn thì nút thứ hai ẩn.
 - **Người mới (trống):** thay các khối bằng lời gợi ý ngắn: tạo môn đầu tiên, thêm việc, tạo bộ thẻ. Nút "Tạo dữ liệu mẫu" chỉ hiện khi US-08 đã làm.
-- Điện thoại (bản mẫu "Hôm nay 375px"): một cột theo thứ tự lời chào, thẻ mục tiêu có **vòng 88px** và nút "Bắt đầu", hai ô số nhỏ cạnh nhau (thẻ đến hạn, việc còn lại), rồi Lịch hôm nay; biểu đồ 7 ngày và danh sách việc nằm dưới (cuộn). Streak là viên thuốc ở thanh trên cùng.
 - Dưới `xl`, biểu đồ và lịch xếp dọc; từ `xl` xếp ngang như hình.
 - Chào theo giờ: "Chào buổi sáng" (trước 12:00), "Chào buổi chiều" (12:00 đến 18:00), "Chào buổi tối" (sau đó); không có tên thì chỉ "Xin chào".
 
@@ -124,7 +110,6 @@ Thứ Hai, 7 tháng 12. Hôm nay bạn có 3 việc, 3 lịch và 18 thẻ cần
 - Bấm hoặc kéo chọn khoảng trên lịch mở **form sự kiện** (modal): tiêu đề, bắt đầu, kết thúc, cả ngày, môn (SubjectPicker), lặp hàng tuần (US-14: chọn các thứ và ngày kết thúc), ghi chú. Kiểm tra bắt đầu trước kết thúc.
 - Bấm sự kiện mở **xem nhanh** (popover hoặc modal nhỏ) với nút Sửa và Xóa (có xác nhận; với sự kiện lặp nói rõ "xóa cả chuỗi").
 - Kéo thả đổi giờ, kéo cạnh đổi độ dài (laptop); lưu ngay, hoàn lại nếu lỗi; báo "Trùng giờ" nhưng không chặn.
-- Điện thoại: chỉ chế độ Ngày hoặc Danh sách; thêm sự kiện bằng nút và form (không kéo thả).
 - Tuần bắt đầu thứ Hai; giờ theo múi giờ người dùng.
 
 ### Plan (US-13)
@@ -163,7 +148,7 @@ Việc cần làm                                          [+ Thêm việc]
 - Nút "Thêm việc" ở đầu trang mở form (tiêu đề, ghi chú, hạn, ưu tiên, thời lượng, môn, Plan). Ô nhập nhanh một dòng (gõ rồi Enter) vẫn được phép như tinh chỉnh khi làm US-17; bản mẫu không vẽ.
 - Bộ lọc là SegmentedControl: **Tất cả** (chưa xong), **Hôm nay**, **Quá hạn**, **Đã xong**. Việc chia nhóm Quá hạn, Hôm nay, Sắp tới (xem "Dòng việc" ở [components.md](components.md)); nhóm rỗng ẩn; lọc ra không còn gì thì hiện trạng thái trống ("Không có việc nào ở mục này").
 - Tick xong không tải lại trang; bỏ tick được; việc xong chuyển vào "Đã xong". Trong nhóm: hạn gần trước.
-- Danh sách việc (US-17: nhiều danh sách) chọn ở đầu trang: tab từ `md`, bộ chọn ở điện thoại; mỗi danh sách ghi "còn X việc". Xóa danh sách hiện số việc sẽ bị xóa.
+- Danh sách việc (US-17: nhiều danh sách) chọn ở đầu trang bằng tab; mỗi danh sách ghi "còn X việc". Xóa danh sách hiện số việc sẽ bị xóa.
 
 ### Thẻ (US-21, 22, 23)
 
@@ -261,7 +246,7 @@ Chào mừng ngắn: ô "Tên hiển thị" (tùy chọn), nút "Bắt đầu" v
 
 ## Kiểm tra một màn hình xong (Definition of Done cho UI)
 
-- Mở ở **375px** và laptop: không tràn ngang, không chữ bị cắt.
+- Mở ở laptop (1024px và rộng hơn): không tràn ngang, không chữ bị cắt.
 - Dùng được bằng bàn phím, thấy focus, thứ tự Tab hợp lý.
 - Đủ ba trạng thái tải, trống, lỗi.
 - Không lỗi Console; không emoji; icon qua TagHelper.
@@ -272,7 +257,6 @@ Chào mừng ngắn: ô "Tên hiển thị" (tùy chọn), nút "Bắt đầu" v
 
 | Điểm | Đề xuất tạm | Ai chốt |
 |---|---|---|
-| Điện thoại: Plan, Môn học, Cài đặt không có trong thanh tab đáy 5 mục | Thêm mục thứ 6 "Khác" mở bảng trượt từ dưới lên với ba mục này và nút đổi Sáng/Tối | Spec S0-12 (layout) |
 | Biểu đồ 30 ngày | Dùng cùng thành phần, 30 cột hẹp, nhãn thưa; có thể để Should | Spec US-37 hoặc story thống kê |
 | Ngưỡng "thuộc" của thẻ trong thanh phân bố | Theo khoảng hẹn từ bao nhiêu ngày; chốt cùng SM-2 | Spec US-21, US-24a |
 | Màn "Ôn tất cả đến hạn" (US-25) và màn "Xong hôm nay" | Mô tả bằng chữ ở trên; chưa có bản vẽ | Spec US-25 |

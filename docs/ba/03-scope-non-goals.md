@@ -66,7 +66,7 @@ Mục tiêu kéo giãn, cắt theo thứ tự cắt giảm bên dưới nếu tr
 |---|---|
 | Tự động xếp lịch | Người dùng tự lập plan và tự xếp lịch. |
 | Tài khoản, đăng nhập, đồng bộ tự động | Thay bằng Sao lưu/Khôi phục JSON (US-06) và mã chuyển máy (US-10, Could). |
-| PWA, app di động, nhắc khi đã đóng trang | Nhắc nhở chỉ hoạt động khi trang đang mở (US-31). |
+| PWA, app di động, giao diện tối ưu cho điện thoại (quyết định 2026-12-07: chỉ làm web cho laptop), nhắc khi đã đóng trang | Nhắc nhở chỉ hoạt động khi trang đang mở (US-31). |
 | Tìm bài hát trong ứng dụng | Quota YouTube Data API quá thấp; thay bằng dán link (US-32). |
 | GPA, ghi chú nhanh, đính kèm tài liệu | Không thuộc vòng lặp cốt lõi. |
 | Ngoại lệ từng buổi của lịch lặp | US-14 chỉ hỗ trợ sửa hoặc xóa cả chuỗi (R8). |

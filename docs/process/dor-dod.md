@@ -16,7 +16,7 @@ Review chéo; Thịnh (SM) kiểm soát quy trình; Hiếu (PO) xác nhận Done
 
 1. **CI xanh:** build, unit test, architecture test, integration test, không emoji, không secret.
 2. Dữ liệu lưu và đọc lại đúng sau F5. Không có lỗi trong Console hoặc lỗi 500.
-3. Đạt 100% AC. Dùng được trên laptop và điện thoại. Icon lấy từ Bootstrap Icons.
+3. Đạt 100% AC. Dùng được trên laptop (từ 1024px). Icon lấy từ Bootstrap Icons.
 4. Test viết **trước** code (đã thấy đỏ rồi mới xanh); mỗi AC có test hoặc cách kiểm tra tay ghi trong PR. Logic thuần có unit test. Có test hai không gian ẩn danh nếu thêm dữ liệu mới.
 5. Spec, OpenAPI, ERD đã cập nhật nếu hành vi đổi. Quyết định kiến trúc mới có ADR.
 6. PR được ít nhất 1 người khác review, **squash merge bởi con người** vào `main`, rồi chạy thử trên link deploy.
