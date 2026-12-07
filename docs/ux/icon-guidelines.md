@@ -20,7 +20,10 @@ Chỉ dùng **Bootstrap Icons**, **cấm emoji** (xem [ADR-0007](../adr/0007-boo
 | Khoảng cách | Icon và chữ cách nhau 8px (`gap-2`) |
 | Không dùng icon làm tín hiệu duy nhất | Trạng thái quá hạn, lỗi phải có chữ kèm theo |
 
-## Điều hướng chính (sidebar)
+## Điều hướng chính (sidebar và thanh tab đáy)
+
+Tám mục ở sidebar (từ `lg`). Thanh tab đáy trên điện thoại dùng 5 mục đầu tiên có trong bảng: Hôm nay, Lịch, Việc, Thẻ, Tập trung; icon 20px trong viên thuốc 48x28px.
+
 
 | Mục | Tên hiển thị | Icon Bootstrap Icons |
 |---|---|---|
@@ -76,6 +79,11 @@ Chỉ dùng **Bootstrap Icons**, **cấm emoji** (xem [ADR-0007](../adr/0007-boo
 | Đính kèm môn | `bookmark` | Chấm màu môn thay cho icon khi có màu |
 | Sao lưu và khôi phục | `download`, `upload` | |
 | Xóa toàn bộ dữ liệu | `trash3` | Màu lỗi, có xác nhận gõ chữ |
+| Logo ứng dụng | `book` | Trong ô vuông bo 9px nền primary, icon màu `--sf-on-primary` |
+| Ô icon của thẻ chỉ số | `stopwatch`, `fire`, `check2-square`, `card-text` | Ô 36px bo 10px, nền nhẹ và icon màu nét của trạng thái ([components.md](components.md)) |
+| Ô icon của bộ thẻ | `card-text` | Ô 44px nền `--sf-primary-tint`, icon `--sf-primary` |
+| Dấu tick của việc xong | `check-lg` | Nét dày 3px, trong ô 24px |
+| Ngày tháng trước, sau | `chevron-left`, `chevron-right` | Nút vuông 40px đến 44px |
 
 ## Trạng thái trống
 

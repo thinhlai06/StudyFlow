@@ -2,7 +2,7 @@
 
 Giá trị màu, chữ, khoảng cách dùng chung cho mọi trang. Chỉ chủ Platform (Thịnh) sửa file token và CSS chung; module chỉ **dùng** token, không tự đặt màu rời. Cách dùng ở component: [components.md](components.md). Bố cục và màn hình: [ui-ux-spec.md](ui-ux-spec.md).
 
-> **Trạng thái.** Đây là đặc tả. File CSS thật (`wwwroot/css/tokens.css`) được tạo ở task S0-12 (layout chung). Màu chủ đạo **Indigo** là đề xuất, chờ Thịnh và nhóm xác nhận sau khi xem bản mẫu. Đổi màu chỉ cần đổi các giá trị `--sf-primary*`.
+> **Trạng thái.** Đây là đặc tả. File CSS thật (`wwwroot/css/tokens.css`) được tạo ở task S0-12 (layout chung). Bản mẫu trực quan (7 màn hình, Sáng và Tối, điện thoại 375px) **đã được duyệt ngày 2026-12-07** và giá trị dưới đây khớp bản mẫu đó, gồm màu chủ đạo **Indigo**. Đổi màu chỉ cần đổi các giá trị `--sf-primary*`.
 
 ## Nguyên tắc
 
@@ -26,6 +26,7 @@ Theo [tài liệu color modes của Bootstrap 5.3](https://getbootstrap.com/docs
 | `--sf-border-control` | `#64748B` | `#7A86A8` | Viền ô nhập, checkbox (cần 3:1) |
 | `--sf-text` | `#0F172A` | `#E6E9F5` | Chữ chính |
 | `--sf-muted` | `#475569` | `#A3ACC7` | Chữ phụ, nhãn |
+| `--sf-border-strong` | `#CBD5E1` | `#3B4670` | Viền nút phụ, viền nút chỉ icon, khung gạch đứt. **Không** dùng cho ô nhập và checkbox (chỉ 1.5:1 đến 1.9:1) |
 
 ## Màu chủ đạo (Indigo, đề xuất)
 
@@ -35,17 +36,22 @@ Theo [tài liệu color modes của Bootstrap 5.3](https://getbootstrap.com/docs
 | `--sf-on-primary` | `#FFFFFF` | `#0B1020` | Chữ và icon trên nền primary |
 | `--sf-primary-text` | `#4338CA` | `#A5B4FC` | Chữ và liên kết màu primary trên nền thường |
 | `--sf-primary-tint` | `#EEF2FF` | `#1E2447` | Nền nhẹ cho mục chọn, badge |
+| `--sf-primary-muted` | `#C7D2FE` | `#2E3766` | Cột biểu đồ chưa đạt mục tiêu, phần nền của thanh phân bố thẻ "mới" |
 
 ## Màu trạng thái
 
-| Ý nghĩa | Token | Sáng (chữ / nền) | Tối (chữ / nền) |
-|---|---|---|---|
-| Thành công | `--sf-success` | `#047857` / `#D1FAE5` | `#6EE7B7` / `#0F2A22` |
-| Cảnh báo, sắp đến hạn | `--sf-warning` | `#92400E` / `#FEF3C7` | `#FCD34D` / `#3A2E12` |
-| Lỗi, quá hạn | `--sf-danger` | `#991B1B` / `#FEE2E2` | `#FCA5A5` / `#3F1D24` |
-| Thông tin | `--sf-info` | `#1D4ED8` / `#DBEAFE` | `#93C5FD` / `#14233F` |
+Mỗi trạng thái có ba giá trị: **chữ** (đặt trên nền nhẹ), **nền nhẹ** (badge, ô icon) và **nét** (chấm, thanh tiến độ, icon; cần 3:1 so với nền thẻ).
 
-Biểu tượng streak dùng `#D97706` (sáng) và `#FBBF24` (tối) trên nền `--sf-warning` tint.
+| Ý nghĩa | Token | Sáng (chữ / nền nhẹ / nét) | Tối (chữ / nền nhẹ / nét) |
+|---|---|---|---|
+| Thành công, đã xong | `--sf-success` | `#065F46` / `#D1FAE5` / `#059669` | `#6EE7B7` / `#12332A` / `#34D399` |
+| Cảnh báo, sắp đến hạn, streak | `--sf-warning` | `#92400E` / `#FEF3C7` / `#D97706` | `#FCD34D` / `#3A2E12` / `#FBBF24` |
+| Lỗi, quá hạn | `--sf-danger` | `#991B1B` / `#FEE2E2` / `#DC2626` | `#FCA5A5` / `#3F1D24` / `#F87171` |
+| Thông tin | `--sf-info` | `#1D4ED8` / `#DBEAFE` / `#2563EB` | `#93C5FD` / `#14233F` / `#60A5FA` |
+
+Dòng "Thông tin" chưa dùng trong bản mẫu; giữ để module cần thì dùng, không tự đặt màu khác.
+
+Icon streak dùng màu nét của `--sf-warning` trên nền nhẹ của nó.
 
 ## Bảng màu môn học
 
@@ -76,6 +82,13 @@ Mỗi màu đạt tối thiểu 3:1 so với `--sf-surface` cùng chế độ. P
 | Chữ cảnh báo trên nền cảnh báo | 6.4 | 9.2 |
 | Chữ lỗi trên nền lỗi | 6.8 | 7.8 |
 | Viền ô nhập trên nền thẻ (cần 3:1) | 4.8 | 4.7 |
+| Chữ thành công trên nền thành công | 6.8 | 9.0 |
+| Nét thành công, cảnh báo, lỗi trên nền thẻ (cần 3:1) | 3.8, 3.2, 4.8 | 8.9, 10.2, 6.2 |
+| Dấu tick trên ô checkbox đã chọn | 3.8 | 9.8 |
+| `--sf-border-strong` trên nền thẻ (không dùng cho ô nhập) | 1.5 | 1.9 |
+| `--sf-primary-muted` trên nền thẻ (xem ghi chú) | 1.5 | 1.5 |
+
+**Ghi chú về cột chưa đạt mục tiêu.** `--sf-primary-muted` chỉ 1.5:1, thấp hơn mức 3:1 cho thành phần đồ họa. Chấp nhận trong biểu đồ 7 ngày vì **mỗi cột luôn có con số phút ngay trên đầu** và đường mục tiêu có nhãn chữ, nên màu không phải tín hiệu duy nhất. Nếu S0-12 muốn chặt hơn, đổi giá trị sáng sang `#818CF8` (3.4:1) và giữ nguyên cách dùng.
 
 ## Chữ
 
@@ -96,21 +109,22 @@ Chữ tiếng Việt có dấu: không dùng `line-height` dưới 1.25 cho tiê
 | Token | Giá trị | Ghi chú |
 |---|---|---|
 | Thang khoảng cách | 4, 8, 12, 16, 24, 32, 48 px | Dùng tiện ích Bootstrap `p-*`, `m-*`, `gap-*` tương ứng |
-| `--sf-radius-sm` | 8px | Ô nhập, nút nhỏ, hàng danh sách |
-| `--sf-radius` | 12px | Nút, ô nhập lớn |
-| `--sf-radius-lg` | 16px | Thẻ, modal |
-| `--sf-radius-pill` | 999px | Badge, thanh tiến độ |
-| Đổ bóng | Không dùng mặc định; thẻ phân cách bằng viền `--sf-border`. Chỉ modal và dropdown có bóng nhẹ `0 8px 24px rgb(15 23 42 / 0.12)` | |
+| `--sf-radius-sm` | 10px | Nút, ô nhập, hàng danh sách, ô icon, mục menu |
+| `--sf-radius` | 12px | Khung chọn dạng segmented, nút điểm của thẻ ôn, ô lịch |
+| `--sf-radius-lg` | 14px | Thẻ khối (card), nút bắt đầu Pomodoro, modal |
+| `--sf-radius-xl` | 18px | Thẻ ghi nhớ trong màn ôn |
+| `--sf-radius-pill` | 999px | Badge, thanh tiến độ, cột biểu đồ (bo trên 8px) |
+| Đổ bóng | Không dùng mặc định; thẻ phân cách bằng viền 1px `--sf-border`. Chỉ modal và dropdown có bóng nhẹ `0 8px 24px rgb(15 23 42 / 0.12)` | |
 | Vùng chạm | Tối thiểu 44x44px cho mọi nút, liên kết điều hướng, checkbox (kể cả vùng bấm bao quanh) | |
 
 ## Điểm ngắt (theo Bootstrap)
 
 | Tên | Từ | Hành vi chính |
 |---|---|---|
-| mặc định | 0 | Điện thoại (kiểm tra ở **375px**): một cột, menu thu thành thanh trên cùng |
-| `md` | 768px | Hai cột cho khối thông tin |
-| `lg` | 992px | Sidebar cố định bên trái, nội dung chiếm phần còn lại |
-| `xl` | 1200px | Ba cột cho trang Hôm nay |
+| mặc định | 0 | Điện thoại (kiểm tra ở **375px**): một cột, thanh tab cố định ở đáy thay cho sidebar |
+| `md` | 768px | Hai cột cho khối thông tin; từ đây thẻ chỉ số xếp 2 đến 4 cột tùy chiều rộng |
+| `lg` | 992px | Sidebar cố định bên trái (thay thanh tab đáy), nội dung chiếm phần còn lại |
+| `xl` | 1200px | Biểu đồ 2/3 và lịch 1/3; việc và bộ thẻ cạnh nhau |
 
 ## Khối CSS dự kiến (S0-12)
 
@@ -122,14 +136,21 @@ Chữ tiếng Việt có dấu: không dùng `line-height` dưới 1.25 cho tiê
   --sf-surface-alt: #F1F5F9;
   --sf-border: #E2E8F0;
   --sf-border-control: #64748B;
+  --sf-border-strong: #CBD5E1;
   --sf-text: #0F172A;
   --sf-muted: #475569;
   --sf-primary: #4F46E5;
   --sf-on-primary: #FFFFFF;
   --sf-primary-text: #4338CA;
   --sf-primary-tint: #EEF2FF;
+  --sf-primary-muted: #C7D2FE;
+  --sf-success: #059669;  --sf-success-text: #065F46;  --sf-success-tint: #D1FAE5;
+  --sf-warning: #D97706;  --sf-warning-text: #92400E;  --sf-warning-tint: #FEF3C7;
+  --sf-danger:  #DC2626;  --sf-danger-text:  #991B1B;  --sf-danger-tint:  #FEE2E2;
+  --sf-radius-sm: 10px;
   --sf-radius: 12px;
-  --sf-radius-lg: 16px;
+  --sf-radius-lg: 14px;
+  --sf-radius-xl: 18px;
 
   /* Gán vào Bootstrap để lớp có sẵn dùng đúng màu */
   --bs-body-bg: var(--sf-bg);
@@ -147,12 +168,17 @@ Chữ tiếng Việt có dấu: không dùng `line-height` dưới 1.25 cho tiê
   --sf-surface-alt: #1B2340;
   --sf-border: #2A3350;
   --sf-border-control: #7A86A8;
+  --sf-border-strong: #3B4670;
   --sf-text: #E6E9F5;
   --sf-muted: #A3ACC7;
   --sf-primary: #818CF8;
   --sf-on-primary: #0B1020;
   --sf-primary-text: #A5B4FC;
   --sf-primary-tint: #1E2447;
+  --sf-primary-muted: #2E3766;
+  --sf-success: #34D399;  --sf-success-text: #6EE7B7;  --sf-success-tint: #12332A;
+  --sf-warning: #FBBF24;  --sf-warning-text: #FCD34D;  --sf-warning-tint: #3A2E12;
+  --sf-danger:  #F87171;  --sf-danger-text:  #FCA5A5;  --sf-danger-tint:  #3F1D24;
   --bs-primary-rgb: 129, 140, 248;
 }
 ```
