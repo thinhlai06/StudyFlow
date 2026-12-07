@@ -1,0 +1,257 @@
+/* Khung giao dien chung (S0-12): sidebar, tieu de trang, the khoi, trang thai trong, nut. Module khong sua file nay. */
+
+body {
+  background: var(--sf-bg);
+  color: var(--sf-text);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sf-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Khung trang ---------- */
+.sf-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sf-sidebar {
+  flex: 0 0 var(--sf-sidebar-width);
+  width: var(--sf-sidebar-width);
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--sf-surface);
+  border-right: 1px solid var(--sf-border);
+}
+
+.sf-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 18px;
+  color: var(--sf-text);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+
+.sf-brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--sf-primary);
+  color: var(--sf-on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sf-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sf-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border-radius: var(--sf-radius-sm);
+  color: var(--sf-muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.sf-nav-link .bi {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.sf-nav-link:hover {
+  background: var(--sf-surface-alt);
+  color: var(--sf-text);
+}
+
+.sf-nav-link[aria-current="page"] {
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary-text);
+  font-weight: 600;
+}
+
+.sf-main {
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 28px 32px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.sf-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sf-page-title {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sf-page-subtitle {
+  margin: 4px 0 0;
+  color: var(--sf-muted);
+}
+
+.sf-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- The khoi ---------- */
+.sf-card {
+  box-sizing: border-box;
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-lg);
+  padding: 20px;
+}
+
+.sf-card-title {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* ---------- Nut ---------- */
+.btn {
+  --bs-btn-border-radius: var(--sf-radius-sm);
+  --bs-btn-padding-y: 0.5rem;
+  --bs-btn-padding-x: 1.125rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.btn-primary {
+  --bs-btn-color: var(--sf-on-primary);
+  --bs-btn-bg: var(--sf-primary);
+  --bs-btn-border-color: var(--sf-primary);
+  --bs-btn-hover-color: var(--sf-on-primary);
+  --bs-btn-hover-bg: var(--sf-primary-text);
+  --bs-btn-hover-border-color: var(--sf-primary-text);
+  --bs-btn-active-color: var(--sf-on-primary);
+  --bs-btn-active-bg: var(--sf-primary-text);
+  --bs-btn-active-border-color: var(--sf-primary-text);
+  --bs-btn-disabled-color: var(--sf-on-primary);
+  --bs-btn-disabled-bg: var(--sf-primary);
+  --bs-btn-disabled-border-color: var(--sf-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--sf-primary-text);
+  --bs-btn-bg: var(--sf-surface);
+  --bs-btn-border-color: var(--sf-border-strong);
+  --bs-btn-hover-color: var(--sf-primary-text);
+  --bs-btn-hover-bg: var(--sf-primary-tint);
+  --bs-btn-hover-border-color: var(--sf-border-strong);
+  --bs-btn-active-color: var(--sf-primary-text);
+  --bs-btn-active-bg: var(--sf-primary-tint);
+  --bs-btn-active-border-color: var(--sf-border-strong);
+}
+
+/* ---------- Trang thai trong, loi ---------- */
+.sf-empty {
+  text-align: center;
+  padding: 48px 20px;
+}
+
+.sf-empty-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+}
+
+.sf-empty-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.sf-empty-text {
+  margin: 4px 0 16px;
+  color: var(--sf-muted);
+}
+
+.sf-trace {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  color: var(--sf-muted);
+}
+
+/* Lien ket "Bo qua den noi dung" cho ban phim */
+.sf-skip-link {
+  position: absolute;
+  left: 12px;
+  top: -64px;
+  z-index: 2000;
+  padding: 10px 16px;
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-primary);
+  color: var(--sf-on-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sf-skip-link:focus {
+  top: 12px;
+}
+
+/* Man hinh toan trang (trang loi 500, an menu) */
+.sf-bare {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.sf-bare .sf-card {
+  max-width: 520px;
+  width: 100%;
+}

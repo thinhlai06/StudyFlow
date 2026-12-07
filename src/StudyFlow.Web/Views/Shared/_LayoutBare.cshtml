@@ -1,0 +1,19 @@
+@* Khong sidebar, khong goi component nao: dung cho trang loi 500 de chac chan hien duoc ke ca khi phan khac hong. *@
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] ?? "StudyFlow") - StudyFlow</title>
+    <script src="~/js/theme-init.js"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/tokens.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <main id="main" class="sf-bare">
+        @RenderBody()
+    </main>
+</body>
+</html>

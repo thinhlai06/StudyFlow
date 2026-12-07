@@ -1,0 +1,18 @@
+@model IReadOnlyList<SidebarEntry>
+<nav class="sf-sidebar" aria-label="Điều hướng chính">
+    <a class="sf-brand" href="/">
+        <span class="sf-brand-mark"><icon name="book" size="18" /></span>
+        <span>StudyFlow</span>
+    </a>
+    <ul class="sf-nav">
+        @foreach (var entry in Model)
+        {
+            <li>
+                <a class="sf-nav-link" href="@entry.Item.Path" aria-current="@(entry.IsCurrent ? "page" : null)">
+                    <icon name="@entry.Item.Icon" />
+                    <span>@entry.Item.Label</span>
+                </a>
+            </li>
+        }
+    </ul>
+</nav>

@@ -1,0 +1,10 @@
+@model EmptyStateModel
+<section class="sf-card sf-empty" aria-label="@Model.Title">
+    <div class="sf-empty-icon"><icon name="@Model.Icon" /></div>
+    <h2 class="sf-empty-title">@Model.Title</h2>
+    <p class="sf-empty-text">@Model.Text</p>
+    @if (!string.IsNullOrWhiteSpace(Model.ActionHref))
+    {
+        <a class="btn btn-primary" href="@Model.ActionHref">@Model.ActionLabel</a>
+    }
+</section>

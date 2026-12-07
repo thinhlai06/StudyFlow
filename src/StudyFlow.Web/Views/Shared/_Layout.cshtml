@@ -1,0 +1,41 @@
+@{
+    var title = ViewData["Title"]?.ToString() ?? "StudyFlow";
+    var subtitle = ViewData["Subtitle"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title - StudyFlow</title>
+    <script src="~/js/theme-init.js"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/tokens.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="sf-skip-link" href="#main">Bỏ qua đến nội dung</a>
+    <div class="sf-shell">
+        @await Component.InvokeAsync("Sidebar")
+        <main id="main" class="sf-main" tabindex="-1">
+            <header class="sf-page-header">
+                <div>
+                    <h1 class="sf-page-title">@title</h1>
+                    @if (!string.IsNullOrWhiteSpace(subtitle))
+                    {
+                        <p class="sf-page-subtitle">@subtitle</p>
+                    }
+                </div>
+                <div class="sf-page-actions">
+                    @await RenderSectionAsync("Actions", required: false)
+                </div>
+            </header>
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
