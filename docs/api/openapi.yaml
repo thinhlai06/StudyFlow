@@ -16,7 +16,7 @@ info:
     - Lỗi là ProblemDetails (RFC 9457), Content-Type `application/problem+json`; lỗi theo trường nằm ở `errors`.
     - Tên trường camelCase. Enum là chuỗi (ví dụ `Low`, `Normal`, `High`).
     - Danh sách không giới hạn dùng `page` và `pageSize` (mặc định 50, tối đa 200); danh sách nhỏ có trần cứng thì trả mảng.
-    - Mã trạng thái: 201 kèm `Location` khi tạo, 204 khi xóa, 400 dữ liệu sai, 404 không thấy, 409 xung đột, 422 vượt trần (R9), 429 rate limit.
+    - Mã trạng thái: 201 kèm `Location` khi tạo, 204 khi xóa, 400 dữ liệu sai, 401 chưa có không gian (chưa mở trang nào nên chưa có cookie; không tạo không gian mới), 404 không thấy, 409 xung đột, 422 vượt trần (R9), 429 rate limit.
 
     **Ngoài phạm vi hợp đồng này (Backlog hoặc Could)**, thêm khi US được xếp Sprint: US-07 (rate limit chi tiết), US-08 (dữ liệu mẫu),
     US-10 (mã chuyển máy), US-15 (việc có hạn lên lịch), US-16 (xuất .ics), US-19 (lọc việc nâng cao), US-20 (việc con),
@@ -61,7 +61,7 @@ components:
       name: studyflow_owner
       description: |
         Cookie không gian ẩn danh do server cấp ở lần truy cập đầu (US-02); trình duyệt tự gửi, client không tự đặt.
-        Tên cookie ở đây là tạm thời, spec US-02 chốt tên thật. Không phải tài khoản và không có endpoint đăng nhập.
+        Tên cookie đã chốt ở spec US-02: `studyflow_owner`, giá trị là mã không gian 32 ký tự hex. Không phải tài khoản và không có endpoint đăng nhập.
 paths:
   "/health":
     $ref: ./paths/platform.yaml#/~1health

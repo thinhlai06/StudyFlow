@@ -50,7 +50,7 @@ Kế hoạch gốc chưa nêu các điểm sau; người làm US liên quan ch�
 | Điểm | Gợi ý | US |
 |---|---|---|
 | Cách nhận biết danh sách việc mặc định "Việc của tôi" (không có cột `IsDefault`) | Tạo khi tạo `Owner` và gắn theo `SortOrder` nhỏ nhất; hoặc thêm cột `IsDefault boolean` bằng migration | US-17 |
-| Tên cookie và cách xử lý cookie hết hạn so với `Owners.LastSeenAt` | Chốt trong spec US-02 | US-02 |
+| Tên cookie và cách xử lý cookie hết hạn so với `Owners.LastSeenAt` | Đã chốt: cookie `studyflow_owner`, làm mới cookie và `LastSeenAt` khi cũ hơn 1 giờ ([US-02](../specs/US-02-anonymous-space.md)) | US-02 |
 | Dọn không gian bỏ hoang sau 180 ngày | Dựa vào `Owners.LastSeenAt`, có thể cần chỉ mục phụ | US-07 |
 
 ---
