@@ -1,0 +1,78 @@
+# Bản đồ module
+
+Ai sở hữu module nào, bảng nào, cung cấp port và widget nào. Chủ module là người duy nhất sửa module đó (xem [CODEOWNERS](../../.github/CODEOWNERS)); cần sửa module khác thì dừng và hỏi chủ module.
+
+Nguồn: kế hoạch v5.1, sheet 1 mục 2 và ghi chú kỹ thuật trong [04-user-stories.md](../ba/04-user-stories.md).
+
+## Bảng module
+
+| Module | Chủ | Bảng | US chính | Port công khai | Widget Hôm nay |
+|---|---|---|---|---|---|
+| Platform | Thịnh | `Owners` | US-01, 02, 03, 05, 06 | `ICurrentOwner`, `IClock` | `GoalRing` (cùng Today) |
+| Subjects | Thịnh | `Subjects` | US-04 | `ISubjectLookup` (đề xuất) và `SubjectPicker` (ViewComponent dùng chung) | |
+| Calendar | Hiếu | `CalendarEvents` | US-11, 12a/b, 14, 15 | (chưa cần) | `TodayEvents` |
+| Plans | Hiếu | `Plans` | US-13 | (chưa cần) | |
+| Today | Hiếu | không có bảng | US-36 | | Trang ghép các widget |
+| Tasks | Dũng | `TaskLists`, `StudyTasks` | US-17, 18, 19 | port đếm và liệt kê việc cho Plan và lịch (đề xuất) | `TodayTasks` |
+| Focus | Dũng (US-37 Streak: Thịnh) | `StudyLogs` | US-27, 28, 37 | `IStudyLogService` | `StreakBadge`, nút "Bắt đầu Pomodoro" |
+| Music | Dũng | `MusicItems` | US-32, 33, 34 | (chưa cần) | |
+| Cards | Quang Anh | `Decks`, `Cards`, `ReviewLogs` | US-21, 22, 23, 24a/b | (chưa cần) | `DueCards` |
+
+Ghi chú:
+
+- Lõi thuần **SM-2** (`Sm2Scheduler`, nằm trong Domain của module Cards) và **Streak** (`StreakCalculator`, module Focus) do **Thịnh** sở hữu dù nằm trong module của người khác (CODEOWNERS). Chủ module chỉ gọi, không sửa.
+- Các port ghi "đề xuất" chưa có trong kế hoạch gốc. Người làm US liên quan chốt tên và chữ ký trong spec, rồi cập nhật bảng này.
+- Cột "chưa cần" nghĩa là hiện không module nào dùng module đó; khi có nhu cầu, thêm port vào namespace `...Modules.<Tên>.Ports`.
+
+## Port dùng chung (đã định trong kế hoạch)
+
+| Port | Tầng | Nghĩa | Hiện thực ở |
+|---|---|---|---|
+| `ICurrentOwner` | Application, Platform | Trả `OwnerId` của request hiện tại. Nguồn duy nhất của `OwnerId` (R1). | Web (đọc cookie) |
+| `IClock` | Application, Platform | Thời điểm hiện tại (UTC), để test được. | Infrastructure (`SystemClock`) |
+| `IStudyLogService` | Application, Focus | Ghi một phiên học (idempotent theo `SessionKey`) và đọc số phút theo ngày học. | Infrastructure |
+
+## Phụ thuộc giữa module
+
+```mermaid
+flowchart LR
+    Cards -- "ghi phiên ôn" --> IStudyLogService
+    Focus -- "cung cấp" --> IStudyLogService
+    Today -- "đọc Streak, phút" --> IStudyLogService
+    Today -- "ghép widget" --> Calendar
+    Today -- "ghép widget" --> Tasks
+    Today -- "ghép widget" --> Cards
+    Plans -- "tiến độ từ việc" --> Tasks
+    Calendar -- "việc có hạn lên lịch" --> Tasks
+    Subjects -- "SubjectPicker dùng chung" --> Calendar
+    Subjects --> Tasks
+    Subjects --> Cards
+    Subjects --> Focus
+```
+
+Ý nghĩa: mũi tên đi từ module cần đến module cung cấp. Mọi mũi tên giữa hai module khác nhau phải đi qua port công khai hoặc ViewComponent công khai, và Architecture.Tests kiểm tra điều đó.
+
+## Trang Hôm nay ghép widget
+
+Trang Hôm nay (US-36) ghép các `ViewComponent` do mỗi module cung cấp. Một widget lỗi hoặc chưa có thì **ẩn**, trang vẫn mở.
+
+| Widget | Chủ | Hiển thị |
+|---|---|---|
+| `GoalRing` | Thịnh | Vòng tiến độ phút học so với mục tiêu ngày |
+| `StreakBadge` | Thịnh | Chuỗi ngày học hiện tại, nhắc "còn X phút để giữ chuỗi" |
+| `TodayEvents` | Hiếu | Lịch hôm nay |
+| `TodayTasks` | Dũng | Việc hôm nay và quá hạn |
+| `DueCards` | Quang Anh | Số thẻ đến hạn, nút vào ôn |
+
+`StreakBadge` thuộc US-37 (module Focus) do Thịnh làm, nên module Focus có hai người đóng góp: Dũng (StudyLog, Pomodoro) và Thịnh (Streak). Hai phần nằm ở file riêng, không sửa chung file.
+
+## Menu
+
+Menu sidebar sinh từ `NavItem` mà mỗi module đăng ký; module không sửa layout chung (shared layout thuộc Thịnh).
+
+## Quy tắc thêm port mới
+
+1. Viết vào spec của US cần port, nêu module cung cấp và module dùng.
+2. Chủ module cung cấp đồng ý (comment trên issue).
+3. Đặt port và DTO trong `StudyFlow.Application.Modules.<Tên>.Ports`.
+4. Cập nhật bảng ở trên trong cùng PR.
