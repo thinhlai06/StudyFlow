@@ -1,0 +1,138 @@
+# Module Platform. Không gian ẩn danh do server cấp qua cookie, không có endpoint đăng nhập (US-02).
+# Mọi đường dẫn khai báo ở openapi.yaml bằng $ref tới khóa ở đây (dấu / mã hóa thành ~1).
+/health:
+  get:
+    operationId: getHealth
+    tags: [Platform]
+    security: []
+    summary: Kiểm tra ứng dụng còn sống
+    description: Dùng cho health check của Render và Docker. Không cần cookie, không đụng cơ sở dữ liệu của người dùng.
+    responses:
+      "200":
+        description: Ứng dụng sẵn sàng.
+        content:
+          text/plain:
+            schema:
+              type: string
+              examples: ["Healthy"]
+      "503":
+        description: Ứng dụng chưa sẵn sàng.
+        content:
+          text/plain:
+            schema:
+              type: string
+/api/settings:
+  get:
+    operationId: getSettings
+    tags: [Platform]
+    summary: Lấy cài đặt cá nhân
+    responses:
+      "200":
+        description: Cài đặt hiện tại.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/platform.yaml#/Settings
+  put:
+    operationId: updateSettings
+    tags: [Platform]
+    summary: Lưu cài đặt cá nhân
+    description: Dùng cả khi client gửi múi giờ IANA lần đầu vào web (R2). Trang Hôm nay, Streak và Pomodoro đọc giá trị mới ngay sau khi lưu.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/platform.yaml#/UpdateSettingsRequest
+    responses:
+      "200":
+        description: Cài đặt sau khi lưu.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/platform.yaml#/Settings
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+/api/backup:
+  get:
+    operationId: downloadBackup
+    tags: [Platform]
+    summary: Tải bản sao lưu JSON
+    description: Trả tệp đính kèm tạo trong bộ nhớ, không ghi ra đĩa.
+    responses:
+      "200":
+        description: Tệp JSON sao lưu.
+        headers:
+          Content-Disposition:
+            description: Tên tệp gợi ý, dạng attachment.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/platform.yaml#/BackupFile
+/api/backup/preview:
+  post:
+    operationId: previewRestore
+    tags: [Platform]
+    summary: Kiểm tra tệp sao lưu và xem trước số bản ghi
+    description: Không ghi gì vào cơ sở dữ liệu.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/platform.yaml#/BackupFile
+    responses:
+      "200":
+        description: Tệp hợp lệ.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/platform.yaml#/RestorePreview
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "422":
+        $ref: ../common/responses.yaml#/LimitExceeded
+/api/backup/restore:
+  post:
+    operationId: restoreBackup
+    tags: [Platform]
+    summary: Khôi phục từ tệp sao lưu (ghi đè)
+    description: Thay toàn bộ dữ liệu của không gian hiện tại bằng nội dung tệp. Mọi mã định danh được ánh xạ lại, không đụng dữ liệu của không gian khác. Giao diện phải hỏi xác nhận trước khi gọi.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/platform.yaml#/BackupFile
+    responses:
+      "200":
+        description: Đã khôi phục.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/platform.yaml#/RestorePreview
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "422":
+        $ref: ../common/responses.yaml#/LimitExceeded
+      "429":
+        $ref: ../common/responses.yaml#/TooManyRequests
+/api/data/erase:
+  post:
+    operationId: eraseAllData
+    tags: [Platform]
+    summary: Xóa toàn bộ dữ liệu của tôi
+    description: Chỉ chạy khi chuỗi xác nhận đúng. Không thể hoàn tác.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/platform.yaml#/EraseRequest
+    responses:
+      "204":
+        $ref: ../common/responses.yaml#/NoContent
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest

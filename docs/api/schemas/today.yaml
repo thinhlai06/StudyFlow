@@ -1,0 +1,30 @@
+# Module Today (US-36).
+TodaySummary:
+  type: object
+  description: Số liệu tóm tắt để làm mới widget sau khi học xong mà không tải lại trang.
+  required: [learningDay, minutesToday, dailyGoalMin, streak, dueCards, overdueTasks, todayEvents]
+  properties:
+    learningDay:
+      type: string
+      format: date
+      description: Ngày học hiện tại theo múi giờ người dùng.
+    minutesToday:
+      type: integer
+      minimum: 0
+    dailyGoalMin:
+      type: integer
+      minimum: 10
+    streak:
+      type: integer
+      minimum: 0
+      description: Chuỗi hiện tại (chi tiết ở /api/streak).
+    dueCards:
+      type: integer
+      minimum: 0
+      description: Số thẻ đến hạn trong hạn mức hôm nay.
+    overdueTasks:
+      type: integer
+      minimum: 0
+    todayEvents:
+      type: integer
+      minimum: 0

@@ -1,0 +1,65 @@
+# Module Platform: cài đặt cá nhân, sao lưu và khôi phục.
+Settings:
+  type: object
+  description: Cài đặt của không gian hiện tại (bảng Owners). Không chứa OwnerId.
+  required: [timeZone, dailyGoalMin, streakThresholdMin]
+  properties:
+    displayName:
+      type: [string, "null"]
+      maxLength: 50
+    timeZone:
+      type: string
+      maxLength: 64
+      description: Tên múi giờ IANA.
+      examples: ["Asia/Ho_Chi_Minh"]
+    dailyGoalMin:
+      type: integer
+      minimum: 10
+      maximum: 720
+      default: 60
+    streakThresholdMin:
+      type: integer
+      minimum: 1
+      maximum: 120
+      default: 10
+UpdateSettingsRequest:
+  $ref: '#/Settings'
+BackupFile:
+  type: object
+  description: Tệp sao lưu JSON chứa toàn bộ dữ liệu của chính người dùng. Mã định danh trong tệp chỉ có nghĩa nội bộ tệp và được ánh xạ lại khi khôi phục.
+  required: [formatVersion, exportedAt, data]
+  properties:
+    formatVersion:
+      type: integer
+      minimum: 1
+      description: Phiên bản định dạng. Server từ chối phiên bản không biết.
+    exportedAt:
+      type: string
+      format: date-time
+    data:
+      type: object
+      description: Dữ liệu theo bảng. Cấu trúc chi tiết do spec US-06 chốt, bám theo data-dictionary.md.
+      additionalProperties:
+        type: array
+        items:
+          type: object
+RestorePreview:
+  type: object
+  description: Số bản ghi trong tệp, để người dùng xem trước khi xác nhận ghi đè.
+  required: [formatVersion, counts]
+  properties:
+    formatVersion:
+      type: integer
+    counts:
+      type: object
+      description: Khóa là tên bảng, giá trị là số bản ghi.
+      additionalProperties:
+        type: integer
+        minimum: 0
+EraseRequest:
+  type: object
+  required: [confirmText]
+  properties:
+    confirmText:
+      type: string
+      description: Chuỗi người dùng phải gõ để xác nhận xóa toàn bộ dữ liệu. Giá trị chính xác do spec US-06 chốt.

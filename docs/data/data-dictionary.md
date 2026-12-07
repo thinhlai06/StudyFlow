@@ -35,7 +35,7 @@ Chặn ở tầng Application, trả lỗi ProblemDetails khi vượt.
 |---|---|
 | `Owners` | Xóa hết dữ liệu của không gian (`CASCADE`). |
 | `Subjects` | Các bản ghi tham chiếu (sự kiện, Plan, việc, bộ thẻ, StudyLog) giữ nguyên, `SubjectId` thành `NULL` (`SET NULL`). |
-| `Plans` | Sự kiện và việc của Plan giữ nguyên, `PlanId` thành `NULL` (`SET NULL`). |
+| `Plans` | Sự kiện và việc của Plan giữ nguyên, `PlanId` thành `NULL` (`SET NULL`). Nếu người dùng chọn xóa cả việc trong Plan (US-13), tầng Application xóa các việc đó trước khi xóa Plan. |
 | `TaskLists` | Xóa các việc trong danh sách (`CASCADE`). |
 | `StudyTasks` | `StudyLogs.TaskId` thành `NULL` (`SET NULL`). |
 | `Decks` | Xóa thẻ của bộ (`CASCADE`), kéo theo `ReviewLogs`. |
@@ -190,7 +190,7 @@ Nguồn duy nhất cho giờ học, streak, biểu đồ (R4). Chỉ thêm, khô
 | Cột | Kiểu | Null | Mặc định | Ghi chú |
 |---|---|---|---|---|
 | `Type` | `smallint` | không | | Enum: 0 Focus (Pomodoro, Stopwatch), 1 Review (ôn thẻ). |
-| `Minutes` | `smallint` | không | | Số phút của phiên. `CHECK (Minutes BETWEEN 1 AND 1440)`. |
+| `Minutes` | `smallint` | không | | Số phút của phiên. `CHECK (Minutes BETWEEN 1 AND 240)` (US-27). |
 | `SubjectId` | `uuid` | có | | FK `Subjects(Id)` `SET NULL`. |
 | `TaskId` | `uuid` | có | | FK `StudyTasks(Id)` `SET NULL`. |
 | `EndedAtUtc` | `timestamptz` | không | | Thời điểm kết thúc phiên. Ngày học suy ra bằng `LearningDay.From(EndedAtUtc, tz)` (R3). |

@@ -1,0 +1,14 @@
+# Module Today (US-36). Trang Hôm nay do server ghép ViewComponent; endpoint dưới đây chỉ để làm mới số liệu.
+/api/today:
+  get:
+    operationId: getToday
+    tags: [Today]
+    summary: Tóm tắt hôm nay
+    description: Mỗi con số do module sở hữu cung cấp qua port công khai. Số liệu của module lỗi hoặc chưa có thì được bỏ qua phía giao diện (widget ẩn), trang vẫn mở.
+    responses:
+      "200":
+        description: Tóm tắt.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/today.yaml#/TodaySummary

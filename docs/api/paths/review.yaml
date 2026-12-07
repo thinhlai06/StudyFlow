@@ -1,0 +1,64 @@
+# Ôn thẻ (US-24b, US-25). Module Cards.
+/api/review/queue:
+  get:
+    operationId: getReviewQueue
+    tags: [Review]
+    summary: Hàng đợi ôn thẻ
+    description: Không có deckId thì trộn thẻ của mọi bộ (US-25), vẫn tôn trọng hạn mức mỗi ngày của từng bộ.
+    parameters:
+      - name: deckId
+        in: query
+        required: false
+        description: Chỉ ôn bộ này.
+        schema:
+          type: string
+          format: uuid
+    responses:
+      "200":
+        description: Hàng đợi.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/review.yaml#/ReviewQueue
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+/api/review/answers:
+  post:
+    operationId: answerCard
+    tags: [Review]
+    summary: Chấm một thẻ
+    description: Cập nhật lịch ôn của thẻ theo SM-2 (R6) và ghi một dòng ReviewLogs. Chấm lại cùng thẻ trong một phiên là hợp lệ.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/review.yaml#/AnswerRequest
+    responses:
+      "200":
+        description: Trạng thái thẻ sau khi chấm.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/review.yaml#/AnswerResult
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+/api/review/sessions:
+  post:
+    operationId: completeReviewSession
+    tags: [Review]
+    summary: Kết thúc phiên ôn
+    description: Ghi phút học vào StudyLog (loại Review) qua IStudyLogService. Idempotent theo sessionKey.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/review.yaml#/SessionRequest
+    responses:
+      "204":
+        $ref: ../common/responses.yaml#/NoContent
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest

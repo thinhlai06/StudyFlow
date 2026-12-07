@@ -1,0 +1,96 @@
+# Module Plans (US-13).
+/api/plans:
+  get:
+    operationId: listPlans
+    tags: [Plans]
+    summary: Danh sách Plan
+    description: Kèm tiến độ, số ngày còn lại và cờ quá hạn. Sắp theo ngày kết thúc.
+    responses:
+      "200":
+        description: Danh sách Plan.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/plans.yaml#/Plan
+  post:
+    operationId: createPlan
+    tags: [Plans]
+    summary: Tạo Plan
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/plans.yaml#/PlanInput
+    responses:
+      "201":
+        description: Đã tạo.
+        headers:
+          Location:
+            description: Đường dẫn của Plan vừa tạo.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/plans.yaml#/Plan
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+/api/plans/{id}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/Id
+  get:
+    operationId: getPlan
+    tags: [Plans]
+    summary: Xem một Plan
+    responses:
+      "200":
+        description: Plan.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/plans.yaml#/Plan
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  put:
+    operationId: updatePlan
+    tags: [Plans]
+    summary: Sửa Plan
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/plans.yaml#/PlanInput
+    responses:
+      "200":
+        description: Plan sau khi sửa.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/plans.yaml#/Plan
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  delete:
+    operationId: deletePlan
+    tags: [Plans]
+    summary: Xóa Plan
+    description: Người dùng chọn giữ hay xóa các việc trong Plan. Sự kiện lịch của Plan luôn được giữ lại (PlanId thành NULL).
+    parameters:
+      - name: tasks
+        in: query
+        required: false
+        description: "keep: giữ việc (PlanId thành NULL). delete: xóa luôn các việc thuộc Plan."
+        schema:
+          type: string
+          enum: [keep, delete]
+          default: keep
+    responses:
+      "204":
+        $ref: ../common/responses.yaml#/NoContent
+      "404":
+        $ref: ../common/responses.yaml#/NotFound

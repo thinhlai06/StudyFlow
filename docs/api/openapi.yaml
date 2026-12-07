@@ -1,0 +1,133 @@
+openapi: 3.1.0
+info:
+  title: StudyFlow API
+  version: 0.1.0
+  summary: API JSON của ứng dụng StudyFlow.
+  description: |
+    Hợp đồng API cho các user story Must và Should đã xếp Sprint 1 đến 3. Tài liệu tách theo module:
+    mỗi đường dẫn trỏ tới `paths/{module}.yaml`, schema ở `schemas/{module}.yaml`, tham số và lỗi dùng chung ở `common/`.
+
+    **Không gian ẩn danh.** Không có đăng nhập. Server cấp cookie ẩn danh (HttpOnly, Secure, SameSite=Lax) ở lần truy cập đầu
+    và mọi endpoint đều xác định chủ sở hữu từ cookie. **Không endpoint nào nhận `OwnerId`** trong đường dẫn, query, body hay header (R1).
+    Đối tượng thuộc không gian khác được trả như không tồn tại (404).
+
+    **Quy ước.**
+    - Thời điểm là ISO 8601 UTC (`2026-12-07T08:30:00Z`); ngày thuần là `YYYY-MM-DD` theo múi giờ của người dùng.
+    - Lỗi là ProblemDetails (RFC 9457), Content-Type `application/problem+json`; lỗi theo trường nằm ở `errors`.
+    - Tên trường camelCase. Enum là chuỗi (ví dụ `Low`, `Normal`, `High`).
+    - Danh sách không giới hạn dùng `page` và `pageSize` (mặc định 50, tối đa 200); danh sách nhỏ có trần cứng thì trả mảng.
+    - Mã trạng thái: 201 kèm `Location` khi tạo, 204 khi xóa, 400 dữ liệu sai, 404 không thấy, 409 xung đột, 422 vượt trần (R9), 429 rate limit.
+
+    **Ngoài phạm vi hợp đồng này (Backlog hoặc Could)**, thêm khi US được xếp Sprint: US-07 (rate limit chi tiết), US-08 (dữ liệu mẫu),
+    US-10 (mã chuyển máy), US-15 (việc có hạn lên lịch), US-16 (xuất .ics), US-19 (lọc việc nâng cao), US-20 (việc con),
+    US-26 (hoàn tác), US-29 đến US-31, US-35, US-38, US-39.
+servers:
+  - url: http://localhost:5080
+    description: Chạy local (dotnet run)
+  - url: https://{host}
+    description: Bản triển khai trên Render (địa chỉ cấp ở US-03)
+    variables:
+      host:
+        default: studyflow.onrender.com
+        description: Tên miền do Render cấp, chỉnh khi có địa chỉ thật.
+tags:
+  - name: Platform
+    description: Cài đặt, sao lưu, kiểm tra sống.
+  - name: Subjects
+    description: Môn học.
+  - name: Calendar
+    description: Lịch và sự kiện.
+  - name: Plans
+    description: Kế hoạch học.
+  - name: Tasks
+    description: Danh sách việc và việc cần làm.
+  - name: Cards
+    description: Bộ thẻ, thẻ, nhập hàng loạt.
+  - name: Review
+    description: Ôn thẻ SM-2.
+  - name: Focus
+    description: StudyLog, thống kê giờ học, Streak.
+  - name: Music
+    description: Thư viện nhạc YouTube.
+  - name: Today
+    description: Trang Hôm nay.
+security:
+  - anonymousSpace: []
+components:
+  securitySchemes:
+    anonymousSpace:
+      type: apiKey
+      in: cookie
+      name: studyflow_owner
+      description: |
+        Cookie không gian ẩn danh do server cấp ở lần truy cập đầu (US-02); trình duyệt tự gửi, client không tự đặt.
+        Tên cookie ở đây là tạm thời, spec US-02 chốt tên thật. Không phải tài khoản và không có endpoint đăng nhập.
+paths:
+  "/health":
+    $ref: ./paths/platform.yaml#/~1health
+  "/api/settings":
+    $ref: ./paths/platform.yaml#/~1api~1settings
+  "/api/backup":
+    $ref: ./paths/platform.yaml#/~1api~1backup
+  "/api/backup/preview":
+    $ref: ./paths/platform.yaml#/~1api~1backup~1preview
+  "/api/backup/restore":
+    $ref: ./paths/platform.yaml#/~1api~1backup~1restore
+  "/api/data/erase":
+    $ref: ./paths/platform.yaml#/~1api~1data~1erase
+  "/api/subjects":
+    $ref: ./paths/subjects.yaml#/~1api~1subjects
+  "/api/subjects/{id}":
+    $ref: ./paths/subjects.yaml#/~1api~1subjects~1{id}
+  "/api/calendar/events":
+    $ref: ./paths/calendar.yaml#/~1api~1calendar~1events
+  "/api/events":
+    $ref: ./paths/calendar.yaml#/~1api~1events
+  "/api/events/{id}":
+    $ref: ./paths/calendar.yaml#/~1api~1events~1{id}
+  "/api/plans":
+    $ref: ./paths/plans.yaml#/~1api~1plans
+  "/api/plans/{id}":
+    $ref: ./paths/plans.yaml#/~1api~1plans~1{id}
+  "/api/task-lists":
+    $ref: ./paths/tasks.yaml#/~1api~1task-lists
+  "/api/task-lists/{id}":
+    $ref: ./paths/tasks.yaml#/~1api~1task-lists~1{id}
+  "/api/tasks":
+    $ref: ./paths/tasks.yaml#/~1api~1tasks
+  "/api/tasks/{id}":
+    $ref: ./paths/tasks.yaml#/~1api~1tasks~1{id}
+  "/api/tasks/{id}/toggle":
+    $ref: ./paths/tasks.yaml#/~1api~1tasks~1{id}~1toggle
+  "/api/decks":
+    $ref: ./paths/cards.yaml#/~1api~1decks
+  "/api/decks/{id}":
+    $ref: ./paths/cards.yaml#/~1api~1decks~1{id}
+  "/api/decks/{deckId}/cards":
+    $ref: ./paths/cards.yaml#/~1api~1decks~1{deckId}~1cards
+  "/api/cards/{id}":
+    $ref: ./paths/cards.yaml#/~1api~1cards~1{id}
+  "/api/decks/{deckId}/cards/import/preview":
+    $ref: ./paths/cards.yaml#/~1api~1decks~1{deckId}~1cards~1import~1preview
+  "/api/decks/{deckId}/cards/import":
+    $ref: ./paths/cards.yaml#/~1api~1decks~1{deckId}~1cards~1import
+  "/api/review/queue":
+    $ref: ./paths/review.yaml#/~1api~1review~1queue
+  "/api/review/answers":
+    $ref: ./paths/review.yaml#/~1api~1review~1answers
+  "/api/review/sessions":
+    $ref: ./paths/review.yaml#/~1api~1review~1sessions
+  "/api/studylogs":
+    $ref: ./paths/focus.yaml#/~1api~1studylogs
+  "/api/studylogs/summary":
+    $ref: ./paths/focus.yaml#/~1api~1studylogs~1summary
+  "/api/streak":
+    $ref: ./paths/focus.yaml#/~1api~1streak
+  "/api/music":
+    $ref: ./paths/music.yaml#/~1api~1music
+  "/api/music/{id}":
+    $ref: ./paths/music.yaml#/~1api~1music~1{id}
+  "/api/music/suggestions":
+    $ref: ./paths/music.yaml#/~1api~1music~1suggestions
+  "/api/today":
+    $ref: ./paths/today.yaml#/~1api~1today

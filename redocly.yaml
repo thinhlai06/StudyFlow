@@ -1,0 +1,10 @@
+# Cấu hình lint OpenAPI (CI: npx @redocly/cli lint docs/api/openapi.yaml).
+extends:
+  - recommended
+rules:
+  # Endpoint liệt kê hoặc đọc không có lỗi 4xx đặc thù (không gian lấy từ cookie, không có tham số sai).
+  operation-4xx-response: off
+  # Repo chưa chọn giấy phép; thêm license vào info khi nhóm quyết định.
+  info-license: off
+  # Cần khai báo máy chủ localhost cho chạy local.
+  no-server-example.com: off

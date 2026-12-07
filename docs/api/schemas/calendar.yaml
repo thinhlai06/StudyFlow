@@ -1,0 +1,100 @@
+# Module Calendar (US-11, US-12a/b, US-14).
+Event:
+  type: object
+  required: [id, title, startUtc, endUtc, allDay]
+  properties:
+    id:
+      type: string
+      format: uuid
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    startUtc:
+      type: string
+      format: date-time
+    endUtc:
+      type: string
+      format: date-time
+    allDay:
+      type: boolean
+    subjectId:
+      type: [string, "null"]
+      format: uuid
+    planId:
+      type: [string, "null"]
+      format: uuid
+    rrule:
+      type: [string, "null"]
+      maxLength: 200
+      description: Quy tắc lặp hàng tuần rút gọn (R8), null nếu không lặp.
+      examples: ["FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20270131T000000Z"]
+    note:
+      type: [string, "null"]
+      maxLength: 2000
+EventInput:
+  type: object
+  required: [title, startUtc, endUtc]
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    startUtc:
+      type: string
+      format: date-time
+    endUtc:
+      type: string
+      format: date-time
+      description: Không được trước startUtc.
+    allDay:
+      type: boolean
+      default: false
+    subjectId:
+      type: [string, "null"]
+      format: uuid
+    planId:
+      type: [string, "null"]
+      format: uuid
+    rrule:
+      type: [string, "null"]
+      maxLength: 200
+      description: |
+        Chỉ hỗ trợ lặp hàng tuần (R8): FREQ=WEEKLY, BYDAY (một hoặc nhiều thứ), kèm UNTIL hoặc COUNT.
+        Sửa hoặc xóa áp dụng cho cả chuỗi.
+    note:
+      type: [string, "null"]
+      maxLength: 2000
+EventOccurrence:
+  type: object
+  description: Một lần xuất hiện của sự kiện trong khoảng đang xem. Sự kiện lặp được mở rộng ở server (R8).
+  required: [eventId, title, startUtc, endUtc, allDay, recurring]
+  properties:
+    eventId:
+      type: string
+      format: uuid
+      description: Mã sự kiện gốc. Dùng để sửa hoặc xóa qua /api/events/{id}.
+    title:
+      type: string
+    startUtc:
+      type: string
+      format: date-time
+    endUtc:
+      type: string
+      format: date-time
+    allDay:
+      type: boolean
+    recurring:
+      type: boolean
+    subjectId:
+      type: [string, "null"]
+      format: uuid
+    colorHex:
+      oneOf:
+        - $ref: common.yaml#/ColorHex
+        - type: "null"
+      description: Màu theo môn, null khi không gắn môn.
+    overlaps:
+      type: boolean
+      default: false
+      description: Có trùng giờ với sự kiện khác (chỉ cảnh báo, không chặn, US-12b).

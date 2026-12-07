@@ -1,0 +1,79 @@
+# Module Focus (US-27, US-28, US-37).
+/api/studylogs:
+  post:
+    operationId: createStudyLog
+    tags: [Focus]
+    summary: Ghi một lượt học
+    description: |
+      Idempotent theo sessionKey (R4). Lần đầu trả 201. Gửi lại cùng sessionKey trả 200 với bản ghi đã có,
+      không tạo dòng mới. Pomodoro gọi khi xong một chu kỳ học; ôn thẻ gọi qua /api/review/sessions.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/focus.yaml#/StudyLogInput
+    responses:
+      "200":
+        description: sessionKey đã tồn tại, trả bản ghi cũ.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/focus.yaml#/StudyLog
+      "201":
+        description: Đã ghi.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/focus.yaml#/StudyLog
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "429":
+        $ref: ../common/responses.yaml#/TooManyRequests
+/api/studylogs/summary:
+  get:
+    operationId: getStudySummary
+    tags: [Focus]
+    summary: Tổng phút học theo ngày, tuần hoặc môn
+    description: Gom theo ngày học của múi giờ người dùng (R3). Phiên vắt qua nửa đêm tính vào ngày kết thúc.
+    parameters:
+      - name: from
+        in: query
+        required: true
+        description: Ngày đầu (theo múi giờ người dùng), bao gồm.
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        description: Ngày cuối, bao gồm. Khoảng tối đa 400 ngày.
+        schema:
+          type: string
+          format: date
+      - name: groupBy
+        in: query
+        required: false
+        schema:
+          $ref: ../schemas/focus.yaml#/StudyGroupBy
+    responses:
+      "200":
+        description: Tổng hợp.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/focus.yaml#/StudySummary
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+/api/streak:
+  get:
+    operationId: getStreak
+    tags: [Focus]
+    summary: Chuỗi ngày học
+    responses:
+      "200":
+        description: Streak hiện tại.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/focus.yaml#/Streak

@@ -20,7 +20,7 @@
 - Bắt buộc có PR. CI phải xanh mới merge được. Các check bắt buộc (workflow `.github/workflows/ci.yml`):
   - `Build and test`: restore, build, unit test, architecture test, integration test (có Postgres service container)
   - `No emoji`: không có emoji trong `src/` và `docs/ux/` (`ci-cd/scripts/check-no-emoji.sh` hoặc `.ps1`)
-  - `OpenAPI lint`: Redocly lint `docs/api/openapi.yaml` (bỏ qua khi file chưa có, tạo ở S0-09)
+  - `OpenAPI lint`: Redocly lint `docs/api/openapi.yaml` (cấu hình ở `redocly.yaml`)
   - `Secret scan`: gitleaks quét lịch sử git
   - `PR title`: tiêu đề có dạng `[US-xx] ...` hoặc `[S0-xx] ...`
 - Từ Sprint 1: bắt buộc tối thiểu 1 approve của thành viên khác (nâng ở S0-14).
