@@ -8,8 +8,8 @@ Nguồn: kế hoạch v5.1, sheet 1 mục 2 và ghi chú kỹ thuật trong [04-
 
 | Module | Chủ | Bảng | US chính | Port công khai | Widget Hôm nay |
 |---|---|---|---|---|---|
-| Platform | Thịnh | `Owners` | US-01, 02, 03, 05, 06 | `ICurrentOwner`, `IClock` | `GoalRing` (cùng Today) |
-| Subjects | Thịnh | `Subjects` | US-04 | `ISubjectLookup` (đề xuất) và `SubjectPicker` (ViewComponent dùng chung) | |
+| Platform | Thịnh | `Owners` | US-01, 02, 03, 05, 06 | `ICurrentOwner`, `IClock`, `IOwnerSettings` (đọc múi giờ, mục tiêu, ngưỡng streak; US-02) | `GoalRing` (cùng Today) |
+| Subjects | Thịnh | `Subjects` | US-04 | `ISubjectLookup`, `ISubjectUsageSource` (chữ ký chốt ở [US-04](../specs/US-04-subjects.md)) và `SubjectPicker` (ViewComponent dùng chung) | |
 | Calendar | Hiếu | `CalendarEvents` | US-11, 12a/b, 14, 15 | (chưa cần) | `TodayEvents` |
 | Plans | Hiếu | `Plans` | US-13 | (chưa cần) | |
 | Today | Hiếu | không có bảng | US-36 | | Trang ghép các widget |
