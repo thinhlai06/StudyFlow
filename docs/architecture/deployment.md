@@ -97,4 +97,4 @@ Nếu Render hoặc Neon không đáp ứng (điều khoản đổi, khó deploy
 |---|---|
 | Dockerfile, `docker-compose.yml` | S0-13 |
 | Nối Render và Neon, deploy tự động, đo RAM | US-03 |
-| Xác nhận Docker hoạt động trên máy cả 4 người | S0-13 và S0-14 |
+| Xác nhận Docker hoạt động trên máy cả 4 người | S0-13 và ngày kickoff ([kickoff-sprint-1.md](../process/kickoff-sprint-1.md)) |
