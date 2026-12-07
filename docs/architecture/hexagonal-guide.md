@@ -27,6 +27,8 @@ Domain  <--  Application  <--  Infrastructure
 - Mỗi module tự đăng ký DI bằng `AddXxxModule()`. Không sửa `Program.cs`.
 - Không khai báo `DbSet` thủ công: dùng `Set<T>()`, mỗi bảng một `IEntityTypeConfiguration` trong thư mục module. `AppDbContext` nạp bằng `ApplyConfigurationsFromAssembly`.
 
+Hệ quả với giao diện: ViewComponent dùng chung (SubjectPicker, widget Hôm nay) được gọi **theo tên trong Razor**; chỉ khi module khác phải tham chiếu kiểu C# của nó thì kiểu đó mới phải nằm trong `...Ports` (xem [module-map.md](module-map.md)).
+
 ## 3. Làm gì đặt ở đâu
 
 | Cần làm | Đặt ở | Ví dụ |

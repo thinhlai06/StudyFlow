@@ -8,17 +8,17 @@ Quyết định đứng sau: [ADR-0001](../adr/0001-hexagonal.md) đến [ADR-00
 
 ```mermaid
 flowchart LR
-    U["Học sinh<br/>(trình duyệt, không đăng nhập)"]
-    S["StudyFlow<br/>Web app MVC + JSON API"]
-    DB[("PostgreSQL<br/>Neon")]
-    YT["YouTube<br/>IFrame Player API, oEmbed"]
-    GH["GitHub<br/>Actions CI/CD"]
-    RD["Render<br/>chạy Docker image"]
+    U["Học sinh"]
+    S["StudyFlow"]
+    DB[("PostgreSQL Neon")]
+    YT["YouTube"]
+    GH["GitHub Actions"]
+    RD["Render"]
 
     U -- "HTTPS" --> S
-    S -- "Npgsql (TLS)" --> DB
+    S -- "Npgsql, TLS" --> DB
     U -- "nhúng trình phát" --> YT
-    S -- "lấy tiêu đề video (oEmbed)" --> YT
+    S -- "oEmbed lấy tiêu đề" --> YT
     GH -- "build, test, deploy" --> RD
     RD -- "chạy" --> S
 ```
@@ -31,18 +31,18 @@ flowchart LR
 ```mermaid
 flowchart TB
     subgraph Browser["Trình duyệt"]
-        UI["Razor view + Bootstrap 5<br/>JS thuần theo module<br/>FullCalendar, Chart.js"]
-        YP["YouTube IFrame Player"]
+        UI["Razor, Bootstrap, JS"]
+        YP["YouTube Player"]
     end
 
-    subgraph Render["Render: Docker container (.NET 10)"]
-        WEB["StudyFlow.Web<br/>MVC + JSON API<br/>middleware cookie ẩn danh"]
-        APP["StudyFlow.Application<br/>use case + port"]
-        DOM["StudyFlow.Domain<br/>SM-2, Streak, LearningDay"]
-        INF["StudyFlow.Infrastructure<br/>EF Core, repository, SystemClock"]
+    subgraph Render["Render: một container .NET 10"]
+        WEB["Web"]
+        APP["Application"]
+        DOM["Domain"]
+        INF["Infrastructure"]
     end
 
-    DB[("PostgreSQL (Neon)<br/>một database, mọi OwnerId")]
+    DB[("PostgreSQL Neon")]
 
     UI -- "HTML, fetch JSON" --> WEB
     UI --- YP
@@ -69,28 +69,28 @@ Hướng mũi tên là hướng phụ thuộc. `Web` chỉ tham chiếu `Infrast
 
 ```mermaid
 flowchart LR
-    subgraph Web["StudyFlow.Web (adapter vào)"]
-        CT["Controller MVC + API"]
-        VC["ViewComponent<br/>(widget Hôm nay)"]
-        CO["CurrentOwner<br/>(đọc cookie)"]
-        PR["Program.cs<br/>composition root"]
+    subgraph Web["Web (adapter vào)"]
+        CT["Controller"]
+        VC["ViewComponent"]
+        CO["CurrentOwner"]
+        PR["Program.cs"]
     end
 
-    subgraph Application["StudyFlow.Application"]
-        UC["Use case theo module"]
-        PO["Port: ICurrentOwner, IClock,<br/>I...Repository, IStudyLogService"]
+    subgraph Application["Application"]
+        UC["Use case"]
+        PO["Port"]
     end
 
-    subgraph Domain["StudyFlow.Domain"]
-        EN["Entity, value object"]
-        PU["Logic thuần:<br/>Sm2Scheduler, StreakCalculator,<br/>LearningDay, parser, RRULE"]
+    subgraph Domain["Domain"]
+        EN["Entity"]
+        PU["Logic thuần"]
     end
 
-    subgraph Infrastructure["StudyFlow.Infrastructure (adapter ra)"]
-        DBC["AppDbContext<br/>+ Global Query Filter"]
-        RP["Repository, cấu hình EF,<br/>migration"]
+    subgraph Infrastructure["Infrastructure (adapter ra)"]
+        DBC["AppDbContext"]
+        RP["Repository"]
         CL["SystemClock"]
-        OE["Client oEmbed (nếu dùng)"]
+        OE["Client oEmbed"]
     end
 
     CT --> UC
@@ -105,15 +105,24 @@ flowchart LR
     PR --> RP
 ```
 
+Nội dung từng khối ở mức component:
+
+| Khối | Chứa |
+|---|---|
+| Web | Controller MVC và API, ViewComponent (widget Hôm nay), `CurrentOwner` (đọc cookie, hiện thực `ICurrentOwner`), `Program.cs` (composition root) |
+| Application | Use case theo module và port (`ICurrentOwner`, `IClock`, `I...Repository`, `IStudyLogService`) |
+| Domain | Entity, value object, logic thuần: `Sm2Scheduler`, `StreakCalculator`, `LearningDay`, parser, RRULE |
+| Infrastructure | `AppDbContext` kèm Global Query Filter, repository, cấu hình EF, migration, `SystemClock`, client oEmbed (nếu dùng) |
+
 ### Module và dữ liệu dùng chung
 
 Mỗi tầng chia theo module (`Modules/{Platform, Subjects, Calendar, Plans, Tasks, Cards, Focus, Music, Today}`). Module chỉ gọi nhau qua port công khai. Luồng dữ liệu chính:
 
 ```mermaid
 flowchart LR
-    CARDS["Cards<br/>ôn thẻ"] -- "IStudyLogService" --> SL["Focus<br/>StudyLogs"]
-    FOCUS["Focus<br/>Pomodoro"] -- "ghi trực tiếp" --> SL
-    SL -- "IStudyLogService (đọc)" --> TODAY["Today<br/>Streak, vòng mục tiêu"]
+    CARDS["Cards"] -- "IStudyLogService" --> SL["StudyLogs"]
+    FOCUS["Focus"] -- "ghi trực tiếp" --> SL
+    SL -- "IStudyLogService đọc" --> TODAY["Today"]
     CAL["Calendar"] -- "widget" --> TODAY
     TASKS["Tasks"] -- "widget" --> TODAY
     CARDS -- "widget" --> TODAY

@@ -36,21 +36,29 @@ Ghi chú:
 
 ```mermaid
 flowchart LR
-    Cards -- "ghi phiên ôn" --> IStudyLogService
-    Focus -- "cung cấp" --> IStudyLogService
-    Today -- "đọc Streak, phút" --> IStudyLogService
-    Today -- "ghép widget" --> Calendar
-    Today -- "ghép widget" --> Tasks
-    Today -- "ghép widget" --> Cards
+    Cards -- "ghi phiên ôn" --> Focus
+    Today -- "đọc Streak, phút học" --> Focus
+    Today -- "widget" --> Calendar
+    Today -- "widget" --> Tasks
+    Today -- "widget" --> Cards
     Plans -- "tiến độ từ việc" --> Tasks
-    Calendar -- "việc có hạn lên lịch" --> Tasks
-    Subjects -- "SubjectPicker dùng chung" --> Calendar
-    Subjects --> Tasks
-    Subjects --> Cards
-    Subjects --> Focus
+    Calendar -- "việc có hạn (US-15)" --> Tasks
+    Calendar -- "SubjectPicker" --> Subjects
+    Plans -- "SubjectPicker" --> Subjects
+    Tasks -- "SubjectPicker" --> Subjects
+    Cards -- "SubjectPicker" --> Subjects
+    Focus -- "SubjectPicker" --> Subjects
 ```
 
-Ý nghĩa: mũi tên đi từ module cần đến module cung cấp. Mọi mũi tên giữa hai module khác nhau phải đi qua port công khai hoặc ViewComponent công khai, và Architecture.Tests kiểm tra điều đó.
+Ý nghĩa: mũi tên đi từ module **cần** đến module **cung cấp**. Cạnh `Cards` đến `Focus` đi qua port `IStudyLogService`; cạnh "widget" và "SubjectPicker" đi qua ViewComponent công khai (xem lưu ý bên dưới). Mọi mũi tên giữa hai module khác nhau phải đi qua port công khai hoặc ViewComponent công khai, và Architecture.Tests kiểm tra điều đó.
+
+## Lưu ý về ViewComponent dùng chung
+
+Luật của Architecture.Tests chỉ cho module khác tham chiếu **kiểu C# nằm trong namespace `...Modules.<Tên>.Ports`**. Vì vậy:
+
+- Widget và SubjectPicker được gọi **theo tên trong file Razor** (`<vc:subject-picker>` hoặc `Component.InvokeAsync("TodayTasks")`), không tham chiếu class bằng C# ở module khác.
+- Nếu một module bắt buộc phải tham chiếu kiểu C# của module khác (ví dụ model của widget), kiểu đó phải nằm trong namespace `...Ports` của module cung cấp.
+- Chủ module kiểm tra bằng cách chạy Architecture.Tests; nếu luật chặn nhầm một cách dùng hợp lý, mở issue cho Thịnh thay vì lách luật.
 
 ## Trang Hôm nay ghép widget
 
