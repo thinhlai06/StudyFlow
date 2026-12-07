@@ -9,7 +9,7 @@ Ngôn ngữ: tài liệu bằng **tiếng Việt**. Tên file, identifier, OpenA
 1. [AGENTS.md](../AGENTS.md): luật làm việc ngắn gọn cho mọi người và AI agent
 2. [process/git-workflow.md](process/git-workflow.md): nhánh, commit, PR
 3. [process/dor-dod.md](process/dor-dod.md): khi nào một task sẵn sàng và khi nào xong
-4. `ba/`: sản phẩm, user story, quy tắc nghiệp vụ (task S0-06)
+4. [ba/](ba/): sản phẩm, user story, quy tắc nghiệp vụ
 5. `architecture/` và `adr/`: kiến trúc hexagonal và các quyết định (task S0-08)
 6. `data/`, `api/`: ERD, data dictionary, OpenAPI (task S0-07, S0-09)
 7. `ux/`: giao diện, design tokens, icon (task S0-10)
@@ -25,7 +25,7 @@ Ngôn ngữ: tài liệu bằng **tiếng Việt**. Tên file, identifier, OpenA
 | [specs/_template.md](specs/_template.md) | Mẫu spec cho một user story | Có |
 | [adr/0000-template.md](adr/0000-template.md) | Mẫu ADR (quyết định kiến trúc) | Có |
 | `process/sprint-plan.md` | Phân công 3 Sprint | Tạo ở S0-14 |
-| `ba/` | Business Analysis: product brief, personas, phạm vi, 42 dòng backlog, R1-R10, thuật ngữ, NFR | Tạo ở S0-06 |
+| [ba/](ba/) | Business Analysis: [product brief](ba/01-product-brief.md), [personas](ba/02-personas-pain-points.md), [phạm vi](ba/03-scope-non-goals.md), [42 dòng backlog](ba/04-user-stories.md), [R1 đến R10](ba/05-business-rules.md), [thuật ngữ](ba/06-glossary.md), [NFR](ba/07-nfr.md) | Có |
 | `data/erd.md`, `data/data-dictionary.md` | ERD và từ điển dữ liệu (PostgreSQL) | Tạo ở S0-07 |
 | `architecture/` | Kiến trúc hệ thống, hướng dẫn hexagonal, bản đồ module, bảo mật, triển khai | Tạo ở S0-08 |
 | `adr/0001..0010` | Các ADR nền (hexagonal, PostgreSQL, Docker + Render, ẩn danh, .NET 10, ...) | Tạo ở S0-08 |
