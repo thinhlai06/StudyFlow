@@ -29,7 +29,7 @@ Nền tảng chung (không gian ẩn danh, deploy, môn học, cài đặt, sao 
 
 ## Loại ứng dụng
 
-- Web app, giao diện **tiếng Việt**, responsive laptop và điện thoại. Không làm PWA.
+- Web app, giao diện **tiếng Việt**, thiết kế cho laptop (từ 1024px), **không** tối ưu cho điện thoại. Không làm PWA.
 - Dữ liệu ẩn danh theo cookie. Khi cookie mất thì không gian mất, thay thế bằng Sao lưu/Khôi phục JSON (US-06) và mã chuyển máy (US-10, Could).
 - Nhắc nhở chỉ hoạt động khi trang đang mở.
 

@@ -2,7 +2,7 @@
 
 Giá trị màu, chữ, khoảng cách dùng chung cho mọi trang. Chỉ chủ Platform (Thịnh) sửa file token và CSS chung; module chỉ **dùng** token, không tự đặt màu rời. Cách dùng ở component: [components.md](components.md). Bố cục và màn hình: [ui-ux-spec.md](ui-ux-spec.md).
 
-> **Trạng thái.** Đây là đặc tả. File CSS thật (`wwwroot/css/tokens.css`) được tạo ở task S0-12 (layout chung). Bản mẫu trực quan (7 màn hình, Sáng và Tối, điện thoại 375px) **đã được duyệt ngày 2026-12-07** và giá trị dưới đây khớp bản mẫu đó, gồm màu chủ đạo **Indigo**. Đổi màu chỉ cần đổi các giá trị `--sf-primary*`.
+> **Trạng thái.** Đây là đặc tả. File CSS thật (`wwwroot/css/tokens.css`) được tạo ở task S0-12 (layout chung). Bản mẫu trực quan (Sáng và Tối) **đã được duyệt ngày 2026-12-07** và giá trị dưới đây khớp bản mẫu đó, gồm màu chủ đạo **Indigo**. Đổi màu chỉ cần đổi các giá trị `--sf-primary*`.
 
 ## Nguyên tắc
 
@@ -121,9 +121,7 @@ Chữ tiếng Việt có dấu: không dùng `line-height` dưới 1.25 cho tiê
 
 | Tên | Từ | Hành vi chính |
 |---|---|---|
-| mặc định | 0 | Điện thoại (kiểm tra ở **375px**): một cột, thanh tab cố định ở đáy thay cho sidebar |
-| `md` | 768px | Hai cột cho khối thông tin; từ đây thẻ chỉ số xếp 2 đến 4 cột tùy chiều rộng |
-| `lg` | 992px | Sidebar cố định bên trái (thay thanh tab đáy), nội dung chiếm phần còn lại |
+| `lg` | 992px | Mốc nền: sidebar cố định bên trái, nội dung chiếm phần còn lại; thẻ chỉ số tự xuống dòng khi hẹp. Thiết kế và kiểm tra **từ 1024px**; dưới đó không tối ưu (không hỗ trợ điện thoại) |
 | `xl` | 1200px | Biểu đồ 2/3 và lịch 1/3; việc và bộ thẻ cạnh nhau |
 
 ## Khối CSS dự kiến (S0-12)

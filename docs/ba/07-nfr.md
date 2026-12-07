@@ -54,11 +54,11 @@ Các mục đánh dấu **(đề xuất)** là đề xuất của nhóm kỹ thu
 | Mã | Yêu cầu | Nguồn |
 |---|---|---|
 | UX-1 | Giao diện tiếng Việt. | Kế hoạch |
-| UX-2 | Responsive, dùng được trên laptop và điện thoại (từ chiều rộng 375px). Không làm PWA. | Kế hoạch |
+| UX-2 | Thiết kế cho laptop, chiều rộng từ 1024px; không tối ưu cho điện thoại (quyết định 2026-12-07). Không làm PWA. | Kế hoạch, cập nhật theo chủ dự án |
 | UX-3 | Icon lấy từ Bootstrap Icons; không dùng emoji (CI kiểm tra). | S0-05, S0-10 |
 | UX-4 | Mọi màn hình có trạng thái trống, lỗi, đang tải. | `docs/ux/components.md` (S0-10) |
 | UX-5 | Cập nhật giao diện không tải lại trang khi thêm, sửa, xóa, tick. | US-12a, US-18 |
-| UX-6 | Trình duyệt hỗ trợ: bản mới nhất và liền trước của Chrome, Edge, Firefox, Safari (máy tính và di động) **(đề xuất)**. | |
+| UX-6 | Trình duyệt hỗ trợ: bản mới nhất và liền trước của Chrome, Edge, Firefox, Safari (máy tính) **(đề xuất)**. | |
 
 ## 6. Khả năng bảo trì
 

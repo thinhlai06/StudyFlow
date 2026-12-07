@@ -46,7 +46,7 @@ Thanh và dải có `role="progressbar"` hoặc `aria-label` mô tả ("Đã xon
 Nhóm 2 đến 4 lựa chọn loại trừ nhau, dùng cho: khoảng thời gian biểu đồ ("7 ngày", "30 ngày"), chế độ Pomodoro ("Học", "Nghỉ ngắn", "Nghỉ dài"), bộ lọc Việc ("Tất cả", "Hôm nay", "Quá hạn", "Đã xong"), kiểu xem lịch ("Tháng", "Tuần", "Ngày").
 
 - Khung nền `--sf-surface-alt`, đệm 3 đến 4px, bo `--sf-radius`; mục đang chọn nền `--sf-surface`, viền `--sf-border`, chữ `--sf-text` đậm 700; mục còn lại chữ `--sf-muted`.
-- Là nhóm `role="tablist"`, mỗi mục `role="tab"` có `aria-selected`; mũi tên trái phải đổi mục. Chiều cao mục tối thiểu 40px (vùng chạm 44px gồm cả khoảng đệm). Lệch bản mẫu: một số mục trong bản mẫu cao dưới 44px, khi code phải đủ 44px ở điện thoại.
+- Là nhóm `role="tablist"`, mỗi mục `role="tab"` có `aria-selected`; mũi tên trái phải đổi mục. Chiều cao mục tối thiểu 40px (vùng chạm 44px gồm cả khoảng đệm). Lệch bản mẫu: một số mục trong bản mẫu cao dưới 44px, khi code nên đủ 40 đến 44px.
 - Không dùng cho điều hướng giữa các trang (dùng menu).
 
 ## Ô nhập và biểu mẫu
@@ -56,7 +56,6 @@ Nhóm 2 đến 4 lựa chọn loại trừ nhau, dùng cho: khoảng thời gian
 - Lỗi từ API (`ProblemDetails.errors`) gắn vào đúng trường theo tên (camelCase); lỗi chung hiện ở `alert alert-danger` đầu biểu mẫu.
 - Bắt buộc: ghi "(bắt buộc)" trong nhãn, không chỉ dùng dấu sao.
 - Chọn ngày giờ: dùng `input type="datetime-local"`; giá trị gửi API là UTC ISO 8601, hiển thị theo múi giờ người dùng.
-- Trên điện thoại, biểu mẫu một cột; nút Lưu nằm cuối, rộng hết cạnh.
 
 ## SubjectPicker (module Subjects, dùng chung)
 
@@ -79,7 +78,7 @@ Mọi thao tác **xóa** và **ghi đè** đi qua modal Bootstrap (`modal`, `mod
 
 ## Thông báo nhanh (toast)
 
-Bootstrap `toast`, góc dưới bên phải (điện thoại: sát đáy, rộng hết chiều ngang trừ lề). Dùng cho kết quả thao tác không chặn: "Đã lưu", "Đã xóa việc", lỗi mạng.
+Bootstrap `toast`, góc dưới bên phải . Dùng cho kết quả thao tác không chặn: "Đã lưu", "Đã xóa việc", lỗi mạng.
 
 - Thành công tự tắt sau 4 giây; **lỗi không tự tắt** cho đến khi người dùng đóng.
 - Có `role="status"` (thành công) hoặc `role="alert"` (lỗi). Xóa được hoàn tác (nếu có) kèm nút "Hoàn tác" trong 6 giây.
@@ -130,18 +129,17 @@ Dùng ở widget Lịch hôm nay: giờ bắt đầu 13px `--sf-muted` rộng 44
 
 ## Vòng tiến độ (ProgressRing, Platform)
 
-Có hai kích cỡ, cùng cấu tạo SVG tròn: vòng nền `--sf-border`, vòng tiến độ `--sf-primary`, bo đầu nét, bắt đầu từ 12 giờ.
+Có hai nơi dùng, cùng cấu tạo SVG tròn: vòng nền `--sf-border`, vòng tiến độ `--sf-primary`, bo đầu nét, bắt đầu từ 12 giờ.
 
 | Nơi dùng | Đường kính | Nét | Nội dung giữa vòng |
 |---|---|---|---|
-| Hôm nay trên điện thoại | 88px | 11 | số phút đã học và "/ 60 phút" |
 | Đồng hồ Pomodoro | 260px | 12 | số đếm ngược 60px, dưới là pha ("Đang tập trung") |
 
 Có `role="img"` và `aria-label` đầy đủ ("42 trên 60 phút"). Trên laptop, trang Hôm nay dùng thanh tiến độ trong StatCard thay vòng. Đạt mục tiêu: vòng và thanh đổi sang `--sf-success` kèm chữ "Đạt mục tiêu". Pomodoro: vòng `--sf-primary` khi học, `--sf-success` khi nghỉ.
 
 ## Streak (StreakBadge, Focus)
 
-Trên laptop là StatCard "Chuỗi học" (ô icon `fire` nền cảnh báo nhạt, số ngày lớn "12 ngày", dải 7 đoạn). Ở đáy sidebar có thêm thẻ nhỏ "Chuỗi 12 ngày / Giữ nhịp nhé"; điện thoại hiện viên thuốc "fire 12" ở thanh trên cùng. Chi tiết "Dài nhất: 21 ngày" nằm ở trang Hôm nay. Chưa đủ ngưỡng hôm nay: dòng "Còn X phút để giữ chuỗi" (màu cảnh báo, có chữ). Streak 0: "Bắt đầu chuỗi mới hôm nay".
+Trên laptop là StatCard "Chuỗi học" (ô icon `fire` nền cảnh báo nhạt, số ngày lớn "12 ngày", dải 7 đoạn). Ở đáy sidebar có thêm thẻ nhỏ "Chuỗi 12 ngày / Giữ nhịp nhé". Chi tiết "Dài nhất: 21 ngày" nằm ở trang Hôm nay. Chưa đủ ngưỡng hôm nay: dòng "Còn X phút để giữ chuỗi" (màu cảnh báo, có chữ). Streak 0: "Bắt đầu chuỗi mới hôm nay".
 
 ## Bộ thẻ và thẻ (Cards)
 
@@ -149,7 +147,6 @@ Trên laptop là StatCard "Chuỗi học" (ô icon `fire` nền cảnh báo nh�
 - **Màn ôn thẻ:** một thẻ lớn ở giữa (rộng tối đa 640px). Trên cùng: nút Thoát, tên bộ, "8 / 20 thẻ", thanh tiến độ (`progress`, có `aria-valuenow`). Mặt trước hiện sẵn; nút lớn "Hiện đáp án (Space)" (Space hoặc Enter đều được). Sau khi hiện, thay bằng **4 nút bằng nhau** Again, Hard, Good, Easy, mỗi nút ghi khoảng hẹn kế tiếp và phím 1 đến 4 (sau khi đã hiện đáp án, Space cũng là Good). Màu nút theo thứ tự đỏ nhạt, cam nhạt, indigo nhạt, lục nhạt, nhưng **luôn kèm chữ**.
 - Hết hạn mức: màn "Xong hôm nay" với số thẻ đã ôn, số phút, nút "Về Hôm nay".
 - Thẻ lớn bo `--sf-radius-xl`, nền `--sf-surface`, chữ mặt trước 30px đậm; có nhãn trạng thái ("Đang học", "Mới") dạng viên thuốc primary-tint. Mặt sau hiện dưới đường kẻ, chữ 20px.
-- Điện thoại: bốn nút xếp lưới 2x2; thẻ dùng hết chiều rộng.
 
 ## Đồng hồ Pomodoro (Focus)
 
@@ -168,12 +165,7 @@ Trang chia hai cột (từ `lg`): cột trái rộng gấp đôi là thẻ đồ
 - Điều khiển trên cùng: hai nút vuông 40px (Tháng trước, Tháng sau) cạnh tiêu đề tháng, SegmentedControl Tháng / Tuần / Ngày bên phải.
 - Sự kiện: nền là **màu môn pha nhạt**, chữ `--sf-text`, chấm hoặc dải màu môn đậm bên cạnh; sự kiện không gắn môn dùng `--sf-primary`. Không chỉ dựa vào màu để phân biệt: tiêu đề luôn hiển thị.
 - Thanh công cụ: nút Trước, Sau, "Hôm nay", chọn Ngày, Tuần, Tháng. Tuần bắt đầu thứ Hai.
-- Điện thoại (dưới 768px): tự chuyển sang chế độ Ngày hoặc Danh sách.
 - Cảnh báo trùng giờ: viền cam kèm biểu tượng `exclamation-triangle` và chữ "Trùng giờ" trong chi tiết, không chặn.
-
-## Thanh tab đáy (điện thoại)
-
-Dưới `lg`, sidebar được thay bằng thanh tab cố định ở đáy, **5 mục**: Hôm nay, Lịch, Việc, Thẻ, Tập trung. Mỗi mục cao tối thiểu 52px: icon 20px trong viên thuốc 48x28px (mục đang chọn nền `--sf-primary-tint`, chữ và icon `--sf-primary-text`, đậm) và nhãn 11px bên dưới; `aria-current="page"`. Thanh có viền trên `--sf-border`, nền `--sf-surface`; nội dung chừa đệm đáy tối thiểu 96px. Thanh trên cùng chỉ có logo ở trái và viên thuốc streak ở phải. Plan, Môn học, Cài đặt chưa có chỗ trong bản mẫu: xem "Điểm còn mở" ở [ui-ux-spec.md](ui-ux-spec.md).
 
 ## Thanh tiến độ
 
@@ -191,5 +183,5 @@ Xem [ui-ux-spec.md](ui-ux-spec.md), mục "Bố cục chung". Mục đang chọn
 
 1. Dựng bằng lớp Bootstrap và token trên; không đặt mã màu cứng.
 2. CSS và JS riêng đặt ở `wwwroot/{module}/`; không sửa CSS chung.
-3. Có đủ trạng thái tải, trống, lỗi và kiểm tra ở 375px.
+3. Có đủ trạng thái tải, trống, lỗi và kiểm tra ở laptop (1024px trở lên).
 4. Nếu thành phần sẽ được module khác dùng, cung cấp dưới dạng ViewComponent công khai và ghi vào [module-map.md](../architecture/module-map.md).

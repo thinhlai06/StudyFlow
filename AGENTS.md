@@ -30,7 +30,7 @@ The spec is the source of truth. Code follows the spec, never the other way arou
 
 **Step 4. Implement the minimum** that makes the tests pass, layer by layer: Domain → Application → Infrastructure → Web. Do nothing outside the spec: no extra features, no refactoring of unrelated code.
 
-**Step 5. Verify.** Run build, tests and Architecture.Tests until all pass. For UI, check it in a browser at laptop width and 375px. Map every AC to a test or a manual check. If something fails, fix it or report it. Never report success on a failing or unrun check.
+**Step 5. Verify.** Run build, tests and Architecture.Tests until all pass. For UI, check it in a browser at laptop width (1024px and wider). Map every AC to a test or a manual check. If something fails, fix it or report it. Never report success on a failing or unrun check.
 
 **Step 6. Sync docs.** If behavior must differ from the spec, change the spec first and flag it in the PR. Update OpenAPI/ERD if they changed. New architecture decision: add an ADR from [the template](docs/adr/0000-template.md).
 
@@ -68,7 +68,7 @@ Code is split by module inside each project: `Modules/{Platform,Subjects,Calenda
 - **Data and EF:** no manual `DbSet`; use `Set<T>()` and one `IEntityTypeConfiguration` per table. One PR = one migration, labelled `migration`. Never edit a merged migration.
 - **API:** errors as ProblemDetails, timestamps ISO 8601 UTC, no `OwnerId` in requests.
 - **YouTube (R10):** extract IDs by regex only. Never fetch a URL supplied by a user.
-- **UI:** Vietnamese text, Bootstrap Icons through the icon TagHelper, no emoji, responsive down to 375px, empty/error/loading states, per-module CSS/JS.
+- **UI:** Vietnamese text, Bootstrap Icons through the icon TagHelper, no emoji, desktop-first (laptop, from 1024px; phones are out of scope), empty/error/loading states, per-module CSS/JS.
 - **Hosting limits:** free hosting has an ephemeral disk and 512 MB RAM. Never write files to disk.
 
 ## 6. Ownership
@@ -91,7 +91,7 @@ Edit only your own module unless the task says otherwise (see [CODEOWNERS](.gith
 
 ## 9. Definition of Done
 
-CI green; every AC met and tested; tests written first; docs, OpenAPI, ERD updated; works on laptop and phone; no console errors; reviewed by a human. Full list: [dor-dod](docs/process/dor-dod.md).
+CI green; every AC met and tested; tests written first; docs, OpenAPI, ERD updated; works on laptop; no console errors; reviewed by a human. Full list: [dor-dod](docs/process/dor-dod.md).
 
 ## 10. Forbidden
 
