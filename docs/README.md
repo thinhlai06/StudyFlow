@@ -32,7 +32,7 @@ Ngôn ngữ: tài liệu bằng **tiếng Việt**. Tên file, identifier, OpenA
 | [api/openapi.yaml](api/openapi.yaml) | OpenAPI 3.1 tách theo module (`api/paths/`, `api/schemas/`, `api/common/`) | Có |
 | [ux/](ux/) | [UI/UX spec](ux/ui-ux-spec.md), [design tokens](ux/design-tokens.md), [components](ux/components.md), [icon guidelines](ux/icon-guidelines.md). Hướng màu và bố cục chờ duyệt | Có (chờ duyệt) |
 | [runbooks/](runbooks/local-dev.md) | Chạy local, deploy, xử lý sự cố | Có (local-dev); deploy ở US-03 |
-| `specs/US-xx-*.md` | Spec từng user story, viết từ mẫu `_template.md` | Tạo trước khi làm US đó |
+| [specs/](specs/_template.md) | Spec từng user story, viết từ mẫu `_template.md`. Sprint 1 có đủ 9 spec (xem bảng bên dưới); Sprint 2 và 3 viết trước ngày Planning của Sprint đó | Có (Sprint 1) |
 
 Quy ước: ô "Tạo ở S0-xx" nghĩa là file đó chưa tồn tại, task tương ứng sẽ tạo ra nó. Đừng tự tạo trước khi đến task đó.
 
@@ -41,3 +41,17 @@ Quy ước: ô "Tạo ở S0-xx" nghĩa là file đó chưa tồn tại, task t�
 - Không dùng emoji. Ký tự như `→` thì được.
 - Mỗi tài liệu có một người sở hữu theo [CODEOWNERS](../.github/CODEOWNERS). Đổi tài liệu của người khác thì báo ở Daily hoặc trong PR.
 - Hành vi thay đổi thì cập nhật spec, OpenAPI, ERD trong **cùng PR** với code. Quyết định kiến trúc mới thì thêm ADR.
+
+## Spec Sprint 1
+
+| Spec | Module | Người phụ trách | Issue |
+|---|---|---|---|
+| [US-02 Không gian ẩn danh](specs/US-02-anonymous-space.md) | Platform | Thịnh | #35 |
+| [US-03 Deploy Render và Neon](specs/US-03-deploy-render-neon.md) | Platform | Thịnh | #36 |
+| [US-04 Môn học (lát cắt mẫu)](specs/US-04-subjects.md) | Subjects | Thịnh | #37 |
+| [US-11 Xem lịch Ngày/Tuần/Tháng](specs/US-11-calendar-views.md) | Calendar | Hiếu | #38 |
+| [US-12a Sự kiện CRUD bằng form](specs/US-12a-event-crud.md) | Calendar | Hiếu | #39 |
+| [US-21 Bộ thẻ](specs/US-21-decks.md) | Cards | Quang Anh | #40 |
+| [US-22 Thẻ CRUD](specs/US-22-cards-crud.md) | Cards | Quang Anh | #41 |
+| [US-27 StudyLog](specs/US-27-studylog.md) | Focus | Dũng | #42 |
+| [US-28 Pomodoro](specs/US-28-pomodoro.md) | Focus | Dũng | #43 |

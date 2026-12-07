@@ -23,3 +23,18 @@ Review chéo; Thịnh (SM) kiểm soát quy trình; Hiếu (PO) xác nhận Done
 7. Hiếu (PO) nghiệm thu trên trình duyệt.
 
 Với task Sprint 0 (S0-xx) không có giao diện, các mục 2, 3 và 7 chỉ áp dụng khi liên quan.
+
+## Sửa spec sau khi đã giao việc
+
+Spec là nguồn sự thật, nhưng được viết trước khi có code nên có thể sai hoặc thiếu. Người làm US phát hiện điều đó **được sửa spec** của chính US mình, với ba điều kiện:
+
+1. Sửa spec và, nếu liên quan, OpenAPI (`docs/api/`) và ERD hoặc data dictionary (`docs/data/`) **trước khi viết code**, trong cùng PR với code.
+2. Ghi rõ **phần đã sửa và lý do** trong mô tả PR.
+3. **Báo ở Daily** nếu thay đổi ảnh hưởng người khác: đổi API, đổi dữ liệu, đổi chữ ký hoặc hành vi của port dùng chung (ví dụ `ISubjectLookup`, `IStudyLogService`, `IOwnerSettings`).
+
+Giới hạn:
+
+- Đổi **tiêu chí chấp nhận** (thêm, bớt, đổi nghĩa) cần Hiếu (PO) đồng ý trước khi merge.
+- Spec **mâu thuẫn** với ERD, OpenAPI hoặc quy tắc nghiệp vụ R1 đến R10, hoặc cần sửa file của module khác: **dừng và hỏi người**, đúng như [AGENTS.md](../../AGENTS.md) mục 2. Không tự chọn một phía.
+- Không sửa spec của US người khác khi chưa báo chủ US đó.
+
