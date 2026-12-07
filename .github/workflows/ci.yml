@@ -54,6 +54,30 @@ jobs:
           ConnectionStrings__Default: Host=localhost;Port=5432;Database=studyflow_test;Username=postgres;Password=postgres
         run: dotnet test --no-build --configuration Release
 
+  docker-build:
+    name: Docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build -f ci-cd/docker/Dockerfile -t studyflow:ci .
+      - name: Run image and check /health
+        run: |
+          docker run -d --name studyflow-ci -p 8080:8080 studyflow:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8080/health; then echo; echo "OK"; exit 0; fi
+            sleep 2
+          done
+          docker logs studyflow-ci
+          echo "Container khong tra loi /health" >&2
+          exit 1
+      - name: Container runs as non-root
+        run: |
+          uid=$(docker exec studyflow-ci id -u)
+          echo "uid=$uid"
+          test "$uid" != "0"
+
   no-emoji:
     name: No emoji
     runs-on: ubuntu-latest

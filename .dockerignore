@@ -1,0 +1,19 @@
+# Giu build context nho va khong dua bi mat, ket qua build, git vao image.
+**/bin/
+**/obj/
+.git/
+.github/
+.vs/
+.vscode/
+.idea/
+.claude/
+docs/
+tests/
+ci-cd/
+**/*.user
+**/TestResults/
+*.xlsx
+PLAN-SETUP.md
+.env
+.env.*
+!.env.example

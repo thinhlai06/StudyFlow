@@ -1,0 +1,37 @@
+# Chay web + PostgreSQL cuc bo. Mot lenh tu thu muc goc repo:
+#   docker compose -f ci-cd/docker/docker-compose.yml up --build
+# Chi dung cho may cua ban: Postgres chi mo tren 127.0.0.1, mat khau mac dinh la mat khau cuc bo.
+# Muon doi: dat bien moi truong POSTGRES_PASSWORD truoc khi chay (khong ghi vao file nay).
+name: studyflow
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: studyflow
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - studyflow-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d studyflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ../..
+      dockerfile: ci-cd/docker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=studyflow;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "127.0.0.1:5080:8080"
+
+volumes:
+  studyflow-pgdata:
