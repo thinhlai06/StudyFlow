@@ -43,11 +43,11 @@ Các mục đánh dấu **(đề xuất)** là đề xuất của nhóm kỹ thu
 
 | Mã | Yêu cầu | Nguồn |
 |---|---|---|
-| A11Y-1 | Mọi icon có `aria-hidden` hoặc nhãn truy cập (`aria-label`). | Kế hoạch S0-10 |
+| A11Y-1 | Mọi icon có `aria-hidden` hoặc nhãn truy cập (`aria-label`). | `docs/ux/icon-guidelines.md` (S0-10) |
 | A11Y-2 | Tương phản màu đủ ở cả chế độ sáng và tối. | US-09 |
 | A11Y-3 | Thao tác chính dùng được bằng bàn phím; ôn thẻ có phím tắt (Space, 1 đến 4). | US-24b |
 | A11Y-4 | Nhắm tới WCAG 2.1 mức AA cho các màn hình chính **(đề xuất)**. | |
-| A11Y-5 | Cỡ chữ và vùng bấm đủ lớn trên điện thoại **(đề xuất)**. | |
+| A11Y-5 | Vùng bấm tối thiểu 44x44px, cỡ chữ nền 16px. | `docs/ux/design-tokens.md` (S0-10) |
 
 ## 5. Giao diện và tương thích
 
@@ -56,7 +56,7 @@ Các mục đánh dấu **(đề xuất)** là đề xuất của nhóm kỹ thu
 | UX-1 | Giao diện tiếng Việt. | Kế hoạch |
 | UX-2 | Responsive, dùng được trên laptop và điện thoại (từ chiều rộng 375px). Không làm PWA. | Kế hoạch |
 | UX-3 | Icon lấy từ Bootstrap Icons; không dùng emoji (CI kiểm tra). | S0-05, S0-10 |
-| UX-4 | Mọi màn hình có trạng thái trống, lỗi, đang tải. | Kế hoạch S0-10 |
+| UX-4 | Mọi màn hình có trạng thái trống, lỗi, đang tải. | `docs/ux/components.md` (S0-10) |
 | UX-5 | Cập nhật giao diện không tải lại trang khi thêm, sửa, xóa, tick. | US-12a, US-18 |
 | UX-6 | Trình duyệt hỗ trợ: bản mới nhất và liền trước của Chrome, Edge, Firefox, Safari (máy tính và di động) **(đề xuất)**. | |
 

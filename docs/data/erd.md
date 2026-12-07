@@ -19,7 +19,7 @@ Nguồn: kế hoạch StudyFlow v5.1 (sheet 7 mục 1) và ghi chú kỹ thuật
 erDiagram
     Owners {
         uuid Id PK "= ma trong cookie"
-        text TimeZone "IANA"
+        varchar TimeZone "IANA"
         varchar DisplayName
         smallint DailyGoalMin
         smallint StreakThresholdMin
