@@ -258,7 +258,7 @@ Chào mừng ngắn: ô "Tên hiển thị" (tùy chọn), nút "Bắt đầu" v
 | Điểm | Đề xuất tạm | Ai chốt |
 |---|---|---|
 | Biểu đồ 30 ngày | Dùng cùng thành phần, 30 cột hẹp, nhãn thưa; có thể để Should | Spec US-37 hoặc story thống kê |
-| Ngưỡng "thuộc" của thẻ trong thanh phân bố | Theo khoảng hẹn từ bao nhiêu ngày; chốt cùng SM-2 | Spec US-21, US-24a |
+| Ngưỡng "thuộc" của thẻ trong thanh phân bố | Đã chốt: khoảng hẹn từ 21 ngày ([US-21](../specs/US-21-decks.md)); US-24a giữ cùng một hằng số | Đã xong |
 | Màn "Ôn tất cả đến hạn" (US-25) và màn "Xong hôm nay" | Mô tả bằng chữ ở trên; chưa có bản vẽ | Spec US-25 |
 | Cột chưa đạt mục tiêu có độ tương phản 1.5:1 | Chấp nhận vì có số trên đầu cột; xem ghi chú ở [design-tokens.md](design-tokens.md) | S0-12 |
 | Trang Plan, Môn học, Cài đặt, modal chào | Chỉ có mô tả chữ | Spec US-13, US-04, US-05, US-02 |

@@ -1,19 +1,27 @@
 # Module Cards (US-21, US-22, US-23, US-24b, US-25). Hoàn tác (US-26) ở Backlog.
 DeckCounts:
   type: object
-  description: Số liệu bộ thẻ, luôn tính từ Cards, không lưu.
-  required: [new, learning, due]
+  description: |
+    Số liệu bộ thẻ, luôn tính từ Cards, không lưu. Mới + Đang học + Thuộc bằng tổng số thẻ của bộ.
+    Ngưỡng "thuộc" là khoảng hẹn từ 21 ngày (hằng số duy nhất ở Domain, xem spec US-21).
+  required: [new, learning, mature, due]
   properties:
     new:
       type: integer
       minimum: 0
+      description: Thẻ chưa học lần nào (State New).
     learning:
       type: integer
       minimum: 0
+      description: Thẻ đã học, khoảng hẹn dưới 21 ngày.
+    mature:
+      type: integer
+      minimum: 0
+      description: Thẻ đã học, khoảng hẹn từ 21 ngày trở lên ("thuộc").
     due:
       type: integer
       minimum: 0
-      description: Số thẻ đến hạn hôm nay (theo ngày học).
+      description: Số thẻ đã học (không tính thẻ Mới) có hạn ôn trước 00:00 của ngày học kế tiếp, theo múi giờ chủ sở hữu.
 Deck:
   type: object
   required: [id, name, newPerDay, reviewPerDay, counts]
@@ -84,10 +92,12 @@ Card:
       type: string
       minLength: 1
       maxLength: 2000
+      description: Văn bản thuần; hỗ trợ xuống dòng, `**đậm**` và danh sách bằng `- `. Không phải HTML.
     back:
       type: string
       minLength: 1
       maxLength: 2000
+      description: Như `front`.
     state:
       $ref: '#/CardState'
     ease:
@@ -114,10 +124,12 @@ CardInput:
       type: string
       minLength: 1
       maxLength: 2000
+      description: Văn bản thuần; hỗ trợ xuống dòng, `**đậm**` và danh sách bằng `- `. Không phải HTML. Cắt khoảng trắng hai đầu trước khi kiểm.
     back:
       type: string
       minLength: 1
       maxLength: 2000
+      description: Như `front`.
 CardPage:
   type: object
   required: [items, page, pageSize, totalItems]
