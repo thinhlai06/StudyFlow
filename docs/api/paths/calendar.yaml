@@ -1,0 +1,98 @@
+# Module Calendar (US-11, US-12a/b, US-14).
+# GET /api/calendar/events là mô hình đọc cho FullCalendar (đã mở rộng lặp);
+# /api/events là tài nguyên để tạo, sửa, xóa. Việc có hạn lên lịch (US-15) sẽ thêm vào mô hình đọc khi làm.
+/api/calendar/events:
+  get:
+    operationId: listCalendarOccurrences
+    tags: [Calendar]
+    summary: Sự kiện trong khoảng đang xem
+    description: Chỉ trả các lần xuất hiện nằm trong [start, end). Thời điểm trả về là UTC, client đổi sang múi giờ người dùng.
+    parameters:
+      - $ref: ../common/parameters.yaml#/Start
+      - $ref: ../common/parameters.yaml#/End
+    responses:
+      "200":
+        description: Các lần xuất hiện, sắp theo thời gian bắt đầu.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/calendar.yaml#/EventOccurrence
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+/api/events:
+  post:
+    operationId: createEvent
+    tags: [Calendar]
+    summary: Tạo sự kiện
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/calendar.yaml#/EventInput
+    responses:
+      "201":
+        description: Đã tạo.
+        headers:
+          Location:
+            description: Đường dẫn của sự kiện vừa tạo.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/calendar.yaml#/Event
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "422":
+        $ref: ../common/responses.yaml#/LimitExceeded
+/api/events/{id}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/Id
+  get:
+    operationId: getEvent
+    tags: [Calendar]
+    summary: Xem một sự kiện
+    responses:
+      "200":
+        description: Sự kiện.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/calendar.yaml#/Event
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  put:
+    operationId: updateEvent
+    tags: [Calendar]
+    summary: Sửa sự kiện
+    description: Cũng dùng khi kéo thả đổi giờ hoặc đổi độ dài (US-12b). Với sự kiện lặp, áp dụng cho cả chuỗi.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/calendar.yaml#/EventInput
+    responses:
+      "200":
+        description: Sự kiện sau khi sửa.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/calendar.yaml#/Event
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  delete:
+    operationId: deleteEvent
+    tags: [Calendar]
+    summary: Xóa sự kiện
+    description: Với sự kiện lặp, xóa cả chuỗi. Giao diện hỏi xác nhận trước khi gọi.
+    responses:
+      "204":
+        $ref: ../common/responses.yaml#/NoContent
+      "404":
+        $ref: ../common/responses.yaml#/NotFound

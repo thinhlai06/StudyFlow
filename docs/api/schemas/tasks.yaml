@@ -1,0 +1,122 @@
+# Module Tasks (US-17, US-18). Lọc nâng cao và gộp danh sách (US-19) ở Backlog.
+TaskList:
+  type: object
+  required: [id, name, colorHex, sortOrder, remaining, total]
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+    colorHex:
+      $ref: common.yaml#/ColorHex
+    sortOrder:
+      type: integer
+    remaining:
+      type: integer
+      minimum: 0
+      description: Số việc chưa xong.
+    total:
+      type: integer
+      minimum: 0
+TaskListInput:
+  type: object
+  required: [name, colorHex]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+    colorHex:
+      $ref: common.yaml#/ColorHex
+    sortOrder:
+      type: integer
+Priority:
+  type: string
+  enum: [Low, Normal, High]
+  description: Thấp, Vừa, Cao (lưu smallint 0, 1, 2).
+StudyTask:
+  type: object
+  required: [id, listId, title, priority, sortOrder]
+  properties:
+    id:
+      type: string
+      format: uuid
+    listId:
+      type: string
+      format: uuid
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    note:
+      type: [string, "null"]
+      maxLength: 2000
+    dueAt:
+      type: [string, "null"]
+      format: date-time
+    priority:
+      $ref: '#/Priority'
+    estimateMin:
+      type: [integer, "null"]
+      minimum: 1
+      maximum: 1440
+    subjectId:
+      type: [string, "null"]
+      format: uuid
+    planId:
+      type: [string, "null"]
+      format: uuid
+    completedAt:
+      type: [string, "null"]
+      format: date-time
+      description: null nghĩa là chưa xong.
+    sortOrder:
+      type: integer
+StudyTaskInput:
+  type: object
+  required: [listId, title]
+  properties:
+    listId:
+      type: string
+      format: uuid
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    note:
+      type: [string, "null"]
+      maxLength: 2000
+    dueAt:
+      type: [string, "null"]
+      format: date-time
+    priority:
+      $ref: '#/Priority'
+    estimateMin:
+      type: [integer, "null"]
+      minimum: 1
+      maximum: 1440
+    subjectId:
+      type: [string, "null"]
+      format: uuid
+    planId:
+      type: [string, "null"]
+      format: uuid
+    sortOrder:
+      type: integer
+StudyTaskPage:
+  type: object
+  required: [items, page, pageSize, totalItems]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/StudyTask'
+    page:
+      type: integer
+    pageSize:
+      type: integer
+    totalItems:
+      type: integer

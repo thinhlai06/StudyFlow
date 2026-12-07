@@ -1,0 +1,55 @@
+# Schema dùng chung cho mọi module.
+ProblemDetails:
+  type: object
+  description: Lỗi theo RFC 9457.
+  required: [title, status]
+  properties:
+    type:
+      type: string
+      description: URI định danh loại lỗi. Mặc định about:blank.
+      examples: ["about:blank"]
+    title:
+      type: string
+      description: Tóm tắt lỗi, tiếng Việt, hiển thị được cho người dùng.
+    status:
+      type: integer
+      description: Mã HTTP.
+    detail:
+      type: string
+      description: Mô tả cụ thể hơn.
+    instance:
+      type: string
+      description: Đường dẫn của request gây lỗi.
+    traceId:
+      type: string
+      description: Mã để tra log khi báo lỗi.
+ValidationProblemDetails:
+  allOf:
+    - $ref: '#/ProblemDetails'
+    - type: object
+      properties:
+        errors:
+          type: object
+          description: Lỗi theo từng trường, khóa là tên trường (camelCase).
+          additionalProperties:
+            type: array
+            items:
+              type: string
+ColorHex:
+  type: string
+  description: Màu dạng #RRGGBB.
+  pattern: '^#[0-9A-Fa-f]{6}$'
+  examples: ["#4F46E5"]
+PageInfo:
+  type: object
+  required: [page, pageSize, totalItems]
+  properties:
+    page:
+      type: integer
+      minimum: 1
+    pageSize:
+      type: integer
+      minimum: 1
+    totalItems:
+      type: integer
+      minimum: 0

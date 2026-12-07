@@ -1,0 +1,93 @@
+# Module Music (US-32, US-33, US-34). Không có tìm kiếm bài hát (ADR-0010).
+/api/music:
+  get:
+    operationId: listMusic
+    tags: [Music]
+    summary: Thư viện nhạc
+    description: Tối đa 50 mục mỗi không gian (R9), nên không phân trang.
+    responses:
+      "200":
+        description: Các mục, sắp theo sortOrder.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/music.yaml#/MusicItem
+  post:
+    operationId: addMusic
+    tags: [Music]
+    summary: Thêm bài hoặc playlist bằng link
+    description: Báo rõ khi link không hợp lệ, video bị xóa hoặc không cho nhúng.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/music.yaml#/AddMusicRequest
+    responses:
+      "201":
+        description: Đã thêm.
+        headers:
+          Location:
+            description: Đường dẫn của mục vừa thêm.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/music.yaml#/MusicItem
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "422":
+        $ref: ../common/responses.yaml#/LimitExceeded
+      "429":
+        $ref: ../common/responses.yaml#/TooManyRequests
+/api/music/{id}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/Id
+  put:
+    operationId: renameMusic
+    tags: [Music]
+    summary: Đổi tên mục
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/music.yaml#/RenameMusicRequest
+    responses:
+      "200":
+        description: Mục sau khi đổi tên.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/music.yaml#/MusicItem
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  delete:
+    operationId: deleteMusic
+    tags: [Music]
+    summary: Xóa mục khỏi thư viện
+    responses:
+      "204":
+        $ref: ../common/responses.yaml#/NoContent
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+/api/music/suggestions:
+  get:
+    operationId: listMusicSuggestions
+    tags: [Music]
+    summary: Playlist gợi ý
+    description: Danh sách cố định 5 đến 8 mục. Thêm vào thư viện bằng POST /api/music.
+    responses:
+      "200":
+        description: Các mục gợi ý.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/music.yaml#/SuggestedMusic

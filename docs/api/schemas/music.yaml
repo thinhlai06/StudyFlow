@@ -1,0 +1,56 @@
+# Module Music (US-32, US-33, US-34). Xem ADR-0010 và R10.
+MusicItem:
+  type: object
+  description: Chỉ lưu mã YouTube. Đúng một trong videoId và playlistId có giá trị.
+  required: [id, title, sortOrder]
+  properties:
+    id:
+      type: string
+      format: uuid
+    videoId:
+      type: [string, "null"]
+      pattern: '^[A-Za-z0-9_-]{11}$'
+    playlistId:
+      type: [string, "null"]
+      pattern: '^[A-Za-z0-9_-]{10,64}$'
+    title:
+      type: string
+      maxLength: 200
+    thumbUrl:
+      type: [string, "null"]
+      description: Do server dựng từ videoId, không do người dùng cung cấp.
+    sortOrder:
+      type: integer
+AddMusicRequest:
+  type: object
+  required: [url]
+  properties:
+    url:
+      type: string
+      maxLength: 300
+      description: |
+        Link video hoặc playlist YouTube. Server chỉ tách ID bằng regex và tự dựng URL, không bao giờ tải URL này (R10).
+        Link rút gọn và link có tham số thừa được chấp nhận; link không phải YouTube bị từ chối.
+    title:
+      type: [string, "null"]
+      maxLength: 200
+      description: Tên do người dùng đặt; để trống thì server thử lấy tiêu đề qua oEmbed.
+RenameMusicRequest:
+  type: object
+  required: [title]
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+SuggestedMusic:
+  type: object
+  description: Mục gợi ý đã kiểm tra là nhúng được (US-34).
+  required: [title]
+  properties:
+    videoId:
+      type: [string, "null"]
+    playlistId:
+      type: [string, "null"]
+    title:
+      type: string

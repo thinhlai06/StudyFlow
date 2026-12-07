@@ -1,0 +1,74 @@
+# Module Plans (US-13).
+PlanProgress:
+  type: object
+  description: Tính từ các việc có PlanId, không lưu (xem data-dictionary.md).
+  required: [done, total, percent]
+  properties:
+    done:
+      type: integer
+      minimum: 0
+    total:
+      type: integer
+      minimum: 0
+    percent:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: 0 khi total bằng 0.
+Plan:
+  type: object
+  required: [id, name, startDate, endDate, colorHex, progress, daysLeft, overdue]
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+    goal:
+      type: [string, "null"]
+      maxLength: 500
+    startDate:
+      type: string
+      format: date
+      description: Ngày theo múi giờ của người dùng.
+    endDate:
+      type: string
+      format: date
+    colorHex:
+      $ref: common.yaml#/ColorHex
+    subjectId:
+      type: [string, "null"]
+      format: uuid
+    progress:
+      $ref: '#/PlanProgress'
+    daysLeft:
+      type: integer
+      description: Số ngày còn lại tính đến endDate (theo ngày học hiện tại). Âm khi đã quá hạn.
+    overdue:
+      type: boolean
+      description: Hết thời hạn mà chưa xong hết việc.
+PlanInput:
+  type: object
+  required: [name, startDate, endDate, colorHex]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+    goal:
+      type: [string, "null"]
+      maxLength: 500
+    startDate:
+      type: string
+      format: date
+    endDate:
+      type: string
+      format: date
+      description: Không được trước startDate.
+    colorHex:
+      $ref: common.yaml#/ColorHex
+    subjectId:
+      type: [string, "null"]
+      format: uuid

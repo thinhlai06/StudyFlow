@@ -1,0 +1,39 @@
+# Phản hồi lỗi dùng chung. Mọi lỗi là ProblemDetails (RFC 9457), Content-Type application/problem+json.
+# Tham chiếu: ../common/responses.yaml#/<Tên>
+BadRequest:
+  description: Dữ liệu gửi lên không hợp lệ (thiếu trường, sai định dạng, ngoài khoảng cho phép).
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/ValidationProblemDetails
+NotFound:
+  description: Không tìm thấy, hoặc đối tượng thuộc không gian khác (không phân biệt, để không lộ dữ liệu người khác).
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/ProblemDetails
+Conflict:
+  description: Xung đột với dữ liệu hiện có (ví dụ trùng tên).
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/ProblemDetails
+LimitExceeded:
+  description: Vượt trần tài nguyên của không gian (R9).
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/ProblemDetails
+TooManyRequests:
+  description: Gửi quá nhanh (rate limit, US-07).
+  headers:
+    Retry-After:
+      description: Số giây nên chờ trước khi thử lại.
+      schema:
+        type: integer
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/ProblemDetails
+NoContent:
+  description: Thành công, không có nội dung trả về.

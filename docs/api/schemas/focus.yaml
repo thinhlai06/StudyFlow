@@ -1,0 +1,105 @@
+# Module Focus: StudyLog dùng chung và Streak (US-27, US-28, US-37).
+StudyLogType:
+  type: string
+  enum: [Focus, Review]
+  description: Focus (Pomodoro, Stopwatch) hoặc Review (ôn thẻ).
+StudyLog:
+  type: object
+  required: [id, type, minutes, endedAtUtc, sessionKey]
+  properties:
+    id:
+      type: string
+      format: uuid
+    type:
+      $ref: '#/StudyLogType'
+    minutes:
+      type: integer
+      minimum: 1
+      maximum: 240
+    subjectId:
+      type: [string, "null"]
+      format: uuid
+    taskId:
+      type: [string, "null"]
+      format: uuid
+    endedAtUtc:
+      type: string
+      format: date-time
+    sessionKey:
+      type: string
+StudyLogInput:
+  type: object
+  required: [type, minutes, endedAtUtc, sessionKey]
+  properties:
+    type:
+      $ref: '#/StudyLogType'
+    minutes:
+      type: integer
+      minimum: 1
+      maximum: 240
+      description: Số phút thực học, làm tròn.
+    subjectId:
+      type: [string, "null"]
+      format: uuid
+    taskId:
+      type: [string, "null"]
+      format: uuid
+    endedAtUtc:
+      type: string
+      format: date-time
+      description: Thời điểm kết thúc phiên. Ngày học tính bằng LearningDay.From(endedAtUtc, tz) (R3).
+    sessionKey:
+      type: string
+      minLength: 8
+      maxLength: 100
+      description: Khóa phiên do client sinh, duy nhất trong không gian. Gửi lại cùng khóa thì không ghi thêm (R4).
+StudyGroupBy:
+  type: string
+  enum: [day, week, subject]
+StudySummaryItem:
+  type: object
+  required: [key, minutes]
+  properties:
+    key:
+      type: string
+      description: Ngày (YYYY-MM-DD), đầu tuần (YYYY-MM-DD, thứ Hai) hoặc mã môn, tùy groupBy. Phiên không gắn môn có khóa rỗng khi groupBy là subject.
+    minutes:
+      type: integer
+      minimum: 0
+StudySummary:
+  type: object
+  required: [groupBy, items, totalMinutes]
+  properties:
+    groupBy:
+      $ref: '#/StudyGroupBy'
+    items:
+      type: array
+      items:
+        $ref: '#/StudySummaryItem'
+    totalMinutes:
+      type: integer
+      minimum: 0
+Streak:
+  type: object
+  description: Tính lại từ StudyLog mỗi lần gọi, không lưu (R5).
+  required: [current, longest, minutesToday, thresholdMin, minutesLeft, todayReached]
+  properties:
+    current:
+      type: integer
+      minimum: 0
+      description: Chuỗi hiện tại. Hôm nay chưa đạt vẫn giữ chuỗi đến hết ngày.
+    longest:
+      type: integer
+      minimum: 0
+    minutesToday:
+      type: integer
+      minimum: 0
+    thresholdMin:
+      type: integer
+      minimum: 1
+    minutesLeft:
+      type: integer
+      minimum: 0
+      description: Số phút còn thiếu để hôm nay đạt ngưỡng ("Còn X phút để giữ chuỗi").
+    todayReached:
+      type: boolean

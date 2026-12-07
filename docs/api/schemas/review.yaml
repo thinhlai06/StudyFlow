@@ -1,0 +1,96 @@
+# Ôn thẻ SM-2 (US-24a/b, US-25). Lịch ôn tính bằng Sm2Scheduler thuần ở Domain; API chỉ chuyển kết quả.
+IntervalPreview:
+  type: object
+  description: Khoảng hẹn kế tiếp nếu chọn từng mức, để nút hiển thị trước.
+  required: [again, hard, good, easy]
+  properties:
+    again:
+      type: string
+      examples: ["1 ngày"]
+    hard:
+      type: string
+    good:
+      type: string
+    easy:
+      type: string
+ReviewCard:
+  type: object
+  required: [cardId, deckId, front, back, state, intervals]
+  properties:
+    cardId:
+      type: string
+      format: uuid
+    deckId:
+      type: string
+      format: uuid
+    front:
+      type: string
+    back:
+      type: string
+    state:
+      $ref: cards.yaml#/CardState
+    intervals:
+      $ref: '#/IntervalPreview'
+ReviewQueue:
+  type: object
+  description: Hàng đợi của phiên ôn. Thẻ ôn đến hạn xếp trước, thẻ mới sau, tôn trọng hạn mức mỗi ngày của từng bộ (R7).
+  required: [cards, newRemaining, reviewRemaining]
+  properties:
+    cards:
+      type: array
+      items:
+        $ref: '#/ReviewCard'
+    newRemaining:
+      type: integer
+      minimum: 0
+      description: Số thẻ mới còn trong hạn mức hôm nay (kể cả thẻ trong hàng đợi).
+    reviewRemaining:
+      type: integer
+      minimum: 0
+      description: Số thẻ ôn còn trong hạn mức hôm nay.
+    doneToday:
+      type: boolean
+      description: true khi không còn thẻ nào trong hạn mức (hiện màn "Xong hôm nay").
+AnswerRequest:
+  type: object
+  required: [cardId, grade]
+  properties:
+    cardId:
+      type: string
+      format: uuid
+    grade:
+      type: integer
+      minimum: 1
+      maximum: 4
+      description: 1 Again, 2 Hard, 3 Good, 4 Easy.
+AnswerResult:
+  type: object
+  description: Trạng thái thẻ sau khi chấm. Với Again, client đưa thẻ về cuối hàng đợi của phiên.
+  required: [card, requeue]
+  properties:
+    card:
+      $ref: cards.yaml#/Card
+    requeue:
+      type: boolean
+      description: true khi thẻ phải quay lại cuối phiên (mức Again).
+SessionRequest:
+  type: object
+  description: Kết thúc phiên ôn. Server ghi một StudyLog loại Review (R4).
+  required: [sessionKey, minutes, cardsReviewed]
+  properties:
+    sessionKey:
+      type: string
+      minLength: 8
+      maxLength: 100
+      description: Khóa phiên do client sinh. Gửi lại cùng khóa không ghi thêm.
+    minutes:
+      type: integer
+      minimum: 1
+      maximum: 240
+    cardsReviewed:
+      type: integer
+      minimum: 0
+    deckId:
+      type: [string, "null"]
+      format: uuid
+      description: Bộ đang ôn; null khi ôn tất cả đến hạn (US-25).

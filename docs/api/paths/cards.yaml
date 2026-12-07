@@ -1,0 +1,244 @@
+# Module Cards: bộ thẻ, thẻ, nhập hàng loạt (US-21, US-22, US-23). Ôn thẻ nằm ở review.yaml.
+/api/decks:
+  get:
+    operationId: listDecks
+    tags: [Cards]
+    summary: Danh sách bộ thẻ
+    description: Mỗi bộ kèm 3 số Mới, Đang học, Đến hạn hôm nay.
+    responses:
+      "200":
+        description: Các bộ thẻ, sắp theo tên.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/cards.yaml#/Deck
+  post:
+    operationId: createDeck
+    tags: [Cards]
+    summary: Tạo bộ thẻ
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cards.yaml#/DeckInput
+    responses:
+      "201":
+        description: Đã tạo.
+        headers:
+          Location:
+            description: Đường dẫn của bộ vừa tạo.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/cards.yaml#/Deck
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+/api/decks/{id}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/Id
+  get:
+    operationId: getDeck
+    tags: [Cards]
+    summary: Xem một bộ thẻ
+    responses:
+      "200":
+        description: Bộ thẻ.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/cards.yaml#/Deck
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  put:
+    operationId: updateDeck
+    tags: [Cards]
+    summary: Sửa bộ thẻ
+    description: Gồm cả hạn mức mỗi ngày (newPerDay, reviewPerDay, R7).
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cards.yaml#/DeckInput
+    responses:
+      "200":
+        description: Bộ thẻ sau khi sửa.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/cards.yaml#/Deck
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  delete:
+    operationId: deleteDeck
+    tags: [Cards]
+    summary: Xóa bộ thẻ
+    description: Xóa luôn mọi thẻ và lịch sử ôn của bộ. Giao diện hiện số thẻ sẽ mất và hỏi xác nhận trước khi gọi.
+    responses:
+      "204":
+        $ref: ../common/responses.yaml#/NoContent
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+/api/decks/{deckId}/cards:
+  parameters:
+    - $ref: ../common/parameters.yaml#/DeckId
+  get:
+    operationId: listCards
+    tags: [Cards]
+    summary: Danh sách thẻ trong bộ
+    parameters:
+      - name: q
+        in: query
+        required: false
+        description: Tìm theo nội dung mặt trước hoặc mặt sau.
+        schema:
+          type: string
+          maxLength: 200
+      - $ref: ../common/parameters.yaml#/Page
+      - $ref: ../common/parameters.yaml#/PageSize
+    responses:
+      "200":
+        description: Một trang thẻ.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/cards.yaml#/CardPage
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  post:
+    operationId: createCard
+    tags: [Cards]
+    summary: Thêm thẻ
+    description: Thẻ mới có trạng thái New và đến hạn ngay.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cards.yaml#/CardInput
+    responses:
+      "201":
+        description: Đã tạo.
+        headers:
+          Location:
+            description: Đường dẫn của thẻ vừa tạo.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/cards.yaml#/Card
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+      "422":
+        $ref: ../common/responses.yaml#/LimitExceeded
+/api/cards/{id}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/Id
+  get:
+    operationId: getCard
+    tags: [Cards]
+    summary: Xem một thẻ
+    responses:
+      "200":
+        description: Thẻ.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/cards.yaml#/Card
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  put:
+    operationId: updateCard
+    tags: [Cards]
+    summary: Sửa nội dung thẻ
+    description: Chỉ đổi mặt trước và mặt sau; lịch ôn không đổi.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cards.yaml#/CardInput
+    responses:
+      "200":
+        description: Thẻ sau khi sửa.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/cards.yaml#/Card
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  delete:
+    operationId: deleteCard
+    tags: [Cards]
+    summary: Xóa thẻ
+    responses:
+      "204":
+        $ref: ../common/responses.yaml#/NoContent
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+/api/decks/{deckId}/cards/import/preview:
+  parameters:
+    - $ref: ../common/parameters.yaml#/DeckId
+  post:
+    operationId: previewCardImport
+    tags: [Cards]
+    summary: Xem trước nhập thẻ hàng loạt
+    description: Phân tích văn bản, báo số thẻ hợp lệ, số thẻ trùng và lỗi từng dòng. Không ghi dữ liệu.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cards.yaml#/ImportRequest
+    responses:
+      "200":
+        description: Kết quả xem trước.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/cards.yaml#/ImportPreview
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+/api/decks/{deckId}/cards/import:
+  parameters:
+    - $ref: ../common/parameters.yaml#/DeckId
+  post:
+    operationId: importCards
+    tags: [Cards]
+    summary: Nhập thẻ hàng loạt
+    description: Tối đa 1000 thẻ mỗi lần, và không vượt trần 5000 thẻ mỗi không gian (R9). Có rate limit.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cards.yaml#/ImportRequest
+    responses:
+      "200":
+        description: Kết quả nhập.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/cards.yaml#/ImportResult
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+      "422":
+        $ref: ../common/responses.yaml#/LimitExceeded
+      "429":
+        $ref: ../common/responses.yaml#/TooManyRequests

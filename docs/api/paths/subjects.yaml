@@ -1,0 +1,92 @@
+# Module Subjects (US-04).
+/api/subjects:
+  get:
+    operationId: listSubjects
+    tags: [Subjects]
+    summary: Danh sách môn học
+    description: Trả toàn bộ môn của không gian, sắp theo tên. Kèm số việc, số thẻ, số phút học đã gắn.
+    responses:
+      "200":
+        description: Danh sách môn.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/subjects.yaml#/Subject
+  post:
+    operationId: createSubject
+    tags: [Subjects]
+    summary: Tạo môn học
+    description: Cũng dùng để tạo nhanh môn mới từ ô chọn môn ở các form khác.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/subjects.yaml#/SubjectInput
+    responses:
+      "201":
+        description: Đã tạo.
+        headers:
+          Location:
+            description: Đường dẫn của môn vừa tạo.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/subjects.yaml#/Subject
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "409":
+        $ref: ../common/responses.yaml#/Conflict
+/api/subjects/{id}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/Id
+  get:
+    operationId: getSubject
+    tags: [Subjects]
+    summary: Xem một môn
+    responses:
+      "200":
+        description: Môn học.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/subjects.yaml#/Subject
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  put:
+    operationId: updateSubject
+    tags: [Subjects]
+    summary: Sửa tên hoặc màu môn
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/subjects.yaml#/SubjectInput
+    responses:
+      "200":
+        description: Môn sau khi sửa.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/subjects.yaml#/Subject
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+      "409":
+        $ref: ../common/responses.yaml#/Conflict
+  delete:
+    operationId: deleteSubject
+    tags: [Subjects]
+    summary: Xóa môn học
+    description: Sự kiện, Plan, việc, bộ thẻ và StudyLog từng gắn môn này giữ nguyên và chuyển về "không gắn môn" (SubjectId thành NULL). Giao diện hỏi xác nhận trước khi gọi.
+    responses:
+      "204":
+        $ref: ../common/responses.yaml#/NoContent
+      "404":
+        $ref: ../common/responses.yaml#/NotFound

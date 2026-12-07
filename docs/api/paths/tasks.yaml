@@ -1,0 +1,202 @@
+# Module Tasks (US-17, US-18).
+/api/task-lists:
+  get:
+    operationId: listTaskLists
+    tags: [Tasks]
+    summary: Danh sách việc
+    description: Luôn có sẵn danh sách mặc định "Việc của tôi". Kèm số việc còn lại và tổng số.
+    responses:
+      "200":
+        description: Các danh sách, sắp theo sortOrder.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/tasks.yaml#/TaskList
+  post:
+    operationId: createTaskList
+    tags: [Tasks]
+    summary: Tạo danh sách việc
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/tasks.yaml#/TaskListInput
+    responses:
+      "201":
+        description: Đã tạo.
+        headers:
+          Location:
+            description: Đường dẫn của danh sách vừa tạo.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/TaskList
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+/api/task-lists/{id}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/Id
+  put:
+    operationId: updateTaskList
+    tags: [Tasks]
+    summary: Đổi tên, đổi màu hoặc thứ tự danh sách
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/tasks.yaml#/TaskListInput
+    responses:
+      "200":
+        description: Danh sách sau khi sửa.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/TaskList
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  delete:
+    operationId: deleteTaskList
+    tags: [Tasks]
+    summary: Xóa danh sách việc
+    description: Xóa luôn các việc trong danh sách. Giao diện phải hiện số việc sẽ bị xóa và hỏi xác nhận trước khi gọi.
+    responses:
+      "204":
+        $ref: ../common/responses.yaml#/NoContent
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+/api/tasks:
+  get:
+    operationId: listTasks
+    tags: [Tasks]
+    summary: Danh sách việc cần làm
+    description: Mặc định sắp chưa xong trước, hạn gần trước. Bộ lọc gộp nhiều danh sách và lọc nâng cao (US-19) thêm sau.
+    parameters:
+      - name: listId
+        in: query
+        required: false
+        description: Chỉ lấy việc trong danh sách này.
+        schema:
+          type: string
+          format: uuid
+      - name: planId
+        in: query
+        required: false
+        description: Chỉ lấy việc thuộc Plan này.
+        schema:
+          type: string
+          format: uuid
+      - name: includeCompleted
+        in: query
+        required: false
+        description: Có kèm việc đã xong.
+        schema:
+          type: boolean
+          default: true
+      - $ref: ../common/parameters.yaml#/Page
+      - $ref: ../common/parameters.yaml#/PageSize
+    responses:
+      "200":
+        description: Một trang việc.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/StudyTaskPage
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+  post:
+    operationId: createTask
+    tags: [Tasks]
+    summary: Thêm việc
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/tasks.yaml#/StudyTaskInput
+    responses:
+      "201":
+        description: Đã tạo.
+        headers:
+          Location:
+            description: Đường dẫn của việc vừa tạo.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/StudyTask
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "422":
+        $ref: ../common/responses.yaml#/LimitExceeded
+/api/tasks/{id}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/Id
+  get:
+    operationId: getTask
+    tags: [Tasks]
+    summary: Xem một việc
+    responses:
+      "200":
+        description: Việc.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/StudyTask
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  put:
+    operationId: updateTask
+    tags: [Tasks]
+    summary: Sửa việc
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/tasks.yaml#/StudyTaskInput
+    responses:
+      "200":
+        description: Việc sau khi sửa.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/StudyTask
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  delete:
+    operationId: deleteTask
+    tags: [Tasks]
+    summary: Xóa việc
+    responses:
+      "204":
+        $ref: ../common/responses.yaml#/NoContent
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+/api/tasks/{id}/toggle:
+  parameters:
+    - $ref: ../common/parameters.yaml#/Id
+  patch:
+    operationId: toggleTask
+    tags: [Tasks]
+    summary: Đánh dấu xong hoặc bỏ đánh dấu
+    description: Đang chưa xong thì đặt completedAt bằng giờ hiện tại (IClock); đang xong thì xóa completedAt.
+    responses:
+      "200":
+        description: Việc sau khi đổi trạng thái.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/StudyTask
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
