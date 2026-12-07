@@ -1,0 +1,160 @@
+# Design tokens
+
+Giá trị màu, chữ, khoảng cách dùng chung cho mọi trang. Chỉ chủ Platform (Thịnh) sửa file token và CSS chung; module chỉ **dùng** token, không tự đặt màu rời. Cách dùng ở component: [components.md](components.md). Bố cục và màn hình: [ui-ux-spec.md](ui-ux-spec.md).
+
+> **Trạng thái.** Đây là đặc tả. File CSS thật (`wwwroot/css/tokens.css`) được tạo ở task S0-12 (layout chung). Màu chủ đạo **Indigo** là đề xuất, chờ Thịnh và nhóm xác nhận sau khi xem bản mẫu. Đổi màu chỉ cần đổi các giá trị `--sf-primary*`.
+
+## Nguyên tắc
+
+1. Nền Bootstrap 5; token đặt tên `--sf-*` rồi gán vào biến Bootstrap (`--bs-*`) để lớp Bootstrap tự dùng đúng màu.
+2. Sáng và Tối chuyển bằng thuộc tính `data-bs-theme="light|dark"` trên `<html>` (cơ chế của Bootstrap 5.3). US-09 làm nút chuyển; mặc định theo cài đặt hệ điều hành.
+3. Mọi cặp chữ và nền đạt tối thiểu **4.5:1** (chữ lớn từ 24px: 3:1); thành phần giao diện (viền ô nhập, icon quan trọng) tối thiểu **3:1**. Không dùng màu làm tín hiệu duy nhất.
+4. Không emoji. Icon theo [icon-guidelines.md](icon-guidelines.md).
+
+## Cách gán vào Bootstrap
+
+Theo [tài liệu color modes của Bootstrap 5.3](https://getbootstrap.com/docs/5.3/customize/color-modes/): đặt `data-bs-theme` trên `<html>` để đổi cả trang, và ghi đè **biến CSS dùng chung** thay vì sửa từng thành phần. Bootstrap không có sẵn nút đổi chế độ nên dự án tự làm (US-09). Màu trạng thái (thành công, cảnh báo, lỗi, thông tin) nên lấy từ các biến `--bs-<màu>-bg-subtle`, `--bs-<màu>-text-emphasis`, `--bs-<màu>-border-subtle` của Bootstrap, chỉnh giá trị cho khớp bảng bên dưới để không tự đặt thêm lớp mới. Mức vùng chạm 44px theo mức nâng cao của [WCAG 2.2 (Target Size)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html); mức tối thiểu AA là 24px.
+
+## Màu nền và chữ
+
+| Token | Sáng | Tối | Dùng cho |
+|---|---|---|---|
+| `--sf-bg` | `#F8FAFC` | `#0B1020` | Nền trang |
+| `--sf-surface` | `#FFFFFF` | `#151B2E` | Thẻ, modal, sidebar |
+| `--sf-surface-alt` | `#F1F5F9` | `#1B2340` | Hàng trong danh sách, ô phụ |
+| `--sf-border` | `#E2E8F0` | `#2A3350` | Đường kẻ phân cách, viền thẻ |
+| `--sf-border-control` | `#64748B` | `#7A86A8` | Viền ô nhập, checkbox (cần 3:1) |
+| `--sf-text` | `#0F172A` | `#E6E9F5` | Chữ chính |
+| `--sf-muted` | `#475569` | `#A3ACC7` | Chữ phụ, nhãn |
+
+## Màu chủ đạo (Indigo, đề xuất)
+
+| Token | Sáng | Tối | Dùng cho |
+|---|---|---|---|
+| `--sf-primary` | `#4F46E5` | `#818CF8` | Nút chính, vòng tiến độ, mục menu đang chọn |
+| `--sf-on-primary` | `#FFFFFF` | `#0B1020` | Chữ và icon trên nền primary |
+| `--sf-primary-text` | `#4338CA` | `#A5B4FC` | Chữ và liên kết màu primary trên nền thường |
+| `--sf-primary-tint` | `#EEF2FF` | `#1E2447` | Nền nhẹ cho mục chọn, badge |
+
+## Màu trạng thái
+
+| Ý nghĩa | Token | Sáng (chữ / nền) | Tối (chữ / nền) |
+|---|---|---|---|
+| Thành công | `--sf-success` | `#047857` / `#D1FAE5` | `#6EE7B7` / `#0F2A22` |
+| Cảnh báo, sắp đến hạn | `--sf-warning` | `#92400E` / `#FEF3C7` | `#FCD34D` / `#3A2E12` |
+| Lỗi, quá hạn | `--sf-danger` | `#991B1B` / `#FEE2E2` | `#FCA5A5` / `#3F1D24` |
+| Thông tin | `--sf-info` | `#1D4ED8` / `#DBEAFE` | `#93C5FD` / `#14233F` |
+
+Biểu tượng streak dùng `#D97706` (sáng) và `#FBBF24` (tối) trên nền `--sf-warning` tint.
+
+## Bảng màu môn học
+
+8 màu cố định để chọn (US-04: "màu chọn từ bảng màu có sẵn"). Cơ sở dữ liệu lưu **màu sáng** (`ColorHex`, `char(7)`). Ở chế độ Tối, client đổi sang màu tối tương ứng để giữ độ tương phản. Màu môn chỉ dùng làm **chấm, dải màu, nền sự kiện**; **không** dùng làm màu chữ.
+
+| Tên | Sáng (lưu DB) | Tối (hiển thị) |
+|---|---|---|
+| Xanh dương | `#2563EB` | `#60A5FA` |
+| Hồng | `#DB2777` | `#F472B6` |
+| Lục | `#059669` | `#34D399` |
+| Cam | `#D97706` | `#FBBF24` |
+| Tím | `#7C3AED` | `#A78BFA` |
+| Đỏ | `#DC2626` | `#F87171` |
+| Xanh ngọc | `#0891B2` | `#22D3EE` |
+| Lục nhạt | `#65A30D` | `#A3E635` |
+
+Mỗi màu đạt tối thiểu 3:1 so với `--sf-surface` cùng chế độ. Plan và danh sách việc dùng chung bảng màu này.
+
+## Kiểm tra tương phản (đã tính)
+
+| Cặp | Sáng | Tối |
+|---|---|---|
+| Chữ chính trên nền thẻ | 17.9 | 14.1 |
+| Chữ phụ trên nền thẻ | 7.6 | 7.6 |
+| Chữ phụ trên `--sf-surface-alt` | 6.9 | 6.8 |
+| `--sf-on-primary` trên `--sf-primary` | 6.3 | 6.4 |
+| `--sf-primary-text` trên `--sf-primary-tint` | 7.1 | 7.5 |
+| Chữ cảnh báo trên nền cảnh báo | 6.4 | 9.2 |
+| Chữ lỗi trên nền lỗi | 6.8 | 7.8 |
+| Viền ô nhập trên nền thẻ (cần 3:1) | 4.8 | 4.7 |
+
+## Chữ
+
+| Mục | Giá trị |
+|---|---|
+| Họ chữ | `system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` (không tải font ngoài, hợp hosting free) |
+| Cỡ nền | 16px (`1rem`), dòng 1.5 |
+| `h1` trang | 1.75rem (28px), đậm 700 |
+| `h2` tiêu đề khối | 1rem đến 1.125rem, đậm 600 |
+| Chữ phụ | 0.875rem (14px) |
+| Nhãn nhỏ | 0.75rem (12px), chỉ cho nhãn ngắn, không cho đoạn văn |
+| Số lớn (KPI, đếm thẻ) | 2rem đến 2.25rem, đậm 700; dùng `font-variant-numeric: tabular-nums` |
+
+Chữ tiếng Việt có dấu: không dùng `line-height` dưới 1.25 cho tiêu đề, kẻo bị cắt dấu.
+
+## Khoảng cách, bo góc, đổ bóng
+
+| Token | Giá trị | Ghi chú |
+|---|---|---|
+| Thang khoảng cách | 4, 8, 12, 16, 24, 32, 48 px | Dùng tiện ích Bootstrap `p-*`, `m-*`, `gap-*` tương ứng |
+| `--sf-radius-sm` | 8px | Ô nhập, nút nhỏ, hàng danh sách |
+| `--sf-radius` | 12px | Nút, ô nhập lớn |
+| `--sf-radius-lg` | 16px | Thẻ, modal |
+| `--sf-radius-pill` | 999px | Badge, thanh tiến độ |
+| Đổ bóng | Không dùng mặc định; thẻ phân cách bằng viền `--sf-border`. Chỉ modal và dropdown có bóng nhẹ `0 8px 24px rgb(15 23 42 / 0.12)` | |
+| Vùng chạm | Tối thiểu 44x44px cho mọi nút, liên kết điều hướng, checkbox (kể cả vùng bấm bao quanh) | |
+
+## Điểm ngắt (theo Bootstrap)
+
+| Tên | Từ | Hành vi chính |
+|---|---|---|
+| mặc định | 0 | Điện thoại (kiểm tra ở **375px**): một cột, menu thu thành thanh trên cùng |
+| `md` | 768px | Hai cột cho khối thông tin |
+| `lg` | 992px | Sidebar cố định bên trái, nội dung chiếm phần còn lại |
+| `xl` | 1200px | Ba cột cho trang Hôm nay |
+
+## Khối CSS dự kiến (S0-12)
+
+```css
+:root,
+[data-bs-theme="light"] {
+  --sf-bg: #F8FAFC;
+  --sf-surface: #FFFFFF;
+  --sf-surface-alt: #F1F5F9;
+  --sf-border: #E2E8F0;
+  --sf-border-control: #64748B;
+  --sf-text: #0F172A;
+  --sf-muted: #475569;
+  --sf-primary: #4F46E5;
+  --sf-on-primary: #FFFFFF;
+  --sf-primary-text: #4338CA;
+  --sf-primary-tint: #EEF2FF;
+  --sf-radius: 12px;
+  --sf-radius-lg: 16px;
+
+  /* Gán vào Bootstrap để lớp có sẵn dùng đúng màu */
+  --bs-body-bg: var(--sf-bg);
+  --bs-body-color: var(--sf-text);
+  --bs-secondary-color: var(--sf-muted);
+  --bs-border-color: var(--sf-border);
+  --bs-primary: var(--sf-primary);
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-link-color: var(--sf-primary-text);
+}
+
+[data-bs-theme="dark"] {
+  --sf-bg: #0B1020;
+  --sf-surface: #151B2E;
+  --sf-surface-alt: #1B2340;
+  --sf-border: #2A3350;
+  --sf-border-control: #7A86A8;
+  --sf-text: #E6E9F5;
+  --sf-muted: #A3ACC7;
+  --sf-primary: #818CF8;
+  --sf-on-primary: #0B1020;
+  --sf-primary-text: #A5B4FC;
+  --sf-primary-tint: #1E2447;
+  --bs-primary-rgb: 129, 140, 248;
+}
+```
+
+Khối trên là gợi ý; S0-12 viết file thật và chỉnh các biến Bootstrap cần thêm (`.btn-primary`, `.form-control`, `.modal-content`, ...). Module không sửa file này; cần token mới thì xin chủ Platform.
