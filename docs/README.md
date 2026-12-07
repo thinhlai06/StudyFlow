@@ -26,7 +26,7 @@ Ngôn ngữ: tài liệu bằng **tiếng Việt**. Tên file, identifier, OpenA
 | [adr/0000-template.md](adr/0000-template.md) | Mẫu ADR (quyết định kiến trúc) | Có |
 | `process/sprint-plan.md` | Phân công 3 Sprint | Tạo ở S0-14 |
 | [ba/](ba/) | Business Analysis: [product brief](ba/01-product-brief.md), [personas](ba/02-personas-pain-points.md), [phạm vi](ba/03-scope-non-goals.md), [42 dòng backlog](ba/04-user-stories.md), [R1 đến R10](ba/05-business-rules.md), [thuật ngữ](ba/06-glossary.md), [NFR](ba/07-nfr.md) | Có |
-| `data/erd.md`, `data/data-dictionary.md` | ERD và từ điển dữ liệu (PostgreSQL) | Tạo ở S0-07 |
+| [data/erd.md](data/erd.md), [data/data-dictionary.md](data/data-dictionary.md) | ERD và từ điển dữ liệu (PostgreSQL) | Có |
 | `architecture/` | Kiến trúc hệ thống, hướng dẫn hexagonal, bản đồ module, bảo mật, triển khai | Tạo ở S0-08 |
 | `adr/0001..0010` | Các ADR nền (hexagonal, PostgreSQL, Docker + Render, ẩn danh, .NET 10, ...) | Tạo ở S0-08 |
 | `api/` | OpenAPI tách theo module | Tạo ở S0-09 |
