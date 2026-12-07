@@ -41,7 +41,7 @@ If instructions conflict: a direct instruction from a maintainer for the current
 ## 3. Commands
 
 - `dotnet build`, `dotnet test`, `dotnet run --project src/StudyFlow.Web` (health check at `/health`)
-- `docker compose -f ci-cd/docker/docker-compose.yml up` (web + local PostgreSQL, available after S0-13)
+- `docker compose -f ci-cd/docker/docker-compose.yml up` (web + local PostgreSQL; see [local-dev](docs/runbooks/local-dev.md))
 
 Local dev uses the local PostgreSQL only. No cloud account or key is needed to code or test.
 

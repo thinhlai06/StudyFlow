@@ -31,7 +31,7 @@ Ngôn ngữ: tài liệu bằng **tiếng Việt**. Tên file, identifier, OpenA
 | [adr/0001..0010](adr/) | Các ADR nền (hexagonal, PostgreSQL, Docker + Render, ẩn danh, .NET 10, ...). 0003 và 0010 ở trạng thái Đề xuất | Có |
 | [api/openapi.yaml](api/openapi.yaml) | OpenAPI 3.1 tách theo module (`api/paths/`, `api/schemas/`, `api/common/`) | Có |
 | [ux/](ux/) | [UI/UX spec](ux/ui-ux-spec.md), [design tokens](ux/design-tokens.md), [components](ux/components.md), [icon guidelines](ux/icon-guidelines.md). Hướng màu và bố cục chờ duyệt | Có (chờ duyệt) |
-| `runbooks/` | Chạy local, deploy, xử lý sự cố | Tạo ở S0-13 và US-03 |
+| [runbooks/](runbooks/local-dev.md) | Chạy local, deploy, xử lý sự cố | Có (local-dev); deploy ở US-03 |
 | `specs/US-xx-*.md` | Spec từng user story, viết từ mẫu `_template.md` | Tạo trước khi làm US đó |
 
 Quy ước: ô "Tạo ở S0-xx" nghĩa là file đó chưa tồn tại, task tương ứng sẽ tạo ra nó. Đừng tự tạo trước khi đến task đó.

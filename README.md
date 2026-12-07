@@ -43,4 +43,4 @@ dotnet test
 dotnet run --project src/StudyFlow.Web
 ```
 
-Mở `http://localhost:5080/health` để kiểm tra ứng dụng chạy. Chạy bằng Docker và triển khai sẽ được bổ sung ở S0-13 và S0-14.
+Mở `http://localhost:5080/health` để kiểm tra ứng dụng chạy. Chạy bằng Docker: xem [docs/runbooks/local-dev.md](docs/runbooks/local-dev.md). Triển khai sẽ được bổ sung ở S0-14.
