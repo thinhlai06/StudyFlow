@@ -1,0 +1,15 @@
+@model StudyFlow.Web.Modules.Platform.ErrorViewModel
+@{
+    Layout = "_LayoutBare";
+    ViewData["Title"] = "Đã có lỗi xảy ra";
+}
+<section class="sf-card sf-empty" aria-labelledby="error-title">
+    <div class="sf-empty-icon" style="background:var(--sf-danger-tint);color:var(--sf-danger)"><icon name="exclamation-triangle" /></div>
+    <h1 id="error-title" class="sf-empty-title">Đã có lỗi xảy ra</h1>
+    <p class="sf-empty-text">Lỗi không nằm ở phía bạn. Hãy thử lại sau ít phút; nếu vẫn lỗi, gửi mã tra cứu bên dưới cho nhóm phát triển.</p>
+    <p class="sf-trace">Mã tra cứu: @Model.TraceId</p>
+    <div class="d-flex justify-content-center gap-2">
+        <a class="btn btn-primary" href="javascript:location.reload()"><icon name="arrow-repeat" /> Thử lại</a>
+        <a class="btn btn-outline-primary" href="/">Về Hôm nay</a>
+    </div>
+</section>

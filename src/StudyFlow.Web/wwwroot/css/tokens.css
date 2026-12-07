@@ -1,0 +1,75 @@
+/*
+  Design tokens cua StudyFlow. Nguon: docs/ux/design-tokens.md. Chi chu Platform (Thinh) sua file nay;
+  module chi DUNG token (var(--sf-...)), khong tu dat ma mau roi.
+  Sang/Toi chuyen bang data-bs-theme tren <html> (US-09 lam nut chuyen).
+*/
+:root,
+[data-bs-theme="light"] {
+  --sf-bg: #F8FAFC;
+  --sf-surface: #FFFFFF;
+  --sf-surface-alt: #F1F5F9;
+  --sf-border: #E2E8F0;
+  --sf-border-strong: #CBD5E1;
+  --sf-border-control: #64748B;
+  --sf-text: #0F172A;
+  --sf-muted: #475569;
+
+  --sf-primary: #4F46E5;
+  --sf-on-primary: #FFFFFF;
+  --sf-primary-text: #4338CA;
+  --sf-primary-tint: #EEF2FF;
+  --sf-primary-muted: #C7D2FE;
+
+  --sf-success: #059669;  --sf-success-text: #065F46;  --sf-success-tint: #D1FAE5;
+  --sf-warning: #D97706;  --sf-warning-text: #92400E;  --sf-warning-tint: #FEF3C7;
+  --sf-danger:  #DC2626;  --sf-danger-text:  #991B1B;  --sf-danger-tint:  #FEE2E2;
+  --sf-info:    #2563EB;  --sf-info-text:    #1D4ED8;  --sf-info-tint:    #DBEAFE;
+
+  --sf-radius-sm: 10px;
+  --sf-radius: 12px;
+  --sf-radius-lg: 14px;
+  --sf-radius-xl: 18px;
+  --sf-radius-pill: 999px;
+  --sf-shadow-overlay: 0 8px 24px rgb(15 23 42 / 0.12);
+
+  --sf-sidebar-width: 232px;
+
+  /* Gan vao Bootstrap de lop co san dung dung mau */
+  --bs-body-bg: var(--sf-bg);
+  --bs-body-color: var(--sf-text);
+  --bs-secondary-color: var(--sf-muted);
+  --bs-border-color: var(--sf-border);
+  --bs-primary: var(--sf-primary);
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-link-color: var(--sf-primary-text);
+  --bs-link-hover-color: var(--sf-primary-text);
+  --bs-border-radius: var(--sf-radius-sm);
+  --bs-border-radius-lg: var(--sf-radius-lg);
+  --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-bs-theme="dark"] {
+  --sf-bg: #0B1020;
+  --sf-surface: #151B2E;
+  --sf-surface-alt: #1B2340;
+  --sf-border: #2A3350;
+  --sf-border-strong: #3B4670;
+  --sf-border-control: #7A86A8;
+  --sf-text: #E6E9F5;
+  --sf-muted: #A3ACC7;
+
+  --sf-primary: #818CF8;
+  --sf-on-primary: #0B1020;
+  --sf-primary-text: #A5B4FC;
+  --sf-primary-tint: #1E2447;
+  --sf-primary-muted: #2E3766;
+
+  --sf-success: #34D399;  --sf-success-text: #6EE7B7;  --sf-success-tint: #12332A;
+  --sf-warning: #FBBF24;  --sf-warning-text: #FCD34D;  --sf-warning-tint: #3A2E12;
+  --sf-danger:  #F87171;  --sf-danger-text:  #FCA5A5;  --sf-danger-tint:  #3F1D24;
+  --sf-info:    #60A5FA;  --sf-info-text:    #93C5FD;  --sf-info-tint:    #14233F;
+
+  --sf-shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.4);
+
+  --bs-primary-rgb: 129, 140, 248;
+}

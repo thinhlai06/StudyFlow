@@ -16,6 +16,16 @@ builder.Services.AddStudyFlowModules(
 
 var app = builder.Build();
 
+// Production (va moi moi truong khac Development) hien trang loi than thien, khong lo stack trace.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/loi/500");
+}
+
+app.UseStatusCodePagesWithReExecute("/loi/{0}");
+app.UseStaticFiles();
+app.UseRouting();
+
 app.MapHealthChecks("/health");
 app.MapControllers();
 

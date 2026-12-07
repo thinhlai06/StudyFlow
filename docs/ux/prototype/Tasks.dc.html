@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Việc cần làm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:820px;background:{{t.bg}};color:{{t.text}};font-size:15px;line-height:1.5">
+
+  <nav aria-label="Điều hướng chính" style="flex:0 0 232px;box-sizing:border-box;padding:20px 14px;background:{{t.surface}};border-right:1px solid {{t.border}};display:flex;flex-direction:column;gap:4px">
+    <div style="display:flex;align-items:center;gap:10px;padding:4px 10px 18px">
+      <div style="width:32px;height:32px;border-radius:9px;background:{{t.primary}};display:flex;align-items:center;justify-content:center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.onPrimary}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+      </div>
+      <span style="font-weight:700;font-size:17px;letter-spacing:-.01em">StudyFlow</span>
+    </div>
+    <sc-for list="{{nav}}" as="item" hint-placeholder-count="8">
+      <a href="{{item.href}}" aria-current="{{item.cur}}" style="display:flex;align-items:center;gap:12px;min-height:44px;box-sizing:border-box;padding:0 12px;border-radius:10px;text-decoration:none;font-weight:{{item.weight}};background:{{item.bg}};color:{{item.color}}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{item.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.d}}"></path></svg>
+        <span>{{item.label}}</span>
+      </a>
+    </sc-for>
+    <div style="margin-top:auto;padding:12px;border-radius:12px;background:{{t.surfaceAlt}};display:flex;align-items:center;gap:10px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.warn}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+      <div style="font-size:13px;line-height:1.35"><div style="font-weight:600">Chuỗi 12 ngày</div><div style="color:{{t.muted}}">Giữ nhịp nhé</div></div>
+    </div>
+  </nav>
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:22px">
+    <header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+      <div>
+        <h1 style="margin:0;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.02em">Việc cần làm</h1>
+        <p style="margin:4px 0 0;color:{{t.muted}}">Bấm vào ô vuông để đánh dấu xong. Việc xong được ghi vào tiến độ hôm nay.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><a href="#" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 18px;border-radius:10px;background:{{t.primary}};color:{{t.onPrimary}};font-weight:600;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.onPrimary}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"></path></svg>Thêm việc</a></div>
+    </header>
+
+    <section style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div role="tablist" aria-label="Bộ lọc" style="display:inline-flex;flex-wrap:wrap;padding:4px;border-radius:12px;background:{{t.surfaceAlt}}">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+          <button type="button" role="tab" aria-selected="{{f.sel}}" onClick="{{f.pick}}" style="min-height:40px;padding:0 16px;border-radius:9px;border:1px solid {{f.border}};background:{{f.bg}};color:{{f.color}};font-weight:{{f.weight}};font-size:14px;cursor:pointer">{{f.label}}</button>
+        </sc-for>
+      </div>
+      <span style="font-size:14px;color:{{t.muted}}">{{summary}}</span>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:16px">
+      <sc-if value="{{showOver}}" hint-placeholder-val="{{ true }}">
+        <div style="box-sizing:border-box;background:{{t.surface}};border:1px solid {{t.border}};border-radius:14px;padding:20px;padding:8px 8px 10px">
+          <h2 style="margin:0;padding:10px 14px 6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:{{t.badText}}">Quá hạn</h2>
+          <ul style="list-style:none;margin:0;padding:0">
+            <sc-for list="{{over}}" as="x" hint-placeholder-count="1">
+
+              <li style="display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 14px;border-radius:10px">
+                <button type="button" role="checkbox" aria-checked="{{x.checked}}" aria-label="Đánh dấu xong: {{x.title}}" onClick="{{x.toggle}}" style="width:24px;height:24px;flex:0 0 24px;box-sizing:border-box;border-radius:7px;border:2px solid {{x.boxBorder}};background:{{x.boxBg}};cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{x.tick}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+                </button>
+                <span style="width:4px;height:30px;border-radius:999px;background:{{x.color}};flex:0 0 4px"></span>
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:600;text-decoration:{{x.deco}};color:{{x.titleColor}}">{{x.title}}</div>
+                  <div style="font-size:13px;color:{{t.muted}}">{{x.meta}}</div>
+                </div>
+                <span style="font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:{{x.tagBg}};color:{{x.tagColor}}">{{x.tag}}</span>
+              </li>
+            </sc-for>
+          </ul>
+        </div>
+      </sc-if>
+      <sc-if value="{{showToday}}" hint-placeholder-val="{{ true }}">
+        <div style="box-sizing:border-box;background:{{t.surface}};border:1px solid {{t.border}};border-radius:14px;padding:20px;padding:8px 8px 10px">
+          <h2 style="margin:0;padding:10px 14px 6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:{{t.warnText}}">Hôm nay</h2>
+          <ul style="list-style:none;margin:0;padding:0">
+            <sc-for list="{{today}}" as="x" hint-placeholder-count="2">
+
+              <li style="display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 14px;border-radius:10px">
+                <button type="button" role="checkbox" aria-checked="{{x.checked}}" aria-label="Đánh dấu xong: {{x.title}}" onClick="{{x.toggle}}" style="width:24px;height:24px;flex:0 0 24px;box-sizing:border-box;border-radius:7px;border:2px solid {{x.boxBorder}};background:{{x.boxBg}};cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{x.tick}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+                </button>
+                <span style="width:4px;height:30px;border-radius:999px;background:{{x.color}};flex:0 0 4px"></span>
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:600;text-decoration:{{x.deco}};color:{{x.titleColor}}">{{x.title}}</div>
+                  <div style="font-size:13px;color:{{t.muted}}">{{x.meta}}</div>
+                </div>
+                <span style="font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:{{x.tagBg}};color:{{x.tagColor}}">{{x.tag}}</span>
+              </li>
+            </sc-for>
+          </ul>
+        </div>
+      </sc-if>
+      <sc-if value="{{showLater}}" hint-placeholder-val="{{ true }}">
+        <div style="box-sizing:border-box;background:{{t.surface}};border:1px solid {{t.border}};border-radius:14px;padding:20px;padding:8px 8px 10px">
+          <h2 style="margin:0;padding:10px 14px 6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:{{t.muted}}">Sắp tới</h2>
+          <ul style="list-style:none;margin:0;padding:0">
+            <sc-for list="{{later}}" as="x" hint-placeholder-count="2">
+
+              <li style="display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 14px;border-radius:10px">
+                <button type="button" role="checkbox" aria-checked="{{x.checked}}" aria-label="Đánh dấu xong: {{x.title}}" onClick="{{x.toggle}}" style="width:24px;height:24px;flex:0 0 24px;box-sizing:border-box;border-radius:7px;border:2px solid {{x.boxBorder}};background:{{x.boxBg}};cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{x.tick}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+                </button>
+                <span style="width:4px;height:30px;border-radius:999px;background:{{x.color}};flex:0 0 4px"></span>
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:600;text-decoration:{{x.deco}};color:{{x.titleColor}}">{{x.title}}</div>
+                  <div style="font-size:13px;color:{{t.muted}}">{{x.meta}}</div>
+                </div>
+                <span style="font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:{{x.tagBg}};color:{{x.tagColor}}">{{x.tag}}</span>
+              </li>
+            </sc-for>
+          </ul>
+        </div>
+      </sc-if>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <div style="box-sizing:border-box;background:{{t.surface}};border:1px solid {{t.border}};border-radius:14px;padding:20px;padding:40px 20px;text-align:center">
+          <div style="width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:{{t.okTint}};display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{t.ok}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></div>
+          <div style="font-weight:600;font-size:16px">Không có việc nào ở mục này</div>
+          <div style="color:{{t.muted}};margin-top:4px">Thêm việc mới để bắt đầu lên kế hoạch.</div>
+        </div>
+      </sc-if>
+    </section>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark": {"editor": "boolean", "default": false}, "$preview": {"width": 1280, "height": 820}}'>
+class Component extends DCLogic {
+
+  theme(dark) {
+    return dark ? {
+      bg:'#0B1020', surface:'#151B2E', surfaceAlt:'#1B2340', border:'#2A3350', borderStrong:'#3B4670',
+      text:'#E6E9F5', muted:'#A3ACC7', primary:'#818CF8', onPrimary:'#0B1020', primaryText:'#A5B4FC', primaryTint:'#1E2447', barOff:'#2E3766',
+      warn:'#FBBF24', warnTint:'#3A2E12', warnText:'#FCD34D',
+      ok:'#34D399', okTint:'#12332A', okText:'#6EE7B7',
+      bad:'#F87171', badTint:'#3F1D24', badText:'#FCA5A5'
+    } : {
+      bg:'#F8FAFC', surface:'#FFFFFF', surfaceAlt:'#F1F5F9', border:'#E2E8F0', borderStrong:'#CBD5E1',
+      text:'#0F172A', muted:'#475569', primary:'#4F46E5', onPrimary:'#FFFFFF', primaryText:'#4338CA', primaryTint:'#EEF2FF', barOff:'#C7D2FE',
+      warn:'#D97706', warnTint:'#FEF3C7', warnText:'#92400E',
+      ok:'#059669', okTint:'#D1FAE5', okText:'#065F46',
+      bad:'#DC2626', badTint:'#FEE2E2', badText:'#991B1B'
+    };
+  }
+  navOf(t, active) {
+    const items = [
+      ['Hôm nay','M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z','Main.dc.html'],
+      ['Lịch','M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M16 2v4 M8 2v4 M3 10h18','Calendar.dc.html'],
+      ['Plan','M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z M4 22v-7','#'],
+      ['Việc','M9 11l3 3L22 4 M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11','Tasks.dc.html'],
+      ['Thẻ','M12 2l10 5-10 5L2 7z M2 17l10 5 10-5 M2 12l10 5 10-5','Cards.dc.html'],
+      ['Tập trung','M12 13m-8 0a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M12 9v4l2 2 M9 2h6','Focus.dc.html'],
+      ['Môn học','M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z','#'],
+      ['Cài đặt','M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6','#']
+    ];
+    return items.map((it, i) => ({
+      label: it[0], d: it[1], href: it[2],
+      bg: i === active ? t.primaryTint : 'transparent',
+      color: i === active ? t.primaryText : t.muted,
+      weight: i === active ? 600 : 500,
+      cur: i === active ? 'page' : 'false'
+    }));
+  }
+
+
+  constructor(props) { super(props); this.state = { filter: 0, done: {} }; }
+  renderVals() {
+    const t = this.theme(this.props.dark === true);
+    const nav = this.navOf(t, 3);
+    const st = this.state;
+    const all = [
+      { id:1, g:'over',  title:'Nộp bài tập Hóa chương 3', meta:'Hóa học, hạn hôm qua 23:59', color:'#D97706', tag:'Quá hạn', k:'bad' },
+      { id:2, g:'today', title:'Đọc lại bài Văn 12', meta:'Ngữ văn, hạn hôm nay 17:00', color:'#DB2777', tag:'Cao', k:'warn' },
+      { id:3, g:'today', title:'Ôn 30 từ vựng IELTS unit 5', meta:'Tiếng Anh, hạn hôm nay 21:00', color:'#059669', tag:'Vừa', k:'pri' },
+      { id:4, g:'later', title:'Làm 20 câu trắc nghiệm Lý', meta:'Vật lý, hạn ngày mai', color:'#7C3AED', tag:'Vừa', k:'pri' },
+      { id:5, g:'later', title:'Chuẩn bị slide thuyết trình Sử', meta:'Lịch sử, hạn thứ Sáu', color:'#0891B2', tag:'Thấp', k:'low' }
+    ];
+    const tone = { bad:[t.badTint,t.badText], warn:[t.warnTint,t.warnText], pri:[t.primaryTint,t.primaryText], low:[t.surfaceAlt,t.muted] };
+    const make = (x) => {
+      const done = !!st.done[x.id];
+      return {
+        title: x.title, meta: x.meta, color: x.color, tag: done ? 'Xong' : x.tag,
+        tagBg: done ? t.okTint : tone[x.k][0], tagColor: done ? t.okText : tone[x.k][1],
+        checked: done ? 'true' : 'false', boxBg: done ? t.ok : 'transparent', boxBorder: done ? t.ok : t.borderStrong,
+        tick: done ? t.onPrimary === '#FFFFFF' ? '#FFFFFF' : '#0B1020' : 'transparent',
+        deco: done ? 'line-through' : 'none', titleColor: done ? t.muted : t.text,
+        toggle: () => this.setState({ done: Object.assign({}, st.done, { [x.id]: !done }) }),
+        isDone: done
+      };
+    };
+    const rows = all.map(x => Object.assign({ g: x.g }, make(x)));
+    const names = ['Tất cả', 'Hôm nay', 'Quá hạn', 'Đã xong'];
+    const keep = (r) => st.filter === 0 ? !r.isDone
+      : st.filter === 1 ? r.g === 'today' && !r.isDone
+      : st.filter === 2 ? r.g === 'over' && !r.isDone
+      : r.isDone;
+    const vis = rows.filter(keep);
+    const by = (g) => vis.filter(r => r.g === g);
+    const filters = names.map((n, i) => ({
+      label: n, sel: i === st.filter ? 'true' : 'false',
+      bg: i === st.filter ? t.surface : 'transparent', border: i === st.filter ? t.border : 'transparent',
+      color: i === st.filter ? t.text : t.muted, weight: i === st.filter ? 700 : 500,
+      pick: () => this.setState({ filter: i })
+    }));
+    const doneCount = rows.filter(r => r.isDone).length;
+    return {
+      t, nav, filters,
+      over: by('over'), today: by('today'), later: by('later'),
+      showOver: by('over').length > 0, showToday: by('today').length > 0, showLater: by('later').length > 0,
+      empty: vis.length === 0,
+      summary: 'Đã xong ' + doneCount + ' trên ' + rows.length + ' việc'
+    };
+  }
+
+}
+</script>
+</body>
+</html>

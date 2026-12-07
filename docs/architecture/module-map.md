@@ -76,7 +76,7 @@ Trang Hôm nay (US-36) ghép các `ViewComponent` do mỗi module cung cấp. M�
 
 ## Menu
 
-Menu sidebar sinh từ `NavItem` mà mỗi module đăng ký; module không sửa layout chung (shared layout thuộc Thịnh).
+Menu sidebar sinh từ `NavItem` (`StudyFlow.Application.Modules.Platform.Ports`) mà mỗi module đăng ký trong `AddXxxModule()` của Web: `services.AddSingleton(new NavItem("calendar", "Lịch", "calendar3", "/lich", 20))` (khóa, nhãn, tên Bootstrap Icons, đường dẫn, thứ tự). Module không sửa layout chung (shared layout thuộc Thịnh). View của module đặt ở `src/StudyFlow.Web/Modules/<Tên>/Views/...`; view chung ở `Views/Shared`.
 
 ## Quy tắc thêm port mới
 

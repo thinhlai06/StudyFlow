@@ -4,7 +4,7 @@ Chỉ dùng **Bootstrap Icons**, **cấm emoji** (xem [ADR-0007](../adr/0007-boo
 
 ## Cách dùng
 
-- Chèn icon bằng **icon TagHelper** của dự án (tạo ở S0-12; tên thẻ chốt ở đó, ví dụ `<sf-icon name="calendar3" />`). Không viết `<i class="bi ...">` rải rác và không dán SVG tự vẽ.
+- Chèn icon bằng **icon TagHelper** của dự án (`StudyFlow.Web.TagHelpers.IconTagHelper`, S0-12): `<icon name="calendar3" />`. Thêm `size="20"` để đặt cỡ px, `label="Xóa môn"` cho icon đứng một mình (không có `label` thì icon là trang trí và bị ẩn khỏi trình đọc màn hình). Không viết `<i class="bi ...">` rải rác và không dán SVG tự vẽ.
 - Thư viện nằm trong `wwwroot` (vendored, quản lý bằng LibMan), không tải từ CDN.
 - Chọn icon theo **bảng dưới đây** để mọi module nhất quán. Cần icon chưa có trong bảng: chọn tên từ Bootstrap Icons, thêm một dòng vào bảng trong cùng PR.
 
