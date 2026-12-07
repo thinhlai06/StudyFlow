@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
-      # Postgres cho integration test. Chua duoc dung cho toi S0-11 (AppDbContext + baseline migration).
+      # Postgres cho integration test. Dung cho integration test (AppDbContext + migration, S0-11).
       postgres:
         image: postgres:16
         env:

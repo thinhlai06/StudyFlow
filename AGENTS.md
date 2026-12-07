@@ -8,7 +8,7 @@ StudyFlow is a web app for students: calendar and plans, to-do, SM-2 flashcards,
 
 Language: docs are Vietnamese; code, identifiers, API, commit messages are English; UI text is Vietnamese. Index of all docs: [docs/README.md](docs/README.md).
 
-**Status:** Sprint 0. Docs (BA, data, architecture, ADR, API contract), repo config, CI and the hexagonal solution skeleton exist; there is no feature code yet. Anything marked (S0-xx) is created by that task. Never invent or stub a path, command or document that does not exist yet.
+**Status:** Sprint 0. Docs (BA, data, architecture, ADR, API contract), repo config, CI and the hexagonal solution skeleton and the shared data kernel (`BaseEntity`, `LearningDay`, `AppDbContext`, baseline migration) exist; there is no feature code yet. Anything marked (S0-xx) is created by that task. Never invent or stub a path, command or document that does not exist yet.
 
 ## 2. Spec-driven workflow (mandatory, in order, no skipping)
 

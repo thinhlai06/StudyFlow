@@ -1,10 +1,18 @@
 // Composition root: noi DUY NHAT duoc phep noi Web voi Infrastructure (dang ky DI).
-// Tu quet module (AddXxxModule) va EF Core duoc them o S0-11.
+// Moi module tu dang ky bang AddXxxModule(); Program.cs tu quet, khong sua khi them module.
+
+using StudyFlow.Infrastructure.Modules;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddHealthChecks();
+builder.Services.AddStudyFlowModules(
+    builder.Configuration,
+    StudyFlow.Domain.AssemblyReference.Assembly,
+    StudyFlow.Application.AssemblyReference.Assembly,
+    StudyFlow.Infrastructure.AssemblyReference.Assembly,
+    typeof(Program).Assembly);
 
 var app = builder.Build();
 

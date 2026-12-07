@@ -169,7 +169,21 @@ public static IServiceCollection AddSubjectsModule(this IServiceCollection s)
 - Không dùng `IgnoreQueryFilters` hay SQL thô khi chưa có Thịnh duyệt.
 - Không ghi file ra đĩa.
 
-## 7. Làm khi phần nền chưa xong
+## 7. Phần nền dùng chung (S0-11)
+
+Đã có trong repo, module chỉ dùng, không sửa (thuộc Thịnh):
+
+| Thành phần | Nơi |
+|---|---|
+| `BaseEntity` (Id uuid v7, OwnerId, CreatedAt, UpdatedAt), `LearningDay.From(utc, tz)` | `StudyFlow.Domain.SharedKernel` |
+| `ICurrentOwner`, `IClock`, `IUnitOfWork` | `StudyFlow.Application.Modules.Platform.Ports` |
+| `AppDbContext`: Global Query Filter theo OwnerId, gán OwnerId và thời điểm khi lưu, chặn đổi OwnerId | `StudyFlow.Infrastructure.Persistence` |
+| Khóa ngoại **giữa các module** (SubjectId, PlanId, TaskId) | `Persistence/CrossModuleRelationships.cs`, không đặt trong thư mục module để không vi phạm luật ranh giới |
+| Quét và gọi mọi `AddXxxModule()` | `ModuleRegistration.AddStudyFlowModules(...)`, gọi một lần ở `Program.cs` |
+
+Cách thêm bảng mới: entity kế thừa `BaseEntity` trong `Domain/Modules/<Tên>`, một `IEntityTypeConfiguration<T>` trong `Infrastructure/Modules/<Tên>` (không tham chiếu kiểu của module khác; khóa ngoại sang module khác xin Thịnh thêm vào `CrossModuleRelationships`), rồi `dotnet ef migrations add <Tên> --project src/StudyFlow.Infrastructure --startup-project src/StudyFlow.Web --output-dir Persistence/Migrations`. Một PR một migration, dán nhãn `migration`, không sửa migration đã merge. `ICurrentOwner` mặc định là `NoCurrentOwner` (không có không gian: truy vấn trả rỗng, ghi bị từ chối) cho đến khi US-02 đăng ký bản đọc cookie.
+
+## 8. Làm khi phần nền chưa xong
 
 Nhờ port, có thể viết Domain và Application trước với bản giả (fake) trong `Application.Tests`, rồi nối Infrastructure sau. Ví dụ: làm UI ôn thẻ với `Sm2Scheduler` giả khi lõi SM-2 chưa merge.
 

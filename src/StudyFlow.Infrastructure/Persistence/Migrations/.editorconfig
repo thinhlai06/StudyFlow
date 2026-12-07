@@ -1,0 +1,3 @@
+# Ma do EF Core sinh ra: khong chay analyzer, khong sua tay (xem AGENTS.md: khong sua migration da merge).
+[*.cs]
+generated_code = true

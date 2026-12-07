@@ -10,4 +10,12 @@
     <ProjectReference Include="..\StudyFlow.Infrastructure\StudyFlow.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Web la startup project cua "dotnet ef"; goi chi dung luc thiet ke, khong tao phu thuoc kieu vao EF. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
 </Project>
