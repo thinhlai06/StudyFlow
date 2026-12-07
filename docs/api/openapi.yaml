@@ -28,8 +28,8 @@ servers:
     description: Bản triển khai trên Render (địa chỉ cấp ở US-03)
     variables:
       host:
-        default: studyflow.onrender.com
-        description: Tên miền do Render cấp, chỉnh khi có địa chỉ thật.
+        default: your-service.onrender.com
+        description: Tên miền do Render cấp ở US-03; thay bằng địa chỉ thật khi có.
 tags:
   - name: Platform
     description: Cài đặt, sao lưu, kiểm tra sống.

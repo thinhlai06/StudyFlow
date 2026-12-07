@@ -43,6 +43,16 @@ Chặn ở tầng Application, trả lỗi ProblemDetails khi vượt.
 
 `StudyLogs` không bao giờ bị xóa khi xóa Subject, Task hay Deck: đó là nguồn duy nhất của streak và thống kê (R4).
 
+## Điểm cần chốt trong spec
+
+Kế hoạch gốc chưa nêu các điểm sau; người làm US liên quan chốt trong spec rồi cập nhật tài liệu này:
+
+| Điểm | Gợi ý | US |
+|---|---|---|
+| Cách nhận biết danh sách việc mặc định "Việc của tôi" (không có cột `IsDefault`) | Tạo khi tạo `Owner` và gắn theo `SortOrder` nhỏ nhất; hoặc thêm cột `IsDefault boolean` bằng migration | US-17 |
+| Tên cookie và cách xử lý cookie hết hạn so với `Owners.LastSeenAt` | Chốt trong spec US-02 | US-02 |
+| Dọn không gian bỏ hoang sau 180 ngày | Dựa vào `Owners.LastSeenAt`, có thể cần chỉ mục phụ | US-07 |
+
 ---
 
 ## Owners (module Platform)

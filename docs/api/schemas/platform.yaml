@@ -23,7 +23,25 @@ Settings:
       maximum: 120
       default: 10
 UpdateSettingsRequest:
-  $ref: '#/Settings'
+  type: object
+  description: Cập nhật một phần. Trường nào vắng mặt thì giữ nguyên; displayName bằng null thì xóa tên.
+  minProperties: 1
+  properties:
+    displayName:
+      type: [string, "null"]
+      maxLength: 50
+    timeZone:
+      type: string
+      maxLength: 64
+      description: Tên múi giờ IANA; server từ chối tên không hợp lệ.
+    dailyGoalMin:
+      type: integer
+      minimum: 10
+      maximum: 720
+    streakThresholdMin:
+      type: integer
+      minimum: 1
+      maximum: 120
 BackupFile:
   type: object
   description: Tệp sao lưu JSON chứa toàn bộ dữ liệu của chính người dùng. Mã định danh trong tệp chỉ có nghĩa nội bộ tệp và được ánh xạ lại khi khôi phục.

@@ -50,6 +50,7 @@ Nguồn đã đọc ngày 2026-12-07 (các trang của Google, có thể đổi;
 - Tốt: không cần khóa; chi phí bằng 0.
 - Đánh đổi: player chiếm chỗ trên trang Tập trung và không chạy nền khi sang trang khác.
 - Việc phải làm trước US-33: Dũng đọc lại bản gốc các trang trên, trả lời OQ4 bằng văn bản ở issue, rồi cập nhật ADR này sang "Đã chấp nhận" (hoặc thay bằng ADR mới).
+- **Mâu thuẫn trong AC của US-33** cần Hiếu (PO) và Dũng chốt: AC vừa cho "tự tạm dừng khi vào giờ nghỉ và phát lại khi bắt đầu học", vừa nói "việc phát nhạc luôn do người dùng bấm" (trình duyệt chặn tự phát). Đề xuất: tự tạm dừng được; **phát lại cần người dùng bấm** (có nút nổi bật khi vào giờ học).
 - Rủi ro: điều khoản đổi. Bậc cắt 3 trong kế hoạch: bỏ trình phát hoặc thay bằng US-35.
 
 ## Phương án dự phòng

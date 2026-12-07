@@ -2,7 +2,7 @@
 
 Ứng dụng web giúp học sinh quản lý thời gian và ghi nhớ kiến thức. Gom lịch, việc cần làm, thẻ ghi nhớ kiểu Anki (SM-2), Pomodoro, nhạc tập trung và streak vào một nơi, và cho các công cụ này **dùng chung dữ liệu**. Mở link là dùng, không cần đăng ký hay đăng nhập.
 
-> **Trạng thái:** Sprint 0 (setup dự án). Chưa có code ứng dụng. README này là khung, sẽ được hoàn thiện ở task S0-14.
+> **Trạng thái:** Sprint 0 (setup dự án). Đã có khung solution hexagonal, CI và tài liệu nền; chưa có tính năng ứng dụng. README này là khung, sẽ được hoàn thiện ở task S0-14.
 
 ## Công nghệ
 
@@ -31,7 +31,7 @@ Mọi thay đổi đi theo luồng **nhánh mới → Pull Request → `main`**.
 
 ## Tài liệu
 
-Tài liệu đang được dựng ở Sprint 0 (task S0-03 trở đi) và sẽ nằm trong thư mục `docs/`. Mục lục sẽ có ở `docs/README.md`.
+Tài liệu nằm trong thư mục `docs/`, mục lục ở [docs/README.md](docs/README.md).
 
 ## Chạy local
 

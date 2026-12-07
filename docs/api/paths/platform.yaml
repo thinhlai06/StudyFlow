@@ -33,11 +33,11 @@
           application/json:
             schema:
               $ref: ../schemas/platform.yaml#/Settings
-  put:
+  patch:
     operationId: updateSettings
     tags: [Platform]
-    summary: Lưu cài đặt cá nhân
-    description: Dùng cả khi client gửi múi giờ IANA lần đầu vào web (R2). Trang Hôm nay, Streak và Pomodoro đọc giá trị mới ngay sau khi lưu.
+    summary: Lưu cài đặt cá nhân (một phần hoặc toàn bộ)
+    description: Chỉ các trường có trong body được đổi. Dùng cả khi modal chào chỉ gửi tên hiển thị và khi client gửi múi giờ IANA lần đầu vào web (R2). Trang Hôm nay, Streak và Pomodoro đọc giá trị mới ngay sau khi lưu.
     requestBody:
       required: true
       content:

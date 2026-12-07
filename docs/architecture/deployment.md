@@ -8,14 +8,15 @@ Docker image chạy trên **Render** (Free Web Service), cơ sở dữ liệu **
 
 ```mermaid
 flowchart LR
-    DEV["Thành viên<br/>nhánh feature"] -- "PR" --> GH["GitHub<br/>main"]
-    GH -- "CI: build, test,<br/>arch test, emoji,<br/>OpenAPI lint, gitleaks" --> GH
-    GH -- "merge vào main" --> RD["Render<br/>Docker, Free Web Service"]
-    RD -- "TLS" --> NEON[("Neon<br/>PostgreSQL Free")]
+    DEV["Thành viên"] -- "PR" --> GH["GitHub main"]
+    GH -- "CI xanh rồi merge" --> RD["Render Docker"]
+    RD -- "TLS" --> NEON[("Neon PostgreSQL")]
     USER["Học sinh"] -- "HTTPS" --> RD
 ```
 
-Tách rõ hai môi trường:
+CI (build, test, kiểm tra kiến trúc, emoji, OpenAPI lint, gitleaks) phải xanh thì mới merge vào `main`; merge vào `main` thì Render deploy (làm ở US-03).
+
+Tách rõ các môi trường:
 
 | Môi trường | Ứng dụng | Cơ sở dữ liệu | Cần tài khoản? |
 |---|---|---|---|
