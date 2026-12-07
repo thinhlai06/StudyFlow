@@ -14,7 +14,7 @@ Nguồn: kế hoạch v5.1, sheet 1 mục 2 và ghi chú kỹ thuật trong [04-
 | Plans | Hiếu | `Plans` | US-13 | (chưa cần) | |
 | Today | Hiếu | không có bảng | US-36 | | Trang ghép các widget |
 | Tasks | Dũng | `TaskLists`, `StudyTasks` | US-17, 18, 19 | port đếm và liệt kê việc cho Plan và lịch (đề xuất) | `TodayTasks` |
-| Focus | Dũng (US-37 Streak: Thịnh) | `StudyLogs` | US-27, 28, 37 | `IStudyLogService` | `StreakBadge`, nút "Bắt đầu Pomodoro" |
+| Focus | Dũng (US-37 Streak: Thịnh) | `StudyLogs` | US-27, 28, 37 | `IStudyLogService` (chữ ký chốt ở [US-27](../specs/US-27-studylog.md)) | `StreakBadge`, nút "Bắt đầu Pomodoro" |
 | Music | Dũng | `MusicItems` | US-32, 33, 34 | (chưa cần) | |
 | Cards | Quang Anh | `Decks`, `Cards`, `ReviewLogs` | US-21, 22, 23, 24a/b | (chưa cần) | `DueCards` |
 
@@ -30,7 +30,8 @@ Ghi chú:
 |---|---|---|---|
 | `ICurrentOwner` | Application, Platform | Trả `OwnerId` của request hiện tại. Nguồn duy nhất của `OwnerId` (R1). | Web (đọc cookie) |
 | `IClock` | Application, Platform | Thời điểm hiện tại (UTC), để test được. | Infrastructure (`SystemClock`) |
-| `IStudyLogService` | Application, Focus | Ghi một phiên học (idempotent theo `SessionKey`) và đọc số phút theo ngày học. | Infrastructure |
+| `IStudyLogService` | Application, Focus | Ghi một phiên học (idempotent theo `SessionKey`), đọc số phút theo ngày học và gom theo ngày, tuần, môn. Mọi kiểu trong chữ ký nằm ở `...Modules.Focus.Ports`. | Infrastructure |
+| `IOwnerSettings` | Application, Platform | Đọc múi giờ, mục tiêu phút và ngưỡng streak của không gian hiện tại (US-02). | Infrastructure |
 
 ## Phụ thuộc giữa module
 
