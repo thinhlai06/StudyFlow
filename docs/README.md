@@ -30,7 +30,7 @@ Ngôn ngữ: tài liệu bằng **tiếng Việt**. Tên file, identifier, OpenA
 | [architecture/](architecture/) | [Kiến trúc hệ thống](architecture/system-architecture.md), [hướng dẫn hexagonal](architecture/hexagonal-guide.md), [bản đồ module](architecture/module-map.md), [bảo mật](architecture/security.md), [triển khai](architecture/deployment.md) | Có |
 | [adr/0001..0010](adr/) | Các ADR nền (hexagonal, PostgreSQL, Docker + Render, ẩn danh, .NET 10, ...). 0003 và 0010 ở trạng thái Đề xuất | Có |
 | [api/openapi.yaml](api/openapi.yaml) | OpenAPI 3.1 tách theo module (`api/paths/`, `api/schemas/`, `api/common/`) | Có |
-| `ux/` | UI/UX spec, design tokens, components, icon guidelines | Tạo ở S0-10 |
+| [ux/](ux/) | [UI/UX spec](ux/ui-ux-spec.md), [design tokens](ux/design-tokens.md), [components](ux/components.md), [icon guidelines](ux/icon-guidelines.md). Hướng màu và bố cục chờ duyệt | Có (chờ duyệt) |
 | `runbooks/` | Chạy local, deploy, xử lý sự cố | Tạo ở S0-13 và US-03 |
 | `specs/US-xx-*.md` | Spec từng user story, viết từ mẫu `_template.md` | Tạo trước khi làm US đó |
 
