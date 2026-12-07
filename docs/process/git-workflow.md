@@ -23,7 +23,7 @@
   - `OpenAPI lint`: Redocly lint `docs/api/openapi.yaml` (cấu hình ở `redocly.yaml`)
   - `Secret scan`: gitleaks quét lịch sử git
   - `PR title`: tiêu đề có dạng `[US-xx] ...` hoặc `[S0-xx] ...`
-- Từ Sprint 1: bắt buộc tối thiểu 1 approve của thành viên khác (nâng ở S0-14).
+- Bắt buộc tối thiểu **1 approve** của thành viên khác (đã bật ở S0-14, áp dụng từ Sprint 1). Người tạo PR không tự approve PR của mình.
 - **Chỉ dùng Squash merge.** Nhánh tự xóa sau khi merge.
 - **Người merge là con người.** AI agent chỉ được mở PR, không tự merge.
 

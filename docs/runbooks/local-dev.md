@@ -26,7 +26,7 @@ Container chạy bằng người dùng không phải root và có `HEALTHCHECK` 
 
 ### Tạo bảng trong database
 
-Ứng dụng chưa tự chạy migration khi khởi động (sẽ chốt khi triển khai ở S0-14). Áp migration vào database của Docker:
+Ứng dụng chưa tự chạy migration khi khởi động; việc đó làm ở [US-02](../specs/US-02-anonymous-space.md) (cấu hình `Database:MigrateOnStartup`). Cho tới lúc đó, áp migration vào database của Docker:
 
 ```bash
 dotnet tool restore
