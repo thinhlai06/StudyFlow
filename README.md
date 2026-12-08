@@ -91,7 +91,7 @@ Dự án làm theo **spec-driven**: spec, hợp đồng API và dữ liệu có 
 - Tên nhánh: `feature/US-xx-mo-ta`, `fix/US-xx-mo-ta`, `chore/S0-xx-mo-ta`, `docs/S0-xx-mo-ta`; luôn tạo từ `main` mới nhất
 - Commit: `type(ID): mô tả ngắn bằng tiếng Anh`, ví dụ `feat(US-24a): add SM-2 scheduler`. **Không** thêm `Co-Authored-By` hay dòng ghi công AI
 - PR: tiêu đề `[US-xx] Mô tả` (tiếng Việt), dùng mẫu PR, ghi `Closes #<số issue>`, dưới khoảng 400 dòng
-- CI phải xanh (build và test, không emoji, OpenAPI lint, quét secret, tiêu đề PR) ; không bắt buộc approve nhưng nên nhờ một thành viên khác xem PR; chỉ **Squash merge**
+- CI phải xanh (build và test, không emoji, OpenAPI lint, quét secret, tiêu đề PR); không bắt buộc approve nhưng nên nhờ một thành viên khác xem PR; chỉ **Squash merge**
 - Có migration thì gắn label `migration`, merge tuần tự, không sửa migration đã merge
 
 Chi tiết: [git-workflow.md](docs/process/git-workflow.md). Nghi thức Scrum: [scrum.md](docs/process/scrum.md).
