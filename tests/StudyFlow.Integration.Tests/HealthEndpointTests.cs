@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace StudyFlow.Integration.Tests;
 
-public class HealthEndpointTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public class HealthEndpointTests(StudyFlowWebFactory factory) : IClassFixture<StudyFlowWebFactory>
 {
     [Fact]
     public async Task Health_ReturnsOkAndHealthy()

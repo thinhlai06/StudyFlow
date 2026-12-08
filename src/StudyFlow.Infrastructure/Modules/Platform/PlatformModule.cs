@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using StudyFlow.Application.Modules.Platform;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Infrastructure.Persistence;
 
@@ -11,7 +12,7 @@ public static class PlatformModule
 {
     public const string ConnectionStringName = "Default";
 
-    /// <summary>Dang ky IClock, AppDbContext (Npgsql) va IUnitOfWork.</summary>
+    /// <summary>Dang ky IClock, AppDbContext (Npgsql), IUnitOfWork, IOwnerRepository va bo tu migrate khi khoi dong.</summary>
     public static IServiceCollection AddPlatformModule(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -23,12 +24,18 @@ public static class PlatformModule
         // Doc chuoi ket noi khi DbContext duoc dung lan dau, de app van khoi dong (va /health chay) khi chua cau hinh DB.
         services.AddDbContext<AppDbContext>(options =>
         {
-            var connectionString = configuration.GetConnectionString(ConnectionStringName)
-                ?? throw new InvalidOperationException(
+            var connectionString = configuration.GetConnectionString(ConnectionStringName);
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
                     "Thieu ConnectionStrings:Default. Dat bien moi truong ConnectionStrings__Default (xem docs/runbooks/local-dev.md).");
+            }
+
             options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly(typeof(AppDbContext).Assembly.GetName().Name));
         });
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AppDbContext>());
+        services.AddScoped<IOwnerRepository, OwnerRepository>();
+        services.AddHostedService<MigrationHostedService>();
 
         return services;
     }

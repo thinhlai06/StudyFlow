@@ -26,16 +26,7 @@ Container chạy bằng người dùng không phải root và có `HEALTHCHECK` 
 
 ### Tạo bảng trong database
 
-Ứng dụng chưa tự chạy migration khi khởi động; việc đó làm ở [US-02](../specs/US-02-anonymous-space.md) (cấu hình `Database:MigrateOnStartup`). Cho tới lúc đó, áp migration vào database của Docker:
-
-```bash
-dotnet tool restore
-# Đặt chuỗi kết nối trong phiên terminal hiện tại, không lưu vào file:
-export ConnectionStrings__Default="Host=localhost;Port=5432;Database=studyflow;Username=postgres;Password=<mật khẩu>"
-dotnet ef database update --project src/StudyFlow.Infrastructure --startup-project src/StudyFlow.Web
-```
-
-PowerShell: `$env:ConnectionStrings__Default = "Host=localhost;..."`.
+Ứng dụng **tự migrate khi khởi động** ([US-02](../specs/US-02-anonymous-space.md)): bảng được tạo hoặc cập nhật trước khi nhận request, và hai bản chạy cùng lúc trên một database là an toàn (khóa migration của EF Core). Tắt bằng cấu hình `Database:MigrateOnStartup=false` (biến môi trường `Database__MigrateOnStartup=false`). Migrate lỗi, kể cả thiếu `ConnectionStrings__Default`, thì tiến trình dừng và log nêu lý do (không in chuỗi kết nối). Không cần chạy `dotnet ef database update` bằng tay nữa.
 
 ## Cách 2: `dotnet run`
 
@@ -45,7 +36,7 @@ Cần một PostgreSQL đang chạy (ví dụ chỉ bật `db` của compose: `d
 dotnet run --project src/StudyFlow.Web
 ```
 
-Mở http://localhost:5080. Chưa đặt chuỗi kết nối thì trang vẫn mở được (các trang hiện chưa dùng database), chỉ lỗi khi một tính năng chạm vào database.
+Mở http://localhost:5080. Cần đặt `ConnectionStrings__Default`: ứng dụng migrate khi khởi động và mọi trang đều tìm hoặc tạo không gian ẩn danh trong database, nên thiếu chuỗi kết nối thì ứng dụng dừng ngay lúc khởi động. Cookie `studyflow_owner` có cờ `Secure` ngoài môi trường `Development`; Chrome, Edge, Firefox vẫn nhận trên `http://localhost`, còn Safari thì không (dùng `dotnet run` ở `Development`).
 
 ## Chạy test
 
@@ -69,6 +60,6 @@ Một PR một migration, dán nhãn `migration`, **không sửa migration đã 
 | Triệu chứng | Cách xử lý |
 |---|---|
 | `port is already allocated` ở 5432 hoặc 5080 | Máy đang chạy PostgreSQL hoặc web khác. Tắt nó, hoặc đổi cổng bên trái trong `ports:` của compose |
-| Web báo `healthy` nhưng trang lỗi 500 khi dùng tính năng chạm database | Chưa chạy `dotnet ef database update` (xem trên) |
+| Ứng dụng dừng ngay khi khởi động | Thiếu hoặc sai `ConnectionStrings__Default`, hoặc migrate lỗi: đọc log (không chứa chuỗi kết nối) |
 | Integration test báo thiếu `ConnectionStrings__Default` | Đặt biến môi trường như mục "Chạy test" |
 | `docker compose` không kết nối được Docker | Mở Docker Desktop và đợi nó khởi động xong |

@@ -6,6 +6,12 @@ BadRequest:
     application/problem+json:
       schema:
         $ref: ../schemas/common.yaml#/ValidationProblemDetails
+Unauthorized:
+  description: Chưa có không gian ẩn danh hợp lệ (thiếu hoặc sai cookie `studyflow_owner`). Server không tạo không gian cho yêu cầu API; hãy mở trang chủ trước.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/ProblemDetails
 NotFound:
   description: Không tìm thấy, hoặc đối tượng thuộc không gian khác (không phân biệt, để không lộ dữ liệu người khác).
   content:

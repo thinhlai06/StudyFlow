@@ -59,7 +59,7 @@ Test mở một đường truy cập thứ hai (ví dụ SQL thô) chỉ chạy 
 - HTTPS do Render cung cấp; app đặt HSTS ở môi trường production.
 - Header đề xuất: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` (YouTube yêu cầu Referer cho trình phát nhúng), `Content-Security-Policy` cho phép `youtube.com` ở `frame-src` và `script-src` cần thiết cho IFrame API.
 - Razor tự mã hóa HTML; không dùng `Html.Raw` với dữ liệu người dùng. JS dùng `textContent` thay vì `innerHTML` cho nội dung người dùng.
-- Mọi endpoint thay đổi dữ liệu dùng `POST`, `PUT`, `PATCH`, `DELETE`; kết hợp `SameSite=Lax` để giảm CSRF. Cân nhắc anti-forgery token cho form Razor khi làm US-02.
+- Mọi endpoint thay đổi dữ liệu dùng `POST`, `PUT`, `PATCH`, `DELETE`; kết hợp `SameSite=Lax` để giảm CSRF. Đã chốt ở US-02: **không dùng anti-forgery token**, vì cookie `SameSite=Lax` chặn gửi chéo site và mọi thao tác ghi dùng JSON (`Content-Type: application/json`). Xem lại nếu có form Razor thay đổi dữ liệu.
 
 ## Bí mật và cấu hình
 

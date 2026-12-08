@@ -64,7 +64,8 @@ jobs:
         run: docker build -f ci-cd/docker/Dockerfile -t studyflow:ci .
       - name: Run image and check /health
         run: |
-          docker run -d --name studyflow-ci -p 8080:8080 studyflow:ci
+          # Khong co database o buoc nay; US-02: mac dinh ung dung tu migrate va dung neu khong ket noi duoc DB.
+          docker run -d --name studyflow-ci -p 8080:8080 -e Database__MigrateOnStartup=false studyflow:ci
           for i in $(seq 1 30); do
             if curl -fsS http://localhost:8080/health; then echo; echo "OK"; exit 0; fi
             sleep 2

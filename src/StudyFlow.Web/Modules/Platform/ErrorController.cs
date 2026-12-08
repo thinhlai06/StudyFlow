@@ -7,6 +7,7 @@ public sealed record ErrorViewModel(int StatusCode, string TraceId);
 
 /// <summary>Trang loi than thien (docs/ux/ui-ux-spec.md, "Trang thai toan cuc"): 404 co nut ve Hom nay, 500 co ma tra cuu.</summary>
 [Route("loi")]
+[SkipOwnerResolution]
 public sealed class ErrorController : Controller
 {
     [HttpGet("{code:int}")]
