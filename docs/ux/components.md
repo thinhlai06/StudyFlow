@@ -66,6 +66,8 @@ ViewComponent chọn môn, dùng trong form sự kiện, việc, Plan, bộ th�
 - Trạng thái: đang tải danh sách, danh sách trống (gợi ý "Gõ tên để tạo môn đầu tiên"), lỗi tạo (trùng tên: "Môn này đã có").
 - Bàn phím: mũi tên chọn, Enter xác nhận, Esc đóng.
 
+Cách nhúng (US-04): trong Razor của form, `<vc:subject-picker name="subjectId" selected="@Model.SubjectId" />` (tham số tùy chọn `label`, mặc định "Môn học"). Thành phần sinh một ô ẩn `name` giữ id môn (rỗng là "Không gắn môn") và bắn sự kiện `sf:subject-change` (`bubbles`, `detail: { id, name, colorHex }`) khi đổi. ViewComponent không tự chèn tài nguyên vào layout: trang nào dùng thì thêm **một** dòng `<partial name="_SubjectPickerAssets" />` vào `@section Scripts`. Server nhận `subjectId` rồi kiểm bằng `ISubjectLookup.ExistsAsync` (khóa ngoại không kiểm chủ sở hữu, R1).
+
 ## Hộp thoại xác nhận
 
 Mọi thao tác **xóa** và **ghi đè** đi qua modal Bootstrap (`modal`, `modal-dialog-centered`), không dùng `confirm()` của trình duyệt.
