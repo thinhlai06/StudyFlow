@@ -2,7 +2,7 @@
 
 Dành cho người mới vào repo và cho AI agent: đặt code ở đâu, được gọi ai, không được gọi ai. Quyết định gốc: [ADR-0001](../adr/0001-hexagonal.md). Luật tầng và ranh giới module (mục 1 và 2) được ép bằng `tests/StudyFlow.Architecture.Tests` trong CI. Các luật còn lại (giờ, `OwnerId`, SQL thô) do review và integration test bảo vệ.
 
-> **Lưu ý về ví dụ.** Các đoạn code dưới đây là **minh họa** theo module Subjects (US-04, lát cắt mẫu đi đủ 4 tầng). Chưa có file nào trong số này trong repo. Khi làm US-04, code thật là chuẩn; nếu khác ví dụ thì sửa tài liệu này trong cùng PR.
+> **Về các ví dụ.** Các đoạn code dưới đây rút gọn từ module Subjects (US-04, lát cắt mẫu đi đủ 4 tầng) đang có trong repo. Code thật trong `src/StudyFlow.*/Modules/Subjects` là chuẩn; nếu khác ví dụ thì sửa tài liệu này trong cùng PR.
 
 ## 1. Luật tầng
 
@@ -35,119 +35,149 @@ Hệ quả với giao diện: ViewComponent dùng chung (SubjectPicker, widget H
 |---|---|---|
 | Entity, value object, quy tắc nghiệp vụ thuần | Domain | `Subject`, `Sm2Scheduler`, `LearningDay` |
 | Một thao tác của người dùng (use case) | Application | `CreateSubject`, `ListSubjects` |
-| Giao diện cần từ bên ngoài (DB, giờ, owner) | Application, thư mục `Ports` | `ISubjectRepository`, `IClock`, `ICurrentOwner` |
-| DTO vào/ra | Application | `SubjectDto`, `CreateSubjectRequest` |
+| Giao diện cần từ bên ngoài (DB, giờ, owner) | Application. Port **dùng chung giữa module**: thư mục `Ports`. Port **riêng của module** (như kho lưu): ngay trong thư mục module | `ISubjectLookup` (Ports), `ISubjectRepository` (riêng), `IClock`, `ICurrentOwner` |
+| DTO vào/ra | Application | `SubjectDto`, `SubjectInput` |
 | Truy vấn EF, repository, migration | Infrastructure | `SubjectRepository`, `SubjectConfiguration` |
-| Controller, view, ViewComponent, JS, CSS | Web | `SubjectsController`, `Subjects/Index.cshtml` |
+| Controller, view, ViewComponent, JS, CSS | Web | `SubjectsApiController`, `Modules/Subjects/Views/Subjects/Index.cshtml`, `subjects.js` |
 | Đọc cookie, đặt cookie | Web (hiện thực `ICurrentOwner`) | `CookieCurrentOwner` |
 
 ## 4. Ví dụ từng tầng (Subjects)
 
 ### Domain
 
+Thuần C#: quy tắc nghiệp vụ không cần DB hay ASP.NET. Hàm kiểm tra trả lời lỗi (hoặc `null`) để Application gom lỗi theo từng trường.
+
 ```csharp
 namespace StudyFlow.Domain.Modules.Subjects;
 
 public sealed class Subject : BaseEntity
 {
-    public string Name { get; private set; }
-    public string ColorHex { get; private set; }
+    public Subject(string name, string colorHex) { Name = name; ColorHex = colorHex; }
 
-    public Subject(string name, string colorHex)
-    {
-        Name = Normalize(name);
-        ColorHex = colorHex;
-    }
+    public string Name { get; private set; } = string.Empty;
+    public string ColorHex { get; private set; } = string.Empty;
 
-    public static string Normalize(string name) => name.Trim();
+    // NFC, cắt và gộp khoảng trắng, chặn rỗng, quá 100 ký tự, ký tự điều khiển.
+    public static string? NormalizeName(string? input, out string normalized) { /* ... */ }
+
+    public void Rename(string name) { /* ném ArgumentException nếu sai */ }
+    public void ChangeColor(string colorHex) { /* chỉ nhận 8 màu của SubjectPalette */ }
 }
 ```
-
-Không có `using` nào của EF hay ASP.NET.
 
 ### Application
 
-```csharp
-namespace StudyFlow.Application.Modules.Subjects.Ports;
-
-public interface ISubjectRepository
-{
-    Task<IReadOnlyList<Subject>> ListAsync(CancellationToken ct);
-    Task<bool> NameExistsAsync(string name, CancellationToken ct);
-    Task AddAsync(Subject subject, CancellationToken ct);
-}
-```
+Use case là một lớp nhỏ, một `HandleAsync`. Chỉ biết port, không biết EF. Lỗi nghiệp vụ là ngoại lệ dùng chung (`NotFoundException`, `ConflictException`, `ValidationFailedException`); Web chuyển thành ProblemDetails.
 
 ```csharp
 namespace StudyFlow.Application.Modules.Subjects;
 
-public sealed class CreateSubject(ISubjectRepository repo)
+// Port riêng của module (không ở Ports): chỉ module này dùng. Các phương thức ghi tự lưu.
+public interface ISubjectRepository
 {
-    public async Task<SubjectDto> HandleAsync(CreateSubjectRequest req, CancellationToken ct)
-    {
-        var name = Subject.Normalize(req.Name);
-        if (await repo.NameExistsAsync(name, ct))
-            throw new ConflictException("Tên môn đã tồn tại.");
+    Task<IReadOnlyList<Subject>> ListAsync(CancellationToken cancellationToken);
+    Task<Subject?> FindAsync(Guid id, CancellationToken cancellationToken);
+    Task AddAsync(Subject subject, CancellationToken cancellationToken);
+    // UpdateAsync, DeleteAsync tương tự
+}
 
-        var subject = new Subject(name, req.ColorHex);
-        await repo.AddAsync(subject, ct);
-        return SubjectDto.From(subject);
+public sealed class CreateSubject(ISubjectRepository subjects)
+{
+    public async Task<SubjectDto> HandleAsync(SubjectInput input, CancellationToken cancellationToken)
+    {
+        var (name, color) = SubjectRules.Validate(input);                       // 400, lỗi theo trường
+        SubjectRules.EnsureNameIsFree(await subjects.ListAsync(cancellationToken), name, exceptId: null); // 409
+        var subject = new Subject(name, color);
+        await subjects.AddAsync(subject, cancellationToken);
+        return new SubjectDto(subject.Id, subject.Name, subject.ColorHex, 0, 0, 0);
     }
 }
 ```
 
-Use case không nhận `OwnerId` từ request. `OwnerId` được gán khi lưu, lấy từ `ICurrentOwner` (R1).
+Port **công khai** cho module khác nằm ở `...Modules.Subjects.Ports` (`ISubjectLookup`, `ISubjectUsageSource`, `SubjectRef`); module khác chỉ được dùng những kiểu này.
 
 ### Infrastructure
+
+Cấu hình EF một bảng một file; repository dùng `db.Set<T>()` (không có `DbSet` thủ công). Global Query Filter của `AppDbContext` đã lọc theo chủ sở hữu (R1), nên repository không bao giờ nhận `ownerId`.
 
 ```csharp
 namespace StudyFlow.Infrastructure.Modules.Subjects;
 
-internal sealed class SubjectConfiguration : IEntityTypeConfiguration<Subject>
-{
-    public void Configure(EntityTypeBuilder<Subject> b)
-    {
-        b.ToTable("Subjects");
-        b.Property(x => x.Name).HasMaxLength(100).IsRequired();
-        b.Property(x => x.ColorHex).HasColumnType("char(7)").IsRequired();
-        b.HasIndex(x => new { x.OwnerId, x.Name }).IsUnique();
-    }
-}
-```
-
-```csharp
 internal sealed class SubjectRepository(AppDbContext db) : ISubjectRepository
 {
-    public async Task<IReadOnlyList<Subject>> ListAsync(CancellationToken ct) =>
-        await db.Set<Subject>().OrderBy(s => s.Name).ToListAsync(ct);
-    // Global Query Filter đã lọc theo OwnerId, không viết thêm điều kiện.
+    public async Task AddAsync(Subject subject, CancellationToken cancellationToken)
+    {
+        db.Set<Subject>().Add(subject);
+        await SaveAsync(cancellationToken);
+    }
+
+    // Mẫu dịch lỗi chỉ mục UNIQUE (PostgreSQL SQLSTATE 23505) thành ConflictException, để Application
+    // không phải biết EF hay Npgsql. Đây là lưới an toàn khi hai request cùng qua bước kiểm tên.
+    private async Task SaveAsync(CancellationToken cancellationToken)
+    {
+        try { await db.SaveChangesAsync(cancellationToken); }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            throw new ConflictException(ISubjectRepository.DuplicateNameMessage);
+        }
+    }
 }
 ```
 
 ### Web
 
+Controller mỏng: nhận DTO, gọi đúng một use case, trả kết quả. Không có `ownerId` ở bất kỳ đâu.
+
 ```csharp
 namespace StudyFlow.Web.Modules.Subjects;
 
-[ApiController, Route("api/subjects")]
-public sealed class SubjectsApiController(CreateSubject create) : ControllerBase
+[ApiController]
+[Route("api/subjects")]
+public sealed class SubjectsApiController(CreateSubject createSubject /* , ... */) : ControllerBase
 {
     [HttpPost]
-    public async Task<ActionResult<SubjectDto>> Post(CreateSubjectRequest req, CancellationToken ct) =>
-        Created(string.Empty, await create.HandleAsync(req, ct));
+    public async Task<ActionResult<SubjectDto>> Create([FromBody] SubjectInput input, CancellationToken cancellationToken)
+    {
+        var created = await createSubject.HandleAsync(input, cancellationToken);
+        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+    }
 }
 ```
 
-Đăng ký module:
+Đăng ký DI: mỗi module tự đăng ký, không sửa `Program.cs`. Phần Infrastructure đăng ký repository và port công khai; phần Web đăng ký use case và `NavItem`:
 
 ```csharp
-public static IServiceCollection AddSubjectsModule(this IServiceCollection s)
+// Infrastructure/Modules/Subjects/SubjectsModule.cs
+public static IServiceCollection AddSubjectsModule(this IServiceCollection services)
 {
-    s.AddScoped<CreateSubject>();
-    s.AddScoped<ISubjectRepository, SubjectRepository>();
-    return s;
+    services.AddScoped<ISubjectRepository, SubjectRepository>();
+    services.AddScoped<ISubjectLookup, SubjectLookup>();
+    return services;
+}
+
+// Web/Modules/Subjects/SubjectsModule.cs
+public static IServiceCollection AddSubjectsModule(this IServiceCollection services)
+{
+    services.AddScoped<CreateSubject>(); /* ListSubjects, GetSubject, UpdateSubject, DeleteSubject */
+    return services.AddSingleton(new NavItem("subjects", "Môn học", "journal-text", "/mon-hoc", 70));
 }
 ```
+
+### ViewComponent dùng chung
+
+`SubjectPicker` ở `Web/Modules/Subjects`, view đặt ở `Views/Shared/Components/SubjectPicker/Default.cshtml` để module khác nhúng được (cách tìm view theo module chỉ áp cho controller của chính module). Module khác gọi theo tên: `<vc:subject-picker name="subjectId" selected="@Model.SubjectId" />` và thêm `<partial name="_SubjectPickerAssets" />` vào `Scripts` (xem [components.md](../ux/components.md)).
+
+## 4b. Quy trình thêm một CRUD
+
+Thứ tự bắt buộc (khớp quy trình ở [AGENTS.md](../../AGENTS.md)), lấy Subjects làm mẫu:
+
+1. **Spec** `docs/specs/US-xx-*.md`: AC, API, dữ liệu, giao diện, kiểm thử.
+2. **Hợp đồng trước code:** OpenAPI (`docs/api/paths/{module}.yaml`, `schemas`), ERD và data dictionary nếu có bảng mới (một PR một migration).
+3. **Test đỏ:** Domain.Tests (quy tắc thuần), Application.Tests (use case với repository giả), Integration.Tests (hai không gian ẩn danh cho R1, hành vi xóa, trùng đồng thời). Chạy và xác nhận chúng đỏ đúng lý do.
+4. **Domain:** entity, quy tắc, hằng số.
+5. **Application:** port (riêng và công khai), DTO, use case; lỗi bằng ngoại lệ dùng chung.
+6. **Infrastructure:** cấu hình EF, repository (kể cả dịch lỗi trùng chỉ mục), hiện thực port công khai, `AddXxxModule()`.
+7. **Web:** API controller, trang Razor, JS dùng `textContent`, CSS riêng của module; kiểm tay trên trình duyệt từ 1024px.
 
 ## 5. Quy ước đặt tên
 
