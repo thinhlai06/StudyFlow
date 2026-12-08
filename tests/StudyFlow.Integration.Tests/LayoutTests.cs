@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace StudyFlow.Integration.Tests;
 
 /// <summary>S0-12: layout chung, menu tu cac module, Bootstrap Icons vendored, trang loi than thien.</summary>
-public sealed partial class LayoutTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFixture<StudyFlowWebFactory>
 {
     public static TheoryData<string, string> Pages => new()
     {

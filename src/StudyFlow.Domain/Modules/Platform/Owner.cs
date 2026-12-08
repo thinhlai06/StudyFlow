@@ -34,4 +34,30 @@ public sealed class Owner
 
     /// <summary>Nguong phut de tinh mot ngay vao streak (R5).</summary>
     public short StreakThresholdMin { get; private set; } = 10;
+
+    /// <summary>Ghi nhan lan truy cap gan nhat.</summary>
+    public void MarkSeen(DateTime nowUtc)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void ChangeDisplayName(string? value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void ChangeTimeZone(string timeZone)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void ChangeDailyGoal(int minutes)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void ChangeStreakThreshold(int minutes)
+    {
+        throw new NotImplementedException();
+    }
 }
