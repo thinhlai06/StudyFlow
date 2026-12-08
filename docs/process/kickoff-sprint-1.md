@@ -26,7 +26,7 @@ Và chạy được dự án: làm theo "Bắt đầu trong 10 phút" ở [READM
 |---|---|---|
 | 0 đến 5 | Mục tiêu Sprint 1: có link deploy HTTPS, mỗi người có một lát cắt chạy được đầu đến cuối | Thịnh |
 | 5 đến 15 | Sản phẩm và phạm vi: học sinh, một "ngày học trọn vẹn", AC của 9 US, điều không làm (Ngoài phạm vi trong spec) | Hiếu |
-| 15 đến 25 | Cách làm việc: spec-driven (spec, hợp đồng, test đỏ, code), nhánh → PR → `main`, 1 approve, squash merge, CODEOWNERS; hexagonal và ranh giới module; `OwnerId` chỉ từ `ICurrentOwner` | Thịnh |
+| 15 đến 25 | Cách làm việc: spec-driven (spec, hợp đồng, test đỏ, code), nhánh → PR → `main`, CI xanh là điều kiện merge, squash merge, CODEOWNERS; hexagonal và ranh giới module; `OwnerId` chỉ từ `ICurrentOwner` | Thịnh |
 | 25 đến 35 | Việc nền và thứ tự phụ thuộc: bảng "Việc nền phải xong sớm" và "Thứ tự gợi ý theo ngày" ở sprint-plan.md; ai chặn ai; ai pair với ai Ngày 1 và 2 | Thịnh |
 | 35 đến 42 | Xác nhận SP và người nhận từng US; những điểm cần quyết định (bảng dưới) | Cả nhóm |
 | 42 đến 45 | Chốt: mỗi người nói bước đầu tiên của mình hôm nay; giờ Daily | Thịnh |
@@ -56,7 +56,7 @@ Các quyết định này nằm trong spec dưới dạng đề xuất; nếu ai
 
 - Daily mỗi ngày cùng khung giờ: hôm qua làm gì, hôm nay làm gì, vướng gì. Bị chặn quá 30 phút thì báo ngay.
 - PR dưới khoảng 400 dòng, tiêu đề `[US-xx] ...` bằng tiếng Việt, ghi `Closes #<số issue>`. Rebase `main` trước khi mở PR; chạy `dotnet build` và `dotnet test`.
-- Review trong 24 giờ; người review ưu tiên là chủ module theo [CODEOWNERS](../../.github/CODEOWNERS). Cần 1 approve của người khác trước khi merge; **người merge là thành viên nhóm**, không phải AI agent.
+- Review trong 24 giờ; người review ưu tiên là chủ module theo [CODEOWNERS](../../.github/CODEOWNERS). Không bắt buộc approve, nhưng nên có người khác xem trước hoặc sau khi merge; merge khi CI xanh.
 - Dùng AI agent được, nhưng: đọc [AGENTS.md](../../AGENTS.md); không dán chuỗi kết nối hay khóa vào agent; **không thêm** `Co-Authored-By` hay dòng ghi công AI vào commit, PR, issue (lịch sử Git dùng để đánh giá đóng góp từng người); bạn vẫn chịu trách nhiệm hiểu và kiểm tra đoạn code đó.
 - Có migration: gắn label `migration`, hỏi ở Daily nếu đã có PR khác cũng có migration.
 - Bị vướng spec, kiến trúc hay cần file của module khác: dừng và hỏi (đừng đoán, đừng lách luật Architecture.Tests).
