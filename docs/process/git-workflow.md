@@ -23,9 +23,9 @@
   - `OpenAPI lint`: Redocly lint `docs/api/openapi.yaml` (cấu hình ở `redocly.yaml`)
   - `Secret scan`: gitleaks quét lịch sử git
   - `PR title`: tiêu đề có dạng `[US-xx] ...` hoặc `[S0-xx] ...`
-- Bắt buộc tối thiểu **1 approve** của thành viên khác (đã bật ở S0-14, áp dụng từ Sprint 1). Người tạo PR không tự approve PR của mình.
+- **Không bắt buộc approve** để merge (quy trình mang tính tương đối, chỉ CI xanh là điều kiện cứng). Vẫn nên nhờ một thành viên khác xem PR, nhất là PR có migration hoặc đụng module của người khác; người tạo PR không tự approve PR của mình.
 - **Chỉ dùng Squash merge.** Nhánh tự xóa sau khi merge.
-- **Người merge là con người.** AI agent chỉ được mở PR, không tự merge.
+- Người tạo PR (hoặc AI agent làm việc cho họ) có thể squash merge khi CI xanh, nếu chủ repo đã cho phép bằng lời; AI agent không tự quyết định merge. Review sau khi merge vẫn được khuyến khích.
 
 ## Commit
 
