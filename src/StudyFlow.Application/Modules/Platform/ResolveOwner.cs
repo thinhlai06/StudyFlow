@@ -1,5 +1,5 @@
-#pragma warning disable CS9113 // Khung kiem thu: bo khi hien thuc that.
 using StudyFlow.Application.Modules.Platform.Ports;
+using StudyFlow.Domain.Modules.Platform;
 
 namespace StudyFlow.Application.Modules.Platform;
 
@@ -8,8 +8,35 @@ public sealed class ResolveOwner(IOwnerRepository owners, IUnitOfWork unitOfWork
 {
     public static readonly TimeSpan RefreshInterval = TimeSpan.FromHours(1);
 
-    public Task<OwnerResolution?> ResolveAsync(string? cookieValue, bool allowCreate, CancellationToken cancellationToken)
+    public async Task<OwnerResolution?> ResolveAsync(string? cookieValue, bool allowCreate, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var now = clock.UtcNow;
+
+        if (OwnerCookie.TryParse(cookieValue, out var knownId))
+        {
+            var owner = await owners.FindAsync(knownId, cancellationToken);
+            if (owner is not null)
+            {
+                if (now - owner.LastSeenAt <= RefreshInterval)
+                {
+                    return new OwnerResolution(owner.Id, IsNew: false, ShouldRefreshCookie: false);
+                }
+
+                owner.MarkSeen(now);
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+                return new OwnerResolution(owner.Id, IsNew: false, ShouldRefreshCookie: true);
+            }
+        }
+
+        if (!allowCreate)
+        {
+            return null;
+        }
+
+        // Id luon do server sinh; khong bao gio dung gia tri client gui (R1).
+        var created = new Owner(OwnerCookie.NewId(), now);
+        owners.Add(created);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return new OwnerResolution(created.Id, IsNew: true, ShouldRefreshCookie: true);
     }
 }

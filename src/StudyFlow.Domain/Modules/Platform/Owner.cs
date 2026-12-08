@@ -36,28 +36,54 @@ public sealed class Owner
     public short StreakThresholdMin { get; private set; } = 10;
 
     /// <summary>Ghi nhan lan truy cap gan nhat.</summary>
-    public void MarkSeen(DateTime nowUtc)
-    {
-        throw new NotImplementedException();
-    }
+    public void MarkSeen(DateTime nowUtc) => LastSeenAt = nowUtc;
 
+    /// <summary>Cat khoang trang; rong hoac null thi xoa ten. Toi da 50 ky tu, khong ky tu dieu khien.</summary>
+    /// <exception cref="ArgumentException">Ten khong hop le.</exception>
     public void ChangeDisplayName(string? value)
     {
-        throw new NotImplementedException();
+        var error = OwnerSettingsRules.ValidateDisplayName(value, out var normalized);
+        if (error is not null)
+        {
+            throw new ArgumentException(error, nameof(value));
+        }
+
+        DisplayName = normalized;
     }
 
+    /// <exception cref="ArgumentException">Khong phai ten mui gio hop le.</exception>
     public void ChangeTimeZone(string timeZone)
     {
-        throw new NotImplementedException();
+        var error = OwnerSettingsRules.ValidateTimeZone(timeZone);
+        if (error is not null)
+        {
+            throw new ArgumentException(error, nameof(timeZone));
+        }
+
+        TimeZone = timeZone;
     }
 
+    /// <exception cref="ArgumentOutOfRangeException">Ngoai khoang 10 den 720.</exception>
     public void ChangeDailyGoal(int minutes)
     {
-        throw new NotImplementedException();
+        var error = OwnerSettingsRules.ValidateDailyGoal(minutes);
+        if (error is not null)
+        {
+            throw new ArgumentOutOfRangeException(nameof(minutes), minutes, error);
+        }
+
+        DailyGoalMin = (short)minutes;
     }
 
+    /// <exception cref="ArgumentOutOfRangeException">Ngoai khoang 1 den 120.</exception>
     public void ChangeStreakThreshold(int minutes)
     {
-        throw new NotImplementedException();
+        var error = OwnerSettingsRules.ValidateStreakThreshold(minutes);
+        if (error is not null)
+        {
+            throw new ArgumentOutOfRangeException(nameof(minutes), minutes, error);
+        }
+
+        StreakThresholdMin = (short)minutes;
     }
 }
