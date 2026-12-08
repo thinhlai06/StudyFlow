@@ -1,0 +1,14 @@
+@using StudyFlow.Web.Modules.Subjects
+@model SubjectPickerModel
+<div class="sf-subject-picker" data-sf-subject-picker data-selected="@Model.Selected">
+    <label class="form-label" for="@Model.InputId">@Model.Label</label>
+    <input type="hidden" name="@Model.Name" value="@Model.Selected" data-sf-subject-value />
+    <div class="sf-subject-control">
+        <span class="sf-subject-dot" data-sf-subject-dot hidden></span>
+        <input id="@Model.InputId" type="text" class="form-control" role="combobox" autocomplete="off" maxlength="100"
+               placeholder="Không gắn môn" aria-autocomplete="list" aria-expanded="false" aria-controls="@Model.ListId"
+               data-sf-subject-input />
+        <ul id="@Model.ListId" class="sf-subject-list" role="listbox" aria-label="@Model.Label" hidden data-sf-subject-list></ul>
+    </div>
+    <div class="sf-subject-message" role="status" aria-live="polite" hidden data-sf-subject-message></div>
+</div>
