@@ -1,2 +1,5 @@
 # Gia tri gia "sentinel-pw-7f3a91" trong test MigrationOnStartupTests: dung de chung minh log khong lo chuoi ket noi, khong phai bi mat that.
+# Commit squash cua PR #52 (vi tri moi cua dong 74 sau khi squash).
+68b9745ef39429f063476ce116c2242f90fe2aa0:tests/StudyFlow.Integration.Tests/MigrationOnStartupTests.cs:generic-api-key:74
+# Cac commit goc truoc khi squash.
 3bdf082339b76f18dfa0b2608cc28197209c1d11:tests/StudyFlow.Integration.Tests/MigrationOnStartupTests.cs:generic-api-key:74
