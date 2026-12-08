@@ -96,4 +96,87 @@ public class LearningDayTests
         Assert.True(a < b);
         Assert.Equal("2026-12-07", a.ToString());
     }
+    [Fact]
+    public void StartUtc_Vietnam_IsPreviousDay1700Utc()
+    {
+        var day = new LearningDay(new DateOnly(2026, 12, 8));
+
+        Assert.Equal(Utc(2026, 12, 7, 17, 0), day.StartUtc(TimeZoneInfo.FindSystemTimeZoneById(Vietnam)));
+    }
+
+    [Fact]
+    public void StartUtc_RoundTripsWithFrom_AtTheBoundary()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(Vietnam);
+        var day = new LearningDay(new DateOnly(2026, 12, 8));
+        var start = day.StartUtc(zone);
+
+        Assert.Equal(day, LearningDay.From(start, zone));
+        Assert.Equal(day.Date.AddDays(-1), LearningDay.From(start.AddTicks(-1), zone).Date);
+    }
+
+    [Fact]
+    public void StartUtc_ReturnsUtcKind()
+    {
+        var day = new LearningDay(new DateOnly(2026, 12, 8));
+
+        Assert.Equal(DateTimeKind.Utc, day.StartUtc(TimeZoneInfo.FindSystemTimeZoneById(Vietnam)).Kind);
+    }
+
+    [Theory]
+    [InlineData("America/Los_Angeles", 2026, 3, 7, 8)]   // truoc khi doi gio: UTC-8
+    [InlineData("America/Los_Angeles", 2026, 3, 8, 8)]   // ngay chuyen sang gio mua he: 00:00 van la UTC-8
+    [InlineData("America/Los_Angeles", 2026, 3, 9, 7)]   // sau khi doi gio: UTC-7
+    [InlineData("America/Los_Angeles", 2026, 11, 1, 7)]  // ngay quay ve gio chuan: 00:00 con la UTC-7
+    [InlineData("America/Los_Angeles", 2026, 11, 2, 8)]
+    public void StartUtc_AcrossDaylightSaving_UsesOffsetOfThatMidnight(string zoneId, int y, int m, int d, int utcHour)
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
+        var day = new LearningDay(new DateOnly(y, m, d));
+
+        Assert.Equal(Utc(y, m, d, utcHour, 0), day.StartUtc(zone));
+    }
+
+    [Fact]
+    public void StartUtc_DaylightSavingDay_Lasts23Hours()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Los_Angeles");
+        var start = new LearningDay(new DateOnly(2026, 3, 8)).StartUtc(zone);
+        var next = new LearningDay(new DateOnly(2026, 3, 9)).StartUtc(zone);
+
+        Assert.Equal(TimeSpan.FromHours(23), next - start);
+    }
+
+    [Fact]
+    public void StartUtc_MidnightSkippedByDaylightSaving_UsesFirstInstantOfTheDay()
+    {
+        // Brazil bo gio mua he 2018: 00:00 ngay 4/11/2018 khong ton tai o Sao_Paulo, ngay bat dau luc 01:00 (UTC-2) = 03:00 UTC.
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
+        var day = new LearningDay(new DateOnly(2018, 11, 4));
+
+        var start = day.StartUtc(zone);
+
+        Assert.Equal(Utc(2018, 11, 4, 3, 0), start);
+        Assert.Equal(day, LearningDay.From(start, zone));
+    }
+
+    [Fact]
+    public void StartUtc_NullTimeZone_Throws()
+    {
+        Assert.Throws<ArgumentNullException>(() => new LearningDay(new DateOnly(2026, 12, 8)).StartUtc(null!));
+    }
+
+    [Fact]
+    public void StartUtc_MidnightOccursTwice_UsesTheFirstOccurrence()
+    {
+        // Cuba lui gio luc 01:00 ngay 1/11/2026 ve 00:00: 00:00 xuat hien hai lan, lan dau la UTC-4 (04:00 UTC).
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Havana");
+        var day = new LearningDay(new DateOnly(2026, 11, 1));
+
+        var start = day.StartUtc(zone);
+
+        Assert.Equal(Utc(2026, 11, 1, 4, 0), start);
+        Assert.Equal(day, LearningDay.From(start, zone));
+        Assert.Equal(day.Date.AddDays(-1), LearningDay.From(start.AddTicks(-1), zone).Date);
+    }
 }
