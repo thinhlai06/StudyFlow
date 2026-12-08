@@ -8,7 +8,7 @@
 | Sprint | Sprint 1 |
 | Người phụ trách | phamdungx1303-dev (Dũng) |
 | Issue | #42 |
-| Phụ thuộc | US-02 (không gian ẩn danh, `IOwnerSettings` cho múi giờ), US-04 (`ISubjectLookup`); việc nền nhỏ của Thịnh: `LearningDay.StartUtc` (xem [US-21](US-21-decks.md)) |
+| Phụ thuộc | US-02 (không gian ẩn danh, `IOwnerSettings` cho múi giờ), US-04 (`ISubjectLookup`); `LearningDay.StartUtc` (đã có trên `main`, xem [US-21](US-21-decks.md)) |
 
 ## Bối cảnh
 

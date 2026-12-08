@@ -50,7 +50,7 @@ Thịnh nhận ít hơn ở Sprint 2 và 3 vì phải kiểm soát quy trình, r
 
 | Việc | Người | Trước | Vì sao |
 |---|---|---|---|
-| `LearningDay.StartUtc(TimeZoneInfo)` kèm test biên, đổi giờ mùa hè (PR nhỏ, `chore`) | Thịnh | Ngày 2 | US-21 và US-27 đếm "đến hạn hôm nay" và gom theo ngày |
+| `LearningDay.StartUtc(TimeZoneInfo)` kèm test biên, đổi giờ mùa hè (PR nhỏ, `chore`). **Đã xong** | Thịnh | Ngày 2 | US-21 và US-27 đếm "đến hạn hôm nay" và gom theo ngày |
 | Port `ISubjectLookup`, `ISubjectUsageSource` và `SubjectPicker` (khung chạy được) | Thịnh | Ngày 3 | US-11, 12a, 21, 27, 28 cần chọn môn và kiểm môn |
 | `ICurrentOwner` thật, bộ chuyển ngoại lệ thành ProblemDetails, `IOwnerSettings` (phần đầu của US-02) | Thịnh | Ngày 3 | Mọi US có dữ liệu; Dev chưa thể chạy integration test hai không gian nếu thiếu |
 | Port `IStudyLogService` và kiểu trong `...Focus.Ports` (chỉ interface và DTO, PR riêng) | Dũng | Ngày 2 | Quang Anh (US-24b), Thịnh (US-37), Hiếu (US-36) dựa vào chữ ký |
