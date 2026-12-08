@@ -181,7 +181,7 @@ public static IServiceCollection AddSubjectsModule(this IServiceCollection s)
 | Khóa ngoại **giữa các module** (SubjectId, PlanId, TaskId) | `Persistence/CrossModuleRelationships.cs`, không đặt trong thư mục module để không vi phạm luật ranh giới |
 | Quét và gọi mọi `AddXxxModule()` | `ModuleRegistration.AddStudyFlowModules(...)`, gọi một lần ở `Program.cs` |
 
-Cách thêm bảng mới: entity kế thừa `BaseEntity` trong `Domain/Modules/<Tên>`, một `IEntityTypeConfiguration<T>` trong `Infrastructure/Modules/<Tên>` (không tham chiếu kiểu của module khác; khóa ngoại sang module khác xin Thịnh thêm vào `CrossModuleRelationships`), rồi `dotnet ef migrations add <Tên> --project src/StudyFlow.Infrastructure --startup-project src/StudyFlow.Web --output-dir Persistence/Migrations`. Một PR một migration, dán nhãn `migration`, không sửa migration đã merge. `ICurrentOwner` mặc định là `NoCurrentOwner` (không có không gian: truy vấn trả rỗng, ghi bị từ chối) cho đến khi US-02 đăng ký bản đọc cookie.
+Cách thêm bảng mới: entity kế thừa `BaseEntity` trong `Domain/Modules/<Tên>`, một `IEntityTypeConfiguration<T>` trong `Infrastructure/Modules/<Tên>` (không tham chiếu kiểu của module khác; khóa ngoại sang module khác xin Thịnh thêm vào `CrossModuleRelationships`), rồi `dotnet ef migrations add <Tên> --project src/StudyFlow.Infrastructure --startup-project src/StudyFlow.Web --output-dir Persistence/Migrations`. Một PR một migration, dán nhãn `migration`, không sửa migration đã merge. `ICurrentOwner` do Web hiện thực bằng `CookieCurrentOwner` (đọc cookie `studyflow_owner`, US-02); `NoCurrentOwner` chỉ còn là mặc định khi chạy ngoài Web (không có không gian: truy vấn trả rỗng, ghi bị từ chối).
 
 ## 8. Làm khi phần nền chưa xong
 

@@ -31,7 +31,9 @@ Ghi chú:
 | `ICurrentOwner` | Application, Platform | Trả `OwnerId` của request hiện tại. Nguồn duy nhất của `OwnerId` (R1). | Web (đọc cookie) |
 | `IClock` | Application, Platform | Thời điểm hiện tại (UTC), để test được. | Infrastructure (`SystemClock`) |
 | `IStudyLogService` | Application, Focus | Ghi một phiên học (idempotent theo `SessionKey`), đọc số phút theo ngày học và gom theo ngày, tuần, môn. Mọi kiểu trong chữ ký nằm ở `...Modules.Focus.Ports`. | Infrastructure |
-| `IOwnerSettings` | Application, Platform | Đọc múi giờ, mục tiêu phút và ngưỡng streak của không gian hiện tại (US-02). | Infrastructure |
+| `IOwnerSettings` | Application, Platform | Đọc múi giờ, mục tiêu phút và ngưỡng streak của không gian hiện tại (US-02). | Application (use case `OwnerSettings`, dùng `IOwnerRepository`) |
+| `IOwnerResolver` | Application, Platform | Tìm hoặc tạo không gian theo giá trị cookie (chỉ Web dùng, ở bộ lọc `OwnerResourceFilter`). | Application (`ResolveOwner`) |
+| Ngoại lệ dùng chung | Application, Platform | `NotFoundException` (404), `ConflictException` (409), `LimitExceededException` (422), `ValidationFailedException` (400, lỗi theo trường). Mọi module chỉ ném ngoại lệ; Web chuyển thành ProblemDetails. | Web (`ApiExceptionFilter`) |
 
 ## Phụ thuộc giữa module
 
