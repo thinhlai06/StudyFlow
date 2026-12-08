@@ -1,0 +1,103 @@
+/*
+  CSS cua module Subjects (SubjectPicker va trang /mon-hoc). Chi dung token var(--sf-...) cua Platform.
+  Mau mon luu o DB la mau sang (docs/ux/design-tokens.md, "Bang mau mon hoc"); che do Toi doi sang mau toi o day.
+  Mau mon chi la cham, dai, nen: ten mon luon co chu.
+*/
+
+[data-subject-color] { --sf-subject: var(--sf-border-control); }
+
+[data-subject-color="#2563EB"] { --sf-subject: #2563EB; }
+[data-subject-color="#DB2777"] { --sf-subject: #DB2777; }
+[data-subject-color="#059669"] { --sf-subject: #059669; }
+[data-subject-color="#D97706"] { --sf-subject: #D97706; }
+[data-subject-color="#7C3AED"] { --sf-subject: #7C3AED; }
+[data-subject-color="#DC2626"] { --sf-subject: #DC2626; }
+[data-subject-color="#0891B2"] { --sf-subject: #0891B2; }
+[data-subject-color="#65A30D"] { --sf-subject: #65A30D; }
+
+[data-bs-theme="dark"] [data-subject-color="#2563EB"] { --sf-subject: #60A5FA; }
+[data-bs-theme="dark"] [data-subject-color="#DB2777"] { --sf-subject: #F472B6; }
+[data-bs-theme="dark"] [data-subject-color="#059669"] { --sf-subject: #34D399; }
+[data-bs-theme="dark"] [data-subject-color="#D97706"] { --sf-subject: #FBBF24; }
+[data-bs-theme="dark"] [data-subject-color="#7C3AED"] { --sf-subject: #A78BFA; }
+[data-bs-theme="dark"] [data-subject-color="#DC2626"] { --sf-subject: #F87171; }
+[data-bs-theme="dark"] [data-subject-color="#0891B2"] { --sf-subject: #22D3EE; }
+[data-bs-theme="dark"] [data-subject-color="#65A30D"] { --sf-subject: #A3E635; }
+
+.sf-subject-dot {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sf-subject, var(--sf-border-control));
+}
+
+.sf-subject-dot[hidden] { display: none; }
+
+/* ---------- SubjectPicker ---------- */
+.sf-subject-picker { position: relative; }
+
+.sf-subject-control { position: relative; }
+
+.sf-subject-control > .sf-subject-dot {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.sf-subject-control > .sf-subject-dot:not([hidden]) + .form-control { padding-left: 36px; }
+
+.sf-subject-list {
+  position: absolute;
+  z-index: 1060;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border-strong);
+  border-radius: var(--sf-radius);
+  box-shadow: var(--sf-shadow-overlay);
+}
+
+.sf-subject-list[hidden] { display: none; }
+
+.sf-subject-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--sf-radius-sm);
+  color: var(--sf-text);
+  cursor: pointer;
+}
+
+.sf-subject-option[aria-selected="true"] { font-weight: 600; }
+
+.sf-subject-option.is-active,
+.sf-subject-option:hover { background: var(--sf-primary-tint); }
+
+.sf-subject-option-create { color: var(--sf-primary-text); font-weight: 600; }
+
+.sf-subject-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  color: var(--sf-muted);
+}
+
+.sf-subject-note .btn { min-height: 36px; }
+
+.sf-subject-message { margin-top: 4px; font-size: 0.875rem; color: var(--sf-danger-text); }
+
+.sf-subject-message[hidden] { display: none; }

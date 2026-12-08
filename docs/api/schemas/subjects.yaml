@@ -12,6 +12,7 @@ Subject:
       maxLength: 100
     colorHex:
       $ref: common.yaml#/ColorHex
+      description: Một trong 8 màu của bảng màu môn học (docs/ux/design-tokens.md), lưu màu sáng viết hoa.
     taskCount:
       type: integer
       minimum: 0
@@ -35,3 +36,4 @@ SubjectInput:
       description: Không trùng tên trong cùng không gian, không phân biệt hoa thường.
     colorHex:
       $ref: common.yaml#/ColorHex
+      description: Phải là một trong 8 màu của bảng màu môn học (docs/ux/design-tokens.md); chữ thường được nhận và chuẩn hóa thành chữ hoa. Màu ngoài bảng thì 400, lỗi ở colorHex.
