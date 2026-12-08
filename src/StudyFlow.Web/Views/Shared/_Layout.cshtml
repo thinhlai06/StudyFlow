@@ -1,3 +1,5 @@
+@using StudyFlow.Web.Modules.Platform
+@inject OwnerAccessor Owner
 @{
     var title = ViewData["Title"]?.ToString() ?? "StudyFlow";
     var subtitle = ViewData["Subtitle"]?.ToString();
@@ -15,11 +17,12 @@
     <link rel="stylesheet" href="~/css/site.css" />
     @await RenderSectionAsync("Head", required: false)
 </head>
-<body>
+<body data-new-space="@(Owner.IsNew ? "true" : "false")">
     <a class="sf-skip-link" href="#main">Bỏ qua đến nội dung</a>
     <div class="sf-shell">
         @await Component.InvokeAsync("Sidebar")
         <main id="main" class="sf-main" tabindex="-1">
+            <partial name="_SpaceNotice" />
             <header class="sf-page-header">
                 <div>
                     <h1 class="sf-page-title">@title</h1>
@@ -35,7 +38,12 @@
             @RenderBody()
         </main>
     </div>
+    <partial name="_WelcomeModal" />
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @if (Owner.IsNew)
+    {
+        <script src="~/platform/space.js"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

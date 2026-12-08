@@ -1,0 +1,11 @@
+@* US-02 AC 8: banner khi server vua tao khong gian moi. space.js chi hien khi trinh duyet da co co studyflow.welcomed (cookie bi mat, het han, DB reset). *@
+@using StudyFlow.Web.Modules.Platform
+@inject OwnerAccessor Owner
+@if (Owner.IsNew)
+{
+    <div id="sf-space-banner" class="alert alert-warning alert-dismissible fade show" role="alert" hidden>
+        <icon name="exclamation-triangle" class="me-2" />
+        Không tìm thấy dữ liệu cũ của trình duyệt này, nên đã tạo không gian mới. Hãy sao lưu thường xuyên trong <a class="alert-link" href="/cai-dat">Cài đặt</a>.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}

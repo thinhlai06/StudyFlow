@@ -1,0 +1,28 @@
+@* US-02 AC 7: modal chao lan dau. Chi sinh ra khi server vua tao khong gian; space.js quyet dinh hien modal hay banner. *@
+@using StudyFlow.Web.Modules.Platform
+@inject OwnerAccessor Owner
+@if (Owner.IsNew)
+{
+    <div class="modal fade" id="sf-welcome-modal" tabindex="-1" aria-labelledby="sf-welcome-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="sf-welcome-form" novalidate>
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="sf-welcome-title">Chào mừng đến StudyFlow</h2>
+                </div>
+                <div class="modal-body">
+                    <p>Không cần đăng ký. Dữ liệu lưu theo trình duyệt này; hãy sao lưu trong Cài đặt.</p>
+                    <label class="form-label" for="sf-welcome-name">Tên hiển thị (tùy chọn)</label>
+                    <input class="form-control" id="sf-welcome-name" name="displayName" type="text" maxlength="50"
+                           autocomplete="nickname" aria-describedby="sf-welcome-error" />
+                    <div class="invalid-feedback" id="sf-welcome-error" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Bỏ qua</button>
+                    <button type="submit" class="btn btn-primary" id="sf-welcome-submit">
+                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true" hidden></span>Bắt đầu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
