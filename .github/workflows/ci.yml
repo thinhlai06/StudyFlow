@@ -1,8 +1,8 @@
 name: CI
 
 on:
+  # Moi PR deu chay CI, ke ca PR xep chong (base la nhanh cua PR khac), de khong phai day them commit moi co ket qua.
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 

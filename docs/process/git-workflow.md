@@ -23,6 +23,7 @@
   - `OpenAPI lint`: Redocly lint `docs/api/openapi.yaml` (cấu hình ở `redocly.yaml`)
   - `Secret scan`: gitleaks quét lịch sử git
   - `PR title`: tiêu đề có dạng `[US-xx] ...` hoặc `[S0-xx] ...`
+- CI chạy cho **mọi PR**, kể cả PR xếp chồng (base là nhánh của PR khác, không phải `main`). Khi PR nền merge và GitHub tự đổi base về `main`, kết quả CI của commit hiện tại vẫn còn hiệu lực; chỉ cần đẩy commit mới (ví dụ merge `main` vào nhánh) khi muốn chạy lại trên nền mới.
 - **Không bắt buộc approve** để merge (quy trình mang tính tương đối, chỉ CI xanh là điều kiện cứng). Vẫn nên nhờ một thành viên khác xem PR, nhất là PR có migration hoặc đụng module của người khác; người tạo PR không tự approve PR của mình.
 - **Chỉ dùng Squash merge.** Nhánh tự xóa sau khi merge.
 - Người tạo PR (hoặc AI agent làm việc cho họ) có thể squash merge khi CI xanh, nếu chủ repo đã cho phép bằng lời; AI agent không tự quyết định merge. Review sau khi merge vẫn được khuyến khích.
