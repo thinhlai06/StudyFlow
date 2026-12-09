@@ -66,6 +66,21 @@ public sealed class StudyLogAcceptanceTests(PostgresDatabaseFixture db) : IClass
         Assert.Equal(original.GetProperty("minutes").GetInt32(), row.Minutes);
     }
 
+    [Fact]
+    public async Task Ac02_ResponsesUseThePersistedTimestampWhenStorageReducesPrecision()
+    {
+        using var factory = CreateFactory();
+        using var client = TestSupport.NewClient(factory);
+        var space = await TestSupport.OpenNewSpaceAsync(client);
+        var payload = Payload(endedAt: EndedAt.AddTicks(123));
+        var original = await RecordAsync(client, space, payload);
+
+        using var retry = await SendAsync(client, space, payload);
+        Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
+        Assert.True(JsonElement.DeepEquals(original, await TestSupport.ReadJsonAsync(retry)));
+        Assert.Equal(Assert.Single(await RowsAsync(space)).EndedAtUtc, original.GetProperty("endedAtUtc").GetDateTime());
+    }
+
     [Theory]
     [InlineData("minutes", "0")]
     [InlineData("minutes", "241")]
