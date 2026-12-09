@@ -1,5 +1,123 @@
 @{
     ViewData["Title"] = "Lịch";
-    ViewData["Subtitle"] = "Xem và sắp xếp lịch học.";
+    ViewData["Subtitle"] = "Xem lịch học theo Tháng, Tuần và Ngày. Bấm một ngày hoặc sự kiện để xem chi tiết.";
 }
-<partial name="_EmptyState" model='new EmptyStateModel("calendar3", "Lịch đang được xây dựng", "Bạn sẽ xem lịch theo Ngày, Tuần, Tháng và thêm sự kiện ở đây. Sắp có ở US-11.")' />
+@section Head {
+    <link rel="stylesheet" href="~/calendar/calendar.css" />
+}
+
+<div class="sf-cal-page" id="sf-calendar-app" data-sf-calendar data-events-url="/api/calendar/events">
+    <div class="alert alert-danger sf-cal-error" role="alert" id="sf-cal-error" hidden>
+        <div class="sf-cal-alert-row">
+            <icon name="x-circle" size="20" />
+            <span class="flex-grow-1" id="sf-cal-error-text">Không tải được lịch. Hãy kiểm tra kết nối rồi thử lại.</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm sf-cal-retry-btn" id="sf-cal-retry">
+                <icon name="arrow-repeat" size="16" />
+                <span>Thử lại</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="sf-cal-layout" id="sf-cal-layout" data-view="dayGridMonth">
+        <section class="sf-card sf-cal-main" aria-label="Lịch học">
+            <div class="sf-cal-toolbar">
+                <div class="sf-cal-nav">
+                    <button type="button" class="btn btn-outline-secondary sf-cal-nav-btn" id="sf-cal-prev" aria-label="Khoảng trước">
+                        <icon name="chevron-left" size="18" />
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary sf-cal-nav-btn" id="sf-cal-next" aria-label="Khoảng sau">
+                        <icon name="chevron-right" size="18" />
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary sf-cal-today-btn" id="sf-cal-today">
+                        Hôm nay
+                    </button>
+                    <h2 class="sf-cal-title" id="sf-cal-title" aria-live="polite">Lịch</h2>
+                </div>
+
+                <div class="sf-cal-views" role="tablist" aria-label="Chế độ xem lịch">
+                    <button type="button" role="tab" class="sf-cal-view-btn" data-sf-view="dayGridMonth" aria-selected="true">Tháng</button>
+                    <button type="button" role="tab" class="sf-cal-view-btn" data-sf-view="timeGridWeek" aria-selected="false">Tuần</button>
+                    <button type="button" role="tab" class="sf-cal-view-btn" data-sf-view="timeGridDay" aria-selected="false">Ngày</button>
+                </div>
+            </div>
+
+            <div class="sf-cal-stage">
+                <div class="sf-cal-skeleton" id="sf-cal-skeleton" aria-busy="true" aria-label="Đang tải dữ liệu lịch" hidden>
+                    <div class="sf-cal-skeleton-row"></div>
+                    <div class="sf-cal-skeleton-row"></div>
+                    <div class="sf-cal-skeleton-row"></div>
+                    <div class="sf-cal-skeleton-row"></div>
+                </div>
+                <div id="sf-cal-root"></div>
+            </div>
+        </section>
+
+        <aside class="sf-card sf-cal-day-panel" id="sf-cal-day-panel" aria-label="Chi tiết ngày đang chọn">
+            <h2 class="sf-cal-day-title" id="sf-cal-day-title">Hôm nay</h2>
+            <p class="sf-cal-day-count" id="sf-cal-day-count">Trống</p>
+
+            <ul class="sf-cal-day-list" id="sf-cal-day-list" hidden></ul>
+
+            <div class="sf-cal-day-empty" id="sf-cal-day-empty">
+                Ngày này chưa có lịch
+            </div>
+
+            <button type="button" class="sf-cal-add-dashed" id="sf-cal-day-add" hidden>
+                <icon name="plus-lg" size="18" />
+                <span>Thêm lịch</span>
+            </button>
+        </aside>
+    </div>
+</div>
+
+<div class="modal fade" id="sf-cal-quickview" tabindex="-1" aria-labelledby="sf-cal-qv-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="sf-cal-qv-heading">
+                    <span class="sf-cal-qv-dot" id="sf-cal-qv-dot" aria-hidden="true"></span>
+                    <h2 class="modal-title fs-5" id="sf-cal-qv-title"></h2>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="sf-cal-qv-meta">
+                    <div class="sf-cal-qv-row">
+                        <dt>
+                            <icon name="clock" size="16" />
+                            <span>Thời gian</span>
+                        </dt>
+                        <dd id="sf-cal-qv-time"></dd>
+                    </div>
+                    <div class="sf-cal-qv-row" id="sf-cal-qv-subject-row">
+                        <dt>
+                            <icon name="journal-text" size="16" />
+                            <span>Môn học</span>
+                        </dt>
+                        <dd class="sf-cal-qv-subject">
+                            <span class="sf-cal-qv-subject-dot" id="sf-cal-qv-subject-dot" aria-hidden="true"></span>
+                            <span id="sf-cal-qv-subject"></span>
+                        </dd>
+                    </div>
+                    <div class="sf-cal-qv-row" id="sf-cal-qv-note-row" hidden>
+                        <dt>
+                            <icon name="card-text" size="16" />
+                            <span>Ghi chú</span>
+                        </dt>
+                        <dd class="sf-cal-qv-note" id="sf-cal-qv-note"></dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="modal-footer sf-cal-qv-footer">
+                <div class="sf-cal-qv-actions" id="sf-cal-qv-actions" data-sf-quickview-actions></div>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/fullcalendar/index.global.min.js" defer></script>
+    <script src="~/lib/fullcalendar/locales/vi.global.min.js" defer></script>
+    <script src="~/calendar/calendar.js" defer></script>
+}
