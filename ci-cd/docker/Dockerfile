@@ -20,6 +20,7 @@ RUN dotnet publish src/StudyFlow.Web/StudyFlow.Web.csproj \
 
 # ---------- Tang 2: chay ----------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+ARG GIT_SHA=dev
 WORKDIR /app
 COPY --from=build /app/publish ./
 
@@ -28,6 +29,7 @@ USER $APP_UID
 
 # ASP.NET Core trong container nghe cong 8080 (ASPNETCORE_HTTP_PORTS). Khong ghi file ra dia (host free dung dia tam).
 ENV ASPNETCORE_ENVIRONMENT=Production
+ENV APP_VERSION=$GIT_SHA
 EXPOSE 8080
 
 # Image aspnet khong co curl/wget nen thu /health bang socket cua bash.
