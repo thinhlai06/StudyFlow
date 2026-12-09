@@ -5,16 +5,35 @@ namespace StudyFlow.Domain.Modules.Focus;
 /// <summary>Nguon duy nhat cho gio hoc, streak, bieu do (R4). Chi them, khong sua.</summary>
 public sealed class StudyLog : BaseEntity
 {
+    public const short MinMinutes = 1;
+    public const short MaxMinutes = 240;
+    public const int MinSessionKeyLength = 8;
+    public const int MaxSessionKeyLength = 100;
+
     private StudyLog()
     {
     }
 
     public StudyLog(StudyLogType type, short minutes, DateTime endedAtUtc, string sessionKey)
+        : this(type, minutes, endedAtUtc, sessionKey, null)
     {
+    }
+
+    public StudyLog(StudyLogType type, short minutes, DateTime endedAtUtc, string sessionKey, Guid? subjectId)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(minutes, MinMinutes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(minutes, MaxMinutes);
+        ArgumentNullException.ThrowIfNull(sessionKey);
+        if (sessionKey.Length is < MinSessionKeyLength or > MaxSessionKeyLength)
+        {
+            throw new ArgumentException("Session key length must be between 8 and 100.", nameof(sessionKey));
+        }
+
         Type = type;
         Minutes = minutes;
         EndedAtUtc = endedAtUtc;
         SessionKey = sessionKey;
+        SubjectId = subjectId;
     }
 
     public StudyLogType Type { get; private set; }
