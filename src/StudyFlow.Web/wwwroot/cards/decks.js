@@ -28,6 +28,7 @@
     var descInput = document.getElementById('sf-deck-description');
     var descError = document.getElementById('sf-deck-description-error');
     var subjectPickerEl = form.querySelector('[data-sf-subject-picker]');
+    var subjectInput = subjectPickerEl ? subjectPickerEl.querySelector('[data-sf-subject-input]') : null;
     var subjectError = document.getElementById('sf-deck-subject-error');
     var optionsEl = document.getElementById('sf-deck-options');
     var newPerDayInput = document.getElementById('sf-deck-new-per-day');
@@ -49,6 +50,7 @@
     var editingId = null;
     var deletingId = null;
     var saving = false;
+    var ignoreSubmitUntil = 0;
 
     function show(state) {
         for (var i = 0; i < stateEls.length; i++) {
@@ -245,6 +247,7 @@
 
     function openCreate() {
         editingId = null;
+        ignoreSubmitUntil = 0;
         clearErrors();
         modalTitle.textContent = 'Tạo bộ thẻ';
         nameInput.value = '';
@@ -258,6 +261,7 @@
 
     function openEdit(deck) {
         editingId = deck.id;
+        ignoreSubmitUntil = 0;
         clearErrors();
         modalTitle.textContent = 'Sửa bộ thẻ';
         nameInput.value = deck.name;
@@ -320,9 +324,28 @@
         return Number.isInteger(n) ? n : -1;
     }
 
+    function isFromSubjectPicker(node) {
+        return Boolean(subjectPickerEl && node && subjectPickerEl.contains(node));
+    }
+
+    function blockSubjectPickerEnter(e) {
+        if (e.key === 'Enter' && isFromSubjectPicker(e.target)) {
+            e.preventDefault();
+            ignoreSubmitUntil = Date.now() + 400;
+        }
+    }
+
+    form.addEventListener('keydown', blockSubjectPickerEnter);
+    form.addEventListener('keypress', blockSubjectPickerEnter);
+
     form.addEventListener('submit', function (e) {
         e.preventDefault();
         if (saving) { return; }
+        if ((subjectInput && subjectInput.getAttribute('aria-busy') === 'true')
+            || Date.now() < ignoreSubmitUntil
+            || (!e.submitter && isFromSubjectPicker(document.activeElement))) {
+            return;
+        }
         clearErrors();
         saving = true;
         setBusy(saveButton, true);

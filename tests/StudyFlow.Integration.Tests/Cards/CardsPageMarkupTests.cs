@@ -99,6 +99,8 @@ public sealed class CardsPageMarkupTests
         Assert.Contains("var(--sf-", css, StringComparison.Ordinal);
         Assert.Contains("/api/decks", js, StringComparison.Ordinal);
         Assert.Contains("/api/subjects", js, StringComparison.Ordinal);
+        Assert.Contains("aria-busy", js, StringComparison.Ordinal);
+        Assert.Contains("keypress", js, StringComparison.Ordinal);
         Assert.Contains("textContent", js, StringComparison.Ordinal);
         Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
