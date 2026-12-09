@@ -1,5 +1,172 @@
 @{
     ViewData["Title"] = "Thẻ ghi nhớ";
-    ViewData["Subtitle"] = "Bộ thẻ và ôn theo lịch SM-2.";
+    ViewData["Subtitle"] = "Ôn theo lịch SM-2: thẻ khó quay lại sớm, thẻ dễ giãn dần.";
 }
-<partial name="_EmptyState" model='new EmptyStateModel("card-text", "Thẻ đang được xây dựng", "Tạo bộ thẻ và ôn những thẻ đến hạn ở đây. Sắp có ở US-21.")' />
+@section Head {
+    <link rel="stylesheet" href="~/cards/cards.css" />
+}
+@section Actions {
+    <button type="button" class="btn btn-primary" id="sf-deck-add">
+        <icon name="plus-lg" size="18" />
+        <span>Tạo bộ thẻ</span>
+    </button>
+}
+
+<div id="sf-decks" data-sf-decks>
+    <section class="sf-deck-grid" data-sf-state="loading" aria-busy="true" aria-label="Đang tải danh sách bộ thẻ" hidden>
+        <div class="sf-card sf-deck-skeleton">
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-title"></div>
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-bar"></div>
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-foot"></div>
+        </div>
+        <div class="sf-card sf-deck-skeleton">
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-title"></div>
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-bar"></div>
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-foot"></div>
+        </div>
+    </section>
+
+    <div class="alert alert-danger" role="alert" data-sf-state="error" hidden>
+        <div class="sf-deck-alert">
+            <icon name="x-circle" size="20" />
+            <span class="flex-grow-1">Không tải được danh sách bộ thẻ. Hãy kiểm tra kết nối rồi thử lại.</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="sf-deck-retry">
+                <icon name="arrow-repeat" size="16" />
+                <span>Thử lại</span>
+            </button>
+        </div>
+    </div>
+
+    <section class="sf-card sf-empty" data-sf-state="empty" aria-label="Chưa có bộ thẻ" hidden>
+        <div class="sf-empty-icon"><icon name="collection" /></div>
+        <h2 class="sf-empty-title">Chưa có bộ thẻ</h2>
+        <p class="sf-empty-text">Tạo bộ thẻ đầu tiên để gom từ vựng, công thức hoặc định nghĩa cần ôn.</p>
+        <button type="button" class="btn btn-primary" id="sf-deck-add-empty">
+            <icon name="plus-lg" size="18" />
+            <span>Tạo bộ thẻ</span>
+        </button>
+    </section>
+
+    <section class="sf-deck-grid" id="sf-deck-grid" data-sf-state="list" aria-label="Danh sách bộ thẻ" hidden></section>
+</div>
+
+<template id="sf-deck-card">
+    <article class="sf-card sf-deck-card">
+        <div class="sf-deck-head">
+            <span class="sf-deck-icon" aria-hidden="true">
+                <icon name="card-text" size="22" />
+            </span>
+            <div class="sf-deck-heading">
+                <h2 class="sf-deck-title">
+                    <a class="sf-deck-link" data-sf-link></a>
+                </h2>
+                <p class="sf-deck-meta" data-sf-meta></p>
+            </div>
+            <div class="sf-deck-actions">
+                <button type="button" class="btn btn-outline-secondary btn-icon" data-sf-edit>
+                    <icon name="pencil" size="18" />
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-icon" data-sf-delete>
+                    <icon name="trash3" size="18" />
+                </button>
+            </div>
+        </div>
+        <p class="sf-deck-desc" data-sf-desc hidden></p>
+        <div class="sf-dist-bar" data-sf-dist-bar role="img">
+            <span class="sf-dist-seg sf-dist-mature" data-sf-bar-mature></span>
+            <span class="sf-dist-seg sf-dist-learning" data-sf-bar-learning></span>
+            <span class="sf-dist-seg sf-dist-new" data-sf-bar-new></span>
+        </div>
+        <div class="sf-dist-legend">
+            <span class="sf-dist-item"><b class="sf-dist-num" data-sf-mature-count></b> thuộc</span>
+            <span class="sf-dist-item"><b class="sf-dist-num" data-sf-learning-count></b> đang học</span>
+            <span class="sf-dist-item"><b class="sf-dist-num" data-sf-new-count></b> mới</span>
+        </div>
+        <div class="sf-deck-footer">
+            <span class="sf-deck-due" data-sf-due></span>
+        </div>
+    </article>
+</template>
+
+<div class="modal fade" id="sf-deck-modal" tabindex="-1" aria-labelledby="sf-deck-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="sf-deck-form" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="sf-deck-modal-title">Tạo bộ thẻ</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger" role="alert" id="sf-deck-form-error" hidden></div>
+                <div class="mb-3">
+                    <label class="form-label" for="sf-deck-name">Tên bộ (bắt buộc)</label>
+                    <input class="form-control" id="sf-deck-name" name="name" type="text" maxlength="100" autocomplete="off" required
+                           aria-describedby="sf-deck-name-error" />
+                    <div class="invalid-feedback" id="sf-deck-name-error"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="sf-deck-description">Mô tả</label>
+                    <textarea class="form-control" id="sf-deck-description" name="description" rows="3" maxlength="500"
+                              aria-describedby="sf-deck-description-error"></textarea>
+                    <div class="invalid-feedback" id="sf-deck-description-error"></div>
+                </div>
+                <div class="mb-3">
+                    <vc:subject-picker name="subjectId" label="Môn học" />
+                    <div class="invalid-feedback d-block" id="sf-deck-subject-error" hidden></div>
+                </div>
+                <details class="sf-deck-options" id="sf-deck-options">
+                    <summary class="sf-deck-options-toggle">Tùy chọn ôn tập</summary>
+                    <div class="sf-deck-options-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="sf-deck-new-per-day">Thẻ mới mỗi ngày</label>
+                            <input class="form-control" id="sf-deck-new-per-day" name="newPerDay" type="number" min="0" max="1000" value="20"
+                                   aria-describedby="sf-deck-new-per-day-error" />
+                            <div class="invalid-feedback" id="sf-deck-new-per-day-error"></div>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label" for="sf-deck-review-per-day">Thẻ ôn mỗi ngày</label>
+                            <input class="form-control" id="sf-deck-review-per-day" name="reviewPerDay" type="number" min="0" max="10000" value="200"
+                                   aria-describedby="sf-deck-review-per-day-error" />
+                            <div class="invalid-feedback" id="sf-deck-review-per-day-error"></div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary" id="sf-deck-save">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+                    <span>Lưu</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="sf-deck-delete-modal" tabindex="-1" aria-labelledby="sf-deck-delete-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="sf-deck-delete-title">Xóa bộ thẻ?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2" id="sf-deck-delete-impact"></p>
+                <p class="mb-0 text-secondary">Toàn bộ thẻ và lịch sử ôn của bộ sẽ bị xóa vĩnh viễn.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" id="sf-deck-delete-cancel" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" id="sf-deck-delete-confirm">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+                    <span>Xóa bộ thẻ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="sf-deck-toasts"></div>
+
+@section Scripts {
+    <partial name="_SubjectPickerAssets" />
+    <script src="~/cards/decks.js" defer></script>
+}

@@ -1,0 +1,237 @@
+/*
+  CSS cua module Cards (/the, US-21). Chi dung token var(--sf-...) cua Platform.
+  Thanh phan bo 3 doan (thuoc / dang hoc / moi) dung --sf-success, --sf-primary, --sf-primary-muted
+  va luon di kem chu va so o ben duoi.
+*/
+
+.sf-deck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.sf-deck-grid[hidden] {
+  display: none;
+}
+
+.sf-deck-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sf-deck-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sf-deck-icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--sf-radius);
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sf-deck-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sf-deck-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sf-deck-link {
+  color: var(--sf-text);
+  text-decoration: none;
+}
+
+.sf-deck-link:hover {
+  color: var(--sf-primary-text);
+  text-decoration: underline;
+}
+
+.sf-deck-meta {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--sf-muted);
+  overflow-wrap: anywhere;
+}
+
+.sf-deck-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.btn-icon {
+  width: 44px;
+  padding: 0;
+}
+
+.sf-deck-desc {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--sf-muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sf-deck-desc[hidden] {
+  display: none;
+}
+
+/* Thanh phan bo 8px ba doan */
+.sf-dist-bar {
+  display: flex;
+  height: 8px;
+  border-radius: var(--sf-radius-pill);
+  overflow: hidden;
+  gap: 2px;
+  background: var(--sf-border);
+}
+
+.sf-dist-seg {
+  display: block;
+  min-width: 0;
+}
+
+.sf-dist-seg[hidden] {
+  display: none;
+}
+
+.sf-dist-mature {
+  background: var(--sf-success);
+}
+
+.sf-dist-learning {
+  background: var(--sf-primary);
+}
+
+.sf-dist-new {
+  background: var(--sf-primary-muted);
+}
+
+.sf-dist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.8125rem;
+  color: var(--sf-muted);
+}
+
+.sf-dist-num {
+  color: var(--sf-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-deck-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--sf-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sf-deck-due {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sf-primary-text);
+}
+
+.sf-deck-due.is-clear {
+  color: var(--sf-success-text);
+}
+
+.sf-deck-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Muc thu gon "Tuy chon on tap" trong modal */
+.sf-deck-options {
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-sm);
+  padding: 10px 14px;
+  background: var(--sf-surface-alt);
+}
+
+.sf-deck-options-toggle {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--sf-text);
+  list-style: none;
+}
+
+.sf-deck-options-toggle::before {
+  content: "+ ";
+  color: var(--sf-primary-text);
+}
+
+.sf-deck-options[open] .sf-deck-options-toggle::before {
+  content: "- ";
+}
+
+.sf-deck-options-body {
+  margin-top: 12px;
+}
+
+#sf-deck-modal .modal-dialog {
+  --bs-modal-width: 560px;
+}
+
+/* Khung xuong dang tai */
+.sf-deck-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sf-deck-skeleton-line {
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-surface-alt);
+  animation: sf-deck-pulse 1.4s ease-in-out infinite;
+}
+
+.sf-deck-skeleton-title {
+  height: 44px;
+  width: 70%;
+}
+
+.sf-deck-skeleton-bar {
+  height: 8px;
+  width: 100%;
+}
+
+.sf-deck-skeleton-foot {
+  height: 20px;
+  width: 45%;
+}
+
+@keyframes sf-deck-pulse {
+  50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-deck-skeleton-line {
+    animation: none;
+  }
+}

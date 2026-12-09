@@ -1,0 +1,107 @@
+using System.Net;
+
+namespace StudyFlow.Integration.Tests.Cards;
+
+/// <summary>
+/// US-21 AC 1, 2, 3, 4, 5, 6, 10 (phan HTML/JS/CSS do server phuc vu): trang /the co trang thai trong/tai/loi/luoi,
+/// modal tao/sua kem SubjectPicker va Tuy chon on tap, modal xac nhan xoa nut Huy truoc, an nut cua US-23/US-24b.
+/// </summary>
+public sealed class CardsPageMarkupTests
+{
+    private static async Task<string> PageAsync()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = TestSupport.NewClient(factory);
+        using var response = await client.GetAsync("/the");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadAsStringAsync();
+    }
+
+    [Fact]
+    public async Task Page_HasTitleAddButtonAssets_AndHidesOutOfScopeButtons()
+    {
+        var html = await PageAsync();
+
+        Assert.Contains("<h1 class=\"sf-page-title\">Thẻ ghi nhớ</h1>", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-deck-add\"", html, StringComparison.Ordinal);
+        Assert.Contains("Tạo bộ thẻ", html, StringComparison.Ordinal);
+        Assert.Contains("/cards/cards.css", html, StringComparison.Ordinal);
+        Assert.Contains("/cards/decks.js", html, StringComparison.Ordinal);
+        Assert.Contains("/subjects/subjects.css", html, StringComparison.Ordinal);
+        Assert.Contains("/subjects/subject-picker.js", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Nhập hàng loạt", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Ôn ngay", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_HasLoadingEmptyErrorListStates_AndDeckCardTemplate()
+    {
+        var html = await PageAsync();
+
+        Assert.Contains("data-sf-state=\"loading\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-state=\"empty\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-state=\"error\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-state=\"list\"", html, StringComparison.Ordinal);
+        Assert.Contains("Chưa có bộ thẻ", html, StringComparison.Ordinal);
+        Assert.Contains("Thử lại", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-deck-card\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-dist-bar", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-edit", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-delete", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CreateEditModal_HasNameDescriptionSubjectPickerAndCollapsedOptions()
+    {
+        var html = await PageAsync();
+
+        Assert.Contains("id=\"sf-deck-modal\"", html, StringComparison.Ordinal);
+        Assert.Contains("modal-dialog-centered", html, StringComparison.Ordinal);
+        Assert.Contains("Tên bộ (bắt buộc)", html, StringComparison.Ordinal);
+        Assert.Contains("Mô tả", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-subject-picker", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"subjectId\"", html, StringComparison.Ordinal);
+        Assert.Contains("Tùy chọn ôn tập", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-deck-new-per-day\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-deck-review-per-day\"", html, StringComparison.Ordinal);
+        Assert.Contains("invalid-feedback", html, StringComparison.Ordinal);
+        Assert.Contains("Lưu", html, StringComparison.Ordinal);
+        Assert.Contains("Hủy", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DeleteModal_HasCancelFirstAndDangerConfirm_AndToastRegionExists()
+    {
+        var html = await PageAsync();
+
+        Assert.Contains("id=\"sf-deck-delete-modal\"", html, StringComparison.Ordinal);
+        var cancel = html.IndexOf("id=\"sf-deck-delete-cancel\"", StringComparison.Ordinal);
+        var confirm = html.IndexOf("id=\"sf-deck-delete-confirm\"", StringComparison.Ordinal);
+        Assert.True(cancel > 0 && confirm > cancel, "Nut Huy phai dung truoc nut Xoa de nhan focus truoc");
+        Assert.Contains("btn btn-danger", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-deck-toasts\"", html, StringComparison.Ordinal);
+        Assert.Contains("toast-container", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Assets_AreServed_AndDecksScriptNeverUsesInnerHtmlForUserData()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        using var cssResponse = await client.GetAsync("/cards/cards.css");
+        using var jsResponse = await client.GetAsync("/cards/decks.js");
+        var css = await cssResponse.Content.ReadAsStringAsync();
+        var js = await jsResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, cssResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, jsResponse.StatusCode);
+        Assert.Contains("var(--sf-", css, StringComparison.Ordinal);
+        Assert.Contains("/api/decks", js, StringComparison.Ordinal);
+        Assert.Contains("/api/subjects", js, StringComparison.Ordinal);
+        Assert.Contains("textContent", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
+    }
+}
