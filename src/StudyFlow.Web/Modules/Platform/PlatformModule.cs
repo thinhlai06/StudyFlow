@@ -1,5 +1,6 @@
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +32,7 @@ public static class PlatformModule
             UnicodeRanges.CombiningDiacriticalMarks));
         services.Configure<RazorViewEngineOptions>(options => options.ViewLocationExpanders.Add(new ModuleViewLocationExpander()));
 
+        services.AddTransient<IStartupFilter, VersionHeaderStartupFilter>();
         services.AddScoped<OwnerAccessor>();
         services.Replace(ServiceDescriptor.Scoped<ICurrentOwner, CookieCurrentOwner>());
         services.AddScoped<IOwnerResolver, ResolveOwner>();

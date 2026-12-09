@@ -10,6 +10,12 @@
     responses:
       "200":
         description: Ứng dụng sẵn sàng.
+        headers:
+          X-StudyFlow-Version:
+            description: Phiên bản ứng dụng đọc từ biến môi trường `APP_VERSION` (mã commit trên CD, mặc định `dev`). Có trên mọi phản hồi HTTP.
+            schema:
+              type: string
+              examples: ["dev"]
         content:
           text/plain:
             schema:
