@@ -22,7 +22,7 @@ Là nhóm phát triển, chúng tôi muốn bản chạy thật trên Internet (
 
 | Điểm | Quyết định | Ghi chú |
 |---|---|---|
-| Cách deploy | Phương án chính: GitHub Actions build image, đẩy lên GHCR, gọi **deploy hook** của Render kèm địa chỉ image theo mã commit. Phương án phụ nếu Render Free không nhận image từ registry: Render tự build từ `ci-cd/docker/Dockerfile` (không cần GHCR). | Trang Render Free không nhắc deploy bằng image ([deployment.md](../architecture/deployment.md)); thử thật ở ngày đầu, người làm ghi kết quả vào ADR-0003. |
+| Cách deploy | Phương án chính (đã kiểm khả thi ở bước 1.3: Render Free chọn được với "Existing Image", không đòi thẻ): GitHub Actions build image (`ghcr.io/thinhlai06/studyflow:<sha>` và `:latest`), đẩy lên GHCR (package công khai), gọi **deploy hook** của Render kèm `imgURL` (URL-encode) theo mã commit. Thêm header `X-StudyFlow-Version` (P1) để xác nhận bản mới đã chạy trước khi smoke test. Phương án phụ (chỉ dùng nếu về sau Render đổi chính sách không cho image từ registry): Render tự build từ `ci-cd/docker/Dockerfile`. | Kết quả kiểm khả thi ngày 2026-12-09 xác nhận dùng đường chính GHCR. Ghi vào [ADR-0003](../adr/0003-docker-render.md). |
 | Kích hoạt | Workflow `cd.yml` chạy khi push vào `main` (tức sau khi PR đã qua CI xanh và squash merge). | Branch protection đã bắt CI xanh trước khi merge. |
 | Nơi giữ bí mật | Chuỗi kết nối Neon **chỉ ở biến môi trường của Render**. GitHub chỉ giữ secret `RENDER_DEPLOY_HOOK_URL` và biến (không bí mật) `PUBLIC_BASE_URL`. | Lệch nhẹ so với ghi chú backlog (chuỗi Neon cả ở GitHub secret): không cần vì migration chạy trong ứng dụng khi khởi động (US-02), nên giảm số nơi giữ bí mật. |
 | Kết nối Neon | Dùng chuỗi kết nối **trực tiếp (không qua pooler)**, `SSL Mode=Require`, `Maximum Pool Size=10`. | Một instance, ít kết nối; tránh khác biệt hành vi của pooler với khóa migration. |
@@ -34,7 +34,7 @@ Là nhóm phát triển, chúng tôi muốn bản chạy thật trên Internet (
 
 1. **Given** Render và Neon đã thiết lập theo runbook **When** mở URL công khai `https://<tên>.onrender.com` **Then** thấy trang Hôm nay qua HTTPS với chứng chỉ hợp lệ.
 2. **Given** đã có dữ liệu trên bản chạy thật **When** Render khởi động lại hoặc deploy bản mới **Then** dữ liệu còn nguyên (DB ở Neon, không nằm trong container).
-3. **Given** một PR đã squash merge vào `main` với CI xanh **When** workflow `cd.yml` chạy **Then** image mới được build, đẩy lên GHCR, Render chạy image đó và `/health` trả `200`, tổng thời gian từ merge đến `/health` xanh **dưới 10 phút** (ghi số đo thực tế vào PR).
+3. **Given** một PR đã squash merge vào `main` với CI xanh **When** workflow `cd.yml` chạy **Then** image mới được build (gắn thẻ `:<sha>` và `:latest`, truyền `GIT_SHA`), đẩy lên GHCR, Render chạy đúng bản đó (header `X-StudyFlow-Version` trên `/health` khớp mã commit `github.sha`), `/health` trả `200` và smoke test xanh; tổng thời gian từ merge đến smoke test xanh **dưới 10 phút** (ghi số đo thực tế vào PR).
 4. **Given** hai lần deploy gần nhau hoặc ứng dụng khởi động lại **When** migrate chạy **Then** không lỗi và không migrate trùng (cơ chế của US-02, kiểm lại trên Neon).
 5. **Given** repo công khai **When** quét toàn bộ lịch sử bằng gitleaks và đọc `render.yaml`, `cd.yml`, log workflow **Then** không có chuỗi kết nối, khóa hay mật khẩu; mọi giá trị bí mật chỉ nằm trong biến môi trường Render hoặc GitHub secret.
 6. **Given** deploy xong **When** smoke test chạy **Then** kiểm đủ: `GET /health` là `200`; `GET /` là `200` và có `Set-Cookie: studyflow_owner` với cờ `HttpOnly`, `Secure`, `SameSite=Lax`; gọi `GET /api/settings` bằng cookie vừa nhận là `200`; gọi `GET /api/settings` không cookie là `401`. Smoke test thất bại thì workflow đỏ.
@@ -44,7 +44,7 @@ Là nhóm phát triển, chúng tôi muốn bản chạy thật trên Internet (
 
 ## API
 
-Không có API mới. Dùng `GET /health` đã có ([paths/platform.yaml](../api/paths/platform.yaml)); smoke test gọi thêm `/` và `/api/settings` của US-02.
+Không có endpoint API mới. Dùng `GET /health` đã có ([paths/platform.yaml](../api/paths/platform.yaml)); bổ sung mô tả header phản hồi `X-StudyFlow-Version` (trả trên mọi phản hồi HTTP, gồm `/health`, `/`, `/api/settings` kể cả `401`, và file tĩnh) để kiểm chứng đúng phiên bản đang chạy khi deploy. Smoke test gọi `/health`, `/` và `/api/settings` của US-02.
 
 ## Dữ liệu
 
@@ -57,6 +57,7 @@ Biến môi trường trên Render (tên cố định, **giá trị không commi
 | `ConnectionStrings__Default` | Chuỗi kết nối Neon (trực tiếp, `SSL Mode=Require`). Secret. |
 | `ASPNETCORE_ENVIRONMENT` | `Production`. |
 | `PORT` | `8080` (xem bảng quyết định). |
+| `APP_VERSION` | Không đặt tay trên Render: nằm sẵn trong image qua `ARG GIT_SHA=dev` và `ENV APP_VERSION=$GIT_SHA` (mặc định `dev` khi chạy ngoài CD). |
 
 ## Giao diện
 
@@ -66,11 +67,12 @@ Không có giao diện mới. Trong lúc máy chủ thức dậy, màn chờ "Đ
 
 | Tệp | Nội dung |
 |---|---|
-| `.github/workflows/cd.yml` | Job `build-push`: đăng nhập GHCR bằng `GITHUB_TOKEN` (quyền `packages: write`), build `ci-cd/docker/Dockerfile`, gắn thẻ bằng SHA commit. Job `deploy`: gọi `RENDER_DEPLOY_HOOK_URL` kèm địa chỉ image, chờ `/health` (tối đa 10 phút, thử lại có giãn cách), chạy smoke test. Một lượt `concurrency` để deploy không chồng nhau. |
-| `ci-cd/render/render.yaml` | Mô tả dịch vụ web (Blueprint): gói `free`, runtime Docker hoặc image, `healthCheckPath: /health`, danh sách tên biến môi trường (giá trị `sync: false`). Cú pháp phải đối chiếu tài liệu Render hiện hành khi làm. |
-| `ci-cd/scripts/smoke-test.sh` | Nhận `BASE_URL`, thực hiện AC 6, thoát khác `0` nếu sai. Chạy được cả ở máy local lẫn trong workflow. |
-| `docs/runbooks/deploy.md` | Các bước tạo dự án Neon và dịch vụ Render (bằng tay), biến cần đặt, cách xem log, cách rollback (deploy lại image SHA trước đó), thời gian khởi động, số đo RAM. Không chứa giá trị bí mật. |
-| Cập nhật | `README.md` (AC 7), [ADR-0003](../adr/0003-docker-render.md) (đổi trạng thái sau khi thử), [deployment.md](../architecture/deployment.md) (bỏ các dòng "chưa kiểm chứng" đã thử), [openapi.yaml](../api/openapi.yaml) (địa chỉ máy chủ thật nếu muốn). |
+| `.github/workflows/cd.yml` | Job `build-push`: đăng nhập GHCR bằng `GITHUB_TOKEN` (quyền `packages: write`), build `ci-cd/docker/Dockerfile` với `GIT_SHA=${{ github.sha }}`, đẩy `ghcr.io/thinhlai06/studyflow:<sha>` và `:latest`. Job `deploy`: tự bỏ qua (vẫn xanh kèm ghi chú) nếu thiếu secret `RENDER_DEPLOY_HOOK_URL` hoặc biến `PUBLIC_BASE_URL`; khi đủ thì gọi hook kèm `imgURL` URL-encode, chờ `/health` trả `200` và `X-StudyFlow-Version` khớp SHA (tối đa 10 phút, giãn cách), rồi chạy `smoke-test.sh`. Có `workflow_dispatch` và `concurrency`. |
+| `ci-cd/render/render.yaml` | Mô tả dịch vụ web (Blueprint): gói `free`, `runtime: image`, `image.url: ghcr.io/thinhlai06/studyflow:latest`, vùng `singapore`, `healthCheckPath: /health`, `autoDeployTrigger: off`, danh sách tên biến môi trường (giá trị `sync: false` cho chuỗi kết nối). |
+| `ci-cd/scripts/smoke-test.sh` | Nhận `BASE_URL` (và `EXPECTED_VERSION`, `WAIT_SECONDS` tùy chọn), thực hiện AC 6 và chờ header phiên bản nếu được truyền, thoát khác `0` nếu sai. Chạy được cả ở máy local lẫn trong workflow. |
+| `docs/runbooks/deploy.md` | Các bước tạo dự án Neon và dịch vụ Render (bằng tay), đổi quyền package GHCR sang công khai, biến cần đặt, cách xem log, cách rollback (deploy lại bằng `imgURL` của SHA trước đó), thời gian khởi động, số đo RAM. Không chứa giá trị bí mật. |
+| Mã ứng dụng & test (P1) | `ci-cd/docker/Dockerfile` (`ARG GIT_SHA=dev`, `ENV APP_VERSION=$GIT_SHA`), `src/StudyFlow.Web/Modules/Platform/VersionHeaderStartupFilter.cs` (đăng ký trong `PlatformModule.AddPlatformModule()`), `tests/StudyFlow.Integration.Tests/VersionHeaderTests.cs`. |
+| Cập nhật | `docs/api/paths/platform.yaml` (header `X-StudyFlow-Version` ở `/health`), `README.md` (AC 7), [ADR-0003](../adr/0003-docker-render.md) (đổi trạng thái sau khi thử), [deployment.md](../architecture/deployment.md) (bỏ các dòng "chưa kiểm chứng" đã thử), [openapi.yaml](../api/openapi.yaml) (địa chỉ máy chủ thật khi có). |
 
 ## Kiểm thử
 
