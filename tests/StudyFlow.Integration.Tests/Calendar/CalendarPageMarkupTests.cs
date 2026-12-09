@@ -28,7 +28,19 @@ public sealed class CalendarPageMarkupTests
         Assert.Contains("/lib/fullcalendar/index.global.min.js", html);
         Assert.Contains("/lib/fullcalendar/locales/vi.global.min.js", html);
         Assert.Contains("/calendar/calendar.js", html);
+        Assert.Contains("/calendar/event-form.js", html);
+        Assert.Contains("/subjects/subject-picker.js", html);
         Assert.Contains("/calendar/calendar.css", html);
+        Assert.Contains("id=\"sf-event-modal\"", html);
+        Assert.Contains("id=\"sf-event-form\"", html);
+        Assert.Contains("Tiêu đề (bắt buộc)", html);
+        Assert.Contains("id=\"sf-event-allday\"", html);
+        Assert.Contains("data-sf-subject-picker", html);
+        Assert.Contains("id=\"sf-event-delete-modal\"", html);
+        Assert.Contains("Không thể hoàn tác.", html);
+        Assert.Contains("id=\"sf-cal-qv-edit\"", html);
+        Assert.Contains("id=\"sf-cal-qv-delete\"", html);
+        Assert.Contains("id=\"sf-cal-add-btn\"", html);
         Assert.DoesNotContain("cdn.jsdelivr.net", html);
         Assert.DoesNotContain("unpkg.com", html);
     }

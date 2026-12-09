@@ -43,6 +43,8 @@
   let selectedDateKey = toLocalDateKey(new Date());
   let loadingTimer = null;
   let activeFetchController = null;
+  let activeQuickViewOccurrence = null;
+  let quickViewTriggerEl = null;
 
   function pad2(n) {
     return String(n).padStart(2, '0');
@@ -193,10 +195,13 @@
     }
   }
 
-  function openQuickView(occ) {
+  function openQuickView(occ, triggerEl) {
     if (!occ || !qvModal) {
       return;
     }
+
+    activeQuickViewOccurrence = occ;
+    quickViewTriggerEl = triggerEl || document.activeElement;
 
     applyColorAttr(qvDotEl, occ.colorHex);
     qvTitleEl.textContent = occ.title;
@@ -212,6 +217,10 @@
       qvNoteEl.textContent = '';
       qvNoteRowEl.hidden = true;
     }
+
+    app.dispatchEvent(new CustomEvent('sf:calendar-quickview', {
+      detail: { occurrence: occ, triggerEl: quickViewTriggerEl }
+    }));
 
     qvModal.show();
   }
@@ -297,7 +306,7 @@
       body.appendChild(time);
       btn.appendChild(bar);
       btn.appendChild(body);
-      btn.addEventListener('click', () => openQuickView(occ));
+      btn.addEventListener('click', () => openQuickView(occ, btn));
 
       li.appendChild(btn);
       dayListEl.appendChild(li);
@@ -340,6 +349,9 @@
     initialView: 'dayGridMonth',
     headerToolbar: false,
     height: 'auto',
+    selectable: true,
+    selectMirror: true,
+    unselectAuto: true,
     dayMaxEvents: 3,
     nowIndicator: true,
     scrollTime: '07:00:00',
@@ -420,10 +432,33 @@
       selectedDateKey = info.dateStr.slice(0, 10);
       updateSelectedDayHighlight();
       renderDayPanel();
+
+      app.dispatchEvent(new CustomEvent('sf:calendar-dateclick', {
+        detail: {
+          viewType: info.view.type,
+          date: info.date,
+          dateStr: info.dateStr,
+          allDay: info.allDay,
+          triggerEl: info.dayEl
+        }
+      }));
+    },
+    select(info) {
+      app.dispatchEvent(new CustomEvent('sf:calendar-select', {
+        detail: {
+          viewType: info.view.type,
+          start: info.start,
+          end: info.end,
+          startStr: info.startStr,
+          endStr: info.endStr,
+          allDay: info.allDay
+        }
+      }));
+      calendar.unselect();
     },
     eventClick(info) {
       info.jsEvent.preventDefault();
-      openQuickView(info.event.extendedProps.occurrence);
+      openQuickView(info.event.extendedProps.occurrence, info.el);
     },
     eventContent(arg) {
       const occ = arg.event.extendedProps.occurrence;
@@ -457,7 +492,7 @@
       info.el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openQuickView(occ);
+          openQuickView(occ, info.el);
         }
       });
     }
@@ -507,6 +542,30 @@
   });
 
   retryBtn.addEventListener('click', () => calendar.refetchEvents());
+
+  rootEl.addEventListener('dblclick', (e) => {
+    if (calendar.view.type !== 'dayGridMonth') {
+      return;
+    }
+    const dayCell = e.target.closest('.fc-daygrid-day[data-date]');
+    if (!dayCell || e.target.closest('.fc-event')) {
+      return;
+    }
+    const dateKey = dayCell.getAttribute('data-date');
+    if (dateKey) {
+      app.dispatchEvent(new CustomEvent('sf:calendar-day-dblclick', {
+        detail: { dateKey, triggerEl: dayCell }
+      }));
+    }
+  });
+
+  window.sfCalendar = {
+    refetchEvents: () => calendar.refetchEvents(),
+    getSelectedDateKey: () => selectedDateKey,
+    getActiveQuickViewOccurrence: () => activeQuickViewOccurrence,
+    getQuickViewTriggerEl: () => quickViewTriggerEl,
+    closeQuickView: () => { if (qvModal) { qvModal.hide(); } }
+  };
 
   calendar.render();
 })();

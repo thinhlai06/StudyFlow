@@ -155,6 +155,21 @@ public sealed class ListCalendarOccurrencesTests
             CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<CalendarEvent>>(
                 events.Where(e => e.OverlapsRange(rangeStartUtc, rangeEndUtc)).ToList());
+
+        public Task<CalendarEvent?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult(events.FirstOrDefault(e => e.Id == id));
+
+        public Task<int> CountAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(events.Count);
+
+        public Task AddAsync(CalendarEvent calendarEvent, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
+        public Task UpdateAsync(CalendarEvent calendarEvent, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
+        public Task DeleteAsync(CalendarEvent calendarEvent, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
     }
 
     private sealed class FakeSubjectLookup(IReadOnlyDictionary<Guid, SubjectRef>? subjects = null) : ISubjectLookup
