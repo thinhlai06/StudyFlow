@@ -2,7 +2,7 @@
 
 Docker image chạy trên **Render** (Free Web Service), cơ sở dữ liệu **PostgreSQL trên Neon** (Free plan), CI/CD bằng **GitHub Actions**. Quyết định gốc: [ADR-0002](../adr/0002-postgresql-neon.md), [ADR-0003](../adr/0003-docker-render.md).
 
-> **Trạng thái.** Dockerfile và `docker-compose` (S0-13), nối Render và Neon (US-03) **chưa có**. Tài liệu này mô tả đích đến và các giới hạn đã kiểm tra ở S0-01 (ngày 2026-12-06). Các mục ghi "chưa kiểm chứng" cần thử thật ở US-03. Điều khoản free tier thay đổi theo thời gian: kiểm tra lại trên trang chính thức trước khi dựa vào con số.
+> **Trạng thái.** Dockerfile và `docker-compose` (S0-13) đã có; quy trình CD (`cd.yml`, `smoke-test.sh`, `render.yaml`, [runbook deploy](../runbooks/deploy.md)) đã sẵn sàng ở US-03. Kết quả kiểm khả thi ngày 2026-12-09: Render gói Free chọn được với **Existing Image** (0.1 CPU, 512 MB RAM, không đĩa bền vững, không SSH, không đòi thẻ). Đang chờ thiết lập tay dịch vụ Render/Neon và ghi số đo thật (thời gian deploy, cold start, RAM). Điều khoản free tier thay đổi theo thời gian: kiểm tra lại trên trang chính thức trước khi dựa vào con số.
 
 ## Sơ đồ
 
@@ -28,13 +28,13 @@ Thành viên khác **không** cần tài khoản Render hay Neon: code và test 
 
 ## Docker
 
-Dự kiến (S0-13): multi-stage build, image runtime `mcr.microsoft.com/dotnet/aspnet:10.0`, chạy bằng người dùng không phải root, lắng nghe cổng do biến `PORT` của Render cung cấp. `docker compose` chạy web và PostgreSQL local, có `healthcheck` gọi `/health`.
+Đã triển khai (S0-13, cập nhật US-03): multi-stage build, image runtime `mcr.microsoft.com/dotnet/aspnet:10.0`, chạy bằng người dùng không phải root (`$APP_UID`), nhận `ARG GIT_SHA=dev` gán `ENV APP_VERSION=$GIT_SHA`, lắng nghe cổng 8080 (`PORT=8080` trên Render). `docker compose` chạy web và PostgreSQL local, có `healthcheck` gọi `/health`.
 
 Điểm cần chú ý:
 
-- Không ghi file ra đĩa. Filesystem của Render là tạm thời.
-- Migration chạy khi khởi động (hoặc bước riêng) với biến kết nối từ môi trường; cách chọn do S0-11 quyết định và ghi lại trong spec.
-- Bộ nhớ 512 MB: cần thử ASP.NET Core 10 và EF Core có chạy ổn khi demo (kiểm ở US-03).
+- Không ghi file ra đĩa. Filesystem của Render là tạm thời (không đĩa bền vững trên gói Free).
+- Migration chạy khi khởi động với biến `ConnectionStrings__Default` từ môi trường (US-02).
+- Bộ nhớ 512 MB: số đo RAM thực tế trên bản chạy thật *(chờ Thịnh đo sau Giai đoạn 5 US-03)*.
 
 ## Biến môi trường
 
@@ -43,24 +43,25 @@ Không commit giá trị thật. Tên biến dưới đây là dự kiến, ch�
 | Biến | Dùng cho | Nơi đặt |
 |---|---|---|
 | `ConnectionStrings__Default` | Chuỗi kết nối PostgreSQL | Render (secret); local: `appsettings.Development.json` không chứa bí mật hoặc user-secrets |
-| `ASPNETCORE_ENVIRONMENT` | `Development` hoặc `Production` | Render, compose |
-| `PORT` | Cổng lắng nghe | Render đặt sẵn |
+| `ASPNETCORE_ENVIRONMENT` | `Development` hoặc `Production` | Render (`Production`), compose |
+| `PORT` | Cổng lắng nghe (`8080`) | Render (`8080`) |
+| `APP_VERSION` | Mã phiên bản trả qua header `X-StudyFlow-Version` | Đặt sẵn trong image qua `ARG GIT_SHA` (mặc định `dev`) |
 
 Chuỗi kết nối Neon bắt buộc TLS (`SSL Mode=Require`). Không in chuỗi kết nối vào log, issue hay PR.
 
-## Giới hạn gói free (đọc ngày 2026-12-06)
+## Giới hạn gói free (đọc lại ngày 2026-12-09)
 
 ### Render, Free Web Service ([render.com/docs/free](https://render.com/docs/free))
 
 | Hạng mục | Giới hạn |
 |---|---|
 | Ngủ | Sau **15 phút** không có truy cập đến |
-| Thức dậy | Khoảng **1 phút** |
+| Thức dậy | **50 giây trở lên** (khoảng **1 phút**) |
 | Giờ chạy | **750 giờ mỗi tháng cho cả workspace**; service đang ngủ không tính giờ |
-| Hết giờ | Mọi Free web service bị tạm dừng đến đầu tháng sau |
+| Hết giờ | Mọi Free web service bị tạm dừng đến đầu tháng sau (không tự tính phí) |
 | Tài nguyên | 0.1 CPU, 512 MB RAM |
-| Hạn chế | Filesystem tạm, 1 instance, không SSH, chặn cổng ra 25/465/587, Render có thể khởi động lại bất kỳ lúc nào |
-| Chưa kiểm chứng | Cách deploy bằng Docker image/deploy hook: trang Free không nhắc, thử ở US-03 |
+| Hạn chế | Không đĩa bền vững (filesystem tạm), 1 instance, không SSH, chặn cổng ra 25/465/587, Render có thể khởi động lại bất kỳ lúc nào |
+| Deploy bằng image | **Đã kiểm ở US-03 (bước 1.3):** gói Free chọn được với **Existing Image** (`runtime: image`), không đòi thẻ; dùng Deploy Hook kèm `imgURL` trỏ GHCR công khai |
 
 ### Neon, Free plan ([neon.com/faqs/free-plan-limits-and-quotas](https://neon.com/faqs/free-plan-limits-and-quotas))
 
@@ -83,7 +84,7 @@ Chuỗi kết nối Neon bắt buộc TLS (`SSL Mode=Require`). Không in chuỗ
 
 CI (`.github/workflows/ci.yml`) chạy trên mọi PR vào `main` và mọi push lên `main`. Năm check bắt buộc: `Build and test`, `No emoji`, `OpenAPI lint`, `Secret scan`, `PR title`. Chi tiết quy trình: [git-workflow.md](../process/git-workflow.md).
 
-Deploy (làm ở US-03): khi merge vào `main` và CI xanh, Render build lại từ Dockerfile hoặc nhận image từ bước deploy của GitHub Actions. Phương án cụ thể chốt trong spec US-03 sau khi thử thật.
+Deploy (`.github/workflows/cd.yml`, US-03): khi push vào `main` (hoặc chạy tay qua `workflow_dispatch`), job `build-push` build `ci-cd/docker/Dockerfile` với `GIT_SHA=${{ github.sha }}` và đẩy `ghcr.io/thinhlai06/studyflow:<sha>` cùng `:latest` lên GHCR. Job `deploy` (tự bỏ qua và giữ xanh khi chưa đặt secret/biến) gọi `RENDER_DEPLOY_HOOK_URL` kèm `imgURL` của commit, chờ `/health` trả `200` và header `X-StudyFlow-Version` khớp `github.sha`, rồi chạy `ci-cd/scripts/smoke-test.sh`. Chi tiết xem [runbook deploy](../runbooks/deploy.md).
 
 `/health` trả 200 khi ứng dụng sống; Render dùng làm health check.
 
@@ -93,8 +94,9 @@ Nếu Render hoặc Neon không đáp ứng (điều khoản đổi, khó deploy
 
 ## Việc cần làm tiếp
 
-| Việc | Task |
-|---|---|
-| Dockerfile, `docker-compose.yml` | S0-13 |
-| Nối Render và Neon, deploy tự động, đo RAM | US-03 |
-| Xác nhận Docker hoạt động trên máy cả 4 người | S0-13 và ngày kickoff ([kickoff-sprint-1.md](../process/kickoff-sprint-1.md)) |
+| Việc | Task | Trạng thái |
+|---|---|---|
+| Dockerfile, `docker-compose.yml` | S0-13 | Xong |
+| Pipeline CD (`cd.yml`), `smoke-test.sh`, `render.yaml`, runbook | US-03 | Xong phần mã & script |
+| Thiết lập tay Render/Neon, thử deploy thật, đo cold start và RAM | US-03 (Giai đoạn 5) | Chờ Thịnh làm tay |
+| Xác nhận Docker hoạt động trên máy cả 4 người | S0-13 và ngày kickoff ([kickoff-sprint-1.md](../process/kickoff-sprint-1.md)) | Theo lịch nhóm |
