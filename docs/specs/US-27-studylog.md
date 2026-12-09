@@ -61,11 +61,11 @@ public interface IStudyLogService
     /// Ghi một lượt học, idempotent theo SessionKey. Ném ValidationFailedException khi dữ liệu sai, kể cả khi khóa đã tồn tại.
     Task<RecordStudyLogResult> RecordAsync(RecordStudyLogRequest request, CancellationToken ct);
 
-    /// Tổng phút theo từng ngày học trong [from, to] (bao gồm hai đầu). Ngày không có phiên vắng mặt trong kết quả.
-    Task<IReadOnlyDictionary<DateOnly, int>> GetMinutesByDayAsync(DateOnly from, DateOnly to, CancellationToken ct);
+    /// Tổng phút theo từng ngày học trong [from, toDay] (bao gồm hai đầu). Ngày không có phiên vắng mặt trong kết quả.
+    Task<IReadOnlyDictionary<DateOnly, int>> GetMinutesByDayAsync(DateOnly from, DateOnly toDay, CancellationToken ct);
 
     /// Gom theo ngày, tuần (khóa là ngày Thứ Hai) hoặc môn (khóa là Guid chữ thường; "" là không gắn môn).
-    Task<StudySummaryResult> GetSummaryAsync(DateOnly from, DateOnly to, StudyGroupBy groupBy, CancellationToken ct);
+    Task<StudySummaryResult> GetSummaryAsync(DateOnly from, DateOnly toDay, StudyGroupBy groupBy, CancellationToken ct);
 }
 ```
 
