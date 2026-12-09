@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using StudyFlow.Domain.Modules.Cards;
 using StudyFlow.Domain.Modules.Focus;
 using StudyFlow.Domain.Modules.Platform;
@@ -237,8 +238,13 @@ public sealed class OwnerIsolationTests(PostgresDatabaseFixture db) : IClassFixt
         }
 
         await using var badMinutes = db.CreateContext(alice, Now);
-        badMinutes.Set<StudyLog>().Add(new StudyLog(StudyLogType.Focus, 241, Now, "too-long"));
-        await Assert.ThrowsAsync<DbUpdateException>(() => badMinutes.SaveChangesAsync());
+        var log = badMinutes.Set<StudyLog>().Add(new StudyLog(StudyLogType.Focus, 240, Now, "too-long"));
+        // Set the invalid value through EF so the database constraint itself is exercised.
+        log.Property(entry => entry.Minutes).CurrentValue = 241;
+        var failure = await Assert.ThrowsAsync<DbUpdateException>(() => badMinutes.SaveChangesAsync());
+        var databaseError = Assert.IsType<PostgresException>(failure.InnerException);
+        Assert.Equal(PostgresErrorCodes.CheckViolation, databaseError.SqlState);
+        Assert.Equal("CK_StudyLogs_Minutes", databaseError.ConstraintName);
     }
 
     [Fact]
