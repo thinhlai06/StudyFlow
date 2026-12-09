@@ -100,6 +100,8 @@ Index:
 
 Các lần lặp của `Rrule` được **mở rộng khi đọc**, không lưu thành nhiều dòng.
 
+Quy ước sự kiện cả ngày (`AllDay = true`, "ngày trôi nổi", US-11): `StartUtc` là `00:00:00Z` của ngày bắt đầu, `EndUtc` là `00:00:00Z` của ngày **sau** ngày cuối (cận trên không tính), không đổi theo múi giờ. Client cắt 10 ký tự đầu (`YYYY-MM-DD`) khi hiển thị để sự kiện cả ngày không bị lệch ngày khi đổi múi giờ.
+
 ## Plans (module Plans)
 
 | Cột | Kiểu | Null | Mặc định | Ghi chú |

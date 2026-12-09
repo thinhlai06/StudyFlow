@@ -46,13 +46,13 @@ Là học sinh, tôi muốn xem lịch theo Ngày, Tuần và Tháng như Google
 
 ## API
 
-Khớp [paths/calendar.yaml](../api/paths/calendar.yaml), [schemas/calendar.yaml](../api/schemas/calendar.yaml). Không đổi hợp đồng.
+Khớp [paths/calendar.yaml](../api/paths/calendar.yaml), [schemas/calendar.yaml](../api/schemas/calendar.yaml) (bổ sung `subjectName` và `note` vào `EventOccurrence` để phục vụ xem nhanh ở AC 6).
 
 | Method | Đường dẫn | Mô tả |
 |---|---|---|
 | GET | `/api/calendar/events?start=&end=` | Các lần xuất hiện nằm trong `[start, end)`, `start` và `end` là ISO 8601 UTC, sắp theo `startUtc` rồi `eventId`. |
 
-- Mỗi phần tử: `eventId`, `title`, `startUtc`, `endUtc`, `allDay`, `recurring` (`false`), `subjectId`, `colorHex` (lấy từ `ISubjectLookup.GetManyAsync`, `null` nếu không gắn môn hoặc môn không còn), `overlaps` (`false`).
+- Mỗi phần tử: `eventId`, `title`, `startUtc`, `endUtc`, `allDay`, `recurring` (`false`), `subjectId`, `subjectName` (lấy từ `ISubjectLookup.GetManyAsync`, `null` nếu không gắn môn hoặc môn không còn), `colorHex` (lấy từ `ISubjectLookup.GetManyAsync`, `null` nếu không gắn môn hoặc môn không còn), `note` (`null` nếu không có), `overlaps` (`false`).
 - Tối đa 2.000 phần tử (trần R9 của sự kiện) nên trả mảng, không phân trang.
 - Lỗi: `400`. Mọi lỗi ProblemDetails theo [US-02](US-02-anonymous-space.md).
 

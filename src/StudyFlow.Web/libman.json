@@ -19,6 +19,20 @@
         "font/fonts/bootstrap-icons.woff2",
         "font/fonts/bootstrap-icons.woff"
       ]
+    },
+    {
+      "library": "fullcalendar@6.1.22",
+      "destination": "wwwroot/lib/fullcalendar",
+      "files": [
+        "index.global.min.js"
+      ]
+    },
+    {
+      "library": "@fullcalendar/core@6.1.22",
+      "destination": "wwwroot/lib/fullcalendar",
+      "files": [
+        "locales/vi.global.min.js"
+      ]
     }
   ]
 }

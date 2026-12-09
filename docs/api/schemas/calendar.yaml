@@ -89,11 +89,18 @@ EventOccurrence:
     subjectId:
       type: [string, "null"]
       format: uuid
+    subjectName:
+      type: [string, "null"]
+      description: Tên môn, null khi không gắn môn hoặc môn không còn.
     colorHex:
       oneOf:
         - $ref: common.yaml#/ColorHex
         - type: "null"
       description: Màu theo môn, null khi không gắn môn.
+    note:
+      type: [string, "null"]
+      maxLength: 2000
+      description: Ghi chú sự kiện để hiển thị trong xem nhanh, null nếu không có.
     overlaps:
       type: boolean
       default: false
