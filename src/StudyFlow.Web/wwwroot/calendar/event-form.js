@@ -59,6 +59,7 @@
   let saving = false;
   let deleting = false;
   let returnFocusEl = null;
+  let suppressSubjectSubmitUntil = 0;
 
   function pad2(n) {
     return String(n).padStart(2, '0');
@@ -160,6 +161,22 @@
     const val = hidden ? hidden.value.trim() : '';
     return val || null;
   }
+
+  function isSubjectPickerBusy() {
+    const subjectInput = subjectWrapEl.querySelector('[data-sf-subject-input]');
+    return Boolean(subjectInput && subjectInput.getAttribute('aria-busy') === 'true');
+  }
+
+  // Chan Enter trong SubjectPicker lam tu submit form (AC 11), ke ca khi trinh duyet/IME phat keypress rieng voi keydown.
+  function suppressSubjectEnter(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      suppressSubjectSubmitUntil = Date.now() + 300;
+    }
+  }
+
+  subjectWrapEl.addEventListener('keydown', suppressSubjectEnter);
+  subjectWrapEl.addEventListener('keypress', suppressSubjectEnter);
 
   // ---------- Validation & errors ----------
   function setFieldError(input, errorEl, message) {
@@ -484,7 +501,7 @@
   // ---------- Submit & Delete ----------
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (saving) {
+    if (saving || Date.now() < suppressSubjectSubmitUntil || isSubjectPickerBusy()) {
       return;
     }
 
