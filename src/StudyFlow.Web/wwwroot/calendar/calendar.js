@@ -309,8 +309,28 @@
     layoutEl.dataset.view = view.type;
 
     viewButtons.forEach((btn) => {
-      btn.setAttribute('aria-selected', btn.dataset.sfView === view.type ? 'true' : 'false');
+      const selected = btn.dataset.sfView === view.type;
+      btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+      btn.setAttribute('tabindex', selected ? '0' : '-1');
     });
+  }
+
+  function getTimeGridHeight() {
+    return Math.max(560, window.innerHeight - 260);
+  }
+
+  function applyViewHeight(viewType) {
+    if (viewType === 'dayGridMonth') {
+      if (calendar.getOption('height') !== 'auto') {
+        calendar.setOption('height', 'auto');
+      }
+      return;
+    }
+
+    const targetHeight = getTimeGridHeight();
+    if (calendar.getOption('height') !== targetHeight) {
+      calendar.setOption('height', targetHeight);
+    }
   }
 
   const calendar = new FullCalendar.Calendar(rootEl, {
@@ -385,8 +405,16 @@
     },
     datesSet(info) {
       syncToolbar(info.view);
-      updateSelectedDayHighlight();
-      renderDayPanel();
+      applyViewHeight(info.view.type);
+      if (info.view.type === 'dayGridMonth') {
+        renderDayDots();
+        updateSelectedDayHighlight();
+        renderDayPanel();
+      } else {
+        window.requestAnimationFrame(() => {
+          calendar.scrollToTime('07:00:00');
+        });
+      }
     },
     dateClick(info) {
       selectedDateKey = info.dateStr.slice(0, 10);
@@ -444,9 +472,34 @@
     renderDayPanel();
   });
 
-  viewButtons.forEach((btn) => {
+  viewButtons.forEach((btn, index) => {
     btn.addEventListener('click', () => {
       const viewName = btn.dataset.sfView;
+      if (viewName) {
+        calendar.changeView(viewName);
+      }
+    });
+
+    btn.addEventListener('keydown', (e) => {
+      let nextIndex = null;
+      if (e.key === 'ArrowRight') {
+        nextIndex = (index + 1) % viewButtons.length;
+      } else if (e.key === 'ArrowLeft') {
+        nextIndex = (index - 1 + viewButtons.length) % viewButtons.length;
+      } else if (e.key === 'Home') {
+        nextIndex = 0;
+      } else if (e.key === 'End') {
+        nextIndex = viewButtons.length - 1;
+      }
+
+      if (nextIndex === null) {
+        return;
+      }
+
+      e.preventDefault();
+      const targetBtn = viewButtons[nextIndex];
+      targetBtn.focus();
+      const viewName = targetBtn.dataset.sfView;
       if (viewName) {
         calendar.changeView(viewName);
       }
