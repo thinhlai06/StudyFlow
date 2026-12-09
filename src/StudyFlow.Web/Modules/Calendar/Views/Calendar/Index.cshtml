@@ -1,12 +1,18 @@
 @{
     ViewData["Title"] = "Lịch";
-    ViewData["Subtitle"] = "Xem lịch học theo Tháng, Tuần và Ngày. Bấm một ngày hoặc sự kiện để xem chi tiết.";
+    ViewData["Subtitle"] = "Xem và lập kế hoạch học theo Tháng, Tuần và Ngày.";
 }
 @section Head {
     <link rel="stylesheet" href="~/calendar/calendar.css" />
 }
+@section Actions {
+    <button type="button" class="btn btn-primary" id="sf-cal-add-btn">
+        <icon name="plus-lg" size="18" />
+        <span>Thêm lịch</span>
+    </button>
+}
 
-<div class="sf-cal-page" id="sf-calendar-app" data-sf-calendar data-events-url="/api/calendar/events">
+<div class="sf-cal-page" id="sf-calendar-app" data-sf-calendar data-events-url="/api/calendar/events" data-crud-url="/api/events">
     <div class="alert alert-danger sf-cal-error" role="alert" id="sf-cal-error" hidden>
         <div class="sf-cal-alert-row">
             <icon name="x-circle" size="20" />
@@ -62,7 +68,7 @@
                 Ngày này chưa có lịch
             </div>
 
-            <button type="button" class="sf-cal-add-dashed" id="sf-cal-day-add" hidden>
+            <button type="button" class="sf-cal-add-dashed" id="sf-cal-day-add">
                 <icon name="plus-lg" size="18" />
                 <span>Thêm lịch</span>
             </button>
@@ -109,15 +115,125 @@
                 </dl>
             </div>
             <div class="modal-footer sf-cal-qv-footer">
-                <div class="sf-cal-qv-actions" id="sf-cal-qv-actions" data-sf-quickview-actions></div>
+                <div class="sf-cal-qv-actions" id="sf-cal-qv-actions" data-sf-quickview-actions>
+                    <button type="button" class="btn btn-outline-primary" id="sf-cal-qv-edit">
+                        <icon name="pencil" size="16" />
+                        <span>Sửa</span>
+                    </button>
+                    <button type="button" class="btn btn-outline-danger" id="sf-cal-qv-delete">
+                        <icon name="trash3" size="16" />
+                        <span>Xóa</span>
+                    </button>
+                </div>
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
             </div>
         </div>
     </div>
 </div>
 
+<div class="modal fade" id="sf-event-modal" tabindex="-1" aria-labelledby="sf-event-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="sf-event-form" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="sf-event-modal-title">Thêm lịch</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger" role="alert" id="sf-event-form-error" hidden></div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="sf-event-title">Tiêu đề (bắt buộc)</label>
+                    <input class="form-control" id="sf-event-title" name="title" type="text" maxlength="200" autocomplete="off" required
+                           aria-describedby="sf-event-title-error" />
+                    <div class="invalid-feedback" id="sf-event-title-error"></div>
+                </div>
+
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" role="switch" id="sf-event-allday" name="allDay" />
+                    <label class="form-check-label" for="sf-event-allday">Cả ngày</label>
+                </div>
+
+                <div class="row g-3 mb-3" id="sf-event-time-fields">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="sf-event-start">Bắt đầu</label>
+                        <input class="form-control" id="sf-event-start" name="startUtc" type="datetime-local" required
+                               aria-describedby="sf-event-start-error" />
+                        <div class="invalid-feedback" id="sf-event-start-error"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="sf-event-end">Kết thúc</label>
+                        <input class="form-control" id="sf-event-end" name="endUtc" type="datetime-local" required
+                               aria-describedby="sf-event-end-error" />
+                        <div class="invalid-feedback" id="sf-event-end-error"></div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3" id="sf-event-date-fields" hidden>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="sf-event-start-date">Bắt đầu</label>
+                        <input class="form-control" id="sf-event-start-date" type="date"
+                               aria-describedby="sf-event-start-date-error" />
+                        <div class="invalid-feedback" id="sf-event-start-date-error"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="sf-event-end-date">Kết thúc</label>
+                        <input class="form-control" id="sf-event-end-date" type="date"
+                               aria-describedby="sf-event-end-date-error" />
+                        <div class="invalid-feedback" id="sf-event-end-date-error"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3" id="sf-event-subject-wrap">
+                    <vc:subject-picker name="subjectId" label="Môn học" />
+                    <div class="invalid-feedback d-block" id="sf-event-subject-error" hidden></div>
+                </div>
+
+                <div class="mb-1">
+                    <label class="form-label" for="sf-event-note">Ghi chú</label>
+                    <textarea class="form-control" id="sf-event-note" name="note" rows="3" maxlength="2000"
+                              aria-describedby="sf-event-note-error"></textarea>
+                    <div class="invalid-feedback" id="sf-event-note-error"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary" id="sf-event-save">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+                    <span>Lưu</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="sf-event-delete-modal" tabindex="-1" aria-labelledby="sf-event-delete-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="sf-event-delete-title">Xóa sự kiện?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2" id="sf-event-delete-message"></p>
+                <p class="mb-0 text-secondary">Không thể hoàn tác.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" id="sf-event-delete-cancel" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" id="sf-event-delete-confirm">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+                    <span>Xóa</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="sf-cal-toasts"></div>
+
 @section Scripts {
+    <partial name="_SubjectPickerAssets" />
     <script src="~/lib/fullcalendar/index.global.min.js" defer></script>
     <script src="~/lib/fullcalendar/locales/vi.global.min.js" defer></script>
     <script src="~/calendar/calendar.js" defer></script>
+    <script src="~/calendar/event-form.js" defer></script>
 }

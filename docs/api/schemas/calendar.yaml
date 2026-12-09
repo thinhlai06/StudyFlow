@@ -46,7 +46,7 @@ EventInput:
     endUtc:
       type: string
       format: date-time
-      description: Không được trước startUtc.
+      description: Phải sau startUtc. Với sự kiện cả ngày, cả startUtc và endUtc là 00:00:00Z và endUtc sau startUtc ít nhất 1 ngày (cận trên không tính).
     allDay:
       type: boolean
       default: false
@@ -56,12 +56,13 @@ EventInput:
     planId:
       type: [string, "null"]
       format: uuid
+      description: Chưa hỗ trợ cho tới US-13 (gửi khác null trả 400).
     rrule:
       type: [string, "null"]
       maxLength: 200
       description: |
-        Chỉ hỗ trợ lặp hàng tuần (R8): FREQ=WEEKLY, BYDAY (một hoặc nhiều thứ), kèm UNTIL hoặc COUNT.
-        Sửa hoặc xóa áp dụng cho cả chuỗi.
+        Chưa hỗ trợ cho tới US-14 (gửi khác null trả 400).
+        Khi hỗ trợ (R8): FREQ=WEEKLY, BYDAY (một hoặc nhiều thứ), kèm UNTIL hoặc COUNT. Sửa hoặc xóa áp dụng cho cả chuỗi.
     note:
       type: [string, "null"]
       maxLength: 2000
