@@ -159,9 +159,23 @@
   margin-block: .75rem;
 }
 
-.sf-pomodoro-fields input,
-.sf-pomodoro-mute {
+.sf-pomodoro-fields input {
   min-height: 44px;
+}
+
+.sf-pomodoro-mute {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  gap: .625rem;
+  padding-left: 0;
+  cursor: pointer;
+}
+
+.sf-pomodoro-mute .form-check-input {
+  float: none;
+  margin: 0;
 }
 
 .sf-pomodoro-today-total {
