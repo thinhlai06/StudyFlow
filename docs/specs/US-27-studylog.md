@@ -26,7 +26,7 @@ Là học sinh, tôi muốn mọi thời gian học (Pomodoro, ôn thẻ) đư�
 | Chữ ký port | Xem mục "Port công khai" dưới đây. Đổi chữ ký sau khi giao việc phải báo ở Daily (xem quy tắc sửa spec ở [dor-dod.md](../process/dor-dod.md)). |
 | Ngày học | Từ `EndedAtUtc` và múi giờ của chủ sở hữu (`IOwnerSettings`) qua `LearningDay.From`. Phiên vắt qua nửa đêm tính vào **ngày kết thúc** (R3). Không lưu cột ngày. |
 | Gom nhóm | Lấy các dòng trong khoảng `EndedAtUtc` (chỉ cột `EndedAtUtc`, `Minutes`, `SubjectId`), **gom trong bộ nhớ** bằng hàm thuần ở Domain, không dùng SQL thô (R1) và không dùng `AT TIME ZONE`. Với trần dữ liệu của bản free, khối lượng này nhỏ. |
-| Khóa idempotent | `UNIQUE (OwnerId, SessionKey)` đã có. Ghi lại cùng `SessionKey` trả bản ghi cũ, **không ghi đè** dù nội dung khác. Hai request đồng thời cùng khóa: bên thua gặp lỗi trùng của PostgreSQL (mã `23505`), repository bắt lại rồi đọc bản ghi đã có, nên người gọi không bao giờ thấy lỗi `500`. |
+| Khóa idempotent | `UNIQUE (OwnerId, SessionKey)` đã có. Kiểm tra dữ liệu trước khi xử lý trùng khóa. Yêu cầu hợp lệ dùng lại cùng `SessionKey` trả bản ghi cũ, **không ghi đè** dù nội dung hợp lệ khác. Hai yêu cầu hợp lệ đồng thời cùng khóa: bên thua gặp lỗi trùng của PostgreSQL (mã `23505`), repository bắt lại rồi đọc bản ghi đã có, nên người gọi không thấy lỗi `500`. |
 | `endedAtUtc` | Không được sau thời điểm hiện tại quá 5 phút (lệch đồng hồ máy khách). Không giới hạn quá khứ (Pomodoro làm lại khi mất mạng có thể ghi muộn). |
 | `taskId` | Chưa có module Tasks (US-18, Sprint 2) để kiểm chủ sở hữu, nên tới lúc đó `taskId` khác `null` bị `400`. US-18 gỡ giới hạn khi đã có port tra cứu việc. |
 | `subjectId` | Kiểm bằng `ISubjectLookup.ExistsAsync` (R1), sai thì `400` ở `subjectId`. |
@@ -58,14 +58,14 @@ public sealed record StudySummaryResult(StudyGroupBy GroupBy, IReadOnlyList<Stud
 
 public interface IStudyLogService
 {
-    /// Ghi một lượt học, idempotent theo SessionKey. Ném ValidationFailedException khi dữ liệu sai.
+    /// Ghi một lượt học, idempotent theo SessionKey. Ném ValidationFailedException khi dữ liệu sai, kể cả khi khóa đã tồn tại.
     Task<RecordStudyLogResult> RecordAsync(RecordStudyLogRequest request, CancellationToken ct);
 
-    /// Tổng phút theo từng ngày học trong [from, to] (bao gồm hai đầu). Ngày không có phiên vắng mặt trong kết quả.
-    Task<IReadOnlyDictionary<DateOnly, int>> GetMinutesByDayAsync(DateOnly from, DateOnly to, CancellationToken ct);
+    /// Tổng phút theo từng ngày học trong [from, toDay] (bao gồm hai đầu). Ngày không có phiên vắng mặt trong kết quả.
+    Task<IReadOnlyDictionary<DateOnly, int>> GetMinutesByDayAsync(DateOnly from, DateOnly toDay, CancellationToken ct);
 
     /// Gom theo ngày, tuần (khóa là ngày Thứ Hai) hoặc môn (khóa là Guid chữ thường; "" là không gắn môn).
-    Task<StudySummaryResult> GetSummaryAsync(DateOnly from, DateOnly to, StudyGroupBy groupBy, CancellationToken ct);
+    Task<StudySummaryResult> GetSummaryAsync(DateOnly from, DateOnly toDay, StudyGroupBy groupBy, CancellationToken ct);
 }
 ```
 
@@ -74,8 +74,8 @@ Người dùng port: Pomodoro (US-28, qua HTTP), ôn thẻ (US-24b gọi `Record
 ## Tiêu chí chấp nhận (AC)
 
 1. **Given** yêu cầu hợp lệ (`type` Focus, `minutes` 25, `endedAtUtc`, `sessionKey` mới) **When** `POST /api/studylogs` **Then** trả `201` với bản ghi vừa lưu (có `id`); một dòng mới trong `StudyLogs`.
-2. **Given** `sessionKey` đã được ghi **When** gửi lại (kể cả nội dung khác, hoặc nhiều lần liên tiếp, hoặc hai request đồng thời) **Then** luôn trả `200` với **bản ghi cũ**, trong DB chỉ có **một** dòng cho khóa đó, không bao giờ `500` (R4).
-3. **Given** `minutes` ngoài 1 đến 240 hoặc không phải số nguyên, `type` lạ, `sessionKey` ngắn hơn 8 hoặc dài hơn 100 ký tự, `endedAtUtc` thiếu hoặc quá 5 phút trong tương lai **When** ghi **Then** `400` ProblemDetails với lỗi theo đúng trường.
+2. **Given** `sessionKey` đã được ghi **When** gửi lại yêu cầu hợp lệ với cùng khóa (kể cả nội dung hợp lệ khác hoặc gửi nhiều lần) **Then** trả `200` với **bản ghi cũ**. Nếu hai yêu cầu hợp lệ cùng khóa mới đến đồng thời, một yêu cầu nhận `201`, yêu cầu còn lại nhận `200` với cùng bản ghi. Trong DB chỉ có **một** dòng cho khóa đó (R4).
+3. **Given** `minutes` ngoài 1 đến 240 hoặc không phải số nguyên, `type` lạ, `sessionKey` ngắn hơn 8 hoặc dài hơn 100 ký tự, `endedAtUtc` thiếu hoặc quá 5 phút trong tương lai **When** ghi **Then** `400` ProblemDetails với lỗi theo đúng trường, kể cả khi `sessionKey` đã tồn tại. Yêu cầu sai không tạo hoặc thay đổi bản ghi.
 4. **Given** `subjectId` không thuộc không gian hiện tại (không tồn tại, hoặc của người khác), hoặc `taskId` khác `null` **When** ghi **Then** `400` ở trường đó, không lưu, không lộ môn có tồn tại hay không (R1).
 5. **Given** các phiên kết thúc lúc 23:59 và 00:00 giờ địa phương liền nhau **When** `GET /api/studylogs/summary?groupBy=day` **Then** phiên 23:59 tính vào ngày hôm đó và phiên 00:00 tính vào ngày hôm sau; phiên bắt đầu 23:50 kết thúc 00:10 tính vào ngày kết thúc (R3).
 6. **Given** nhiều phiên trải trên nhiều tuần và môn **When** `groupBy=week` **Then** khóa là ngày Thứ Hai của tuần (định dạng `YYYY-MM-DD`); **When** `groupBy=subject` **Then** khóa là mã môn, phiên không gắn môn có khóa rỗng `""`, sắp theo số phút giảm dần; `groupBy=day` sắp tăng dần theo ngày. Chỉ các khóa có dữ liệu xuất hiện.
@@ -91,7 +91,7 @@ Khớp [paths/focus.yaml](../api/paths/focus.yaml) và [schemas/focus.yaml](../a
 
 | Method | Đường dẫn | Mô tả |
 |---|---|---|
-| POST | `/api/studylogs` | Ghi một lượt học. `201` lần đầu, `200` khi `sessionKey` đã có, `400`. |
+| POST | `/api/studylogs` | Ghi một lượt học. Yêu cầu hợp lệ trả `201` lần đầu và `200` khi `sessionKey` đã có. Yêu cầu sai trả `400` kể cả khi khóa đã có. |
 | GET | `/api/studylogs/summary?from=&to=&groupBy=` | Tổng phút theo `day`, `week` hoặc `subject` trong `[from, to]` (ngày theo múi giờ chủ sở hữu). `groupBy` mặc định `day`. |
 
 `GET /api/streak` là US-37. Danh sách các phiên của một ngày (cho khối "Phiên hôm nay") chưa có trong hợp đồng, xem Ngoài phạm vi.

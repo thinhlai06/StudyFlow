@@ -5,7 +5,8 @@
     tags: [Focus]
     summary: Ghi một lượt học
     description: |
-      Idempotent theo sessionKey (R4). Lần đầu trả 201. Gửi lại cùng sessionKey trả 200 với bản ghi đã có,
+      Kiểm tra dữ liệu trước khi xử lý trùng sessionKey (R4). Yêu cầu sai trả 400 kể cả khi sessionKey đã tồn tại.
+      Yêu cầu hợp lệ trả 201 lần đầu. Gửi lại yêu cầu hợp lệ với cùng sessionKey trả 200 với bản ghi cũ,
       không tạo dòng mới. Pomodoro gọi khi xong một chu kỳ học; ôn thẻ gọi qua /api/review/sessions.
     requestBody:
       required: true
@@ -15,7 +16,7 @@
             $ref: ../schemas/focus.yaml#/StudyLogInput
     responses:
       "200":
-        description: sessionKey đã tồn tại, trả bản ghi cũ.
+        description: Yêu cầu hợp lệ có sessionKey đã tồn tại, trả bản ghi cũ.
         content:
           application/json:
             schema:
