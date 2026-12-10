@@ -302,9 +302,18 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
+  width: 100%;
   font-size: 0.8125rem;
   line-height: 1.3;
   color: var(--sf-text);
+}
+
+.sf-cal-event-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  max-width: 100%;
 }
 
 .sf-cal-event-dot {
@@ -323,10 +332,46 @@
 }
 
 .sf-cal-event-title {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 500;
+}
+
+/* Che do Thang (1024px-1280px o ngay hep): cho phep xuong dong tieu de de luon hien chu (US-11 AC 5) */
+#sf-cal-root .fc-daygrid-event.sf-cal-event {
+  display: block;
+  white-space: normal;
+  padding: 2px 5px;
+}
+
+#sf-cal-root .fc-daygrid-event .sf-cal-event-inner {
+  flex-wrap: wrap;
+  column-gap: 4px;
+  row-gap: 1px;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+#sf-cal-root .fc-daygrid-event .sf-cal-event-dot {
+  width: 6px;
+  height: 6px;
+}
+
+#sf-cal-root .fc-daygrid-event .sf-cal-event-title {
+  flex: 1 1 0%;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+#sf-cal-root .fc-daygrid-event .sf-cal-event-inner--timed .sf-cal-event-title {
+  flex-basis: 4.5rem;
 }
 
 #sf-cal-root .fc-timegrid-event .sf-cal-event-inner {

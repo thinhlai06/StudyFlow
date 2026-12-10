@@ -462,20 +462,28 @@
     },
     eventContent(arg) {
       const occ = arg.event.extendedProps.occurrence;
+      const hasTime = !arg.event.allDay && Boolean(arg.timeText);
       const wrap = document.createElement('div');
-      wrap.className = 'sf-cal-event-inner';
+      wrap.className = hasTime
+        ? 'sf-cal-event-inner sf-cal-event-inner--timed'
+        : 'sf-cal-event-inner';
+
+      const meta = document.createElement('span');
+      meta.className = 'sf-cal-event-meta';
 
       const dot = document.createElement('span');
       dot.className = 'sf-cal-event-dot';
       dot.setAttribute('aria-hidden', 'true');
-      wrap.appendChild(dot);
+      meta.appendChild(dot);
 
-      if (!arg.event.allDay && arg.timeText) {
+      if (hasTime) {
         const timeEl = document.createElement('span');
         timeEl.className = 'sf-cal-event-time';
         timeEl.textContent = arg.timeText;
-        wrap.appendChild(timeEl);
+        meta.appendChild(timeEl);
       }
+
+      wrap.appendChild(meta);
 
       const titleSpan = document.createElement('span');
       titleSpan.className = 'sf-cal-event-title';
@@ -559,9 +567,48 @@
     }
   });
 
+  function getDefaultCreateDateKey() {
+    const view = calendar.view;
+    if (!view) {
+      return selectedDateKey;
+    }
+    if (view.type === 'timeGridDay') {
+      return toLocalDateKey(view.currentStart);
+    }
+    const activeStartKey = toLocalDateKey(view.activeStart);
+    const activeEndKey = toLocalDateKey(view.activeEnd);
+    if (selectedDateKey >= activeStartKey && selectedDateKey < activeEndKey) {
+      return selectedDateKey;
+    }
+    const todayKey = toLocalDateKey(new Date());
+    if (todayKey >= activeStartKey && todayKey < activeEndKey) {
+      return todayKey;
+    }
+    return toLocalDateKey(view.currentStart);
+  }
+
+  function focusDate(dateKey) {
+    if (dateKey) {
+      selectedDateKey = dateKey;
+      const view = calendar.view;
+      if (view) {
+        const activeStartKey = toLocalDateKey(view.activeStart);
+        const activeEndKey = toLocalDateKey(view.activeEnd);
+        if (dateKey < activeStartKey || dateKey >= activeEndKey) {
+          calendar.gotoDate(parseDateKey(dateKey));
+        }
+      }
+      updateSelectedDayHighlight();
+      renderDayPanel();
+    }
+    calendar.refetchEvents();
+  }
+
   window.sfCalendar = {
     refetchEvents: () => calendar.refetchEvents(),
+    focusDate,
     getSelectedDateKey: () => selectedDateKey,
+    getDefaultCreateDateKey,
     getActiveQuickViewOccurrence: () => activeQuickViewOccurrence,
     getQuickViewTriggerEl: () => quickViewTriggerEl,
     closeQuickView: () => { if (qvModal) { qvModal.hide(); } }
