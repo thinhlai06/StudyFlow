@@ -104,6 +104,7 @@ StudyTaskInput:
     planId:
       type: [string, "null"]
       format: uuid
+      description: Chưa hỗ trợ cho tới US-13 (gửi khác null trả 400).
     sortOrder:
       type: integer
 StudyTaskPage:

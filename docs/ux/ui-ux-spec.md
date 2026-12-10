@@ -53,7 +53,7 @@ Cuối sidebar có thẻ nhỏ "Chuỗi 12 ngày / Giữ nhịp nhé" (icon `fir
 
 - Sidebar rộng 232px từ `lg` trở lên, nền `--sf-surface`, viền phải. Mục đang chọn có nền tint và chữ primary.
 - Sidebar luôn hiện, không thu gọn thành menu trượt hay thanh tab (không hỗ trợ điện thoại). Cửa sổ hẹp dưới 1024px không được tối ưu.
-- Logo và tên ứng dụng ở đầu sidebar. Cuối sidebar có nút đổi Sáng/Tối khi US-09 được làm.
+- Logo và tên ứng dụng ở đầu sidebar. Cuối sidebar có nút đổi Sáng/Tối ([US-09](../specs/US-09-theme.md)).
 - Phần nội dung: tiêu đề trang `h1` bên trái (28px, đậm 700) với một dòng phụ `--sf-muted` bên dưới; nút hành động bên phải. Nút chính dùng nền primary, nút phụ viền `--sf-border-strong` chữ `--sf-primary-text`, cao 44px, bo 10px, có icon 18px.
 - Cả ứng dụng có đúng **một `h1` mỗi trang**, có liên kết "Bỏ qua đến nội dung" ở đầu trang cho bàn phím.
 
@@ -63,33 +63,26 @@ Cuối sidebar có thẻ nhỏ "Chuỗi 12 ngày / Giữ nhịp nhé" (icon `fir
 
 ```
 Chào buổi sáng, Minh                   [Bắt đầu Pomodoro] [Ôn thẻ đến hạn]
-Thứ Hai, 7 tháng 12. Hôm nay bạn có 3 việc, 3 lịch và 18 thẻ cần ôn.
+Thứ Hai, 7 tháng 12
 
-+---------------+ +---------------+ +---------------+ +---------------+
-| Học hôm nay   | | Chuỗi học     | | Việc cần làm  | | Thẻ đến hạn   |
-| 42 / 60 phút  | | 12 ngày       | | 3 việc còn lại| | 18 thẻ        |
-| [=====----]   | | [=======]     | | [====---]     | | [==|=|]       |
-| còn 18 phút   | | đủ ngưỡng     | | 1 quá hạn     | | 12 + 5 + 1    |
-+---------------+ +---------------+ +---------------+ +---------------+
++--------------------------------+ +--------------------------------+
+| Học hôm nay                    | | Chuỗi học                      |
+| 42 / 60 phút   [=====----]     | | 12 ngày      [=======]         |
+| còn 18 phút nữa                | | Dài nhất: 21 ngày              |
++--------------------------------+ +--------------------------------+
 
-+----------------------------------------+ +--------------------------+
-| Thời gian học 7 ngày qua  [7 ngày|30]  | | Lịch hôm nay   Xem lịch  |
-|  45  60  30  0  55  70  42            | | 08:00 | Toán             |
-|  ||  ||  |   .  ||  ||  ||  (cột)     | | 14:00 | Hóa              |
-|  T3  T4  T5 T6 T7  CN  Hôm nay         | | 19:30 | Tiếng Anh        |
-+----------------------------------------+ +--------------------------+
-
-+--------------------------------+ +-------------------------------+
-| Việc cần làm       Xem tất cả  | | Bộ thẻ cần ôn    Xem bộ thẻ   |
-| [ ] Bài Hóa        [Quá hạn]   | | IELTS  12 đến hạn, 5 mới [Ôn] |
-| [ ] Đọc Văn        [Sắp đến]   | | Hóa    6 đến hạn         [Ôn] |
-+--------------------------------+ +-------------------------------+
++-------------------+ +-----------------------+ +---------------------+
+| Lịch hôm nay      | | Việc cần làm          | | Bộ thẻ cần ôn       |
+| 08:00 Toán        | | 3 việc, 1 quá hạn     | | 18 thẻ              |
+| 14:00 Hóa         | | Bài Hóa    [Quá hạn]  | | IELTS 12 + 5   [Ôn] |
+| Xem lịch          | | Xem tất cả            | | Xem bộ thẻ          |
++-------------------+ +-----------------------+ +---------------------+
 ```
 
-- Bốn **thẻ chỉ số** ở hàng đầu (xem [components.md](components.md), "Thẻ chỉ số"), tiếp theo là **biểu đồ cột 7 ngày** (rộng gấp đôi) cạnh **Lịch hôm nay**, rồi **Việc cần làm** cạnh **Bộ thẻ cần ôn**. Mỗi khối là một widget (ViewComponent) của module sở hữu; mỗi khối có liên kết "Xem ..." sang trang đầy đủ. **Widget lỗi hoặc chưa có thì ẩn**, trang vẫn mở.
-- Hai nút ở đầu: "Bắt đầu Pomodoro" (primary) và "Ôn thẻ đến hạn" (viền). Không có thẻ đến hạn thì nút thứ hai ẩn.
-- **Người mới (trống):** thay các khối bằng lời gợi ý ngắn: tạo môn đầu tiên, thêm việc, tạo bộ thẻ. Nút "Tạo dữ liệu mẫu" chỉ hiện khi US-08 đã làm.
-- Dưới `xl`, biểu đồ và lịch xếp dọc; từ `xl` xếp ngang như hình.
+- Hàng đầu là hai **thẻ chỉ số** (xem [components.md](components.md), "Thẻ chỉ số"), hàng sau là **Lịch hôm nay**, **Việc cần làm**, **Bộ thẻ cần ôn** ([US-36](../specs/US-36-today.md)). Biểu đồ cột 7 ngày thuộc US-39, chưa làm. Mỗi khối là một widget (ViewComponent) của module sở hữu; mỗi khối có liên kết "Xem ..." sang trang đầy đủ. **Widget lỗi hoặc chưa có thì ẩn**, trang vẫn mở.
+- Hai nút ở đầu: "Bắt đầu Pomodoro" (primary) và "Ôn thẻ đến hạn" (viền). Nút thứ hai luôn hiện; không còn thẻ thì trang ôn đưa về trang Thẻ ([US-24b](../specs/US-24b-review-session.md)).
+- **Người mới (trống):** mỗi khối hiện lời gợi ý ngắn kèm liên kết (thêm lịch, thêm việc, tạo bộ thẻ). Nút "Tạo dữ liệu mẫu" chỉ hiện khi US-08 đã làm.
+- Dưới `xl`, mỗi hàng còn hai cột; từ `xl` như hình.
 - Chào theo giờ: "Chào buổi sáng" (trước 12:00), "Chào buổi chiều" (12:00 đến 18:00), "Chào buổi tối" (sau đó); không có tên thì chỉ "Xin chào".
 
 ### Lịch (US-11, 12a/b, 14)
@@ -146,7 +139,7 @@ Việc cần làm                                          [+ Thêm việc]
 ```
 
 - Nút "Thêm việc" ở đầu trang mở form (tiêu đề, ghi chú, hạn, ưu tiên, thời lượng, môn, Plan). Ô nhập nhanh một dòng (gõ rồi Enter) vẫn được phép như tinh chỉnh khi làm US-17; bản mẫu không vẽ.
-- Bộ lọc là SegmentedControl: **Tất cả** (chưa xong), **Hôm nay**, **Quá hạn**, **Đã xong**. Việc chia nhóm Quá hạn, Hôm nay, Sắp tới (xem "Dòng việc" ở [components.md](components.md)); nhóm rỗng ẩn; lọc ra không còn gì thì hiện trạng thái trống ("Không có việc nào ở mục này").
+- Bộ lọc và gom nhóm dưới đây làm ở US-19; [US-18](../specs/US-18-tasks.md) chỉ chia "chưa xong" và "Đã xong" trong danh sách đang chọn. Bộ lọc là SegmentedControl: **Tất cả** (chưa xong), **Hôm nay**, **Quá hạn**, **Đã xong**. Việc chia nhóm Quá hạn, Hôm nay, Sắp tới (xem "Dòng việc" ở [components.md](components.md)); nhóm rỗng ẩn; lọc ra không còn gì thì hiện trạng thái trống ("Không có việc nào ở mục này").
 - Tick xong không tải lại trang; bỏ tick được; việc xong chuyển vào "Đã xong". Trong nhóm: hạn gần trước.
 - Danh sách việc (US-17: nhiều danh sách) chọn ở đầu trang bằng tab; mỗi danh sách ghi "còn X việc". Xóa danh sách hiện số việc sẽ bị xóa.
 

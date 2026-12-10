@@ -49,7 +49,7 @@ Kế hoạch gốc chưa nêu các điểm sau; người làm US liên quan ch�
 
 | Điểm | Gợi ý | US |
 |---|---|---|
-| Cách nhận biết danh sách việc mặc định "Việc của tôi" (không có cột `IsDefault`) | Tạo khi tạo `Owner` và gắn theo `SortOrder` nhỏ nhất; hoặc thêm cột `IsDefault boolean` bằng migration | US-17 |
+| Cách nhận biết danh sách việc mặc định "Việc của tôi" (không có cột `IsDefault`) | Đã chốt: tạo khi không gian chưa có danh sách nào, mã suy ra từ không gian để không tạo đôi, không thêm cột ([US-17](../specs/US-17-task-lists.md)) | US-17 |
 | Tên cookie và cách xử lý cookie hết hạn so với `Owners.LastSeenAt` | Đã chốt: cookie `studyflow_owner`, làm mới cookie và `LastSeenAt` khi cũ hơn 1 giờ ([US-02](../specs/US-02-anonymous-space.md)) | US-02 |
 | Dọn không gian bỏ hoang sau 180 ngày | Dựa vào `Owners.LastSeenAt`, có thể cần chỉ mục phụ | US-07 |
 
@@ -183,7 +183,7 @@ Giới hạn: tối đa 5000 thẻ mỗi không gian (R9).
 
 ## ReviewLogs (module Cards)
 
-Mỗi lần chấm một thẻ ghi một dòng, dùng cho lịch sử và thống kê ôn tập. Giờ học của phiên ôn vẫn đi qua `StudyLogs` (R4).
+Mỗi lần chấm một thẻ ghi một dòng, dùng cho lịch sử, thống kê ôn tập và đếm hạn mức mỗi ngày (R7). Giờ học của phiên ôn vẫn đi qua `StudyLogs` (R4). `IntervalBefore = 0` nghĩa là lượt ôn đầu của thẻ ([US-24a](../specs/US-24a-sm2-scheduler.md)).
 
 | Cột | Kiểu | Null | Mặc định | Ghi chú |
 |---|---|---|---|---|

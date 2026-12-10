@@ -8,13 +8,13 @@ Nguồn: kế hoạch v5.1, sheet 1 mục 2 và ghi chú kỹ thuật trong [04-
 
 | Module | Chủ | Bảng | US chính | Port công khai | Widget Hôm nay |
 |---|---|---|---|---|---|
-| Platform | Thịnh | `Owners` | US-01, 02, 03, 05, 06 | `ICurrentOwner`, `IClock`, `IOwnerSettings` (đọc múi giờ, mục tiêu, ngưỡng streak; US-02) | `GoalRing` (cùng Today) |
+| Platform | Thịnh | `Owners` | US-01, 02, 03, 05, 06, 09 | `ICurrentOwner`, `IClock`, `IOwnerSettings` (đọc múi giờ, mục tiêu, ngưỡng streak; US-02) | |
 | Subjects | Thịnh | `Subjects` | US-04 | `ISubjectLookup`, `ISubjectUsageSource` (chữ ký chốt ở [US-04](../specs/US-04-subjects.md)) và `SubjectPicker` (ViewComponent dùng chung) | |
 | Calendar | Hiếu | `CalendarEvents` | US-11, 12a/b, 14, 15 | (chưa cần) | `TodayEvents` |
 | Plans | Hiếu | `Plans` | US-13 | (chưa cần) | |
 | Today | Hiếu | không có bảng | US-36 | | Trang ghép các widget |
-| Tasks | Dũng | `TaskLists`, `StudyTasks` | US-17, 18, 19 | port đếm và liệt kê việc cho Plan và lịch (đề xuất) | `TodayTasks` |
-| Focus | Dũng (US-37 Streak: Thịnh) | `StudyLogs` | US-27, 28, 37 | `IStudyLogService` (chữ ký chốt ở [US-27](../specs/US-27-studylog.md)) | `StreakBadge`, nút "Bắt đầu Pomodoro" |
+| Tasks | Dũng | `TaskLists`, `StudyTasks` | US-17, 18, 19 | `ITaskLookup` ([US-18](../specs/US-18-tasks.md)); port đếm và liệt kê việc cho Plan và lịch (đề xuất) | `TodayTasks` |
+| Focus | Dũng (US-37 Streak: Thịnh) | `StudyLogs` | US-27, 28, 37 | `IStudyLogService` (chữ ký chốt ở [US-27](../specs/US-27-studylog.md)) | `GoalRing`, `StreakBadge` |
 | Music | Dũng | `MusicItems` | US-32, 33, 34 | (chưa cần) | |
 | Cards | Quang Anh | `Decks`, `Cards`, `ReviewLogs` | US-21, 22, 23, 24a/b | (chưa cần) | `DueCards` |
 
@@ -34,6 +34,7 @@ Ghi chú:
 | `ISubjectLookup` | Application, Subjects | Kiểm một `SubjectId` có thuộc không gian hiện tại không (`ExistsAsync`, vì khóa ngoại không kiểm chủ sở hữu, R1) và tra tên, màu theo danh sách id (`GetManyAsync`). Đã chốt ở [US-04](../specs/US-04-subjects.md). | Infrastructure (`SubjectLookup`) |
 | `ISubjectUsageSource` | Application, Subjects | Mỗi module có dữ liệu gắn môn hiện thực một nguồn đếm theo môn (`Kind` = `Tasks`, `Cards` hoặc `StudyMinutes`) để Subjects hiện số việc, số thẻ, số phút mà không đọc bảng của họ. Cards (US-21), Focus (US-27), Tasks (US-18) hiện thực, đăng ký ở `AddXxxModule()` của Infrastructure. Chưa có nguồn nào thì Subjects trả 0. | Infrastructure của từng module |
 | `IOwnerSettings` | Application, Platform | Đọc múi giờ, mục tiêu phút và ngưỡng streak của không gian hiện tại (US-02). | Application (use case `OwnerSettings`, dùng `IOwnerRepository`) |
+| `ITaskLookup` | Application, Tasks | Kiểm một việc có thuộc không gian hiện tại không (`ExistsAsync`), dùng khi gắn `taskId` vào `StudyLog` ([US-18](../specs/US-18-tasks.md)). | Infrastructure |
 | `IOwnerResolver` | Application, Platform | Tìm hoặc tạo không gian theo giá trị cookie (chỉ Web dùng, ở bộ lọc `OwnerResourceFilter`). | Application (`ResolveOwner`) |
 | Ngoại lệ dùng chung | Application, Platform | `NotFoundException` (404), `ConflictException` (409), `LimitExceededException` (422), `ValidationFailedException` (400, lỗi theo trường). Mọi module chỉ ném ngoại lệ; Web chuyển thành ProblemDetails. | Web (`ApiExceptionFilter`) |
 
@@ -42,6 +43,7 @@ Ghi chú:
 ```mermaid
 flowchart LR
     Cards -- "ghi phiên ôn" --> Focus
+    Focus -- "kiểm việc (US-18)" --> Tasks
     Today -- "đọc Streak, phút học" --> Focus
     Today -- "widget" --> Calendar
     Today -- "widget" --> Tasks
@@ -67,17 +69,17 @@ Luật của Architecture.Tests chỉ cho module khác tham chiếu **kiểu C# 
 
 ## Trang Hôm nay ghép widget
 
-Trang Hôm nay (US-36) ghép các `ViewComponent` do mỗi module cung cấp. Một widget lỗi hoặc chưa có thì **ẩn**, trang vẫn mở.
+Trang Hôm nay (US-36) ghép các `ViewComponent` do mỗi module cung cấp. Một widget lỗi hoặc chưa có thì **ẩn**, trang vẫn mở. Quy ước viết widget (không tham số, view đặt trong module của mình và trả bằng đường dẫn đầy đủ) ở [US-36](../specs/US-36-today.md).
 
 | Widget | Chủ | Hiển thị |
 |---|---|---|
-| `GoalRing` | Thịnh | Vòng tiến độ phút học so với mục tiêu ngày |
+| `GoalRing` | Thịnh (module Focus) | Tiến độ phút học so với mục tiêu ngày |
 | `StreakBadge` | Thịnh | Chuỗi ngày học hiện tại, nhắc "còn X phút để giữ chuỗi" |
 | `TodayEvents` | Hiếu | Lịch hôm nay |
 | `TodayTasks` | Dũng | Việc hôm nay và quá hạn |
 | `DueCards` | Quang Anh | Số thẻ đến hạn, nút vào ôn |
 
-`StreakBadge` thuộc US-37 (module Focus) do Thịnh làm, nên module Focus có hai người đóng góp: Dũng (StudyLog, Pomodoro) và Thịnh (Streak). Hai phần nằm ở file riêng, không sửa chung file.
+`GoalRing` và `StreakBadge` thuộc US-37 (module Focus) do Thịnh làm, nên module Focus có hai người đóng góp: Dũng (StudyLog, Pomodoro) và Thịnh (Streak). Hai phần nằm ở file riêng, không sửa chung file.
 
 ## Menu
 

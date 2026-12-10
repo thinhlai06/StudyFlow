@@ -11,16 +11,16 @@ Spec chi tiết của từng US (Given/When/Then, API, dữ liệu, giao diện,
 | Số dòng backlog | 42 |
 | Tổng story point | 98 SP |
 | Must | 17 US (19 dòng), 49 SP |
-| Should | 17 dòng, 38 SP (trong đó đã xếp Sprint: 16 SP) |
+| Should | 17 dòng, 38 SP (trong đó đã xếp Sprint: 18 SP) |
 | Could | 6 dòng, 11 SP |
 
 | Sprint | Số dòng | Story point |
 |---|---|---|
 | Sprint 0 | 1 | 3 |
 | Sprint 1 | 9 | 23 |
-| Sprint 2 | 8 | 20 |
+| Sprint 2 | 9 | 22 |
 | Sprint 3 | 8 | 19 |
-| Backlog | 16 | 33 |
+| Backlog | 15 | 31 |
 
 Ghi chú: Sprint 0 chỉ chứa US-01 (3 SP, thực hiện qua các task S0-04, S0-05, S0-11, S0-12, S0-13) và không tính vào năng lực 21 ngày của Sprint 1 đến 3. Cột Sprint ghi "Backlog" nghĩa là chưa xếp vào Sprint nào.
 
@@ -36,7 +36,7 @@ Ghi chú: Sprint 0 chỉ chứa US-01 (3 SP, thực hiện qua các task S0-04, 
 | US-06 | Sao lưu và khôi phục | E1 | Platform | Should | 3 | Sprint 3 | Thịnh (SM) |
 | US-07 | Giới hạn tài nguyên và chống lạm dụng | E1 | Platform | Should | 2 | Backlog | Thịnh (SM) |
 | US-08 | Dữ liệu mẫu và hướng dẫn nhanh | E1 | Platform | Should | 2 | Backlog | Quang Anh (Dev) |
-| US-09 | Giao diện Sáng/Tối | E1 | Platform | Should | 2 | Backlog | Quang Anh (Dev) |
+| US-09 | Giao diện Sáng/Tối | E1 | Platform | Should | 2 | Sprint 2 | Thịnh (SM) |
 | US-10 | Mã chuyển máy | E1 | Platform | Could | 2 | Backlog | Thịnh (SM) |
 | US-11 | Xem lịch Ngày/Tuần/Tháng | E2 | Calendar | Must | 2 | Sprint 1 | Hiếu (PO) |
 | US-12a | Sự kiện CRUD bằng form | E2 | Calendar | Must | 3 | Sprint 1 | Hiếu (PO) |
@@ -211,7 +211,7 @@ Ghi chú: Sprint 0 chỉ chứa US-01 (3 SP, thực hiện qua các task S0-04, 
 
 | Module | Ưu tiên | SP | Sprint | Phụ trách | Phụ thuộc |
 |---|---|---|---|---|---|
-| Platform | Should | 2 | Backlog | Quang Anh (Dev) | US-01 |
+| Platform | Should | 2 | Sprint 2 | Thịnh (SM) | US-01 |
 
 **User story:** Là học sinh, tôi muốn đổi giao diện Sáng/Tối để học buổi tối đỡ mỏi mắt.
 

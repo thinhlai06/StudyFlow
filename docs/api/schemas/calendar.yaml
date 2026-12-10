@@ -105,4 +105,4 @@ EventOccurrence:
     overlaps:
       type: boolean
       default: false
-      description: Có trùng giờ với sự kiện khác (chỉ cảnh báo, không chặn, US-12b).
+      description: Có trùng giờ với sự kiện có giờ khác trong khoảng đang xem (chạm mép và sự kiện cả ngày không tính). Chỉ cảnh báo, không chặn (US-12b).

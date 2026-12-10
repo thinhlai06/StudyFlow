@@ -220,7 +220,7 @@
     operationId: importCards
     tags: [Cards]
     summary: Nhập thẻ hàng loạt
-    description: Tối đa 1000 thẻ mỗi lần, và không vượt trần 5000 thẻ mỗi không gian (R9). Có rate limit.
+    description: Tối đa 1000 dòng dữ liệu mỗi lần (vượt thì 400); vượt trần 5000 thẻ mỗi không gian (R9) thì 422 và không thêm thẻ nào. Dòng lỗi bị bỏ qua và tính vào skipped. Rate limit làm ở US-07.
     requestBody:
       required: true
       content:
