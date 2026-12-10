@@ -97,3 +97,85 @@ internal sealed class FakeCardsOwnerSettings(string timeZone = "Asia/Ho_Chi_Minh
     public Task<OwnerSettingsDto> UpdateAsync(UpdateOwnerSettingsRequest request, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 }
+
+internal sealed class FakeCardRepository : ICardRepository
+{
+    private readonly List<Card> store = [];
+
+    public IReadOnlyList<Card> All => store;
+
+    public int WriteCount { get; private set; }
+
+    public string? LastLikePattern { get; private set; }
+
+    public int LastPage { get; private set; }
+
+    public int LastPageSize { get; private set; }
+
+    public int FakeTotalCardCountOffset { get; set; }
+
+    public Card Seed(Guid deckId, string front, string back, DateTime dueAtUtc)
+    {
+        var card = Card.CreateNew(deckId, front, back, dueAtUtc);
+        store.Add(card);
+        return card;
+    }
+
+    public Task<Card?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(store.FirstOrDefault(c => c.Id == id));
+
+    public Task<int> CountAllAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(store.Count + FakeTotalCardCountOffset);
+
+    public Task<(IReadOnlyList<Card> Items, int TotalItems)> ListPageAsync(
+        Guid deckId,
+        string? escapedLikePattern,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken)
+    {
+        LastLikePattern = escapedLikePattern;
+        LastPage = page;
+        LastPageSize = pageSize;
+
+        IEnumerable<Card> query = store.Where(c => c.DeckId == deckId);
+        if (!string.IsNullOrEmpty(escapedLikePattern))
+        {
+            var inner = escapedLikePattern.StartsWith('%') && escapedLikePattern.EndsWith('%') && escapedLikePattern.Length >= 2
+                ? escapedLikePattern[1..^1]
+                : escapedLikePattern;
+            var term = inner
+                .Replace("\\%", "%", StringComparison.Ordinal)
+                .Replace("\\_", "_", StringComparison.Ordinal)
+                .Replace("\\\\", "\\", StringComparison.Ordinal);
+
+            query = query.Where(c =>
+                c.Front.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || c.Back.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var ordered = query.OrderByDescending(c => c.Id).ToList();
+        var items = ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        return Task.FromResult<(IReadOnlyList<Card> Items, int TotalItems)>((items, ordered.Count));
+    }
+
+    public Task AddAsync(Card card, CancellationToken cancellationToken)
+    {
+        WriteCount++;
+        store.Add(card);
+        return Task.CompletedTask;
+    }
+
+    public Task UpdateAsync(Card card, CancellationToken cancellationToken)
+    {
+        WriteCount++;
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteAsync(Card card, CancellationToken cancellationToken)
+    {
+        WriteCount++;
+        store.Remove(card);
+        return Task.CompletedTask;
+    }
+}

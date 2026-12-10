@@ -12,6 +12,7 @@ public static class CardsModule
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddScoped<IDeckRepository, DeckRepository>();
+        services.AddScoped<ICardRepository, CardRepository>();
         services.AddScoped<ISubjectUsageSource, CardsSubjectUsageSource>();
         return services;
     }
