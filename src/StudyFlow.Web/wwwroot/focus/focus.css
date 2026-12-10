@@ -73,6 +73,10 @@
   stroke-dasharray: 100;
 }
 
+.sf-pomodoro-layout[data-mode$="break"] .sf-pomodoro-progress {
+  stroke: var(--sf-success);
+}
+
 .sf-pomodoro-clock {
   display: grid;
   text-align: center;

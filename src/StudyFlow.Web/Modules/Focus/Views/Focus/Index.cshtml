@@ -46,6 +46,8 @@
             </button>
         </fieldset>
 
+        <p class="alert alert-info mt-3 mb-0" role="status" data-sf-timer-notice hidden></p>
+
         <div class="sf-pomodoro-session">
             <vc:subject-picker name="subjectId" />
             <p class="sf-pomodoro-cycle" data-sf-cycle>Phiên 1 / 4 trước khi nghỉ dài</p>
@@ -83,6 +85,6 @@
 </div>
 
 @section Scripts {
-    <partial name="_SubjectPickerAssets" />
     <script src="~/focus/pomodoro.js" type="module"></script>
+    <partial name="_SubjectPickerAssets" />
 }
