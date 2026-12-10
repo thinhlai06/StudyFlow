@@ -26,23 +26,23 @@ Cam kết phải xong. Điều kiện tối thiểu để đạt: US-01, 02, 03,
 - US-36 Trang Hôm nay (3 SP, Sprint 2, Hiếu (PO))
 - US-37 Streak (3 SP, Sprint 2, Thịnh (SM))
 
-## Should đã xếp Sprint: 7 dòng, 16 SP
+## Should đã xếp Sprint: 8 dòng, 18 SP
 
 Mục tiêu kéo giãn, cắt theo thứ tự cắt giảm bên dưới nếu trễ.
 
 - US-05 Cài đặt cá nhân (2 SP, Sprint 3, Quang Anh (Dev))
 - US-06 Sao lưu và khôi phục (3 SP, Sprint 3, Thịnh (SM))
+- US-09 Giao diện Sáng/Tối (2 SP, Sprint 2, Thịnh (SM))
 - US-14 Lặp lịch hàng tuần (3 SP, Sprint 3, Hiếu (PO))
 - US-25 Ôn tất cả đến hạn (2 SP, Sprint 3, Quang Anh (Dev))
 - US-32 Thư viện nhạc (2 SP, Sprint 3, Dũng (Dev))
 - US-33 Trình phát nhạc (3 SP, Sprint 3, Dũng (Dev))
 - US-34 Playlist gợi ý (1 SP, Sprint 3, Dũng (Dev))
 
-## Should còn trong Backlog: 10 dòng, 22 SP
+## Should còn trong Backlog: 9 dòng, 20 SP
 
 - US-07 Giới hạn tài nguyên và chống lạm dụng (2 SP, Backlog, Thịnh (SM))
 - US-08 Dữ liệu mẫu và hướng dẫn nhanh (2 SP, Backlog, Quang Anh (Dev))
-- US-09 Giao diện Sáng/Tối (2 SP, Backlog, Quang Anh (Dev))
 - US-15 Hạn việc hiện trên lịch (2 SP, Backlog, Hiếu (PO))
 - US-19 Xem gộp và lọc việc (2 SP, Backlog, Dũng (Dev))
 - US-29 Timer và Stopwatch (2 SP, Backlog, Dũng (Dev))

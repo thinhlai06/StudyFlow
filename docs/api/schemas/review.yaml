@@ -66,10 +66,13 @@ AnswerRequest:
 AnswerResult:
   type: object
   description: Trạng thái thẻ sau khi chấm. Với Again, client đưa thẻ về cuối hàng đợi của phiên.
-  required: [card, requeue]
+  required: [card, requeue, intervals]
   properties:
     card:
       $ref: cards.yaml#/Card
+    intervals:
+      $ref: '#/IntervalPreview'
+      description: Khoảng hẹn xem trước sau khi chấm, để thẻ quay lại cuối phiên hiện đúng nhãn nút.
     requeue:
       type: boolean
       description: true khi thẻ phải quay lại cuối phiên (mức Again).
@@ -90,6 +93,7 @@ SessionRequest:
     cardsReviewed:
       type: integer
       minimum: 0
+      description: Chỉ để kiểm tra, không lưu. Số thẻ đã ôn lấy từ ReviewLogs.
     deckId:
       type: [string, "null"]
       format: uuid

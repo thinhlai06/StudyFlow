@@ -7,7 +7,7 @@ Phân công và mốc kiểm soát cho Sprint 1 đến 3 (mỗi Sprint 7 ngày, 
 | Sprint | Ngày | Mục tiêu | SP |
 |---|---|---|---|
 | Sprint 1 | 1 đến 7 | Khung chạy trên Internet: link deploy HTTPS, mở web là có không gian riêng; mỗi luồng có lát cắt đầu (lịch và tạo sự kiện, bộ thẻ và thẻ, Pomodoro ghi giờ học, môn học) | 23 |
-| Sprint 2 | 8 đến 14 | Dùng được cho một ngày học: kéo thả sự kiện, danh sách việc, nhập thẻ và ôn SM-2, trang Hôm nay, Streak. Hết Sprint 2: toàn bộ Must trừ Plan chạy trên link thật | 20 |
+| Sprint 2 | 8 đến 14 | Dùng được cho một ngày học: kéo thả sự kiện, danh sách việc, nhập thẻ và ôn SM-2, trang Hôm nay, Streak, giao diện Sáng/Tối. Hết Sprint 2: toàn bộ Must trừ Plan chạy trên link thật | 22 |
 | Sprint 3 | 15 đến 21 | Plan (Must) đầu tuần, rồi Should theo thứ tự ưu tiên. Feature Freeze chiều Ngày 18; Ngày 19 đến 21 sửa lỗi và diễn tập demo | 19 |
 
 ## Phân công
@@ -15,20 +15,20 @@ Phân công và mốc kiểm soát cho Sprint 1 đến 3 (mỗi Sprint 7 ngày, 
 | Sprint | Thịnh (SM): Platform, Môn học, SM-2, Streak | Hiếu (PO): Lịch, Plan, Hôm nay | Quang Anh: Thẻ, Cài đặt | Dũng: Focus, Việc, Nhạc |
 |---|---|---|---|---|
 | 1 | US-02 Không gian ẩn danh (3), US-03 Deploy (3), US-04 Môn học (2) | US-11 Xem lịch (2), US-12a Sự kiện CRUD (3) | US-21 Bộ thẻ (2), US-22 Thẻ CRUD (3) | US-27 StudyLog (2), US-28 Pomodoro (3) |
-| 2 | US-24a Bộ lập lịch SM-2 (2), US-37 Streak (3) | US-12b Kéo thả và trùng giờ (2), US-36 Trang Hôm nay (3) | US-23 Nhập thẻ hàng loạt (2), US-24b Phiên ôn thẻ (3) | US-17 Danh sách việc (2), US-18 Việc cần làm (3) |
+| 2 | US-24a Bộ lập lịch SM-2 (2), US-37 Streak (3), US-09 Sáng/Tối (2) | US-12b Kéo thả và trùng giờ (2), US-36 Trang Hôm nay (3) | US-23 Nhập thẻ hàng loạt (2), US-24b Phiên ôn thẻ (3) | US-17 Danh sách việc (2), US-18 Việc cần làm (3) |
 | 3 | US-06 Sao lưu và khôi phục (3) | US-13 Plan (3), US-14 Lặp hàng tuần (3) | US-25 Ôn tất cả đến hạn (2), US-05 Cài đặt cá nhân (2) | US-32 Thư viện nhạc (2), US-33 Trình phát (3), US-34 Playlist gợi ý (1) |
 
 Tải theo người (story point): không ai vượt 8 SP trong một Sprint.
 
 | Thành viên | Sprint 1 | Sprint 2 | Sprint 3 | Tổng |
 |---|---|---|---|---|
-| Thịnh | 8 | 5 | 3 | 16 |
+| Thịnh | 8 | 7 | 3 | 18 |
 | Hiếu | 5 | 5 | 6 | 16 |
 | Quang Anh | 5 | 5 | 4 | 14 |
 | Dũng | 5 | 5 | 6 | 16 |
-| Cả nhóm | 23 | 20 | 19 | 62 |
+| Cả nhóm | 23 | 22 | 19 | 64 |
 
-Thịnh nhận ít hơn ở Sprint 2 và 3 vì phải kiểm soát quy trình, review PR có migration và đã gánh Sprint 0. Quang Anh còn dư ở Sprint 3: kéo US-09, US-26, US-08 từ Backlog khi đủ chỗ. Các mục Should (US-05, 06, 14, 25, 32, 33, 34) là mục tiêu kéo giãn và bị cắt trước.
+Thịnh nhận ít hơn ở Sprint 3 vì phải kiểm soát quy trình, review PR có migration và đã gánh Sprint 0; US-09 được kéo vào Sprint 2 ngày 2026-12-10. Quang Anh còn dư ở Sprint 3: kéo US-26, US-08 từ Backlog khi đủ chỗ. Các mục Should (US-05, 06, 14, 25, 32, 33, 34) là mục tiêu kéo giãn và bị cắt trước.
 
 ## Sprint 1 chi tiết
 
@@ -67,6 +67,54 @@ Trong lúc chờ US-02 và US-04: Hiếu, Quang Anh, Dũng làm Domain và Appli
 | 4 | US-04 xong: lát cắt mẫu để cả nhóm đối chiếu. Check-in giữa Sprint (15 phút) |
 | 5 đến 6 | Hoàn thiện lát cắt của từng người, sửa theo review, kiểm tay trên link deploy |
 | 7 | Sprint Review (demo trên link deploy), Hiếu nghiệm thu theo AC, Retrospective; hiệu chỉnh "giờ cho 1 SP" |
+
+## Sprint 2 chi tiết
+
+### Issue và spec
+
+| US | Người | SP | Issue | Spec | Hạn nội bộ |
+|---|---|---|---|---|---|
+| US-09 Giao diện Sáng/Tối | Thịnh | 2 | #80 | [spec](../specs/US-09-theme.md) | xong Ngày 13 |
+| US-12b Kéo thả và trùng giờ | Hiếu | 2 | #77 | [spec](../specs/US-12b-drag-overlap.md) | |
+| US-17 Danh sách việc | Dũng | 2 | #75 | [spec](../specs/US-17-task-lists.md) | xong Ngày 9 |
+| US-18 Việc cần làm | Dũng | 3 | #76 | [spec](../specs/US-18-tasks.md) | xong Ngày 10 |
+| US-23 Nhập thẻ hàng loạt | Quang Anh | 2 | #74 | [spec](../specs/US-23-card-import.md) | |
+| US-24a Bộ lập lịch SM-2 | Thịnh | 2 | #72 | [spec](../specs/US-24a-sm2-scheduler.md) | xong Ngày 9 |
+| US-24b Phiên ôn thẻ | Quang Anh | 3 | #73 | [spec](../specs/US-24b-review-session.md) | xong Ngày 12 |
+| US-36 Trang Hôm nay | Hiếu | 3 | #78 | [spec](../specs/US-36-today.md) | khung Ngày 9, xong Ngày 13 |
+| US-37 Streak | Thịnh | 3 | #79 | [spec](../specs/US-37-streak.md) | xong Ngày 11 |
+
+### Việc tồn từ Sprint 1 (làm trước, Ngày 8)
+
+| Issue | Việc | Người |
+|---|---|---|
+| #67 | Lịch: màu theo giao diện và thông báo lỗi tiếng Việt (chặn US-12b và AC chế độ tối của US-09) | Hiếu |
+| #68 | Pomodoro: các lỗi nhỏ sau review | Dũng |
+| #69 | Favicon, cache-busting tài nguyên dùng chung, vùng chạm ô chọn môn | Thịnh |
+| #70 | Thẻ: cache-busting tài nguyên | Quang Anh |
+| #71 | Điền URL và số đo deploy của US-03 | Thịnh |
+
+### Việc nền phải xong sớm (chặn người khác)
+
+| Việc | Người | Trước | Vì sao |
+|---|---|---|---|
+| Khung trang Hôm nay: hai hàng widget, mỗi widget tự cô lập lỗi (PR nhỏ của US-36) | Hiếu | Ngày 9 | US-18, US-24b, US-37 cần chỗ để thấy và kiểm widget của mình |
+| `Sm2Scheduler` và `Sm2DailyLimit` (US-24a) | Thịnh | Ngày 9 | US-24b gọi trực tiếp |
+| Danh sách việc (US-17) | Dũng | Ngày 9 | US-18 làm tiếp trên đó |
+
+Trong lúc chờ: Quang Anh làm US-23 trước, rồi dựng màn ôn với bộ lập lịch giả; Thịnh làm lõi `StreakCalculator` bằng unit test.
+
+### Thứ tự gợi ý theo ngày
+
+| Ngày | Việc chính |
+|---|---|
+| 8 | Sprint Planning ([kickoff-sprint-2.md](kickoff-sprint-2.md)); xử lý việc tồn; viết test đỏ đầu tiên |
+| 9 | Xong khung Hôm nay, US-24a, US-17 |
+| 10 | Xong US-18; US-23 mở PR; US-12b |
+| 11 | Xong US-37. Check-in giữa Sprint (15 phút) |
+| 12 | Xong US-24b |
+| 13 | Xong US-36 và US-09; đi thử "một ngày học" trên link thật, sửa lỗi |
+| 14 | Sprint Review, Hiếu nghiệm thu theo AC, Retrospective |
 
 ## Mốc kiểm soát
 

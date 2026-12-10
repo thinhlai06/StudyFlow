@@ -77,7 +77,7 @@
     operationId: listTasks
     tags: [Tasks]
     summary: Danh sách việc cần làm
-    description: Mặc định sắp chưa xong trước, hạn gần trước. Bộ lọc gộp nhiều danh sách và lọc nâng cao (US-19) thêm sau.
+    description: Chưa xong trước; trong đó hạn gần trước, không có hạn xếp cuối, rồi ưu tiên cao trước. Đã xong sắp theo completedAt mới nhất. Bộ lọc gộp nhiều danh sách và lọc nâng cao (US-19) thêm sau.
     parameters:
       - name: listId
         in: query

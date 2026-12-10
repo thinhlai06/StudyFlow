@@ -4,7 +4,7 @@
     operationId: getReviewQueue
     tags: [Review]
     summary: Hàng đợi ôn thẻ
-    description: Không có deckId thì trộn thẻ của mọi bộ (US-25), vẫn tôn trọng hạn mức mỗi ngày của từng bộ.
+    description: Không có deckId thì trộn thẻ của mọi bộ (US-25), vẫn tôn trọng hạn mức mỗi ngày của từng bộ. Cho tới US-25, thiếu deckId trả 400.
     parameters:
       - name: deckId
         in: query
@@ -20,6 +20,8 @@
           application/json:
             schema:
               $ref: ../schemas/review.yaml#/ReviewQueue
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
       "404":
         $ref: ../common/responses.yaml#/NotFound
 /api/review/answers:

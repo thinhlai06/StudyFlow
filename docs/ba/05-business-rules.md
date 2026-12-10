@@ -52,7 +52,7 @@ Một ngày tính khi tổng Minutes trong ngày ≥ ngưỡng (mặc định 10
 
 ## R6: Lịch ôn SM-2 (biến thể kiểu Anki)
 
-Tham số khởi điểm, nhóm có thể chỉnh nhưng phải có test: ease ban đầu 2.5, tối thiểu 1.3. Thẻ mới: Good lần 1 → 1 ngày, lần 2 → 6 ngày; Easy lần đầu → 4 ngày. Sau đó interval = làm tròn(interval x ease). Hard: interval x 1.2 và ease − 0.15. Easy: interval x ease x 1.3 và ease + 0.15. Again: về 1 ngày, ease − 0.20, lapses + 1, thẻ quay lại cuối phiên.
+Tham số khởi điểm, nhóm có thể chỉnh nhưng phải có test: ease ban đầu 2.5, tối thiểu 1.3. Thẻ mới: Good lần 1 → 1 ngày, lần 2 → 6 ngày; Easy lần đầu → 4 ngày. Sau đó interval = làm tròn(interval x ease). Hard: interval x 1.2 và ease − 0.15. Easy: interval x ease x 1.3 và ease + 0.15. Again: về 1 ngày, ease − 0.20, lapses + 1, thẻ quay lại cuối phiên. Easy luôn dài hơn Good ít nhất 1 ngày; khoảng hẹn tính bằng ease trước khi cộng trừ; chi tiết ở [US-24a](../specs/US-24a-sm2-scheduler.md).
 
 - **Áp dụng cho:** US-24a/b
 - **Kiểm thử bắt buộc:** xUnit: từng mức, ease chạm đáy, thẻ lapse nhiều lần.
