@@ -3,7 +3,7 @@
     ViewData["Subtitle"] = "Ôn theo lịch SM-2: thẻ khó quay lại sớm, thẻ dễ giãn dần.";
 }
 @section Head {
-    <link rel="stylesheet" href="~/cards/cards.css" />
+    <link rel="stylesheet" href="~/cards/cards.css" asp-append-version="true" />
 }
 @section Actions {
     <button type="button" class="btn btn-primary" id="sf-deck-add">
@@ -168,5 +168,5 @@
 
 @section Scripts {
     <partial name="_SubjectPickerAssets" />
-    <script src="~/cards/decks.js" defer></script>
+    <script src="~/cards/decks.js" asp-append-version="true" defer></script>
 }

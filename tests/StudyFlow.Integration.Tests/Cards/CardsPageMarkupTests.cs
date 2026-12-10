@@ -1,12 +1,13 @@
 using System.Net;
+using System.Text.RegularExpressions;
 
 namespace StudyFlow.Integration.Tests.Cards;
 
 /// <summary>
-/// US-21 AC 1, 2, 3, 4, 5, 6, 10 (phan HTML/JS/CSS do server phuc vu): trang /the co trang thai trong/tai/loi/luoi,
+/// US-21 AC 1, 2, 3, 4, 5, 6, 10 (phan HTML/JS/CSS do server phuc vu) va #70 (cache-busting): trang /the co trang thai trong/tai/loi/luoi,
 /// modal tao/sua kem SubjectPicker va Tuy chon on tap, modal xac nhan xoa nut Huy truoc, an nut cua US-23/US-24b.
 /// </summary>
-public sealed class CardsPageMarkupTests
+public sealed partial class CardsPageMarkupTests
 {
     private static async Task<string> PageAsync()
     {
@@ -106,4 +107,19 @@ public sealed class CardsPageMarkupTests
         Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
         Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Page_AppendsCacheBustingVersionToCardsAssets()
+    {
+        var html = await PageAsync();
+
+        Assert.Matches(CardsCssVersionRegex(), html);
+        Assert.Matches(DecksJsVersionRegex(), html);
+    }
+
+    [GeneratedRegex(@"/cards/cards\.css\?v=[A-Za-z0-9_-]+")]
+    private static partial Regex CardsCssVersionRegex();
+
+    [GeneratedRegex(@"/cards/decks\.js\?v=[A-Za-z0-9_-]+")]
+    private static partial Regex DecksJsVersionRegex();
 }
