@@ -12,6 +12,10 @@
         <icon name="chevron-left" size="18" />
         <span>Bộ thẻ</span>
     </a>
+    <button type="button" class="btn btn-outline-secondary" id="sf-import-open">
+        <icon name="upload" size="18" />
+        <span>Nhập hàng loạt</span>
+    </button>
     <button type="button" class="btn btn-primary" id="sf-card-add">
         <icon name="plus-lg" size="18" />
         <span>Thêm thẻ</span>
@@ -211,9 +215,92 @@
     </div>
 </div>
 
+<div class="modal fade" id="sf-import-modal" tabindex="-1" aria-labelledby="sf-import-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="sf-import-title">Nhập thẻ hàng loạt</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <p class="form-text mt-0 mb-3">Xuất từ Anki: chọn Notes in Plain Text, bỏ chọn kèm HTML.</p>
+
+                <div class="sf-import-file-row mb-3">
+                    <input type="file" id="sf-import-file" class="visually-hidden"
+                           accept=".txt,.tsv,.csv,text/plain,text/tab-separated-values,text/csv" />
+                    <button type="button" class="btn btn-outline-secondary" id="sf-import-file-btn">
+                        <icon name="upload" size="16" />
+                        <span>Chọn tệp văn bản</span>
+                    </button>
+                    <span class="text-secondary small" id="sf-import-file-name">Chưa chọn tệp</span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="sf-import-text">Dán danh sách thẻ (mỗi dòng một thẻ)</label>
+                    <textarea class="form-control sf-import-textarea" id="sf-import-text" rows="8"
+                              placeholder="mặt trước&#9;mặt sau"></textarea>
+                    <div class="invalid-feedback" id="sf-import-text-error"></div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <fieldset>
+                            <legend class="form-label fs-6 mb-1">Dấu phân tách</legend>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sf-import-sep" id="sf-sep-tab" value="Tab" checked />
+                                <label class="form-check-label" for="sf-sep-tab">Tab (mặc định / Anki)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sf-import-sep" id="sf-sep-comma" value="Comma" />
+                                <label class="form-check-label" for="sf-sep-comma">Dấu phẩy (,)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sf-import-sep" id="sf-sep-dash" value="DashSpaced" />
+                                <label class="form-check-label" for="sf-sep-dash">Gạch ngang (" - ")</label>
+                            </div>
+                        </fieldset>
+                    </div>
+                    <div class="col-md-6">
+                        <fieldset>
+                            <legend class="form-label fs-6 mb-1">Khi trùng mặt trước</legend>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sf-import-dup" id="sf-dup-skip" value="Skip" checked />
+                                <label class="form-check-label" for="sf-dup-skip">Bỏ qua thẻ trùng</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sf-import-dup" id="sf-dup-add" value="AddAnyway" />
+                                <label class="form-check-label" for="sf-dup-add">Vẫn thêm</label>
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+
+                <div class="alert alert-danger py-2" id="sf-import-banner" role="alert" hidden></div>
+
+                <div class="sf-import-preview" id="sf-import-preview" hidden>
+                    <div class="sf-import-summary" id="sf-import-summary" aria-live="polite"></div>
+                    <ul class="sf-import-errors mb-0 mt-2" id="sf-import-errors" hidden></ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-outline-primary" id="sf-import-preview-btn">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+                    <span>Xem trước</span>
+                </button>
+                <button type="button" class="btn btn-primary" id="sf-import-submit-btn" disabled>
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+                    <span id="sf-import-submit-label">Nhập thẻ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="sf-card-toasts"></div>
 
 @section Scripts {
     <script src="~/cards/card-text.js" defer></script>
     <script src="~/cards/cards.js" defer></script>
+    <script src="~/cards/import.js" defer></script>
 }

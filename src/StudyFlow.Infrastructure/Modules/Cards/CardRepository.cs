@@ -45,9 +45,24 @@ internal sealed class CardRepository(AppDbContext db) : ICardRepository
         return (items, totalItems);
     }
 
+    public async Task<IReadOnlyList<string>> ListFrontsByDeckAsync(
+        Guid deckId,
+        CancellationToken cancellationToken) =>
+        await db.Set<Card>()
+            .AsNoTracking()
+            .Where(c => c.DeckId == deckId)
+            .Select(c => c.Front)
+            .ToListAsync(cancellationToken);
+
     public async Task AddAsync(Card card, CancellationToken cancellationToken)
     {
         db.Set<Card>().Add(card);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task AddRangeAsync(IReadOnlyCollection<Card> cards, CancellationToken cancellationToken)
+    {
+        db.Set<Card>().AddRange(cards);
         await db.SaveChangesAsync(cancellationToken);
     }
 
