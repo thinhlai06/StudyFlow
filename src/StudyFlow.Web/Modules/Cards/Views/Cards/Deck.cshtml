@@ -5,7 +5,7 @@
     ViewData["Subtitle"] = Model.Description;
 }
 @section Head {
-    <link rel="stylesheet" href="~/cards/cards.css" />
+    <link rel="stylesheet" href="~/cards/cards.css" asp-append-version="true" />
 }
 @section Actions {
     <a class="btn btn-outline-secondary" href="/the">
@@ -214,6 +214,6 @@
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="sf-card-toasts"></div>
 
 @section Scripts {
-    <script src="~/cards/card-text.js" defer></script>
-    <script src="~/cards/cards.js" defer></script>
+    <script src="~/cards/card-text.js" asp-append-version="true" defer></script>
+    <script src="~/cards/cards.js" asp-append-version="true" defer></script>
 }

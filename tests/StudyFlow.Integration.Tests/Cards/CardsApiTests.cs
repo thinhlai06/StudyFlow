@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -7,8 +8,8 @@ using StudyFlow.Domain.Modules.Cards;
 
 namespace StudyFlow.Integration.Tests.Cards;
 
-/// <summary>US-22 AC 1, 2, 3, 6, 7, 8, 9: hop dong API /api/decks/{deckId}/cards, /api/cards/{id} va trang /the/{id}.</summary>
-public sealed class CardsApiTests(PostgresDatabaseFixture db) : IClassFixture<PostgresDatabaseFixture>
+/// <summary>US-22 AC 1, 2, 3, 6, 7, 8, 9 va #70: hop dong API /api/decks/{deckId}/cards, /api/cards/{id} va trang /the/{id}.</summary>
+public sealed partial class CardsApiTests(PostgresDatabaseFixture db) : IClassFixture<PostgresDatabaseFixture>
 {
     [Fact]
     public async Task UnauthenticatedRequests_Return401_AndMissingDeckReturns404()
@@ -208,6 +209,32 @@ public sealed class CardsApiTests(PostgresDatabaseFixture db) : IClassFixture<Po
         Assert.Equal(5, items2.GetArrayLength());
         Assert.Equal("Card 01", items2[4].GetProperty("front").GetString());
     }
+
+    [Fact]
+    public async Task DeckPage_AppendsVersionQueryToModuleAssets()
+    {
+        using var factory = new StudyFlowWebFactory(db.ConnectionString);
+        using var client = TestSupport.NewClient(factory);
+        var cookie = await TestSupport.OpenNewSpaceAsync(client);
+        var deckId = (await CardsTestSupport.CreateDeckAsync(client, cookie, "Cache-busting")).GetProperty("id").GetGuid();
+
+        using var response = await TestSupport.SendAsync(client, HttpMethod.Get, $"/the/{deckId}", cookie);
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Matches(CardsCssVersionRegex(), html);
+        Assert.Matches(CardTextJsVersionRegex(), html);
+        Assert.Matches(CardsJsVersionRegex(), html);
+    }
+
+    [GeneratedRegex(@"/cards/cards\.css\?v=[A-Za-z0-9_-]+")]
+    private static partial Regex CardsCssVersionRegex();
+
+    [GeneratedRegex(@"/cards/card-text\.js\?v=[A-Za-z0-9_-]+")]
+    private static partial Regex CardTextJsVersionRegex();
+
+    [GeneratedRegex(@"/cards/cards\.js\?v=[A-Za-z0-9_-]+")]
+    private static partial Regex CardsJsVersionRegex();
 
     private sealed class FixedClock(DateTime utcNow) : IClock
     {
