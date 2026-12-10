@@ -170,3 +170,10 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+.sf-pomodoro-layout [data-sf-save-error] .btn-close {
+  box-sizing: border-box;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+}

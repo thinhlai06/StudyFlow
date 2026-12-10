@@ -82,6 +82,16 @@
         </div>
         <p class="sf-pomodoro-today-total" data-sf-today-total>— / — phút</p>
     </section>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div class="toast align-items-center text-bg-danger border-0" role="alert" aria-live="assertive"
+             aria-atomic="true" data-sf-save-error>
+            <div class="d-flex">
+                <div class="toast-body" data-sf-save-message></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                        data-bs-dismiss="toast" aria-label="Đóng thông báo"></button>
+            </div>
+        </div>
+    </div>
 </div>
 
 @section Scripts {

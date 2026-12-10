@@ -1,6 +1,7 @@
 import {
     createPhase, finishPhase, isTimerState, needsDiscardConfirmation, pauseTimer, remainingMs, restoreTimer, startTimer,
 } from "./pomodoro-core.js";
+import { createStudyLogQueue, loadTodaySummary } from "./pomodoro-study-log.js";
 
 const timerKey = "studyflow.pomodoro.v1";
 const settingsKey = "studyflow.pomodoro.settings.v1";
@@ -16,6 +17,60 @@ const progress = root.querySelector("[data-sf-progress]");
 const cycle = root.querySelector("[data-sf-cycle]");
 const notice = root.querySelector("[data-sf-timer-notice]");
 const subject = root.querySelector("input[name='subjectId']");
+const todayLoading = root.querySelector("[data-sf-today-loading]");
+const todayTotal = root.querySelector("[data-sf-today-total]");
+const saveError = root.querySelector("[data-sf-save-error]");
+const saveMessage = root.querySelector("[data-sf-save-message]");
+const saveToast = bootstrap.Toast.getOrCreateInstance(saveError, { autohide: false });
+
+let todayRequest = 0;
+let lastSaveError = "";
+let changingPhase = false;
+
+async function refreshToday() {
+    const request = ++todayRequest;
+    todayLoading.hidden = false;
+    todayTotal.hidden = true;
+    try {
+        const { minutes, goal } = await loadTodaySummary(Date.now());
+        if (request === todayRequest) {
+            todayTotal.textContent = `${minutes} / ${goal} phút`;
+            todayTotal.hidden = false;
+        }
+    } catch {
+        // The timer remains available when today's total cannot be loaded.
+    } finally {
+        if (request === todayRequest) {
+            todayLoading.hidden = true;
+        }
+    }
+}
+
+function showSaveError(reason) {
+    if (reason === "retry" && lastSaveError === reason) {
+        return;
+    }
+    lastSaveError = reason;
+    saveMessage.textContent = reason === "retry"
+        ? "Chưa ghi được phiên học. StudyFlow sẽ tự gửi lại."
+        : "Không ghi được phiên học vì dữ liệu không hợp lệ.";
+    saveToast.show();
+}
+
+const studyLogs = createStudyLogQueue({
+    storage: {
+        getItem: key => localStorage.getItem(key),
+        setItem: (key, value) => localStorage.setItem(key, value),
+    },
+    onSaved: pending => {
+        if (!pending && lastSaveError === "retry") {
+            lastSaveError = "";
+            saveToast.hide();
+        }
+        void refreshToday();
+    },
+    onFailure: showSaveError,
+});
 
 function readStored(key) {
     try {
@@ -79,12 +134,34 @@ function setState(next, now) {
     drawTime(now);
 }
 
+async function applyTransition(result, now) {
+    if (!result.completion) {
+        setState(result.state, now);
+        return;
+    }
+
+    changingPhase = true;
+    try {
+        // Save the queue entry before overwriting the active timer, so a reload can retry it.
+        await studyLogs.enqueue(result.completion);
+        setState({ ...result.state, subjectId: state.subjectId }, now);
+        void studyLogs.flush();
+    } catch {
+        showSaveError("retry");
+    } finally {
+        changingPhase = false;
+    }
+}
+
 function updateTimer(now = Date.now()) {
+    if (changingPhase) {
+        return true;
+    }
     if (state.status !== "running") {
         return false;
     }
     if (remainingMs(state, now) === 0) {
-        setState(finishPhase(state, settings, now).state, now);
+        void applyTransition(finishPhase(state, settings, now), now);
         return true;
     }
     drawTime(now);
@@ -104,20 +181,27 @@ root.querySelector("[data-sf-toggle]").addEventListener("click", () => {
 });
 
 root.querySelector("[data-sf-reset]").addEventListener("click", () => {
+    if (changingPhase) {
+        return;
+    }
     setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId),
         Date.now());
 });
 
 root.querySelector("[data-sf-skip]").addEventListener("click", () => {
+    if (changingPhase) {
+        return;
+    }
     const now = Date.now();
-    setState(finishPhase(state, settings, now).state, now);
+    void applyTransition(finishPhase(state, settings, now), now);
 });
 
 for (const mode of modes) {
     mode.addEventListener("click", () => {
         const next = mode.dataset.sfMode;
         const now = Date.now();
-        if (next === state.mode || needsDiscardConfirmation(state, now) && !window.confirm("Bỏ phiên đang chạy?")) {
+        if (changingPhase || next === state.mode
+            || needsDiscardConfirmation(state, now) && !window.confirm("Bỏ phiên đang chạy?")) {
             return;
         }
         setState(createPhase(settings, next, Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId), now);
@@ -148,7 +232,7 @@ root.addEventListener("sf:subject-change", event => {
 
 const now = Date.now();
 const recovery = restoreTimer(state, settings, now);
-setState(recovery.state, now);
+void applyTransition(recovery, now);
 if (recovery.expired) {
     notice.textContent = "Phiên trước đã hết hạn khi bạn không mở trang.";
     notice.hidden = false;
@@ -156,4 +240,16 @@ if (recovery.expired) {
 root.querySelector("[data-sf-mode-controls]").disabled = false;
 root.querySelector("[data-sf-timer-controls]").disabled = false;
 setInterval(updateTimer, 250);
-document.addEventListener("visibilitychange", () => updateTimer());
+document.addEventListener("visibilitychange", () => {
+    updateTimer();
+    if (!document.hidden) {
+        void refreshToday();
+    }
+});
+window.addEventListener("online", () => {
+    void studyLogs.flush();
+    void refreshToday();
+});
+setInterval(() => { void studyLogs.flush(); }, 30_000);
+void studyLogs.flush();
+void refreshToday();
