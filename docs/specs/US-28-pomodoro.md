@@ -26,7 +26,7 @@ Là học sinh, tôi muốn có đồng hồ Pomodoro (mặc định 25 phút h�
 | Lưu trạng thái | `localStorage` khóa `studyflow.pomodoro.v1`: chế độ, trạng thái (`idle`, `running`, `paused`), `endAt` (mili giây), `remainingMs` khi tạm dừng, thời gian học đã tích lũy của phiên, `cycle`, `sessionKey`, `subjectId`. Tải lại trang dựng lại đúng trạng thái. |
 | Hết hạn lúc vắng mặt | Khi mở trang mà `endAt` đã qua: trễ **không quá 5 phút** thì hoàn tất phiên bình thường (ghi và chuyển pha); trễ hơn thì **hủy phiên, không ghi** và báo "Phiên trước đã hết hạn khi bạn không mở trang". Tránh ghi giờ học không có thật khi người dùng đóng tab rồi bỏ đi. |
 | Phút ghi vào StudyLog | `round(thời gian học thực tế / 60 giây)`, **không tính lúc tạm dừng**. Hết giờ trọn vẹn thì bằng đúng số phút đặt. Dưới 30 giây (làm tròn ra 0) thì không ghi. Tối đa 240. |
-| "Bỏ qua" và "Đặt lại" | **Bỏ qua** (trong pha Học): kết thúc sớm, ghi phần đã học nếu đủ 1 phút, chuyển sang pha kế. **Đặt lại**: hủy phiên hiện tại, **không ghi**, về đầu pha. Cả hai ở pha nghỉ không ghi gì. Đổi chế độ bằng SegmentedControl khi đang chạy cũng là Đặt lại, nên phải qua hộp xác nhận "Bỏ phiên đang chạy?" nếu đã học từ 1 phút. |
+| "Bỏ qua" và "Đặt lại" | **Bỏ qua** (trong pha Học): kết thúc sớm, ghi số phút học thực tế sau khi làm tròn nếu kết quả từ 1 phút, rồi chuyển sang pha kế. Dưới 30 giây học thực tế thì không ghi. Từ 30 giây đến dưới 60 giây thì ghi 1 phút. **Đặt lại**: hủy phiên hiện tại, **không ghi**, về đầu pha. Cả hai ở pha nghỉ không ghi gì. Đổi chế độ bằng SegmentedControl khi đang chạy cũng là Đặt lại, nên phải qua hộp xác nhận "Bỏ phiên đang chạy?" nếu đã học thực tế từ 60 giây. |
 | `sessionKey` | `pomodoro-<UUID>` sinh bằng `crypto.randomUUID()` lúc bắt đầu pha Học đầu tiên của phiên, giữ cho tới khi ghi xong hoặc hủy. Nhờ idempotent (R4), gửi lại nhiều lần an toàn. |
 | Ghi thất bại | Lỗi mạng hoặc `5xx` hoặc `429`: đẩy vào hàng đợi `studyflow.pomodoro.pending` trong `localStorage`, tự gửi lại khi tải trang và mỗi 30 giây khi trang còn mở. `400` ở `subjectId` (môn đã bị xóa): gửi lại **không kèm môn**. Các `400` khác: bỏ khỏi hàng đợi và hiện toast lỗi. |
 | Chuyển pha | Hết pha thì tự chuyển sang pha kế ở trạng thái **sẵn sàng (chưa chạy)**, người dùng bấm Bắt đầu. Sau mỗi `N` phiên học (mặc định 4) là nghỉ dài, rồi đếm lại từ 1. |
@@ -34,7 +34,7 @@ Là học sinh, tôi muốn có đồng hồ Pomodoro (mặc định 25 phút h�
 | Tiêu đề tab | Đang chạy: `[24:35] Học - StudyFlow`; hết giờ: `Hết giờ - StudyFlow` cho tới khi người dùng quay lại tab hoặc thao tác. |
 | Cài đặt Pomodoro | Lưu ở `localStorage` (không lên máy chủ; Cài đặt cá nhân ở US-05 chỉ gồm tên, mục tiêu, ngưỡng, múi giờ). Học 1 đến 120 phút (mặc định 25), nghỉ ngắn 1 đến 60 (5), nghỉ dài 1 đến 120 (15), số phiên trước nghỉ dài 1 đến 10 (4). Đổi khi đang chạy chỉ áp dụng từ pha kế. |
 | Hai tab cùng mở | Không đồng bộ (US-30 làm sau). Nếu cả hai cùng hoàn tất, `sessionKey` giống nhau nên chỉ ghi một dòng. |
-| "Phiên hôm nay" | Hợp đồng chưa có API liệt kê phiên, nên Sprint này khối này chỉ hiện **tổng** "Hôm nay 42 / 60 phút" (từ `summary` hôm nay và `dailyGoalMin`), chưa có danh sách phiên. |
+| "Phiên hôm nay" | Khối này hiện **tổng** "Hôm nay 42 / 60 phút" từ `summary` và `dailyGoalMin`. Dùng `timeZone` của không gian từ `GET /api/settings` để xác định ngày học (R3), kể cả khi múi giờ trình duyệt khác. |
 
 ## Tiêu chí chấp nhận (AC)
 
@@ -45,7 +45,7 @@ Là học sinh, tôi muốn có đồng hồ Pomodoro (mặc định 25 phút h�
 5. **Given** pha Học chạy hết giờ **When** về 0 **Then** phát chuông, tiêu đề tab đổi thành "Hết giờ", đồng hồ chuyển sang pha nghỉ (sẵn sàng), và một `StudyLog` được ghi (`type` Focus, phút đúng số đặt, `subjectId` là môn đang chọn, `endedAtUtc` là lúc hết giờ), tổng "Hôm nay" tăng đúng số phút.
 6. **Given** đã chọn môn (SubjectPicker, có thể tạo nhanh môn mới) **When** hết một phiên **Then** phiên ghi cho môn đó; không chọn môn thì ghi không gắn môn; lựa chọn môn được nhớ sau khi tải lại trang.
 7. **Given** Tùy chỉnh (phút học, nghỉ ngắn, nghỉ dài, số phiên trước nghỉ dài) **When** nhập giá trị hợp lệ **Then** áp dụng cho pha kế và được nhớ; giá trị ngoài khoảng bị chặn với thông báo ngay dưới ô.
-8. **Given** pha Học đã chạy 10 phút **When** bấm Bỏ qua **Then** ghi 10 phút; **When** bấm Đặt lại **Then** không ghi gì. Dưới 30 giây thì Bỏ qua không ghi.
+8. **Given** pha Học đã chạy 10 phút **When** bấm Bỏ qua **Then** ghi 10 phút; **When** bấm Đặt lại **Then** không ghi gì. Khi bấm Bỏ qua, dưới 30 giây học thực tế thì không ghi, còn từ 30 giây đến dưới 60 giây thì ghi 1 phút.
 9. **Given** gửi ghi lỗi do mất mạng **When** mạng có lại hoặc tải lại trang **Then** bản ghi được gửi lại tự động và chỉ có đúng **một** dòng StudyLog cho phiên đó (kể cả khi bấm hoàn tất nhiều lần hoặc hai tab).
 10. **Given** mở trang khi phiên đã hết hạn lúc vắng mặt **When** trễ không quá 5 phút **Then** phiên được ghi; trễ hơn thì không ghi và có thông báo.
 11. **Given** môn đang chọn bị xóa ở tab khác **When** hết phiên và ghi **Then** phiên vẫn được ghi, không kèm môn.
@@ -59,8 +59,8 @@ Không có API mới. Gọi các endpoint của spec khác:
 | Method | Đường dẫn | Dùng để |
 |---|---|---|
 | POST | `/api/studylogs` | Ghi phiên khi xong pha Học ([US-27](US-27-studylog.md)). |
-| GET | `/api/studylogs/summary?from=&to=&groupBy=day` | Lấy tổng phút hôm nay (`from` = `to` = ngày hôm nay theo máy khách, định dạng `YYYY-MM-DD`). |
-| GET | `/api/settings` | Lấy `dailyGoalMin` ([US-02](US-02-anonymous-space.md)). |
+| GET | `/api/studylogs/summary?from=&to=&groupBy=day` | Lấy tổng phút hôm nay. `from` và `to` cùng là ngày hiện tại theo `timeZone` của không gian, định dạng `YYYY-MM-DD`. |
+| GET | `/api/settings` | Lấy `dailyGoalMin` và `timeZone` ([US-02](US-02-anonymous-space.md)). |
 
 Máy chủ **không giữ trạng thái đồng hồ**.
 
@@ -97,12 +97,13 @@ Viết trước, thấy đỏ rồi mới code. Phần lõi giờ là JavaScript
 | T4 | Tạm dừng 30 giây rồi Tiếp tục | Thời gian tạm dừng không bị trừ |
 | T5 | Ngắt mạng bằng DevTools, hết giờ, bật mạng, F5 | Có đúng một dòng, không trùng |
 | T6 | Chạy 1 phút rồi đóng tab, mở lại sau 2 phút; mở lại sau 10 phút | Trường hợp đầu ghi bình thường, trường hợp sau hủy kèm thông báo |
-| T7 | Bỏ qua sau 10 phút; Đặt lại sau 10 phút | Ghi 10 phút; không ghi |
+| T7 | Bỏ qua lần lượt sau 29 giây, 30 giây, 59 giây và 10 phút học thực tế. Thử Đặt lại sau 10 phút. | Bỏ qua lần lượt không ghi, ghi 1 phút, ghi 1 phút và ghi 10 phút. Đặt lại không ghi. |
 | T8 | Xóa môn đang chọn ở tab khác rồi hết giờ | Vẫn ghi, không kèm môn |
 | T9 | Tab nền tắt tiếng; trình duyệt chặn âm thanh | Vẫn đổi tiêu đề và có thông báo trong trang |
 | T10 | Cửa sổ ẩn danh | Không gian khác, tổng hôm nay bắt đầu từ 0 |
 
 - Kiểm tra bằng bàn phím (Tab qua mọi nút, Space hoặc Enter kích hoạt), laptop 1024px không tràn ngang, Sáng và Tối khi có US-09, không lỗi Console.
+- Khi múi giờ trình duyệt và `timeZone` của không gian cho hai ngày khác nhau, kiểm tra `from` và `to` trong Network cùng là ngày học của không gian và khối "Hôm nay" hiển thị tổng phút của ngày đó (AC1, AC5).
 
 ## Ngoài phạm vi
 

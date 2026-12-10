@@ -1,0 +1,303 @@
+import {
+    createPhase, finishPhase, isTimerState, needsDiscardConfirmation, pauseTimer, remainingMs, restoreTimer, startTimer,
+} from "./pomodoro-core.js";
+import { createPomodoroChime } from "./pomodoro-chime.js";
+import { createStudyLogQueue, loadTodaySummary } from "./pomodoro-study-log.js";
+
+const timerKey = "studyflow.pomodoro.v1";
+const settingsKey = "studyflow.pomodoro.settings.v1";
+const muteKey = "studyflow.pomodoro.muted";
+const root = document.querySelector("[data-sf-pomodoro]");
+const inputs = Array.from(root.querySelectorAll("[data-sf-setting]"));
+const modes = Array.from(root.querySelectorAll("[data-sf-mode]"));
+const modeLabels = Object.fromEntries(modes.map(button => [button.dataset.sfMode, button.textContent.trim()]));
+const primaryLabel = root.querySelector("[data-sf-toggle-label]");
+const primaryIcon = root.querySelector("[data-sf-toggle] .bi");
+const time = root.querySelector("[data-sf-time]");
+const phase = root.querySelector("[data-sf-phase]");
+const ring = root.querySelector("[data-sf-ring]");
+const progress = root.querySelector("[data-sf-progress]");
+const cycle = root.querySelector("[data-sf-cycle]");
+const notice = root.querySelector("[data-sf-timer-notice]");
+const subject = root.querySelector("input[name='subjectId']");
+const todayLoading = root.querySelector("[data-sf-today-loading]");
+const todayTotal = root.querySelector("[data-sf-today-total]");
+const saveError = root.querySelector("[data-sf-save-error]");
+const saveMessage = root.querySelector("[data-sf-save-message]");
+const saveToast = bootstrap.Toast.getOrCreateInstance(saveError, { autohide: false });
+const mute = root.querySelector("[data-sf-mute]");
+const chime = createPomodoroChime();
+const pageTitle = document.title;
+
+let todayRequest = 0;
+let lastSaveError = "";
+let changingPhase = false;
+let showEndTitle = false;
+
+async function refreshToday() {
+    const request = ++todayRequest;
+    todayLoading.hidden = false;
+    todayTotal.hidden = true;
+    try {
+        const { minutes, goal } = await loadTodaySummary(Date.now());
+        if (request === todayRequest) {
+            todayTotal.textContent = `${minutes} / ${goal} phút`;
+            todayTotal.hidden = false;
+        }
+    } catch {
+        // The timer remains available when today's total cannot be loaded.
+    } finally {
+        if (request === todayRequest) {
+            todayLoading.hidden = true;
+        }
+    }
+}
+
+function showSaveError(reason) {
+    if (reason === "retry" && lastSaveError === reason) {
+        return;
+    }
+    lastSaveError = reason;
+    saveMessage.textContent = reason === "retry"
+        ? "Chưa ghi được phiên học. StudyFlow sẽ tự gửi lại."
+        : "Không ghi được phiên học vì dữ liệu không hợp lệ.";
+    saveToast.show();
+}
+
+const studyLogs = createStudyLogQueue({
+    storage: {
+        getItem: key => localStorage.getItem(key),
+        setItem: (key, value) => localStorage.setItem(key, value),
+    },
+    onSaved: pending => {
+        if (!pending && lastSaveError === "retry") {
+            lastSaveError = "";
+            saveToast.hide();
+        }
+        void refreshToday();
+    },
+    onFailure: showSaveError,
+});
+
+function readStored(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key));
+    } catch {
+        return null;
+    }
+}
+
+function store(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+        // The current timer still works if the browser blocks storage.
+    }
+}
+
+const storedSettings = readStored(settingsKey);
+mute.checked = readStored(muteKey) === true;
+const settings = Object.fromEntries(inputs.map(input => {
+    const saved = storedSettings?.[input.name];
+    if (Number.isInteger(saved) && saved >= Number(input.min) && saved <= Number(input.max)) {
+        input.value = String(saved);
+    }
+    return [input.name, input.valueAsNumber];
+}));
+
+const restored = readStored(timerKey);
+let state = isTimerState(restored) ? restored : createPhase(settings);
+// Restore the hidden value before the shared SubjectPicker initializes.
+subject.value = state.subjectId ?? "";
+
+function drawTime(now) {
+    const remaining = remainingMs(state, now);
+    const seconds = Math.ceil(remaining / 1_000);
+    const minutesPart = Math.floor(seconds / 60);
+    const secondsPart = seconds % 60;
+    const clock = String(minutesPart).padStart(2, "0") + ":" + String(secondsPart).padStart(2, "0");
+    if (clock !== time.textContent) {
+        time.textContent = clock;
+        ring.setAttribute("aria-label", `Còn ${minutesPart} phút ${secondsPart} giây`);
+    }
+    progress.style.strokeDashoffset = String(100 * (1 - remaining / state.durationMs));
+    const title = showEndTitle ? "Hết giờ - StudyFlow"
+        : state.status === "running" ? `[${clock}] ${modeLabels[state.mode]} - StudyFlow` : pageTitle;
+    if (document.title !== title) {
+        document.title = title;
+    }
+}
+
+function announceEnd(mode) {
+    showEndTitle = true;
+    document.title = "Hết giờ - StudyFlow";
+    notice.textContent = mode === "focus" ? "Hết giờ học." : "Hết giờ nghỉ.";
+    notice.hidden = false;
+    if (!mute.checked) {
+        chime.play();
+    }
+}
+
+function dismissEndTitle() {
+    if (showEndTitle) {
+        showEndTitle = false;
+        document.title = pageTitle;
+    }
+}
+
+function setState(next, now) {
+    state = next;
+    store(timerKey, state);
+    root.dataset.mode = state.mode;
+    phase.textContent = {
+        idle: "Sẵn sàng",
+        paused: "Tạm dừng",
+        running: state.mode === "focus" ? "Đang tập trung" : "Đang nghỉ",
+    }[state.status];
+    primaryLabel.textContent = { idle: "Bắt đầu", running: "Tạm dừng", paused: "Tiếp tục" }[state.status];
+    primaryIcon.classList.toggle("bi-play-fill", state.status !== "running");
+    primaryIcon.classList.toggle("bi-pause-fill", state.status === "running");
+    cycle.textContent = `Phiên ${state.cycle} / ${state.cyclesBeforeLongBreak} trước khi nghỉ dài`;
+    for (const mode of modes) {
+        mode.setAttribute("aria-pressed", String(mode.dataset.sfMode === state.mode));
+    }
+    drawTime(now);
+}
+
+async function applyTransition(result, now, endedMode = null) {
+    changingPhase = Boolean(result.completion);
+    try {
+        if (result.completion) {
+            // Save the queue entry before overwriting the active timer, so a reload can retry it.
+            await studyLogs.enqueue(result.completion);
+        }
+        setState({ ...result.state, subjectId: state.subjectId }, now);
+        if (endedMode) {
+            announceEnd(endedMode);
+        }
+        if (result.completion) {
+            void studyLogs.flush();
+        }
+    } catch {
+        showSaveError("retry");
+    } finally {
+        changingPhase = false;
+    }
+}
+
+function updateTimer(now = Date.now()) {
+    if (changingPhase) {
+        return true;
+    }
+    if (state.status !== "running") {
+        return false;
+    }
+    if (remainingMs(state, now) === 0) {
+        void applyTransition(finishPhase(state, settings, now), now, state.mode);
+        return true;
+    }
+    drawTime(now);
+    return false;
+}
+
+root.querySelector("[data-sf-toggle]").addEventListener("click", () => {
+    const now = Date.now();
+    if (updateTimer(now)) {
+        return;
+    }
+    const key = state.mode === "focus" && !state.sessionKey && state.status !== "running"
+        ? `pomodoro-${crypto.randomUUID()}`
+        : state.sessionKey;
+    if (state.status !== "running" && !mute.checked) {
+        chime.prepare();
+    }
+    dismissEndTitle();
+    notice.hidden = true;
+    setState(state.status === "running" ? pauseTimer(state, now) : startTimer(state, now, key), now);
+});
+
+root.querySelector("[data-sf-reset]").addEventListener("click", () => {
+    if (changingPhase) {
+        return;
+    }
+    setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId),
+        Date.now());
+});
+
+root.querySelector("[data-sf-skip]").addEventListener("click", () => {
+    if (changingPhase) {
+        return;
+    }
+    const now = Date.now();
+    void applyTransition(finishPhase(state, settings, now), now);
+});
+
+for (const mode of modes) {
+    mode.addEventListener("click", () => {
+        const next = mode.dataset.sfMode;
+        const now = Date.now();
+        if (changingPhase || next === state.mode
+            || needsDiscardConfirmation(state, now) && !window.confirm("Bỏ phiên đang chạy?")) {
+            return;
+        }
+        setState(createPhase(settings, next, Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId), now);
+    });
+}
+
+for (const input of inputs) {
+    input.addEventListener("input", () => {
+        const invalid = !input.validity.valid;
+        input.classList.toggle("is-invalid", invalid);
+        input.setAttribute("aria-invalid", String(invalid));
+        if (invalid) {
+            return;
+        }
+        settings[input.name] = input.valueAsNumber;
+        store(settingsKey, settings);
+        if (state.status === "idle") {
+            setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId),
+                Date.now());
+        }
+    });
+}
+
+root.addEventListener("sf:subject-change", event => {
+    state = { ...state, subjectId: event.detail.id };
+    store(timerKey, state);
+});
+
+mute.addEventListener("change", () => {
+    store(muteKey, mute.checked);
+    if (!mute.checked && state.status === "running") {
+        chime.prepare();
+    }
+});
+
+const now = Date.now();
+const recovery = restoreTimer(state, settings, now);
+const recoveredMode = state.status === "running" && state.endAt <= now && !recovery.expired ? state.mode : null;
+void applyTransition(recovery, now, recoveredMode);
+if (recovery.expired) {
+    notice.textContent = "Phiên trước đã hết hạn khi bạn không mở trang.";
+    notice.hidden = false;
+}
+root.querySelector("[data-sf-mode-controls]").disabled = false;
+root.querySelector("[data-sf-timer-controls]").disabled = false;
+mute.disabled = false;
+setInterval(updateTimer, 250);
+document.addEventListener("pointerdown", dismissEndTitle);
+document.addEventListener("keydown", dismissEndTitle);
+document.addEventListener("visibilitychange", () => {
+    updateTimer();
+    if (!document.hidden) {
+        dismissEndTitle();
+        void refreshToday();
+    }
+});
+window.addEventListener("online", () => {
+    void studyLogs.flush();
+    void refreshToday();
+});
+setInterval(() => { void studyLogs.flush(); }, 30_000);
+void studyLogs.flush();
+void refreshToday();
