@@ -1,8 +1,9 @@
 using System.Net;
+using System.Text.RegularExpressions;
 
 namespace StudyFlow.Integration.Tests.Calendar;
 
-/// <summary>US-11 AC 1, 2, 6, 7, 10: trang /lich co du thanh cong cu, bang chi tiet ngay, xem nhanh, tai va loi; khong dung CDN.</summary>
+/// <summary>US-11 AC 1, 2, 5, 6, 7, 10 va US-12a (#62): trang /lich co du thanh cong cu, bang chi tiet ngay, xem nhanh, tai va loi, cache-busting tai nguyen tinh; khong dung CDN.</summary>
 public sealed class CalendarPageMarkupTests
 {
     [Fact]
@@ -43,5 +44,65 @@ public sealed class CalendarPageMarkupTests
         Assert.Contains("id=\"sf-cal-add-btn\"", html);
         Assert.DoesNotContain("cdn.jsdelivr.net", html);
         Assert.DoesNotContain("unpkg.com", html);
+    }
+
+    [Fact]
+    public async Task CalendarPage_AppendsCacheBustingVersionToCalendarAssets()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = TestSupport.NewClient(factory);
+
+        using var response = await client.GetAsync("/lich");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Matches(new Regex(@"/calendar/calendar\.css\?v=[A-Za-z0-9_-]+"), html);
+        Assert.Matches(new Regex(@"/calendar/calendar\.js\?v=[A-Za-z0-9_-]+"), html);
+        Assert.Matches(new Regex(@"/calendar/event-form\.js\?v=[A-Za-z0-9_-]+"), html);
+        Assert.Matches(new Regex(@"/lib/fullcalendar/index\.global\.min\.js\?v=[A-Za-z0-9_-]+"), html);
+        Assert.Matches(new Regex(@"/lib/fullcalendar/locales/vi\.global\.min\.js\?v=[A-Za-z0-9_-]+"), html);
+    }
+
+    [Fact]
+    public async Task CalendarStyles_AllowMonthEventsToWrapAndShowTitleAtLaptopWidths()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        using var cssResponse = await client.GetAsync("/calendar/calendar.css");
+        var css = await cssResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, cssResponse.StatusCode);
+        Assert.Contains("var(--sf-", css, StringComparison.Ordinal);
+        Assert.Contains(".fc-daygrid-event", css, StringComparison.Ordinal);
+        Assert.Contains("-webkit-line-clamp", css, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CalendarScripts_SyncSelectedDateOnHeaderAddAndAfterSave_WithoutUnsafeDomApis()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        using var calResponse = await client.GetAsync("/calendar/calendar.js");
+        using var formResponse = await client.GetAsync("/calendar/event-form.js");
+        var calJs = await calResponse.Content.ReadAsStringAsync();
+        var formJs = await formResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, calResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, formResponse.StatusCode);
+
+        Assert.Contains("getDefaultCreateDateKey", calJs, StringComparison.Ordinal);
+        Assert.Contains("focusDate", calJs, StringComparison.Ordinal);
+        Assert.Contains("getDefaultCreateDateKey", formJs, StringComparison.Ordinal);
+        Assert.Contains("focusDate", formJs, StringComparison.Ordinal);
+
+        foreach (var js in new[] { calJs, formJs })
+        {
+            Assert.Contains("textContent", js, StringComparison.Ordinal);
+            Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
+            Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
+            Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
+        }
     }
 }

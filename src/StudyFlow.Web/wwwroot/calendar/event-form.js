@@ -93,8 +93,9 @@
 
   function defaultTimedRangeForDateKey(dateKey) {
     const now = new Date();
+    const todayKey = toDateInputValue(now);
     const rounded = nextRoundedHour(now);
-    if (!dateKey) {
+    if (!dateKey || dateKey === todayKey) {
       const end = new Date(rounded.getTime() + 60 * 60 * 1000);
       return { start: rounded, end };
     }
@@ -523,9 +524,16 @@
       });
 
       if (response.ok) {
+        const savedDateKey = payload.allDay
+          ? String(payload.startUtc).slice(0, 10)
+          : toDateInputValue(new Date(payload.startUtc));
         modal.hide();
         if (window.sfCalendar) {
-          window.sfCalendar.refetchEvents();
+          if (typeof window.sfCalendar.focusDate === 'function') {
+            window.sfCalendar.focusDate(savedDateKey);
+          } else {
+            window.sfCalendar.refetchEvents();
+          }
         }
         showToast('Đã lưu', false);
         return;
@@ -604,7 +612,10 @@
 
   if (addTopBtn) {
     addTopBtn.addEventListener('click', () => {
-      const range = defaultTimedRangeForDateKey(null);
+      const targetKey = window.sfCalendar && typeof window.sfCalendar.getDefaultCreateDateKey === 'function'
+        ? window.sfCalendar.getDefaultCreateDateKey()
+        : null;
+      const range = defaultTimedRangeForDateKey(targetKey);
       openCreateModal({ allDay: false, start: range.start, end: range.end, triggerEl: addTopBtn });
     });
   }

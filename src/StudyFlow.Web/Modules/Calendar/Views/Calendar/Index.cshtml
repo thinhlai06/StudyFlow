@@ -3,7 +3,7 @@
     ViewData["Subtitle"] = "Xem và lập kế hoạch học theo Tháng, Tuần và Ngày.";
 }
 @section Head {
-    <link rel="stylesheet" href="~/calendar/calendar.css" />
+    <link rel="stylesheet" href="~/calendar/calendar.css" asp-append-version="true" />
 }
 @section Actions {
     <button type="button" class="btn btn-primary" id="sf-cal-add-btn">
@@ -232,8 +232,8 @@
 
 @section Scripts {
     <partial name="_SubjectPickerAssets" />
-    <script src="~/lib/fullcalendar/index.global.min.js" defer></script>
-    <script src="~/lib/fullcalendar/locales/vi.global.min.js" defer></script>
-    <script src="~/calendar/calendar.js" defer></script>
-    <script src="~/calendar/event-form.js" defer></script>
+    <script src="~/lib/fullcalendar/index.global.min.js" asp-append-version="true" defer></script>
+    <script src="~/lib/fullcalendar/locales/vi.global.min.js" asp-append-version="true" defer></script>
+    <script src="~/calendar/calendar.js" asp-append-version="true" defer></script>
+    <script src="~/calendar/event-form.js" asp-append-version="true" defer></script>
 }
