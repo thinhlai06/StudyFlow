@@ -1,0 +1,219 @@
+@using StudyFlow.Application.Modules.Cards
+@model DeckDto
+@{
+    ViewData["Title"] = Model.Name;
+    ViewData["Subtitle"] = Model.Description;
+}
+@section Head {
+    <link rel="stylesheet" href="~/cards/cards.css" />
+}
+@section Actions {
+    <a class="btn btn-outline-secondary" href="/the">
+        <icon name="chevron-left" size="18" />
+        <span>Bộ thẻ</span>
+    </a>
+    <button type="button" class="btn btn-primary" id="sf-card-add">
+        <icon name="plus-lg" size="18" />
+        <span>Thêm thẻ</span>
+    </button>
+}
+
+<div id="sf-cards" data-sf-cards data-deck-id="@Model.Id">
+    <section class="sf-card sf-deck-summary" aria-label="Thống kê bộ thẻ và tìm kiếm">
+        <div class="sf-deck-badges">
+            <span class="badge rounded-pill sf-badge-new"><b data-sf-deck-new>@Model.Counts.New</b> mới</span>
+            <span class="badge rounded-pill sf-badge-learning"><b data-sf-deck-learning>@Model.Counts.Learning</b> đang học</span>
+            <span class="badge rounded-pill sf-badge-mature"><b data-sf-deck-mature>@Model.Counts.Mature</b> thuộc</span>
+            <span class="sf-card-total" id="sf-card-total"></span>
+        </div>
+        <div class="sf-card-search-wrap">
+            <label class="form-label mb-1" for="sf-card-search">Tìm thẻ</label>
+            <div class="sf-card-search-box">
+                <span class="sf-card-search-icon" aria-hidden="true"><icon name="search" size="16" /></span>
+                <input class="form-control" id="sf-card-search" type="search" maxlength="200" autocomplete="off"
+                       placeholder="Tìm mặt trước hoặc mặt sau..." />
+            </div>
+        </div>
+    </section>
+
+    <section class="sf-card sf-card-skeleton" data-sf-state="loading" aria-busy="true" aria-label="Đang tải danh sách thẻ" hidden>
+        <div class="sf-card-skeleton-row"></div>
+        <div class="sf-card-skeleton-row"></div>
+        <div class="sf-card-skeleton-row"></div>
+    </section>
+
+    <div class="alert alert-danger" role="alert" data-sf-state="error" hidden>
+        <div class="sf-deck-alert">
+            <icon name="x-circle" size="20" />
+            <span class="flex-grow-1">Không tải được danh sách thẻ. Hãy kiểm tra kết nối rồi thử lại.</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="sf-card-retry">
+                <icon name="arrow-repeat" size="16" />
+                <span>Thử lại</span>
+            </button>
+        </div>
+    </div>
+
+    <section class="sf-card sf-empty" data-sf-state="empty" aria-label="Bộ thẻ chưa có thẻ" hidden>
+        <div class="sf-empty-icon"><icon name="card-text" /></div>
+        <h2 class="sf-empty-title">Bộ thẻ chưa có thẻ</h2>
+        <p class="sf-empty-text">Thêm thẻ đầu tiên với mặt trước và mặt sau để chuẩn bị ôn tập.</p>
+        <button type="button" class="btn btn-primary" id="sf-card-add-empty">
+            <icon name="plus-lg" size="18" />
+            <span>Thêm thẻ</span>
+        </button>
+    </section>
+
+    <section class="sf-card sf-empty" data-sf-state="empty-search" aria-label="Không có thẻ khớp" hidden>
+        <div class="sf-empty-icon"><icon name="search" /></div>
+        <h2 class="sf-empty-title">Không có thẻ khớp</h2>
+        <p class="sf-empty-text">Thử từ khóa khác hoặc xóa bộ lọc tìm kiếm để xem tất cả thẻ.</p>
+        <button type="button" class="btn btn-outline-secondary" id="sf-card-clear-search">
+            <span>Xóa tìm kiếm</span>
+        </button>
+    </section>
+
+    <section class="sf-card sf-card-table-card" data-sf-state="list" aria-label="Danh sách thẻ" hidden>
+        <div class="table-responsive">
+            <table class="table sf-card-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Mặt trước</th>
+                        <th scope="col">Mặt sau</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Đến hạn</th>
+                        <th scope="col" class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="sf-card-rows"></tbody>
+            </table>
+        </div>
+        <nav class="sf-card-pagination" id="sf-card-pagination" aria-label="Phân trang thẻ" hidden>
+            <span class="sf-card-page-info" id="sf-card-page-info"></span>
+            <div class="sf-card-page-buttons">
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="sf-card-prev">
+                    <icon name="chevron-left" size="16" />
+                    <span>Trước</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="sf-card-next">
+                    <span>Sau</span>
+                    <icon name="chevron-right" size="16" />
+                </button>
+            </div>
+        </nav>
+    </section>
+</div>
+
+<template id="sf-card-row">
+    <tr>
+        <td><div class="sf-card-cell-text" data-sf-front></div></td>
+        <td><div class="sf-card-cell-text" data-sf-back></div></td>
+        <td><span class="badge rounded-pill" data-sf-state-badge></span></td>
+        <td><span class="sf-card-due" data-sf-due></span></td>
+        <td>
+            <div class="sf-deck-actions justify-content-end">
+                <button type="button" class="btn btn-outline-secondary btn-icon" data-sf-edit>
+                    <icon name="pencil" size="18" />
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-icon" data-sf-delete>
+                    <icon name="trash3" size="18" />
+                </button>
+            </div>
+        </td>
+    </tr>
+</template>
+
+<div class="modal fade" id="sf-card-modal" tabindex="-1" aria-labelledby="sf-card-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <form class="modal-content" id="sf-card-form" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="sf-card-modal-title">Thêm thẻ</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger" role="alert" id="sf-card-form-error" hidden></div>
+                <div class="sf-card-toolbar" role="toolbar" aria-label="Định dạng văn bản">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="sf-format-bold" title="Chèn in đậm (**chữ**)">
+                        <icon name="type-bold" size="16" />
+                        <span>Đậm</span>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="sf-format-list" title="Chèn danh sách (- mục)">
+                        <icon name="list-ul" size="16" />
+                        <span>Danh sách</span>
+                    </button>
+                    <span class="sf-card-toolbar-hint">Hỗ trợ xuống dòng, <code>**đậm**</code> và <code>- mục</code></span>
+                </div>
+                <div class="mb-3">
+                    <div class="sf-card-label-row">
+                        <label class="form-label mb-1" for="sf-card-front">Mặt trước (bắt buộc)</label>
+                        <span class="sf-card-counter" id="sf-card-front-counter" hidden></span>
+                    </div>
+                    <textarea class="form-control" id="sf-card-front" name="front" rows="3" maxlength="2000" required
+                              aria-describedby="sf-card-front-error"></textarea>
+                    <div class="invalid-feedback" id="sf-card-front-error"></div>
+                </div>
+                <div class="mb-3">
+                    <div class="sf-card-label-row">
+                        <label class="form-label mb-1" for="sf-card-back">Mặt sau (bắt buộc)</label>
+                        <span class="sf-card-counter" id="sf-card-back-counter" hidden></span>
+                    </div>
+                    <textarea class="form-control" id="sf-card-back" name="back" rows="4" maxlength="2000" required
+                              aria-describedby="sf-card-back-error"></textarea>
+                    <div class="invalid-feedback" id="sf-card-back-error"></div>
+                </div>
+                <div class="sf-card-preview" aria-label="Xem trước nội dung thẻ">
+                    <div class="sf-card-preview-title">Xem trước</div>
+                    <div class="sf-card-preview-grid">
+                        <div class="sf-card-preview-box">
+                            <div class="sf-card-preview-label">Mặt trước</div>
+                            <div class="sf-card-preview-body" id="sf-card-preview-front"></div>
+                        </div>
+                        <div class="sf-card-preview-box">
+                            <div class="sf-card-preview-label">Mặt sau</div>
+                            <div class="sf-card-preview-body" id="sf-card-preview-back"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-outline-primary" id="sf-card-save-next">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+                    <span>Lưu và thêm tiếp</span>
+                </button>
+                <button type="submit" class="btn btn-primary" id="sf-card-save">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+                    <span>Lưu</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="sf-card-delete-modal" tabindex="-1" aria-labelledby="sf-card-delete-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="sf-card-delete-title">Xóa thẻ?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2" id="sf-card-delete-preview"></p>
+                <p class="mb-0 text-secondary">Thẻ và lịch sử ôn của thẻ này sẽ bị xóa vĩnh viễn.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" id="sf-card-delete-cancel" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" id="sf-card-delete-confirm">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+                    <span>Xóa thẻ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="sf-card-toasts"></div>
+
+@section Scripts {
+    <script src="~/cards/card-text.js" defer></script>
+    <script src="~/cards/cards.js" defer></script>
+}

@@ -16,6 +16,11 @@ public static class CardsModule
         services.AddScoped<CreateDeck>();
         services.AddScoped<UpdateDeck>();
         services.AddScoped<DeleteDeck>();
+        services.AddScoped<ListCards>();
+        services.AddScoped<GetCard>();
+        services.AddScoped<CreateCard>();
+        services.AddScoped<UpdateCard>();
+        services.AddScoped<DeleteCard>();
 
         return services.AddSingleton(new NavItem("cards", "Thẻ", "card-text", "/the", 50));
     }

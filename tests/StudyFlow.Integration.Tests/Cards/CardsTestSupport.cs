@@ -47,4 +47,39 @@ internal static class CardsTestSupport
     }
 
     public static Guid OwnerIdOf(string cookie) => Guid.ParseExact(cookie, "N");
+
+    public static string CardJson(string? front, string? back) =>
+        JsonSerializer.Serialize(new { front, back });
+
+    public static async Task<JsonElement> CreateCardAsync(
+        HttpClient client,
+        string cookie,
+        Guid deckId,
+        string front,
+        string back)
+    {
+        using var response = await TestSupport.SendAsync(
+            client,
+            HttpMethod.Post,
+            $"/api/decks/{deckId}/cards",
+            cookie,
+            CardJson(front, back));
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return await TestSupport.ReadJsonAsync(response);
+    }
+
+    public static async Task<JsonElement> ListCardsAsync(
+        HttpClient client,
+        string cookie,
+        Guid deckId,
+        string query = "")
+    {
+        using var response = await TestSupport.SendAsync(
+            client,
+            HttpMethod.Get,
+            $"/api/decks/{deckId}/cards{query}",
+            cookie);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await TestSupport.ReadJsonAsync(response);
+    }
 }
