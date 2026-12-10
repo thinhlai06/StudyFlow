@@ -12,6 +12,10 @@ public static class CalendarModule
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddScoped<ListCalendarOccurrences>();
+        services.AddScoped<GetEvent>();
+        services.AddScoped<CreateEvent>();
+        services.AddScoped<UpdateEvent>();
+        services.AddScoped<DeleteEvent>();
 
         return services.AddSingleton(new NavItem("calendar", "Lịch", "calendar3", "/lich", 20));
     }

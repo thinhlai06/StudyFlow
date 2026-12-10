@@ -1,14 +1,22 @@
 using Microsoft.Extensions.DependencyInjection;
+using StudyFlow.Application.Modules.Cards;
 using StudyFlow.Application.Modules.Platform.Ports;
 
 namespace StudyFlow.Web.Modules.Cards;
 
 public static class CardsModule
 {
-    /// <summary>Dang ky muc menu cua module. Layout chung doc cac NavItem nay.</summary>
+    /// <summary>Dang ky muc menu va cac use case cua module Cards.</summary>
     public static IServiceCollection AddCardsModule(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+
+        services.AddScoped<ListDecks>();
+        services.AddScoped<GetDeck>();
+        services.AddScoped<CreateDeck>();
+        services.AddScoped<UpdateDeck>();
+        services.AddScoped<DeleteDeck>();
+
         return services.AddSingleton(new NavItem("cards", "Thẻ", "card-text", "/the", 50));
     }
 }

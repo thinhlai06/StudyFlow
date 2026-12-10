@@ -4,7 +4,7 @@
     operationId: listDecks
     tags: [Cards]
     summary: Danh sách bộ thẻ
-    description: Mỗi bộ kèm 3 số Mới, Đang học, Đến hạn hôm nay.
+    description: Mỗi bộ kèm số liệu Mới, Đang học, Thuộc và Đến hạn hôm nay.
     responses:
       "200":
         description: Các bộ thẻ, sắp theo tên.

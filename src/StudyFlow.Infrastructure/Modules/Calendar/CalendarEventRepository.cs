@@ -5,7 +5,7 @@ using StudyFlow.Infrastructure.Persistence;
 
 namespace StudyFlow.Infrastructure.Modules.Calendar;
 
-/// <summary>Doc bang CalendarEvents trong khoang xem. Global Query Filter lo viec loc theo chu so huu (R1).</summary>
+/// <summary>Doc va ghi bang CalendarEvents. Global Query Filter lo viec loc theo chu so huu (R1).</summary>
 internal sealed class CalendarEventRepository(AppDbContext db) : ICalendarEventRepository
 {
     private const int MaxOccurrences = 2000;
@@ -22,4 +22,25 @@ internal sealed class CalendarEventRepository(AppDbContext db) : ICalendarEventR
             .ThenBy(e => e.Id)
             .Take(MaxOccurrences)
             .ToListAsync(cancellationToken);
+
+    public async Task<CalendarEvent?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        await db.Set<CalendarEvent>().FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+
+    public async Task<int> CountAsync(CancellationToken cancellationToken) =>
+        await db.Set<CalendarEvent>().CountAsync(cancellationToken);
+
+    public async Task AddAsync(CalendarEvent calendarEvent, CancellationToken cancellationToken)
+    {
+        db.Set<CalendarEvent>().Add(calendarEvent);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public Task UpdateAsync(CalendarEvent calendarEvent, CancellationToken cancellationToken) =>
+        db.SaveChangesAsync(cancellationToken);
+
+    public async Task DeleteAsync(CalendarEvent calendarEvent, CancellationToken cancellationToken)
+    {
+        db.Set<CalendarEvent>().Remove(calendarEvent);
+        await db.SaveChangesAsync(cancellationToken);
+    }
 }
