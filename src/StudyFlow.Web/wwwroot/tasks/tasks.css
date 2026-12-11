@@ -1,0 +1,12 @@
+#task-lists .btn, #task-list-add, #task-list-tabs .nav-link {
+    min-height: 44px;
+}
+
+#task-list-tabs .task-list-color {
+    display: inline-block;
+    width: .75rem;
+    height: .75rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    margin-inline-end: .5rem;
+}
