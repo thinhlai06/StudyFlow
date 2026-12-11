@@ -26,7 +26,7 @@ Là học sinh, tôi muốn tự tạo nhiều danh sách việc với tên tùy
 | Chống tạo đôi | Mã của danh sách mặc định suy ra từ không gian (16 byte đầu của `SHA-256("task-list:" + OwnerId)`), nên hai yêu cầu đồng thời đụng khóa chính: bên thua bắt lỗi trùng của PostgreSQL (`23505`) rồi đọc lại. `OwnerId` lấy từ `ICurrentOwner`, không bao giờ trả ra ngoài. |
 | Tên | Chuẩn hóa như tên môn (NFC, cắt và gộp khoảng trắng, 1 đến 100 ký tự). Cho phép trùng tên. |
 | Màu | `#RRGGBB`; giao diện cho chọn 8 màu của bảng màu môn. |
-| Thứ tự | Danh sách mới có `SortOrder` = lớn nhất + 1. Chưa có giao diện sắp xếp lại. |
+| Thứ tự | POST tự đặt `SortOrder` = lớn nhất + 1 (hoặc 0 nếu chưa có danh sách). PUT nhận `sortOrder` tùy chọn, giữ nguyên thứ tự nếu thiếu. Chưa có giao diện sắp xếp lại. |
 | Số liệu | `remaining` = số việc chưa xong, `total` = tổng việc; lấy bằng **một** truy vấn gom nhóm. Tiến độ = đã xong chia tổng; tổng 0 thì thanh rỗng. |
 | Xóa | Xóa cứng, việc trong danh sách mất theo (`CASCADE`); giờ học đã ghi vẫn còn (R4). |
 
@@ -43,7 +43,7 @@ Là học sinh, tôi muốn tự tạo nhiều danh sách việc với tên tùy
 
 ## API
 
-Theo [paths/tasks.yaml](../api/paths/tasks.yaml): `GET`, `POST /api/task-lists`; `PUT`, `DELETE /api/task-lists/{id}`. Không đổi hợp đồng.
+Theo [paths/tasks.yaml](../api/paths/tasks.yaml): `GET`, `POST /api/task-lists`; `PUT`, `DELETE /api/task-lists/{id}`. POST dùng dữ liệu tên và màu. PUT có thể gửi thêm `sortOrder`.
 
 ## Dữ liệu
 
