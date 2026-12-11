@@ -379,16 +379,11 @@
       })
         .then(async (response) => {
           if (!response.ok) {
-            let detail = `Máy chủ trả lỗi ${response.status}. Hãy thử lại.`;
-            try {
-              const problem = await response.json();
-              if (problem && (problem.detail || problem.title)) {
-                detail = problem.detail || problem.title;
-              }
-            } catch {
-              // Giu thong bao mac dinh neu khong doc duoc ProblemDetails.
-            }
-            throw new Error(detail);
+            const serverError = new Error('http');
+            serverError.userMessage = response.status >= 500
+              ? 'Máy chủ đang gặp sự cố, chưa tải được lịch. Hãy thử lại.'
+              : `Không tải được dữ liệu lịch (máy chủ trả mã ${response.status}). Hãy thử lại.`;
+            throw serverError;
           }
           return response.json();
         })
@@ -406,9 +401,14 @@
           }
           hideLoading();
           currentOccurrences = [];
-          const message = navigator.onLine === false
-            ? 'Không có kết nối mạng. Hãy kiểm tra kết nối rồi thử lại.'
-            : (err && err.message ? err.message : 'Không tải được dữ liệu lịch. Hãy thử lại.');
+          let message;
+          if (err && typeof err.userMessage === 'string') {
+            message = err.userMessage;
+          } else if (navigator.onLine === false) {
+            message = 'Không có kết nối mạng. Hãy kiểm tra kết nối rồi thử lại.';
+          } else {
+            message = 'Không kết nối được tới máy chủ. Hãy kiểm tra kết nối rồi thử lại.';
+          }
           showError(message);
           failureCallback(err);
           renderDayDots();
