@@ -105,4 +105,95 @@ public sealed class CalendarPageMarkupTests
             Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
         }
     }
+
+    [Fact]
+    public async Task CalendarStyles_ApplyTokensDirectlyOnFullCalendarRoot_AndHighContrastRetryButton()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = TestSupport.NewClient(factory);
+
+        using var pageResponse = await client.GetAsync("/lich");
+        using var cssResponse = await client.GetAsync("/calendar/calendar.css");
+        var html = await pageResponse.Content.ReadAsStringAsync();
+        var css = await cssResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, cssResponse.StatusCode);
+
+        Assert.Contains("#sf-cal-root.fc", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("#sf-cal-root .fc {", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("#sf-cal-root .fc{", css, StringComparison.Ordinal);
+        Assert.Contains("var(--sf-danger-text)", css, StringComparison.Ordinal);
+        Assert.Contains("btn-outline-danger btn-sm sf-cal-retry-btn", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CalendarScript_AlwaysShowsVietnameseLoadError_AndNeverExposesRawErrorMessage()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        using var calResponse = await client.GetAsync("/calendar/calendar.js");
+        var calJs = await calResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, calResponse.StatusCode);
+        Assert.DoesNotContain("err.message", calJs, StringComparison.Ordinal);
+        Assert.Contains("Không có kết nối mạng.", calJs, StringComparison.Ordinal);
+        Assert.Contains("Không kết nối được tới máy chủ.", calJs, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Us12b_CalendarPage_IncludesVersionedDragScript_QuickViewOverlapNotice_AndWarningStyles()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = TestSupport.NewClient(factory);
+
+        using var pageResponse = await client.GetAsync("/lich");
+        using var cssResponse = await client.GetAsync("/calendar/calendar.css");
+        var html = await pageResponse.Content.ReadAsStringAsync();
+        var css = await cssResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, cssResponse.StatusCode);
+
+        Assert.Matches(new Regex(@"/calendar/event-drag\.js\?v=[A-Za-z0-9_-]+"), html);
+        Assert.Contains("id=\"sf-cal-qv-overlap\"", html, StringComparison.Ordinal);
+        Assert.Contains("Trùng giờ", html, StringComparison.Ordinal);
+        Assert.Contains("bi-exclamation-triangle", html, StringComparison.Ordinal);
+        Assert.Contains(".sf-cal-event--overlap", css, StringComparison.Ordinal);
+        Assert.Contains("var(--sf-warning", css, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Us12b_EventDragScript_UsesGetThenPut_RevertsOnFailure_AndWarnsOnOverlap()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        using var calResponse = await client.GetAsync("/calendar/calendar.js");
+        using var dragResponse = await client.GetAsync("/calendar/event-drag.js");
+        using var formResponse = await client.GetAsync("/calendar/event-form.js");
+        var calJs = await calResponse.Content.ReadAsStringAsync();
+        var dragJs = await dragResponse.Content.ReadAsStringAsync();
+        var formJs = await formResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, calResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, dragResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, formResponse.StatusCode);
+
+        Assert.Contains("editable: true", calJs, StringComparison.Ordinal);
+        Assert.Contains("eventDrop", calJs, StringComparison.Ordinal);
+        Assert.Contains("eventResize", calJs, StringComparison.Ordinal);
+
+        Assert.Contains("method: 'GET'", dragJs, StringComparison.Ordinal);
+        Assert.Contains("method: 'PUT'", dragJs, StringComparison.Ordinal);
+        Assert.Contains(".revert()", dragJs, StringComparison.Ordinal);
+        Assert.Contains("Đã lưu, có trùng giờ", dragJs, StringComparison.Ordinal);
+        Assert.Contains("Đã lưu, có trùng giờ", formJs, StringComparison.Ordinal);
+
+        Assert.DoesNotContain("innerHTML", dragJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("document.write", dragJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("confirm(", dragJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("err.message", dragJs, StringComparison.Ordinal);
+    }
 }

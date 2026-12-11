@@ -29,6 +29,12 @@
   gap: 16px;
 }
 
+.sf-cal-error {
+  background: var(--sf-danger-tint);
+  color: var(--sf-danger-text);
+  border-color: var(--sf-danger);
+}
+
 .sf-cal-alert-row {
   display: flex;
   align-items: center;
@@ -41,6 +47,17 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 14px;
+  flex: none;
+  background: var(--sf-surface);
+  color: var(--sf-danger-text);
+  border: 1px solid var(--sf-danger);
+}
+
+.sf-cal-retry-btn:hover,
+.sf-cal-retry-btn:focus-visible {
+  background: var(--sf-surface-alt);
+  color: var(--sf-danger-text);
+  border-color: var(--sf-danger-text);
 }
 
 .sf-cal-layout {
@@ -193,17 +210,24 @@
 }
 
 /* ---------- FullCalendar theo token ---------- */
-#sf-cal-root .fc {
+#sf-cal-root.fc {
   --fc-border-color: var(--sf-border);
   --fc-page-bg-color: var(--sf-surface);
   --fc-neutral-bg-color: var(--sf-surface-alt);
   --fc-neutral-text-color: var(--sf-muted);
   --fc-today-bg-color: transparent;
+  --fc-highlight-color: var(--sf-primary-tint);
+  --fc-more-link-bg-color: var(--sf-surface-alt);
+  --fc-more-link-text-color: var(--sf-primary-text);
   --fc-now-indicator-color: var(--sf-danger);
   --fc-event-border-color: transparent;
   --fc-event-bg-color: transparent;
   --fc-event-text-color: var(--sf-text);
   color: var(--sf-text);
+}
+
+#sf-cal-root .fc-col-header-cell {
+  background: var(--sf-surface);
 }
 
 #sf-cal-root .fc-col-header-cell-cushion {
@@ -212,6 +236,18 @@
   font-weight: 600;
   text-decoration: none;
   padding: 6px 4px;
+}
+
+#sf-cal-root .fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion {
+  color: var(--sf-primary-text);
+  font-weight: 700;
+}
+
+#sf-cal-root .fc-timegrid-slot-label-cushion,
+#sf-cal-root .fc-timegrid-axis-cushion {
+  color: var(--sf-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }
 
 #sf-cal-root .fc-daygrid-day-frame {
@@ -246,6 +282,10 @@
   background: var(--sf-primary);
   color: var(--sf-on-primary);
   font-weight: 700;
+}
+
+#sf-cal-root .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
 }
 
 #sf-cal-root .fc-day-other .fc-daygrid-day-number {
@@ -295,6 +335,16 @@
 #sf-cal-root .fc-event.sf-cal-event:focus-visible {
   outline: 2px solid var(--sf-primary);
   outline-offset: 1px;
+}
+
+#sf-cal-root .fc-event.sf-cal-event.sf-cal-event--overlap {
+  box-shadow: inset 0 0 0 1.5px var(--sf-warning);
+}
+
+.sf-cal-event-overlap-icon {
+  flex: none;
+  color: var(--sf-warning-text);
+  line-height: 1;
 }
 
 .sf-cal-event-inner {
@@ -452,6 +502,32 @@
   outline-offset: 2px;
 }
 
+.sf-cal-day-item--overlap {
+  border-color: var(--sf-warning);
+}
+
+.sf-cal-day-ev-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sf-cal-overlap-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+  border: 1px solid var(--sf-warning);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .sf-cal-day-bar {
   width: 4px;
   border-radius: var(--sf-radius-pill);
@@ -570,4 +646,28 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.sf-cal-qv-overlap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+  border: 1px solid var(--sf-warning);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sf-cal-qv-overlap[hidden] {
+  display: none;
+}
+
+.sf-cal-toast-warning {
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+  border: 1px solid var(--sf-warning);
 }
