@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using StudyFlow.Application.Modules.Platform.Ports;
+using StudyFlow.Application.Modules.Tasks;
 
 namespace StudyFlow.Web.Modules.Tasks;
 
@@ -9,6 +10,7 @@ public static class TasksModule
     public static IServiceCollection AddTasksModule(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.AddScoped<TaskLists>();
         return services.AddSingleton(new NavItem("tasks", "Việc", "check2-square", "/viec", 40));
     }
 }
