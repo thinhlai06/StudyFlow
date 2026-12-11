@@ -32,6 +32,9 @@
   const qvSubjectEl = document.getElementById('sf-cal-qv-subject');
   const qvNoteRowEl = document.getElementById('sf-cal-qv-note-row');
   const qvNoteEl = document.getElementById('sf-cal-qv-note');
+  const qvOverlapEl = document.getElementById('sf-cal-qv-overlap');
+  const overlapIconTpl = document.getElementById('sf-cal-overlap-icon-tpl');
+  const toastsEl = document.getElementById('sf-cal-toasts');
 
   const qvModal = qvModalEl && typeof bootstrap !== 'undefined'
     ? new bootstrap.Modal(qvModalEl)
@@ -45,6 +48,7 @@
   let activeFetchController = null;
   let activeQuickViewOccurrence = null;
   let quickViewTriggerEl = null;
+  let pendingFetchResolvers = [];
 
   function pad2(n) {
     return String(n).padStart(2, '0');
@@ -114,7 +118,75 @@
     errorEl.hidden = true;
   }
 
+  function resolvePendingFetch(items) {
+    if (pendingFetchResolvers.length === 0) {
+      return;
+    }
+    const resolvers = pendingFetchResolvers;
+    pendingFetchResolvers = [];
+    resolvers.forEach((resolve) => resolve(items));
+  }
+
+  function cloneOverlapIcon(decorative) {
+    if (!overlapIconTpl || !overlapIconTpl.content || !overlapIconTpl.content.firstElementChild) {
+      return null;
+    }
+    const icon = overlapIconTpl.content.firstElementChild.cloneNode(true);
+    icon.classList.add('sf-cal-event-overlap-icon');
+    if (decorative) {
+      icon.removeAttribute('role');
+      icon.removeAttribute('aria-label');
+      icon.setAttribute('aria-hidden', 'true');
+    } else {
+      icon.setAttribute('title', 'Trùng giờ');
+    }
+    return icon;
+  }
+
+  function showToast(message, variant) {
+    if (!toastsEl || typeof bootstrap === 'undefined') {
+      return;
+    }
+    const isError = variant === 'error';
+    const isWarning = variant === 'warning';
+    const el = document.createElement('div');
+    if (isWarning) {
+      el.className = 'toast align-items-center sf-cal-toast-warning';
+    } else {
+      el.className = `toast align-items-center border-0 ${isError ? 'text-bg-danger' : 'text-bg-success'}`;
+    }
+    el.setAttribute('role', isError ? 'alert' : 'status');
+    el.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+    el.setAttribute('aria-atomic', 'true');
+
+    const flex = document.createElement('div');
+    flex.className = 'd-flex';
+
+    const body = document.createElement('div');
+    body.className = 'toast-body';
+    body.textContent = message;
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = isWarning ? 'btn-close me-2 m-auto' : 'btn-close btn-close-white me-2 m-auto';
+    close.setAttribute('data-bs-dismiss', 'toast');
+    close.setAttribute('aria-label', 'Đóng');
+
+    flex.appendChild(body);
+    flex.appendChild(close);
+    el.appendChild(flex);
+    toastsEl.appendChild(el);
+
+    const instance = new bootstrap.Toast(el, { autohide: !isError, delay: 4000 });
+    el.addEventListener('hidden.bs.toast', () => el.remove());
+    instance.show();
+  }
+
   function toFullCalendarEvent(item) {
+    const classNames = item.overlaps
+      ? ['sf-cal-event', 'sf-cal-event--overlap']
+      : ['sf-cal-event'];
+
     if (item.allDay) {
       return {
         id: item.eventId,
@@ -122,7 +194,7 @@
         start: String(item.startUtc).slice(0, 10),
         end: String(item.endUtc).slice(0, 10),
         allDay: true,
-        classNames: ['sf-cal-event'],
+        classNames,
         extendedProps: { occurrence: item }
       };
     }
@@ -133,7 +205,7 @@
       start: item.startUtc,
       end: item.endUtc,
       allDay: false,
-      classNames: ['sf-cal-event'],
+      classNames,
       extendedProps: { occurrence: item }
     };
   }
@@ -210,6 +282,10 @@
     applyColorAttr(qvSubjectDotEl, occ.colorHex);
     qvSubjectEl.textContent = occ.subjectName || 'Không gắn môn';
 
+    if (qvOverlapEl) {
+      qvOverlapEl.hidden = !occ.overlaps;
+    }
+
     if (occ.note && occ.note.trim().length > 0) {
       qvNoteEl.textContent = occ.note;
       qvNoteRowEl.hidden = false;
@@ -284,7 +360,7 @@
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'sf-cal-day-item';
+      btn.className = occ.overlaps ? 'sf-cal-day-item sf-cal-day-item--overlap' : 'sf-cal-day-item';
       applyColorAttr(btn, occ.colorHex);
 
       const bar = document.createElement('span');
@@ -294,15 +370,32 @@
       const body = document.createElement('div');
       body.className = 'sf-cal-day-body';
 
+      const head = document.createElement('div');
+      head.className = 'sf-cal-day-ev-head';
+
       const title = document.createElement('div');
       title.className = 'sf-cal-day-ev-title';
       title.textContent = occ.title;
+      head.appendChild(title);
+
+      if (occ.overlaps) {
+        const badge = document.createElement('span');
+        badge.className = 'sf-cal-overlap-badge';
+        const icon = cloneOverlapIcon(true);
+        if (icon) {
+          badge.appendChild(icon);
+        }
+        const badgeText = document.createElement('span');
+        badgeText.textContent = 'Trùng giờ';
+        badge.appendChild(badgeText);
+        head.appendChild(badge);
+      }
 
       const time = document.createElement('div');
       time.className = 'sf-cal-day-ev-time';
       time.textContent = formatOccurrenceTimeShort(occ);
 
-      body.appendChild(title);
+      body.appendChild(head);
       body.appendChild(time);
       btn.appendChild(bar);
       btn.appendChild(body);
@@ -349,6 +442,9 @@
     initialView: 'dayGridMonth',
     headerToolbar: false,
     height: 'auto',
+    editable: true,
+    eventStartEditable: true,
+    eventDurationEditable: true,
     selectable: true,
     selectMirror: true,
     unselectAuto: true,
@@ -394,6 +490,7 @@
           renderDayDots();
           updateSelectedDayHighlight();
           renderDayPanel();
+          resolvePendingFetch(currentOccurrences);
         })
         .catch((err) => {
           if (err && err.name === 'AbortError') {
@@ -413,6 +510,7 @@
           failureCallback(err);
           renderDayDots();
           renderDayPanel();
+          resolvePendingFetch([]);
         });
     },
     datesSet(info) {
@@ -460,6 +558,12 @@
       info.jsEvent.preventDefault();
       openQuickView(info.event.extendedProps.occurrence, info.el);
     },
+    eventDrop(info) {
+      app.dispatchEvent(new CustomEvent('sf:calendar-eventdrop', { detail: info }));
+    },
+    eventResize(info) {
+      app.dispatchEvent(new CustomEvent('sf:calendar-eventresize', { detail: info }));
+    },
     eventContent(arg) {
       const occ = arg.event.extendedProps.occurrence;
       const hasTime = !arg.event.allDay && Boolean(arg.timeText);
@@ -481,6 +585,13 @@
         timeEl.className = 'sf-cal-event-time';
         timeEl.textContent = arg.timeText;
         meta.appendChild(timeEl);
+      }
+
+      if (occ && occ.overlaps) {
+        const warnIcon = cloneOverlapIcon(false);
+        if (warnIcon) {
+          meta.appendChild(warnIcon);
+        }
       }
 
       wrap.appendChild(meta);
@@ -604,9 +715,26 @@
     calendar.refetchEvents();
   }
 
+  function refetchEventsAsync() {
+    return new Promise((resolve) => {
+      pendingFetchResolvers.push(resolve);
+      calendar.refetchEvents();
+    });
+  }
+
+  function focusDateAsync(dateKey) {
+    return new Promise((resolve) => {
+      pendingFetchResolvers.push(resolve);
+      focusDate(dateKey);
+    });
+  }
+
   window.sfCalendar = {
     refetchEvents: () => calendar.refetchEvents(),
+    refetchEventsAsync,
     focusDate,
+    focusDateAsync,
+    showToast,
     getSelectedDateKey: () => selectedDateKey,
     getDefaultCreateDateKey,
     getActiveQuickViewOccurrence: () => activeQuickViewOccurrence,

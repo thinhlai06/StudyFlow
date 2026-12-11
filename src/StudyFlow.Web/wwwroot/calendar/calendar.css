@@ -337,6 +337,16 @@
   outline-offset: 1px;
 }
 
+#sf-cal-root .fc-event.sf-cal-event.sf-cal-event--overlap {
+  box-shadow: inset 0 0 0 1.5px var(--sf-warning);
+}
+
+.sf-cal-event-overlap-icon {
+  flex: none;
+  color: var(--sf-warning-text);
+  line-height: 1;
+}
+
 .sf-cal-event-inner {
   display: flex;
   align-items: center;
@@ -492,6 +502,32 @@
   outline-offset: 2px;
 }
 
+.sf-cal-day-item--overlap {
+  border-color: var(--sf-warning);
+}
+
+.sf-cal-day-ev-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sf-cal-overlap-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+  border: 1px solid var(--sf-warning);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .sf-cal-day-bar {
   width: 4px;
   border-radius: var(--sf-radius-pill);
@@ -610,4 +646,28 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.sf-cal-qv-overlap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+  border: 1px solid var(--sf-warning);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sf-cal-qv-overlap[hidden] {
+  display: none;
+}
+
+.sf-cal-toast-warning {
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+  border: 1px solid var(--sf-warning);
 }

@@ -87,6 +87,10 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
             <div class="modal-body">
+                <div class="sf-cal-qv-overlap" id="sf-cal-qv-overlap" hidden>
+                    <icon name="exclamation-triangle" size="16" />
+                    <span>Trùng giờ</span>
+                </div>
                 <dl class="sf-cal-qv-meta">
                     <div class="sf-cal-qv-row">
                         <dt>
@@ -230,10 +234,13 @@
 
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="sf-cal-toasts"></div>
 
+<template id="sf-cal-overlap-icon-tpl"><icon name="exclamation-triangle" size="13" label="Trùng giờ" /></template>
+
 @section Scripts {
     <partial name="_SubjectPickerAssets" />
     <script src="~/lib/fullcalendar/index.global.min.js" asp-append-version="true" defer></script>
     <script src="~/lib/fullcalendar/locales/vi.global.min.js" asp-append-version="true" defer></script>
     <script src="~/calendar/calendar.js" asp-append-version="true" defer></script>
     <script src="~/calendar/event-form.js" asp-append-version="true" defer></script>
+    <script src="~/calendar/event-drag.js" asp-append-version="true" defer></script>
 }
