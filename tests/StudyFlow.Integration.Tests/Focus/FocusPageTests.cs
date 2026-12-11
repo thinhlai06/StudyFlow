@@ -59,4 +59,38 @@ public sealed partial class FocusPageTests(StudyFlowWebFactory factory) : IClass
 
     [GeneratedRegex(@"/subjects/subject-picker\.js")]
     private static partial Regex SubjectPickerScript();
+
+    [Theory]
+    [InlineData("focus.css")]
+    [InlineData("pomodoro.js")]
+    [InlineData("pomodoro-core.js")]
+    [InlineData("pomodoro-chime.js")]
+    [InlineData("pomodoro-study-log.js")]
+    public async Task Ac13_PomodoroAssetsAreVersionedAndTheVersionedUrlIsServed(string file)
+    {
+        using var client = TestSupport.NewClient(factory);
+        var html = await client.GetStringAsync("/tap-trung");
+        var path = $"/focus/{file}?v=";
+        var versionedUrls = VersionedFocusAsset().Matches(html).Select(match => match.Value);
+        var url = Assert.Single(versionedUrls, value => value.StartsWith(path, StringComparison.Ordinal));
+
+        using var response = await client.GetAsync(url);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Ac02_DiscardConfirmationUsesAnAccessibleBootstrapModal()
+    {
+        using var client = TestSupport.NewClient(factory);
+        var html = await client.GetStringAsync("/tap-trung");
+
+        Assert.Contains("data-sf-discard-modal", html);
+        Assert.Contains("aria-labelledby=\"sf-pomodoro-discard-title\"", html);
+        Assert.Contains("Bỏ phiên đang chạy?", html);
+        Assert.Contains("data-sf-discard-cancel", html);
+        Assert.Contains("data-sf-discard-confirm", html);
+    }
+
+    [GeneratedRegex(@"/focus/[a-z.-]+\?v=[\w-]+")]
+    private static partial Regex VersionedFocusAsset();
 }

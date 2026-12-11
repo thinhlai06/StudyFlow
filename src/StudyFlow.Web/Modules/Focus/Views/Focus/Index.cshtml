@@ -1,3 +1,6 @@
+@using System.Text.Json
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersionProvider
+
 @{
     ViewData["Title"] = "Tập trung";
     var settings = new (string Name, string Label, int Maximum, int Default)[]
@@ -7,10 +10,13 @@
         ("longBreakMinutes", "Phút nghỉ dài", 120, 15),
         ("sessionsBeforeLongBreak", "Số phiên trước khi nghỉ dài", 10, 4),
     };
+    var moduleFiles = new[] { "pomodoro-core.js", "pomodoro-chime.js", "pomodoro-study-log.js" };
+    var imports = moduleFiles.Select(file => Url.Content($"~/focus/{file}"))
+        .ToDictionary(path => path, path => FileVersionProvider.AddFileVersionToPath(Context.Request.PathBase, path));
 }
 
 @section Head {
-    <link rel="stylesheet" href="~/focus/focus.css" />
+    <link rel="stylesheet" href="~/focus/focus.css" asp-append-version="true" />
 }
 
 <div class="sf-pomodoro-layout" data-sf-pomodoro>
@@ -82,6 +88,23 @@
         </div>
         <p class="sf-pomodoro-today-total" data-sf-today-total>— / — phút</p>
     </section>
+    <div class="modal fade" tabindex="-1" aria-labelledby="sf-pomodoro-discard-title"
+         aria-describedby="sf-pomodoro-discard-description" aria-hidden="true" data-sf-discard-modal>
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="sf-pomodoro-discard-title">Bỏ phiên đang chạy?</h2>
+                </div>
+                <div class="modal-body" id="sf-pomodoro-discard-description">
+                    Thời gian đã học trong phiên này sẽ không được ghi lại.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-sf-discard-cancel>Hủy</button>
+                    <button type="button" class="btn btn-danger" data-sf-discard-confirm>Bỏ phiên</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="toast-container position-fixed bottom-0 end-0 p-3">
         <div class="toast align-items-center text-bg-danger border-0" role="alert" aria-live="assertive"
              aria-atomic="true" data-sf-save-error>
@@ -95,6 +118,7 @@
 </div>
 
 @section Scripts {
-    <script src="~/focus/pomodoro.js" type="module"></script>
+    <script type="importmap">@Html.Raw(JsonSerializer.Serialize(new { imports }))</script>
+    <script src="~/focus/pomodoro.js" type="module" asp-append-version="true"></script>
     <partial name="_SubjectPickerAssets" />
 }

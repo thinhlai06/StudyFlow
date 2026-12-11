@@ -2,7 +2,7 @@ import {
     createPhase, finishPhase, isTimerState, needsDiscardConfirmation, pauseTimer, remainingMs, restoreTimer, startTimer,
 } from "./pomodoro-core.js";
 import { createPomodoroChime } from "./pomodoro-chime.js";
-import { createStudyLogQueue, loadTodaySummary } from "./pomodoro-study-log.js";
+import { createStudyLogQueue, learningDate, loadTodaySummary } from "./pomodoro-study-log.js";
 
 const timerKey = "studyflow.pomodoro.v1";
 const settingsKey = "studyflow.pomodoro.settings.v1";
@@ -25,11 +25,16 @@ const todayTotal = root.querySelector("[data-sf-today-total]");
 const saveError = root.querySelector("[data-sf-save-error]");
 const saveMessage = root.querySelector("[data-sf-save-message]");
 const saveToast = bootstrap.Toast.getOrCreateInstance(saveError, { autohide: false });
+const discardDialog = root.querySelector("[data-sf-discard-modal]");
+const discardModal = bootstrap.Modal.getOrCreateInstance(discardDialog);
+let discardRequest = null;
 const mute = root.querySelector("[data-sf-mute]");
 const chime = createPomodoroChime();
 const pageTitle = document.title;
 
 let todayRequest = 0;
+let today = null;
+let deadlineAlarm;
 let lastSaveError = "";
 let changingPhase = false;
 let showEndTitle = false;
@@ -39,9 +44,10 @@ async function refreshToday() {
     todayLoading.hidden = false;
     todayTotal.hidden = true;
     try {
-        const { minutes, goal } = await loadTodaySummary(Date.now());
+        const summary = await loadTodaySummary(Date.now());
         if (request === todayRequest) {
-            todayTotal.textContent = `${minutes} / ${goal} phút`;
+            today = summary;
+            todayTotal.textContent = `${today.minutes} / ${today.goal} phút`;
             todayTotal.hidden = false;
         }
     } catch {
@@ -147,6 +153,10 @@ function dismissEndTitle() {
 
 function setState(next, now) {
     state = next;
+    clearTimeout(deadlineAlarm);
+    if (state.status === "running") {
+        deadlineAlarm = setTimeout(() => updateTimer(), Math.max(0, state.endAt - Date.now()));
+    }
     store(timerKey, state);
     root.dataset.mode = state.mode;
     phase.textContent = {
@@ -220,7 +230,8 @@ root.querySelector("[data-sf-reset]").addEventListener("click", () => {
     if (changingPhase) {
         return;
     }
-    setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId),
+    setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak),
+        state.subjectId, state.followsStudy),
         Date.now());
 });
 
@@ -232,15 +243,37 @@ root.querySelector("[data-sf-skip]").addEventListener("click", () => {
     void applyTransition(finishPhase(state, settings, now), now);
 });
 
-for (const mode of modes) {
-    mode.addEventListener("click", () => {
-        const next = mode.dataset.sfMode;
+function switchMode(button, now) {
+    setState(createPhase(settings, button.dataset.sfMode, Math.min(state.cycle, settings.sessionsBeforeLongBreak),
+        state.subjectId), now);
+}
+
+discardDialog.addEventListener("shown.bs.modal", () => root.querySelector("[data-sf-discard-cancel]").focus());
+discardDialog.addEventListener("hidden.bs.modal", () => {
+    discardRequest?.button.focus();
+    discardRequest = null;
+});
+root.querySelector("[data-sf-discard-confirm]").addEventListener("click", () => {
+    const now = Date.now();
+    if (discardRequest && state.mode === "focus" && state.sessionKey === discardRequest.sessionKey
+        && !updateTimer(now)) {
+        switchMode(discardRequest.button, now);
+    }
+    discardModal.hide();
+});
+
+for (const button of modes) {
+    button.addEventListener("click", () => {
         const now = Date.now();
-        if (changingPhase || next === state.mode
-            || needsDiscardConfirmation(state, now) && !window.confirm("Bỏ phiên đang chạy?")) {
+        if (button.dataset.sfMode === state.mode || updateTimer(now)) {
             return;
         }
-        setState(createPhase(settings, next, Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId), now);
+        if (needsDiscardConfirmation(state, now)) {
+            discardRequest = { button, sessionKey: state.sessionKey };
+            discardModal.show(button);
+            return;
+        }
+        switchMode(button, now);
     });
 }
 
@@ -249,13 +282,16 @@ for (const input of inputs) {
         const invalid = !input.validity.valid;
         input.classList.toggle("is-invalid", invalid);
         input.setAttribute("aria-invalid", String(invalid));
-        if (invalid) {
+    });
+    input.addEventListener("change", () => {
+        if (!input.validity.valid) {
             return;
         }
         settings[input.name] = input.valueAsNumber;
         store(settingsKey, settings);
         if (state.status === "idle") {
-            setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId),
+            setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak),
+                state.subjectId, state.followsStudy),
                 Date.now());
         }
     });
@@ -287,6 +323,17 @@ mute.disabled = false;
 setInterval(updateTimer, 250);
 document.addEventListener("pointerdown", dismissEndTitle);
 document.addEventListener("keydown", dismissEndTitle);
+function prepareRestoredChime() {
+    if (state.status === "running" && !mute.checked) {
+        chime.prepare();
+        document.removeEventListener("pointerdown", prepareRestoredChime);
+        document.removeEventListener("keydown", prepareRestoredChime);
+    }
+}
+if (restored?.status === "running") {
+    document.addEventListener("pointerdown", prepareRestoredChime);
+    document.addEventListener("keydown", prepareRestoredChime);
+}
 document.addEventListener("visibilitychange", () => {
     updateTimer();
     if (!document.hidden) {
@@ -298,6 +345,11 @@ window.addEventListener("online", () => {
     void studyLogs.flush();
     void refreshToday();
 });
-setInterval(() => { void studyLogs.flush(); }, 30_000);
+setInterval(() => {
+    void studyLogs.flush();
+    if (todayLoading.hidden && (!today || today.day !== learningDate(Date.now(), today.timeZone))) {
+        void refreshToday();
+    }
+}, 30_000);
 void studyLogs.flush();
 void refreshToday();
