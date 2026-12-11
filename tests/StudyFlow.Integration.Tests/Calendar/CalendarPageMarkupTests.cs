@@ -105,4 +105,40 @@ public sealed class CalendarPageMarkupTests
             Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
         }
     }
+
+    [Fact]
+    public async Task CalendarStyles_ApplyTokensDirectlyOnFullCalendarRoot_AndHighContrastRetryButton()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = TestSupport.NewClient(factory);
+
+        using var pageResponse = await client.GetAsync("/lich");
+        using var cssResponse = await client.GetAsync("/calendar/calendar.css");
+        var html = await pageResponse.Content.ReadAsStringAsync();
+        var css = await cssResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, cssResponse.StatusCode);
+
+        Assert.Contains("#sf-cal-root.fc", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("#sf-cal-root .fc {", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("#sf-cal-root .fc{", css, StringComparison.Ordinal);
+        Assert.Contains("var(--sf-danger-text)", css, StringComparison.Ordinal);
+        Assert.Contains("btn-outline-danger btn-sm sf-cal-retry-btn", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CalendarScript_AlwaysShowsVietnameseLoadError_AndNeverExposesRawErrorMessage()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        using var calResponse = await client.GetAsync("/calendar/calendar.js");
+        var calJs = await calResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, calResponse.StatusCode);
+        Assert.DoesNotContain("err.message", calJs, StringComparison.Ordinal);
+        Assert.Contains("Không có kết nối mạng.", calJs, StringComparison.Ordinal);
+        Assert.Contains("Không kết nối được tới máy chủ.", calJs, StringComparison.Ordinal);
+    }
 }

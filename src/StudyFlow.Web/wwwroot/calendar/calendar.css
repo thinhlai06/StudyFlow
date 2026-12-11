@@ -29,6 +29,12 @@
   gap: 16px;
 }
 
+.sf-cal-error {
+  background: var(--sf-danger-tint);
+  color: var(--sf-danger-text);
+  border-color: var(--sf-danger);
+}
+
 .sf-cal-alert-row {
   display: flex;
   align-items: center;
@@ -41,6 +47,17 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 14px;
+  flex: none;
+  background: var(--sf-surface);
+  color: var(--sf-danger-text);
+  border: 1px solid var(--sf-danger);
+}
+
+.sf-cal-retry-btn:hover,
+.sf-cal-retry-btn:focus-visible {
+  background: var(--sf-surface-alt);
+  color: var(--sf-danger-text);
+  border-color: var(--sf-danger-text);
 }
 
 .sf-cal-layout {
@@ -193,17 +210,24 @@
 }
 
 /* ---------- FullCalendar theo token ---------- */
-#sf-cal-root .fc {
+#sf-cal-root.fc {
   --fc-border-color: var(--sf-border);
   --fc-page-bg-color: var(--sf-surface);
   --fc-neutral-bg-color: var(--sf-surface-alt);
   --fc-neutral-text-color: var(--sf-muted);
   --fc-today-bg-color: transparent;
+  --fc-highlight-color: var(--sf-primary-tint);
+  --fc-more-link-bg-color: var(--sf-surface-alt);
+  --fc-more-link-text-color: var(--sf-primary-text);
   --fc-now-indicator-color: var(--sf-danger);
   --fc-event-border-color: transparent;
   --fc-event-bg-color: transparent;
   --fc-event-text-color: var(--sf-text);
   color: var(--sf-text);
+}
+
+#sf-cal-root .fc-col-header-cell {
+  background: var(--sf-surface);
 }
 
 #sf-cal-root .fc-col-header-cell-cushion {
@@ -212,6 +236,18 @@
   font-weight: 600;
   text-decoration: none;
   padding: 6px 4px;
+}
+
+#sf-cal-root .fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion {
+  color: var(--sf-primary-text);
+  font-weight: 700;
+}
+
+#sf-cal-root .fc-timegrid-slot-label-cushion,
+#sf-cal-root .fc-timegrid-axis-cushion {
+  color: var(--sf-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }
 
 #sf-cal-root .fc-daygrid-day-frame {
@@ -246,6 +282,10 @@
   background: var(--sf-primary);
   color: var(--sf-on-primary);
   font-weight: 700;
+}
+
+#sf-cal-root .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
 }
 
 #sf-cal-root .fc-day-other .fc-daygrid-day-number {
