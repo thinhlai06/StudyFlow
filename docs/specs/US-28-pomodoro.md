@@ -29,12 +29,12 @@ Là học sinh, tôi muốn có đồng hồ Pomodoro (mặc định 25 phút h�
 | "Bỏ qua" và "Đặt lại" | **Bỏ qua** (trong pha Học): kết thúc sớm, ghi số phút học thực tế sau khi làm tròn nếu kết quả từ 1 phút, rồi chuyển sang pha kế. Dưới 30 giây học thực tế thì không ghi. Từ 30 giây đến dưới 60 giây thì ghi 1 phút. **Đặt lại**: hủy phiên hiện tại, **không ghi**, về đầu pha. Cả hai ở pha nghỉ không ghi gì. Đổi chế độ bằng SegmentedControl khi đang chạy cũng là Đặt lại, nên phải qua hộp xác nhận "Bỏ phiên đang chạy?" nếu đã học thực tế từ 60 giây. |
 | `sessionKey` | `pomodoro-<UUID>` sinh bằng `crypto.randomUUID()` lúc bắt đầu pha Học đầu tiên của phiên, giữ cho tới khi ghi xong hoặc hủy. Nhờ idempotent (R4), gửi lại nhiều lần an toàn. |
 | Ghi thất bại | Lỗi mạng hoặc `5xx` hoặc `429`: đẩy vào hàng đợi `studyflow.pomodoro.pending` trong `localStorage`, tự gửi lại khi tải trang và mỗi 30 giây khi trang còn mở. `400` ở `subjectId` (môn đã bị xóa): gửi lại **không kèm môn**. Các `400` khác: bỏ khỏi hàng đợi và hiện toast lỗi. |
-| Chuyển pha | Hết pha thì tự chuyển sang pha kế ở trạng thái **sẵn sàng (chưa chạy)**, người dùng bấm Bắt đầu. Sau mỗi `N` phiên học (mặc định 4) là nghỉ dài, rồi đếm lại từ 1. |
-| Chuông | Tạo bằng Web Audio (`AudioContext`, hai đến ba tiếng bíp), **không dùng tệp âm thanh** (không rủi ro bản quyền, không tệp tĩnh). Trình duyệt chỉ cho phát sau thao tác người dùng: khởi tạo và `resume()` `AudioContext` ngay trong lần bấm Bắt đầu. Có nút tắt tiếng, nhớ lựa chọn. |
+| Chuyển pha | Hết pha thì tự chuyển sang pha kế ở trạng thái **sẵn sàng (chưa chạy)**, người dùng bấm Bắt đầu. Sau mỗi `N` phiên học (mặc định 4) là nghỉ dài, rồi đếm lại từ 1. Chỉ cập nhật số phiên sau pha nghỉ nối tiếp một phiên học đủ thời lượng ghi StudyLog. Chọn thủ công pha nghỉ không đổi số phiên. |
+| Chuông | Tạo bằng Web Audio (`AudioContext`, hai đến ba tiếng bíp), **không dùng tệp âm thanh** (không rủi ro bản quyền, không tệp tĩnh). Trình duyệt chỉ cho phát sau thao tác người dùng: khởi tạo và `resume()` `AudioContext` khi bấm Bắt đầu hoặc khi người dùng bấm chuột hay phím lần đầu sau khi khôi phục đồng hồ đang chạy và chưa tắt tiếng. Có nút tắt tiếng, nhớ lựa chọn. |
 | Tiêu đề tab | Đang chạy: `[24:35] Học - StudyFlow`; hết giờ: `Hết giờ - StudyFlow` cho tới khi người dùng quay lại tab hoặc thao tác. |
-| Cài đặt Pomodoro | Lưu ở `localStorage` (không lên máy chủ; Cài đặt cá nhân ở US-05 chỉ gồm tên, mục tiêu, ngưỡng, múi giờ). Học 1 đến 120 phút (mặc định 25), nghỉ ngắn 1 đến 60 (5), nghỉ dài 1 đến 120 (15), số phiên trước nghỉ dài 1 đến 10 (4). Đổi khi đang chạy chỉ áp dụng từ pha kế. |
+| Cài đặt Pomodoro | Lưu ở `localStorage` (không lên máy chủ; Cài đặt cá nhân ở US-05 chỉ gồm tên, mục tiêu, ngưỡng, múi giờ). Học 1 đến 120 phút (mặc định 25), nghỉ ngắn 1 đến 60 (5), nghỉ dài 1 đến 120 (15), số phiên trước nghỉ dài 1 đến 10 (4). Báo lỗi ngay khi nhập và chỉ lưu giá trị hợp lệ khi xác nhận thay đổi ô. Đổi khi đang chạy chỉ áp dụng từ pha kế. |
 | Hai tab cùng mở | Không đồng bộ (US-30 làm sau). Nếu cả hai cùng hoàn tất, `sessionKey` giống nhau nên chỉ ghi một dòng. |
-| "Phiên hôm nay" | Khối này hiện **tổng** "Hôm nay 42 / 60 phút" từ `summary` và `dailyGoalMin`. Dùng `timeZone` của không gian từ `GET /api/settings` để xác định ngày học (R3), kể cả khi múi giờ trình duyệt khác. |
+| "Phiên hôm nay" | Khối này hiện **tổng** "Hôm nay 42 / 60 phút" từ `summary` và `dailyGoalMin`. Dùng `timeZone` của không gian từ `GET /api/settings` để xác định ngày học (R3), kể cả khi múi giờ trình duyệt khác. Khi qua ngày học mới trong lúc trang đang mở, tự tải tổng của ngày mới. |
 
 ## Tiêu chí chấp nhận (AC)
 
@@ -63,6 +63,8 @@ Không có API mới. Gọi các endpoint của spec khác:
 | GET | `/api/settings` | Lấy `dailyGoalMin` và `timeZone` ([US-02](US-02-anonymous-space.md)). |
 
 Máy chủ **không giữ trạng thái đồng hồ**.
+
+**Giới hạn đã biết (#68):** Nếu `endedAtUtc` do máy khách gửi vượt giờ máy chủ hơn 5 phút, StudyLog trả `400` tại `endedAtUtc` theo US-27. Pomodoro báo lỗi và bỏ bản ghi khỏi hàng đợi theo quy tắc xử lý `400`. Phiên bản này chưa bù lệch đồng hồ máy khách.
 
 ## Dữ liệu
 
