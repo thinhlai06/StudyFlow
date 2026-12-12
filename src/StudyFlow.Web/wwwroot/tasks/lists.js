@@ -19,6 +19,15 @@ let selectedId;
 let editingId;
 let opener;
 
+function setColorSwatch(swatch, color) {
+    swatch.dataset.taskListColor = color.toUpperCase();
+    swatch.style.setProperty("--sf-task-list-color", color);
+}
+
+function updateColorPreview() {
+    setColorSwatch(element("task-list-color-preview"), colorField.value);
+}
+
 function render(id, moveFocus = false) {
     const selected = lists.find(list => list.id === id) ?? lists[0];
     selectedId = selected.id;
@@ -34,7 +43,7 @@ function render(id, moveFocus = false) {
         button.tabIndex = active ? 0 : -1;
         const dot = document.createElement("span");
         dot.className = "task-list-color";
-        dot.style.backgroundColor = list.colorHex;
+        setColorSwatch(dot, list.colorHex);
         dot.setAttribute("aria-hidden", "true");
         button.append(dot, `${list.name} · còn ${list.remaining} việc`);
         button.addEventListener("click", () => render(list.id, true));
@@ -60,7 +69,8 @@ tabs.addEventListener("keydown", event => {
 });
 
 async function loadLists() {
-    element("task-lists-loading").hidden = false;
+    const loading = element("task-lists-loading");
+    const showLoading = setTimeout(() => { loading.hidden = false; }, 300);
     element("task-lists-error").hidden = true;
     element("task-lists-content").hidden = true;
     add.disabled = true;
@@ -74,7 +84,8 @@ async function loadLists() {
     } catch {
         element("task-lists-error").hidden = false;
     } finally {
-        element("task-lists-loading").hidden = true;
+        clearTimeout(showLoading);
+        loading.hidden = true;
     }
 }
 
@@ -99,12 +110,14 @@ function openEditor(button, list) {
         option.dataset.currentColor = "";
         colorField.add(option);
     }
+    updateColorPreview();
     showFieldErrors();
     element("task-list-save-error").hidden = true;
     editorModal.show(button);
 }
 
 add.addEventListener("click", () => openEditor(add));
+colorField.addEventListener("change", updateColorPreview);
 edit.addEventListener("click", () => openEditor(edit, lists.find(list => list.id === selectedId)));
 remove.addEventListener("click", () => {
     opener = remove;
@@ -114,7 +127,7 @@ remove.addEventListener("click", () => {
     deleteModal.show(remove);
 });
 
-for (const [dialog, action, initial] of [[editor, save, nameField], [confirmation, confirm, confirmation.querySelector("[data-bs-dismiss]")]]) {
+for (const [dialog, action, initial] of [[editor, save, nameField], [confirmation, confirm, confirmation.querySelector("[data-task-list-cancel]")]]) {
     dialog.addEventListener("shown.bs.modal", () => initial.focus());
     dialog.addEventListener("hide.bs.modal", event => {
         if (action.disabled) event.preventDefault();

@@ -2,11 +2,56 @@
     min-height: 44px;
 }
 
-#task-list-tabs .task-list-color {
+#task-lists .btn-close {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+}
+
+.task-list-color {
     display: inline-block;
     width: .75rem;
     height: .75rem;
     border: 1px solid currentColor;
     border-radius: 50%;
+    background-color: var(--sf-task-list-color, var(--sf-border-control));
+}
+
+#task-list-tabs .task-list-color {
     margin-inline-end: .5rem;
+}
+
+[data-bs-theme="dark"] .task-list-color {
+    background-color: var(--sf-task-list-color-dark, var(--sf-task-list-color, var(--sf-border-control)));
+}
+
+[data-task-list-color="#2563EB"] { --sf-task-list-color-dark: #60A5FA; }
+[data-task-list-color="#DB2777"] { --sf-task-list-color-dark: #F472B6; }
+[data-task-list-color="#059669"] { --sf-task-list-color-dark: #34D399; }
+[data-task-list-color="#D97706"] { --sf-task-list-color-dark: #FBBF24; }
+[data-task-list-color="#7C3AED"] { --sf-task-list-color-dark: #A78BFA; }
+[data-task-list-color="#DC2626"] { --sf-task-list-color-dark: #F87171; }
+[data-task-list-color="#0891B2"] { --sf-task-list-color-dark: #22D3EE; }
+[data-task-list-color="#65A30D"] { --sf-task-list-color-dark: #A3E635; }
+
+#task-list-progress {
+    appearance: none;
+    height: 8px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--sf-border);
+    color: var(--sf-primary);
+}
+
+#task-list-progress::-webkit-progress-bar {
+    background-color: var(--sf-border);
+}
+
+#task-list-progress::-webkit-progress-value {
+    background-color: var(--sf-primary);
+}
+
+#task-list-progress::-moz-progress-bar {
+    background-color: var(--sf-primary);
 }
