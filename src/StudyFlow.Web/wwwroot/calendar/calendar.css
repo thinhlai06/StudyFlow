@@ -42,6 +42,15 @@
 }
 
 .sf-cal-retry-btn {
+  --bs-btn-color: var(--sf-danger-text);
+  --bs-btn-bg: var(--sf-surface);
+  --bs-btn-border-color: var(--sf-danger);
+  --bs-btn-hover-color: var(--sf-danger-text);
+  --bs-btn-hover-bg: var(--sf-surface-alt);
+  --bs-btn-hover-border-color: var(--sf-danger-text);
+  --bs-btn-active-color: var(--sf-danger-text);
+  --bs-btn-active-bg: var(--sf-surface-alt);
+  --bs-btn-active-border-color: var(--sf-danger-text);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -54,7 +63,8 @@
 }
 
 .sf-cal-retry-btn:hover,
-.sf-cal-retry-btn:focus-visible {
+.sf-cal-retry-btn:focus-visible,
+.sf-cal-retry-btn:active {
   background: var(--sf-surface-alt);
   color: var(--sf-danger-text);
   border-color: var(--sf-danger-text);
@@ -99,6 +109,15 @@
 }
 
 .sf-cal-nav-btn {
+  --bs-btn-color: var(--sf-text);
+  --bs-btn-bg: var(--sf-surface);
+  --bs-btn-border-color: var(--sf-border);
+  --bs-btn-hover-color: var(--sf-text);
+  --bs-btn-hover-bg: var(--sf-surface-alt);
+  --bs-btn-hover-border-color: var(--sf-border-strong);
+  --bs-btn-active-color: var(--sf-text);
+  --bs-btn-active-bg: var(--sf-surface-alt);
+  --bs-btn-active-border-color: var(--sf-border-strong);
   width: 44px;
   height: 44px;
   padding: 0;
@@ -111,13 +130,24 @@
   color: var(--sf-text);
 }
 
-.sf-cal-nav-btn:hover {
+.sf-cal-nav-btn:hover,
+.sf-cal-nav-btn:focus-visible,
+.sf-cal-nav-btn:active {
   background: var(--sf-surface-alt);
   border-color: var(--sf-border-strong);
   color: var(--sf-text);
 }
 
 .sf-cal-today-btn {
+  --bs-btn-color: var(--sf-text);
+  --bs-btn-bg: var(--sf-surface);
+  --bs-btn-border-color: var(--sf-border);
+  --bs-btn-hover-color: var(--sf-text);
+  --bs-btn-hover-bg: var(--sf-surface-alt);
+  --bs-btn-hover-border-color: var(--sf-border-strong);
+  --bs-btn-active-color: var(--sf-text);
+  --bs-btn-active-bg: var(--sf-surface-alt);
+  --bs-btn-active-border-color: var(--sf-border-strong);
   min-height: 44px;
   padding: 0 14px;
   border-radius: var(--sf-radius-sm);
@@ -127,7 +157,9 @@
   font-weight: 500;
 }
 
-.sf-cal-today-btn:hover {
+.sf-cal-today-btn:hover,
+.sf-cal-today-btn:focus-visible,
+.sf-cal-today-btn:active {
   background: var(--sf-surface-alt);
   border-color: var(--sf-border-strong);
   color: var(--sf-text);
@@ -219,6 +251,8 @@
   --fc-highlight-color: var(--sf-primary-tint);
   --fc-more-link-bg-color: var(--sf-surface-alt);
   --fc-more-link-text-color: var(--sf-primary-text);
+  --fc-list-event-hover-bg-color: var(--sf-surface-alt);
+  --fc-non-business-color: color-mix(in srgb, var(--sf-surface-alt) 65%, transparent);
   --fc-now-indicator-color: var(--sf-danger);
   --fc-event-border-color: transparent;
   --fc-event-bg-color: transparent;
@@ -444,10 +478,15 @@
   background: var(--sf-surface);
   border-color: var(--sf-border-strong);
   box-shadow: var(--sf-shadow-overlay);
+  color: var(--sf-text);
 }
 
 #sf-cal-root .fc-popover-header {
   background: var(--sf-surface-alt);
+  color: var(--sf-text);
+}
+
+#sf-cal-root .fc-popover-close {
   color: var(--sf-text);
 }
 
