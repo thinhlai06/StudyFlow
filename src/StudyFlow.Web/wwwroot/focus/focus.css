@@ -19,6 +19,12 @@
   min-height: 44px;
 }
 
+[data-sf-discard-modal] .btn-close {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+}
+
 .sf-pomodoro-modes,
 .sf-pomodoro-actions {
   display: flex;

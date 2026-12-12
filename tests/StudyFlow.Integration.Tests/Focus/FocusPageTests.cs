@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace StudyFlow.Integration.Tests.Focus;
@@ -79,6 +80,24 @@ public sealed partial class FocusPageTests(StudyFlowWebFactory factory) : IClass
     }
 
     [Fact]
+    public async Task Ac13_RendersTheVersionedImportsInAnImportMapBeforeThePomodoroModule()
+    {
+        using var client = TestSupport.NewClient(factory);
+        var html = await client.GetStringAsync("/tap-trung");
+        var map = Assert.Single(ImportMap().Matches(html));
+        var entry = Assert.Single(PomodoroModule().Matches(html));
+        Assert.True(map.Index < entry.Index, "The browser must see the import map before the entry module.");
+
+        using var document = JsonDocument.Parse(map.Groups[1].Value);
+        var imports = document.RootElement.GetProperty("imports");
+        foreach (var file in new[] { "pomodoro-core.js", "pomodoro-chime.js", "pomodoro-study-log.js" })
+        {
+            var path = $"/focus/{file}";
+            Assert.StartsWith(path + "?v=", imports.GetProperty(path).GetString(), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public async Task Ac02_DiscardConfirmationUsesAnAccessibleBootstrapModal()
     {
         using var client = TestSupport.NewClient(factory);
@@ -93,4 +112,10 @@ public sealed partial class FocusPageTests(StudyFlowWebFactory factory) : IClass
 
     [GeneratedRegex(@"/focus/[a-z.-]+\?v=[\w-]+")]
     private static partial Regex VersionedFocusAsset();
+
+    [GeneratedRegex("""<script\b[^>]*\btype="importmap"[^>]*>([\s\S]*?)</script>""")]
+    private static partial Regex ImportMap();
+
+    [GeneratedRegex("""<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="/focus/pomodoro\.js\?v=[\w-]+")[^>]*>""")]
+    private static partial Regex PomodoroModule();
 }

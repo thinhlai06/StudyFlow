@@ -94,12 +94,13 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title h5" id="sf-pomodoro-discard-title">Bỏ phiên đang chạy?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
                 <div class="modal-body" id="sf-pomodoro-discard-description">
                     Thời gian đã học trong phiên này sẽ không được ghi lại.
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-sf-discard-cancel>Hủy</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-sf-discard-cancel>Hủy</button>
                     <button type="button" class="btn btn-danger" data-sf-discard-confirm>Bỏ phiên</button>
                 </div>
             </div>
@@ -118,7 +119,8 @@
 </div>
 
 @section Scripts {
-    <script type="importmap">@Html.Raw(JsonSerializer.Serialize(new { imports }))</script>
+    @* Write the complete tag so Razor's import map Tag Helper leaves the manual map intact. *@
+    @Html.Raw($"<script type=\"importmap\">{JsonSerializer.Serialize(new { imports })}</script>")
     <script src="~/focus/pomodoro.js" type="module" asp-append-version="true"></script>
     <partial name="_SubjectPickerAssets" />
 }
