@@ -4,7 +4,7 @@
     operationId: listTaskLists
     tags: [Tasks]
     summary: Danh sách việc
-    description: Luôn có sẵn danh sách mặc định "Việc của tôi". Kèm số việc còn lại và tổng số.
+    description: Tạo "Việc của tôi" nếu không gian chưa có danh sách nào. Kèm số việc còn lại và tổng số.
     responses:
       "200":
         description: Các danh sách, sắp theo sortOrder.
@@ -18,6 +18,7 @@
     operationId: createTaskList
     tags: [Tasks]
     summary: Tạo danh sách việc
+    description: Máy chủ đặt thứ tự của danh sách mới sau danh sách cuối cùng.
     requestBody:
       required: true
       content:
@@ -50,7 +51,7 @@
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskListInput
+            $ref: ../schemas/tasks.yaml#/TaskListUpdate
     responses:
       "200":
         description: Danh sách sau khi sửa.
