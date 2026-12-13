@@ -1,0 +1,194 @@
+const element = id => document.getElementById(id);
+const api = element("task-lists").dataset.api;
+const tabs = element("task-list-tabs");
+const panel = element("task-list-panel");
+const add = element("task-list-add");
+const edit = element("task-list-edit");
+const remove = element("task-list-delete");
+const editor = element("task-list-editor");
+const confirmation = element("task-list-confirm");
+const form = element("task-list-form");
+const nameField = element("task-list-name");
+const colorField = element("task-list-color");
+const save = form.querySelector('[type="submit"]');
+const confirm = element("task-list-delete-confirm");
+const editorModal = bootstrap.Modal.getOrCreateInstance(editor);
+const deleteModal = bootstrap.Modal.getOrCreateInstance(confirmation);
+let lists = [];
+let selectedId;
+let editingId;
+let opener;
+
+function setColorSwatch(swatch, color) {
+    swatch.dataset.taskListColor = color.toUpperCase();
+    swatch.style.setProperty("--sf-task-list-color", color);
+}
+
+function updateColorPreview() {
+    setColorSwatch(element("task-list-color-preview"), colorField.value);
+}
+
+function render(id, moveFocus = false) {
+    const selected = lists.find(list => list.id === id) ?? lists[0];
+    selectedId = selected.id;
+    tabs.replaceChildren(...lists.map(list => {
+        const active = list.id === selectedId;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.id = `task-list-${list.id}`;
+        button.className = active ? "nav-link active" : "nav-link";
+        button.setAttribute("role", "tab");
+        button.setAttribute("aria-controls", panel.id);
+        button.setAttribute("aria-selected", String(active));
+        button.tabIndex = active ? 0 : -1;
+        const dot = document.createElement("span");
+        dot.className = "task-list-color";
+        setColorSwatch(dot, list.colorHex);
+        dot.setAttribute("aria-hidden", "true");
+        button.append(dot, `${list.name} · còn ${list.remaining} việc`);
+        button.addEventListener("click", () => render(list.id, true));
+        return button;
+    }));
+    const activeTab = tabs.querySelector('[aria-selected="true"]');
+    panel.setAttribute("aria-labelledby", activeTab.id);
+    const done = selected.total - selected.remaining;
+    const progress = element("task-list-progress");
+    progress.max = selected.total || 1;
+    progress.value = done;
+    element("task-list-progress-label").textContent = `Đã xong ${done}/${selected.total} việc`;
+    element("task-list-empty").hidden = selected.total !== 0;
+    if (moveFocus) activeTab.focus();
+}
+
+tabs.addEventListener("keydown", event => {
+    const index = lists.findIndex(list => list.id === selectedId);
+    const targets = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: lists.length - 1 };
+    if (!Object.hasOwn(targets, event.key)) return;
+    event.preventDefault();
+    render(lists[(targets[event.key] + lists.length) % lists.length].id, true);
+});
+
+async function loadLists() {
+    const loading = element("task-lists-loading");
+    const showLoading = setTimeout(() => { loading.hidden = false; }, 300);
+    element("task-lists-error").hidden = true;
+    element("task-lists-content").hidden = true;
+    add.disabled = true;
+    try {
+        const response = await fetch(api, { cache: "no-store" });
+        if (!response.ok) throw new Error();
+        lists = await response.json();
+        render(selectedId);
+        add.disabled = false;
+        element("task-lists-content").hidden = false;
+    } catch {
+        element("task-lists-error").hidden = false;
+    } finally {
+        clearTimeout(showLoading);
+        loading.hidden = true;
+    }
+}
+
+function showFieldErrors(errors = {}) {
+    for (const [field, hint] of [[nameField, "task-list-name-error"], [colorField, "task-list-color-error"]]) {
+        const message = errors[field.name]?.[0] ?? "";
+        field.classList.toggle("is-invalid", Boolean(message));
+        field.setAttribute("aria-invalid", String(Boolean(message)));
+        element(hint).textContent = message;
+    }
+}
+
+function openEditor(button, list) {
+    opener = button;
+    editingId = list?.id;
+    element("task-list-editor-title").textContent = list ? "Sửa danh sách" : "Thêm danh sách";
+    nameField.value = list?.name ?? "";
+    colorField.querySelector("[data-current-color]")?.remove();
+    colorField.value = list?.colorHex ?? colorField.options[0].value;
+    if (!colorField.value && list) {
+        const option = new Option(`Màu hiện tại (${list.colorHex})`, list.colorHex, false, true);
+        option.dataset.currentColor = "";
+        colorField.add(option);
+    }
+    updateColorPreview();
+    showFieldErrors();
+    element("task-list-save-error").hidden = true;
+    editorModal.show(button);
+}
+
+add.addEventListener("click", () => openEditor(add));
+colorField.addEventListener("change", updateColorPreview);
+edit.addEventListener("click", () => openEditor(edit, lists.find(list => list.id === selectedId)));
+remove.addEventListener("click", () => {
+    opener = remove;
+    const list = lists.find(item => item.id === selectedId);
+    element("task-list-delete-text").textContent = `Danh sách này có ${list.total} việc sẽ bị xóa.`;
+    element("task-list-delete-error").hidden = true;
+    deleteModal.show(remove);
+});
+
+for (const [dialog, action, initial] of [[editor, save, nameField], [confirmation, confirm, confirmation.querySelector("[data-task-list-cancel]")]]) {
+    dialog.addEventListener("shown.bs.modal", () => initial.focus());
+    dialog.addEventListener("hide.bs.modal", event => {
+        if (action.disabled) event.preventDefault();
+    });
+    dialog.addEventListener("hidden.bs.modal", () => {
+        if (opener) opener.focus();
+        else if (element("task-lists-error").hidden) tabs.querySelector('[aria-selected="true"]')?.focus();
+        else element("task-lists-retry").focus();
+    });
+}
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (save.disabled) return;
+    save.disabled = true;
+    showFieldErrors();
+    element("task-list-save-error").hidden = true;
+    try {
+        const response = await fetch(editingId ? `${api}/${editingId}` : api, {
+            method: editingId ? "PUT" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: nameField.value, colorHex: colorField.value }),
+        });
+        if (response.status === 400) {
+            const { errors } = await response.json();
+            showFieldErrors(errors);
+            const invalid = form.querySelector(".is-invalid");
+            if (!invalid) throw new Error();
+            invalid.focus();
+            return;
+        }
+        if (!response.ok) throw new Error();
+        const saved = await response.json();
+        lists = editingId ? lists.map(list => list.id === saved.id ? saved : list) : [...lists, saved];
+        render(saved.id);
+        opener = null;
+        save.disabled = false;
+        editorModal.hide();
+    } catch {
+        element("task-list-save-error").hidden = false;
+    } finally {
+        save.disabled = false;
+    }
+});
+
+confirm.addEventListener("click", async () => {
+    confirm.disabled = true;
+    element("task-list-delete-error").hidden = true;
+    try {
+        const response = await fetch(`${api}/${selectedId}`, { method: "DELETE" });
+        if (!response.ok) throw new Error();
+        await loadLists();
+        opener = null;
+        confirm.disabled = false;
+        deleteModal.hide();
+    } catch {
+        element("task-list-delete-error").hidden = false;
+    } finally {
+        confirm.disabled = false;
+    }
+});
+
+element("task-lists-retry").addEventListener("click", loadLists);
+void loadLists();
