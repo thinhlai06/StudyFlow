@@ -123,8 +123,13 @@ public sealed class CalendarPageMarkupTests
         Assert.Contains("#sf-cal-root.fc", css, StringComparison.Ordinal);
         Assert.DoesNotContain("#sf-cal-root .fc {", css, StringComparison.Ordinal);
         Assert.DoesNotContain("#sf-cal-root .fc{", css, StringComparison.Ordinal);
+        Assert.Contains("--fc-list-event-hover-bg-color: var(--sf-surface-alt)", css, StringComparison.Ordinal);
+        Assert.Contains("--bs-btn-active-bg: var(--sf-surface-alt)", css, StringComparison.Ordinal);
+        Assert.Contains("--bs-btn-active-color: var(--sf-danger-text)", css, StringComparison.Ordinal);
+        Assert.Contains(".sf-cal-retry-btn:active", css, StringComparison.Ordinal);
         Assert.Contains("var(--sf-danger-text)", css, StringComparison.Ordinal);
-        Assert.Contains("btn-outline-danger btn-sm sf-cal-retry-btn", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"btn btn-sm sf-cal-retry-btn\" id=\"sf-cal-retry\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("btn-outline-danger btn-sm sf-cal-retry-btn", html, StringComparison.Ordinal);
     }
 
     [Fact]
