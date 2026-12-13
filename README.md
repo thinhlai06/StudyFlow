@@ -4,7 +4,7 @@
 
 > **Trạng thái:** Sprint 0 (setup) đã xong. Có khung solution hexagonal, dữ liệu nền, layout, Docker, CI và đủ tài liệu; **chưa có tính năng cho người dùng**. Sprint 1 làm các lát cắt đầu tiên (không gian ẩn danh, deploy, môn học, lịch, thẻ, Pomodoro). Spec của Sprint 1: [docs/specs/](docs/specs/).
 >
-> **Bản chạy thật:** *(chờ Thịnh điền URL Render sau bước thiết lập tay)* — chi tiết triển khai ở [docs/runbooks/deploy.md](docs/runbooks/deploy.md). Dịch vụ miễn phí trên Render **ngủ sau khoảng 15 phút** không có người truy cập; khi mở lại, Render báo trễ **50 giây trở lên** (khoảng 1 phút), cộng thêm thời gian Neon thức dậy (vài trăm mili giây sau 5 phút không hoạt động). Trước buổi demo hãy mở link trước vài phút.
+> **Bản chạy thật:** https://studyflow-2j33.onrender.com — chi tiết triển khai ở [docs/runbooks/deploy.md](docs/runbooks/deploy.md). Dịch vụ miễn phí trên Render **ngủ sau khoảng 15 phút** không có người truy cập; khi mở lại, Render báo trễ **50 giây trở lên** (khoảng 1 phút), cộng thêm thời gian Neon thức dậy (vài trăm mili giây sau 5 phút không hoạt động). Trước buổi demo hãy mở link trước vài phút.
 
 ## Công nghệ
 
