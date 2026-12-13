@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using StudyFlow.Domain.Modules.Subjects;
 
 namespace StudyFlow.Integration.Tests.Subjects;
@@ -114,5 +115,14 @@ public sealed class SubjectsPageMarkupTests
         Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
         Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_AppendsCacheBustingVersionToSubjectsAssets()
+    {
+        var html = await PageAsync();
+
+        Assert.Matches(@"/subjects/subjects\.css\?v=[A-Za-z0-9_-]+", html);
+        Assert.Matches(@"/subjects/subjects\.js\?v=[A-Za-z0-9_-]+", html);
     }
 }
