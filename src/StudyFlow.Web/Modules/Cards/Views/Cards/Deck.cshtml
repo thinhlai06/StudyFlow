@@ -12,6 +12,11 @@
         <icon name="chevron-left" size="18" />
         <span>Bộ thẻ</span>
     </a>
+    <a class="btn btn-outline-primary" id="sf-deck-review" href="/the/@Model.Id/on"
+       hidden="@(Model.Counts.Due == 0 && Model.Counts.New == 0)">
+        <icon name="play-fill" size="18" />
+        <span>Ôn ngay</span>
+    </a>
     <button type="button" class="btn btn-outline-secondary" id="sf-import-open">
         <icon name="upload" size="18" />
         <span>Nhập hàng loạt</span>

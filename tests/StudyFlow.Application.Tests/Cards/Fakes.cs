@@ -1,4 +1,5 @@
 using StudyFlow.Application.Modules.Cards.Ports;
+using StudyFlow.Application.Modules.Focus.Ports;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Application.Modules.Subjects.Ports;
 using StudyFlow.Domain.Modules.Cards;
@@ -192,4 +193,114 @@ internal sealed class FakeCardRepository : ICardRepository
         store.Remove(card);
         return Task.CompletedTask;
     }
+}
+
+internal sealed class FakeReviewLogRepository(FakeCardRepository cards) : IReviewLogRepository
+{
+    private readonly List<ReviewLog> logs = [];
+
+    public IReadOnlyList<ReviewLog> All => logs;
+
+    public int SaveReviewCount { get; private set; }
+
+    public ReviewLog Seed(Guid cardId, ReviewGrade grade, DateTime reviewedAtUtc, int intervalBefore, int intervalAfter)
+    {
+        var log = new ReviewLog(cardId, grade, reviewedAtUtc, intervalBefore, intervalAfter);
+        logs.Add(log);
+        return log;
+    }
+
+    public Task<IReadOnlyList<Sm2DailyReviewEntry>> ListTodayEntriesByDeckAsync(
+        Guid deckId,
+        DateTime todayStartUtc,
+        DateTime nextDayStartUtc,
+        CancellationToken cancellationToken)
+    {
+        var cardIdsInDeck = cards.All.Where(c => c.DeckId == deckId).Select(c => c.Id).ToHashSet();
+        IReadOnlyList<Sm2DailyReviewEntry> entries = logs
+            .Where(l => cardIdsInDeck.Contains(l.CardId) && l.ReviewedAt >= todayStartUtc && l.ReviewedAt < nextDayStartUtc)
+            .Select(l => new Sm2DailyReviewEntry(l.CardId, l.IntervalBefore))
+            .ToList();
+        return Task.FromResult(entries);
+    }
+
+    public Task<IReadOnlyDictionary<Guid, IReadOnlyList<Sm2DailyReviewEntry>>> ListTodayEntriesByAllDecksAsync(
+        DateTime todayStartUtc,
+        DateTime nextDayStartUtc,
+        CancellationToken cancellationToken)
+    {
+        var deckByCard = cards.All.ToDictionary(c => c.Id, c => c.DeckId);
+        IReadOnlyDictionary<Guid, IReadOnlyList<Sm2DailyReviewEntry>> result = logs
+            .Where(l => deckByCard.ContainsKey(l.CardId) && l.ReviewedAt >= todayStartUtc && l.ReviewedAt < nextDayStartUtc)
+            .GroupBy(l => deckByCard[l.CardId])
+            .ToDictionary(
+                g => g.Key,
+                g => (IReadOnlyList<Sm2DailyReviewEntry>)g
+                    .Select(l => new Sm2DailyReviewEntry(l.CardId, l.IntervalBefore))
+                    .ToList());
+        return Task.FromResult(result);
+    }
+
+    public Task<IReadOnlyList<Card>> ListDueCardsAsync(
+        Guid deckId,
+        DateTime nextLearningDayStartUtc,
+        int take,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<Card> result = cards.All
+            .Where(c => c.DeckId == deckId && c.State != CardState.New && c.DueAt < nextLearningDayStartUtc)
+            .OrderBy(c => c.DueAt)
+            .ThenBy(c => c.Id)
+            .Take(take)
+            .ToList();
+        return Task.FromResult(result);
+    }
+
+    public Task<IReadOnlyList<Card>> ListNewCardsAsync(
+        Guid deckId,
+        int take,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<Card> result = cards.All
+            .Where(c => c.DeckId == deckId && c.State == CardState.New)
+            .OrderBy(c => c.CreatedAt)
+            .ThenBy(c => c.Id)
+            .Take(take)
+            .ToList();
+        return Task.FromResult(result);
+    }
+
+    public Task SaveReviewAsync(Card card, ReviewLog log, CancellationToken cancellationToken)
+    {
+        SaveReviewCount++;
+        logs.Add(log);
+        return Task.CompletedTask;
+    }
+}
+
+internal sealed class FakeStudyLogService : IStudyLogService
+{
+    private readonly List<RecordStudyLogRequest> requests = [];
+
+    public IReadOnlyList<RecordStudyLogRequest> Requests => requests;
+
+    public Task<RecordStudyLogResult> RecordAsync(RecordStudyLogRequest request, CancellationToken ct)
+    {
+        requests.Add(request);
+        var entry = new StudyLogEntry(
+            Guid.NewGuid(),
+            request.Kind,
+            request.Minutes,
+            request.SubjectId,
+            request.TaskId,
+            request.EndedAtUtc,
+            request.SessionKey);
+        return Task.FromResult(new RecordStudyLogResult(entry, Created: true));
+    }
+
+    public Task<IReadOnlyDictionary<DateOnly, int>> GetMinutesByDayAsync(DateOnly from, DateOnly toDay, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyDictionary<DateOnly, int>>(new Dictionary<DateOnly, int>());
+
+    public Task<StudySummaryResult> GetSummaryAsync(DateOnly from, DateOnly toDay, StudyGroupBy groupBy, CancellationToken ct) =>
+        throw new NotSupportedException();
 }

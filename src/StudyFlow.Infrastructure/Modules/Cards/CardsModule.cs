@@ -13,6 +13,7 @@ public static class CardsModule
 
         services.AddScoped<IDeckRepository, DeckRepository>();
         services.AddScoped<ICardRepository, CardRepository>();
+        services.AddScoped<IReviewLogRepository, ReviewLogRepository>();
         services.AddScoped<ISubjectUsageSource, CardsSubjectUsageSource>();
         return services;
     }

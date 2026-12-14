@@ -64,7 +64,7 @@ internal static class DeckRules
         return (name, description, input.SubjectId, newPerDay, reviewPerDay);
     }
 
-    public static async Task<DateTime> NextLearningDayStartUtcAsync(
+    public static async Task<(TimeZoneInfo Zone, DateTime TodayStartUtc, DateTime NextDayStartUtc)> GetLearningDayBoundsAsync(
         IClock clock,
         IOwnerSettings ownerSettings,
         CancellationToken cancellationToken)
@@ -72,6 +72,15 @@ internal static class DeckRules
         var settings = await ownerSettings.GetAsync(cancellationToken);
         var zone = TimeZoneInfo.FindSystemTimeZoneById(settings.TimeZone);
         var today = LearningDay.From(clock.UtcNow, zone);
-        return new LearningDay(today.Date.AddDays(1)).StartUtc(zone);
+        return (zone, today.StartUtc(zone), new LearningDay(today.Date.AddDays(1)).StartUtc(zone));
+    }
+
+    public static async Task<DateTime> NextLearningDayStartUtcAsync(
+        IClock clock,
+        IOwnerSettings ownerSettings,
+        CancellationToken cancellationToken)
+    {
+        var (_, _, nextDayStartUtc) = await GetLearningDayBoundsAsync(clock, ownerSettings, cancellationToken);
+        return nextDayStartUtc;
     }
 }
