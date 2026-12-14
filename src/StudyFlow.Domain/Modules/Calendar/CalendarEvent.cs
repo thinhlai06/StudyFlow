@@ -272,4 +272,42 @@ public sealed class CalendarEvent : BaseEntity
 
         return overlapping;
     }
+
+    /// <summary>
+    /// US-36 AC 6: su kien ca ngay (ngay troi noi 00:00 UTC) chua <paramref name="day"/>;
+    /// su kien co gio giao voi khoang UTC nua mo cua ngay hoc theo <paramref name="timeZone"/>.
+    /// </summary>
+    public bool IsOnLearningDay(LearningDay day, TimeZoneInfo timeZone)
+    {
+        ArgumentNullException.ThrowIfNull(timeZone);
+
+        if (AllDay)
+        {
+            var startDate = DateOnly.FromDateTime(StartUtc);
+            var endDate = DateOnly.FromDateTime(EndUtc);
+            return startDate <= day.Date && (day.Date < endDate || (startDate == endDate && startDate == day.Date));
+        }
+
+        var dayStartUtc = day.StartUtc(timeZone);
+        var dayEndUtc = new LearningDay(day.Date.AddDays(1)).StartUtc(timeZone);
+        return OverlapsRange(dayStartUtc, dayEndUtc);
+    }
+
+    /// <summary>US-36 AC 6: loc su kien thuoc ngay hoc va sap xep (ca ngay truoc, con lai theo gio bat dau).</summary>
+    public static IReadOnlyList<CalendarEvent> SelectForLearningDay(
+        IEnumerable<CalendarEvent> events,
+        LearningDay day,
+        TimeZoneInfo timeZone)
+    {
+        ArgumentNullException.ThrowIfNull(events);
+        ArgumentNullException.ThrowIfNull(timeZone);
+
+        return events
+            .Where(e => e.IsOnLearningDay(day, timeZone))
+            .OrderByDescending(e => e.AllDay)
+            .ThenBy(e => e.StartUtc)
+            .ThenBy(e => e.EndUtc)
+            .ThenBy(e => e.Id)
+            .ToList();
+    }
 }

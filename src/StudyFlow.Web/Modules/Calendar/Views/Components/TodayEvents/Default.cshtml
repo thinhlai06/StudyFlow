@@ -1,0 +1,49 @@
+@using StudyFlow.Application.Modules.Calendar
+@model TodayEventsDto
+
+<section class="sf-card card h-100 sf-today-widget" aria-labelledby="sf-today-events-heading">
+    <div class="sf-today-widget-header">
+        <h2 id="sf-today-events-heading" class="sf-card-title mb-0">Lịch hôm nay</h2>
+        <a class="sf-today-widget-link" href="/lich">Xem lịch</a>
+    </div>
+
+    @if (Model.TotalCount == 0)
+    {
+        <div class="sf-today-empty">
+            <span class="sf-today-empty-icon">
+                <icon name="calendar3" size="20" />
+            </span>
+            <p class="sf-today-empty-title">Hôm nay chưa có lịch học</p>
+            <p class="sf-today-empty-text">Thêm buổi học hoặc lịch thi để nắm rõ kế hoạch trong ngày.</p>
+            <a class="btn btn-outline-primary" href="/lich">
+                <icon name="plus-lg" size="16" />
+                <span>Thêm lịch</span>
+            </a>
+        </div>
+    }
+    else
+    {
+        <ul class="sf-timeline-list">
+            @foreach (var item in Model.Items)
+            {
+                var colorAttr = item.ColorHex ?? string.Empty;
+                var metaText = string.IsNullOrWhiteSpace(item.SubjectName)
+                    ? item.TimeRangeLabel
+                    : $"{item.TimeRangeLabel} · {item.SubjectName}";
+                <li class="sf-timeline-row" data-subject-color="@colorAttr">
+                    <span class="sf-timeline-time">@item.StartTimeLabel</span>
+                    <span class="sf-timeline-bar" aria-hidden="true"></span>
+                    <div class="sf-timeline-body">
+                        <span class="sf-timeline-title">@item.Title</span>
+                        <span class="sf-timeline-meta">@metaText</span>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        @if (Model.RemainingCount > 0)
+        {
+            <p class="sf-today-more">và @Model.RemainingCount sự kiện khác</p>
+        }
+    }
+</section>
