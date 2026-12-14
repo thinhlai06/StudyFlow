@@ -16,7 +16,11 @@ public interface ICardRepository
         int pageSize,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<string>> ListFrontsByDeckAsync(Guid deckId, CancellationToken cancellationToken);
+
     Task AddAsync(Card card, CancellationToken cancellationToken);
+
+    Task AddRangeAsync(IReadOnlyCollection<Card> cards, CancellationToken cancellationToken);
 
     Task UpdateAsync(Card card, CancellationToken cancellationToken);
 

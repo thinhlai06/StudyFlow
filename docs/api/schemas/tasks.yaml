@@ -31,8 +31,14 @@ TaskListInput:
       maxLength: 100
     colorHex:
       $ref: common.yaml#/ColorHex
-    sortOrder:
-      type: integer
+TaskListUpdate:
+  allOf:
+    - $ref: '#/TaskListInput'
+    - type: object
+      properties:
+        sortOrder:
+          type: integer
+          description: Giữ nguyên thứ tự nếu không gửi.
 Priority:
   type: string
   enum: [Low, Normal, High]

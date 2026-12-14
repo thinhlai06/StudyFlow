@@ -3,6 +3,8 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using StudyFlow.Application.Modules.Platform.Ports;
 
 namespace StudyFlow.Integration.Tests;
 
@@ -64,6 +66,27 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
         }
     }
 
+    [Fact]
+    public async Task Sidebar_GroupsNavigationIntoStudyAndOrganizationSections()
+    {
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+        var navStart = html.IndexOf("aria-label=\"Điều hướng chính\"", StringComparison.Ordinal);
+        Assert.True(navStart >= 0);
+
+        var studyHeading = html.IndexOf("Học tập", navStart, StringComparison.Ordinal);
+        var todayLink = html.IndexOf("Hôm nay", navStart, StringComparison.Ordinal);
+        var focusLink = html.IndexOf("Tập trung", navStart, StringComparison.Ordinal);
+        var orgHeading = html.IndexOf("Tổ chức", navStart, StringComparison.Ordinal);
+        var subjectsLink = html.IndexOf("Môn học", navStart, StringComparison.Ordinal);
+        var settingsLink = html.IndexOf("Cài đặt", navStart, StringComparison.Ordinal);
+
+        Assert.True(studyHeading > navStart && todayLink > studyHeading && focusLink > todayLink);
+        Assert.True(orgHeading > focusLink && subjectsLink > orgHeading && settingsLink > subjectsLink);
+        Assert.Contains("sf-sidebar-footer", html, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("/", "Hôm nay")]
     [InlineData("/viec", "Việc")]
@@ -116,6 +139,92 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
     }
 
     [Fact]
+    public async Task Tokens_DefineStudioPaletteSurfaceAndGlowVariables()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/tokens.css");
+
+        foreach (var expected in new[]
+        {
+            "--sf-bg: #F5F7FB",
+            "--sf-sidebar-bg: #FFFFFF",
+            "--sf-shadow-card:",
+            "--sf-glow:",
+            "--sf-glow-break:",
+            "--sf-bg: #0A0F1E",
+            "--sf-sidebar-bg: #0E1528",
+            "--sf-surface: #131C32",
+        })
+        {
+            Assert.Contains(expected, css, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task SiteCss_DefinesSharedCardSegmentedChipAndSidebarClasses()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/site.css");
+
+        foreach (var selector in new[]
+        {
+            ".sf-card",
+            "var(--sf-shadow-card)",
+            ".sf-segmented",
+            ".sf-chip",
+            ".sf-nav-group-label",
+            ".sf-sidebar-footer",
+        })
+        {
+            Assert.Contains(selector, css, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task Tokens_DefineAccessibleSubtlePrimaryHoverAndSecondaryMappings()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/tokens.css");
+
+        foreach (var expected in new[]
+        {
+            "--sf-subtle: #5F6C84",
+            "--sf-primary-hover: #A5B4FC",
+            "--bs-secondary-bg: var(--sf-surface-alt)",
+            "--bs-secondary-rgb: 82, 96, 119",
+            "--bs-secondary-rgb: 152, 166, 199",
+        })
+        {
+            Assert.Contains(expected, css, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task SiteCss_PreventsBootstrapDarkModeLeakageOnCardsFormsAndDisabledButtons()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/site.css");
+
+        foreach (var expected in new[]
+        {
+            ".sf-card,\n.card",
+            ".form-control:disabled",
+            ".form-check-input:checked",
+            "--bs-btn-disabled-color: var(--sf-muted)",
+            ".sf-nav-groups",
+            "flex-shrink: 0",
+        })
+        {
+            var normalizedCss = css.Replace("\r\n", "\n", StringComparison.Ordinal);
+            Assert.Contains(expected, normalizedCss, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public async Task UnknownUrl_ShowsFriendlyNotFoundPageWith404()
     {
         using var client = factory.CreateClient();
@@ -148,5 +257,81 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
         Assert.Contains("Thử lại", html, StringComparison.Ordinal);
         Assert.DoesNotContain("boom-secret-detail", html, StringComparison.Ordinal);
         Assert.DoesNotContain("   at ", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FaviconSvg_IsServedWithSvgContentType()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/favicon.svg");
+        var svg = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("image/svg+xml", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("<svg", svg, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SharedLayout_HasVersionedFaviconAndAllInternalAssets()
+    {
+        using var newSpaceFactory = factory.WithWebHostBuilder(builder =>
+            builder.ConfigureServices(services =>
+            {
+                services.RemoveAll<IOwnerResolver>();
+                services.AddScoped<IOwnerResolver, NewOwnerResolver>();
+            }));
+        using var client = newSpaceFactory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+
+        Assert.Matches(@"<link\s+[^>]*rel=""icon""[^>]*href=""/favicon\.svg\?v=[A-Za-z0-9_-]+""", html);
+        foreach (var asset in new[]
+        {
+            "/js/theme-init.js",
+            "/lib/bootstrap/dist/css/bootstrap.min.css",
+            "/lib/bootstrap-icons/font/bootstrap-icons.min.css",
+            "/css/tokens.css",
+            "/css/site.css",
+            "/lib/bootstrap/dist/js/bootstrap.bundle.min.js",
+            "/platform/space.js",
+        })
+        {
+            Assert.Matches($@"{Regex.Escape(asset)}\?v=[A-Za-z0-9_-]+", html);
+        }
+    }
+
+    [Fact]
+    public async Task BareLayout_HasVersionedFaviconAndAllInternalAssets()
+    {
+        using var production = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Production");
+            builder.ConfigureServices(services => services.AddControllers().AddApplicationPart(typeof(ThrowingController).Assembly));
+        });
+        using var client = production.CreateClient();
+
+        using var response = await client.GetAsync("/test-throw");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Matches(@"<link\s+[^>]*rel=""icon""[^>]*href=""/favicon\.svg\?v=[A-Za-z0-9_-]+""", html);
+        foreach (var asset in new[]
+        {
+            "/js/theme-init.js",
+            "/lib/bootstrap/dist/css/bootstrap.min.css",
+            "/lib/bootstrap-icons/font/bootstrap-icons.min.css",
+            "/css/tokens.css",
+            "/css/site.css",
+        })
+        {
+            Assert.Matches($@"{Regex.Escape(asset)}\?v=[A-Za-z0-9_-]+", html);
+        }
+    }
+
+    private sealed class NewOwnerResolver : IOwnerResolver
+    {
+        public Task<OwnerResolution?> ResolveAsync(string? cookieValue, bool allowCreate, CancellationToken cancellationToken) =>
+            Task.FromResult<OwnerResolution?>(new OwnerResolution(StudyFlowWebFactory.FakeOwnerId, IsNew: true, ShouldRefreshCookie: true));
     }
 }

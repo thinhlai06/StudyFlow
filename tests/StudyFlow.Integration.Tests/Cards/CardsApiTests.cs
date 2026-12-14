@@ -225,6 +225,7 @@ public sealed partial class CardsApiTests(PostgresDatabaseFixture db) : IClassFi
         Assert.Matches(CardsCssVersionRegex(), html);
         Assert.Matches(CardTextJsVersionRegex(), html);
         Assert.Matches(CardsJsVersionRegex(), html);
+        Assert.Matches(ImportJsVersionRegex(), html);
     }
 
     [GeneratedRegex(@"/cards/cards\.css\?v=[A-Za-z0-9_-]+")]
@@ -235,6 +236,9 @@ public sealed partial class CardsApiTests(PostgresDatabaseFixture db) : IClassFi
 
     [GeneratedRegex(@"/cards/cards\.js\?v=[A-Za-z0-9_-]+")]
     private static partial Regex CardsJsVersionRegex();
+
+    [GeneratedRegex(@"/cards/import\.js\?v=[A-Za-z0-9_-]+")]
+    private static partial Regex ImportJsVersionRegex();
 
     private sealed class FixedClock(DateTime utcNow) : IClock
     {

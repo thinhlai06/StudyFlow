@@ -87,11 +87,12 @@ Script thực hiện 4 kiểm tra: `GET /health` trả `200` (và khớp `X-Stud
   3. Chờ và xác nhận bản cũ chạy lại bằng `smoke-test.sh` với `EXPECTED_VERSION=<sha-truoc>`.
 - **Cách 2 (qua Render Dashboard):** Vào tab **Events** hoặc nút **Manual Deploy** trên Render Dashboard để triển khai lại. Lưu ý nếu chọn deploy từ `:latest`, thẻ `:latest` trên GHCR đang trỏ tới commit mới nhất, nên ưu tiên Cách 1 với `imgURL` gắn `<sha-truoc>` khi cần quay lại đúng bản cũ.
 
-## 6. Số đo thực tế (điền sau khi hoàn tất Giai đoạn 5)
+## 6. Số đo thực tế
 
 | Hạng mục | Số đo thực tế | Ngày đo | Ghi chú |
 |---|---|---|---|
-| URL công khai | *(chờ Thịnh điền sau bước 1.4)* | | |
-| Tổng thời gian từ merge đến smoke test xanh (AC 3) | *(chờ đo ở bước 5.2)* | | Mục tiêu: dưới 10 phút |
-| Thời gian thức dậy khi dịch vụ ngủ (AC 7) | *(chờ đo ở bước 5.6)* | | Render ngủ sau 15 phút; Neon ngủ sau 5 phút |
-| RAM ổn định sau smoke test và thao tác (AC 8) | *(chờ đo ở bước 5.7)* | | Trần gói Free: 512 MB |
+| URL công khai | https://studyflow-2j33.onrender.com | 2026-12-10 | Render Free Web Service (Singapore) |
+| Tổng thời gian từ merge đến smoke test xanh (AC 3) | khoảng 2 phút | 2026-12-10 | Lịch sử GitHub Actions của PR #66 (mục tiêu: dưới 10 phút) |
+| Khởi động container | khoảng 18 giây | 2026-12-10 | Image production chạy local, giới hạn 512 MB RAM và 0.1 CPU |
+| Thời gian thức dậy khi dịch vụ ngủ (AC 7) | 23,53 giây | 2026-12-13 | Gọi `GET /health` bằng `curl` sau khi dịch vụ ngủ (trả `200`); Render ngủ sau 15 phút, Neon ngủ sau 5 phút |
+| RAM ổn định sau smoke test và thao tác (AC 8) | 52 MiB lúc rảnh, 80 MiB sau tải (không OOM) | 2026-12-10 | Image production chạy local, giới hạn 512 MB và 0.1 CPU (Render Free không hiện biểu đồ bộ nhớ; trần 512 MB) |

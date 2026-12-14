@@ -40,6 +40,8 @@
 
 .sf-subject-control { position: relative; }
 
+.sf-subject-control > .form-control { min-height: 44px; }
+
 .sf-subject-control > .sf-subject-dot {
   position: absolute;
   left: 14px;
@@ -102,45 +104,113 @@
 
 .sf-subject-message[hidden] { display: none; }
 
-/* ---------- Trang /mon-hoc ---------- */
-.sf-subject-listcard { padding: 8px 20px; }
-
-.sf-subject-rows { list-style: none; margin: 0; padding: 0; }
-
-.sf-subject-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 64px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--sf-border);
+/* ---------- Trang /mon-hoc (luoi the 3 cot, #96) ---------- */
+.sf-subject-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.sf-subject-row:last-child { border-bottom: 0; }
+.sf-subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
 
-.sf-subject-row .sf-subject-dot { width: 14px; height: 14px; }
+.sf-subject-grid[hidden] {
+  display: none;
+}
 
-.sf-subject-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sf-subject-card {
+  --sf-subject-accent: var(--sf-primary);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 4px solid var(--sf-subject-accent);
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
 
-.sf-subject-name { font-weight: 600; overflow-wrap: anywhere; }
+.sf-subject-card:has([data-subject-color="#2563EB"]) { --sf-subject-accent: #2563EB; }
+.sf-subject-card:has([data-subject-color="#DB2777"]) { --sf-subject-accent: #DB2777; }
+.sf-subject-card:has([data-subject-color="#059669"]) { --sf-subject-accent: #059669; }
+.sf-subject-card:has([data-subject-color="#D97706"]) { --sf-subject-accent: #D97706; }
+.sf-subject-card:has([data-subject-color="#7C3AED"]) { --sf-subject-accent: #7C3AED; }
+.sf-subject-card:has([data-subject-color="#DC2626"]) { --sf-subject-accent: #DC2626; }
+.sf-subject-card:has([data-subject-color="#0891B2"]) { --sf-subject-accent: #0891B2; }
+.sf-subject-card:has([data-subject-color="#65A30D"]) { --sf-subject-accent: #65A30D; }
 
-.sf-subject-stats { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--sf-muted); font-size: 0.875rem; }
+[data-bs-theme="dark"] .sf-subject-card:has([data-subject-color="#2563EB"]) { --sf-subject-accent: #60A5FA; }
+[data-bs-theme="dark"] .sf-subject-card:has([data-subject-color="#DB2777"]) { --sf-subject-accent: #F472B6; }
+[data-bs-theme="dark"] .sf-subject-card:has([data-subject-color="#059669"]) { --sf-subject-accent: #34D399; }
+[data-bs-theme="dark"] .sf-subject-card:has([data-subject-color="#D97706"]) { --sf-subject-accent: #FBBF24; }
+[data-bs-theme="dark"] .sf-subject-card:has([data-subject-color="#7C3AED"]) { --sf-subject-accent: #A78BFA; }
+[data-bs-theme="dark"] .sf-subject-card:has([data-subject-color="#DC2626"]) { --sf-subject-accent: #F87171; }
+[data-bs-theme="dark"] .sf-subject-card:has([data-subject-color="#0891B2"]) { --sf-subject-accent: #22D3EE; }
+[data-bs-theme="dark"] .sf-subject-card:has([data-subject-color="#65A30D"]) { --sf-subject-accent: #A3E635; }
 
-.sf-subject-actions { display: flex; gap: 8px; flex: none; }
+.sf-subject-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
 
-.btn-icon { width: 44px; padding: 0; }
+.sf-subject-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 8px;
+}
 
-.sf-skeleton-row {
-  height: 44px;
-  margin: 12px 0;
-  border-radius: var(--sf-radius-sm);
+.sf-subject-card .sf-subject-dot {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.sf-subject-name {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sf-subject-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.sf-subject-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 8px;
+  border-radius: var(--sf-radius);
+  background: var(--sf-surface-alt);
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-subject-stat {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sf-skeleton-card {
+  height: 144px;
   background: var(--sf-surface-alt);
   animation: sf-skeleton-pulse 1.4s ease-in-out infinite;
 }
 
 @keyframes sf-skeleton-pulse { 50% { opacity: 0.5; } }
 
-@media (prefers-reduced-motion: reduce) { .sf-skeleton-row { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sf-skeleton-card { animation: none; } }
 
 /* Luoi 8 mau: nut radio co nhan truy cap ten mau */
 .sf-color-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }

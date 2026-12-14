@@ -34,6 +34,8 @@ public sealed class ListCalendarOccurrences(
             ? await subjectLookup.GetManyAsync(subjectIds, cancellationToken)
             : new Dictionary<Guid, SubjectRef>();
 
+        var overlappingIds = StudyFlow.Domain.Modules.Calendar.CalendarEvent.FindOverlappingIds(events);
+
         return events
             .OrderBy(e => e.StartUtc)
             .ThenBy(e => e.Id)
@@ -54,7 +56,7 @@ public sealed class ListCalendarOccurrences(
                     SubjectName: subject?.Name,
                     ColorHex: subject?.ColorHex,
                     Note: e.Note,
-                    Overlaps: false);
+                    Overlaps: overlappingIds.Contains(e.Id));
             })
             .ToList();
     }

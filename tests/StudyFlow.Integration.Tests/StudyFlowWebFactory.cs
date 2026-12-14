@@ -16,6 +16,12 @@ public class StudyFlowWebFactory : WebApplicationFactory<Program>
 {
     public static readonly Guid FakeOwnerId = Guid.Parse("11111111-1111-1111-1111-111111111111");
 
+    static StudyFlowWebFactory()
+    {
+        // Tranh cham gioi han inotify (128) tren Linux CI khi nhieu host test chay song song voi asp-append-version="true".
+        Environment.SetEnvironmentVariable("DOTNET_USE_POLLING_FILE_WATCHER", "1");
+    }
+
     private readonly string? connectionString;
     private readonly bool migrateOnStartup;
     private readonly string? environment;

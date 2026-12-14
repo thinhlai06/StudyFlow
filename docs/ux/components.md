@@ -21,7 +21,7 @@ Trạng thái: mặc định, hover, focus, `disabled`, đang xử lý (spinner 
 
 ## Thẻ khối (card)
 
-`div.card` nền `--sf-surface`, viền 1px `--sf-border`, bo `--sf-radius-lg` (14px), đệm 20px. Tiêu đề khối là `h2` cỡ 1rem đậm 600; bên phải tiêu đề có thể có liên kết nhỏ đậm màu `--sf-primary-text` ("Xem lịch", "Xem tất cả"). Không đổ bóng. Dùng cho các widget Hôm nay, khối danh sách, khối cài đặt.
+`div.card` hoặc `.sf-card` nền `--sf-surface`, viền 1px `--sf-border`, bo `--sf-radius-lg` (14px), đệm 20px, bóng nhẹ `--sf-shadow-card`. Tiêu đề khối là `h2` cỡ 1rem đậm 600; bên phải tiêu đề có thể có liên kết nhỏ đậm màu `--sf-primary-text` ("Xem lịch", "Xem tất cả"). Dùng cho các widget Hôm nay, khối danh sách, khối cài đặt và thẻ lưới Môn học.
 
 ## Thẻ chỉ số (StatCard)
 
@@ -41,12 +41,13 @@ Hàng đầu của trang Hôm nay có **4 thẻ chỉ số** bằng nhau, tự x
 
 Thanh và dải có `role="progressbar"` hoặc `aria-label` mô tả ("Đã xong 4 trên 7 việc"). Màu thẻ chỉ là nhấn nhẹ, mọi ý nghĩa đều có chữ.
 
-## Nút chọn dạng segmented (SegmentedControl)
+## Nút chọn dạng segmented (SegmentedControl) và Chip lọc (`.sf-chip`)
 
-Nhóm 2 đến 4 lựa chọn loại trừ nhau, dùng cho: khoảng thời gian biểu đồ ("7 ngày", "30 ngày"), chế độ Pomodoro ("Học", "Nghỉ ngắn", "Nghỉ dài"), bộ lọc Việc ("Tất cả", "Hôm nay", "Quá hạn", "Đã xong"), kiểu xem lịch ("Tháng", "Tuần", "Ngày").
+Nhóm 2 đến 4 lựa chọn loại trừ nhau, dùng lớp `.sf-segmented` cho: khoảng thời gian biểu đồ ("7 ngày", "30 ngày"), chế độ Pomodoro ("Học", "Nghỉ ngắn", "Nghỉ dài"), bộ lọc Việc ("Tất cả", "Hôm nay", "Quá hạn", "Đã xong"), kiểu xem lịch ("Tuần", "Tháng", "Ngày", "Danh sách").
 
-- Khung nền `--sf-surface-alt`, đệm 3 đến 4px, bo `--sf-radius`; mục đang chọn nền `--sf-surface`, viền `--sf-border`, chữ `--sf-text` đậm 700; mục còn lại chữ `--sf-muted`.
-- Là nhóm `role="tablist"`, mỗi mục `role="tab"` có `aria-selected`; mũi tên trái phải đổi mục. Chiều cao mục tối thiểu 40px (vùng chạm 44px gồm cả khoảng đệm). Lệch bản mẫu: một số mục trong bản mẫu cao dưới 44px, khi code nên đủ 40 đến 44px.
+- Khung `.sf-segmented` nền `--sf-surface-alt`, viền `1px` `--sf-border`, đệm 3px, bo `--sf-radius`; mục đang chọn (`[aria-selected="true"]` hoặc `[aria-pressed="true"]`) nền `--sf-surface`, viền `--sf-border`, chữ `--sf-text` đậm 600, bóng nhẹ; mục còn lại chữ `--sf-muted`.
+- Là nhóm `role="tablist"`, mỗi mục `role="tab"` có `aria-selected`; mũi tên trái phải đổi mục. Chiều cao mục tối thiểu 40px (vùng chạm 44px gồm cả khoảng đệm).
+- Chip lọc đa chọn (`.sf-chip`) dùng bo tròn `--sf-radius-pill`, chiều cao tối thiểu 44px, trạng thái bật dùng `[aria-pressed="true"]` với nền `--sf-primary-tint` và chữ `--sf-primary-text` (ví dụ lọc theo môn học trên Lịch).
 - Không dùng cho điều hướng giữa các trang (dùng menu).
 
 ## Ô nhập và biểu mẫu

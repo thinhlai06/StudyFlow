@@ -124,16 +124,20 @@ export function createStudyLogQueue({ storage, request = fetch, onSaved = () => 
     return { enqueue, flush };
 }
 
-export async function loadTodaySummary(now, request = fetch) {
-    const settings = await getJson("/api/settings", request);
+export function learningDate(now, timeZone) {
     const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: settings.timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+        timeZone, year: "numeric", month: "2-digit", day: "2-digit",
     }).formatToParts(now);
     const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
-    const day = `${date.year}-${date.month}-${date.day}`;
+    return `${date.year}-${date.month}-${date.day}`;
+}
+
+export async function loadTodaySummary(now, request = fetch) {
+    const { timeZone, dailyGoalMin } = await getJson("/api/settings", request);
+    const day = learningDate(now, timeZone);
     const query = new URLSearchParams({ from: day, to: day, groupBy: "day" });
     const summary = await getJson(`/api/studylogs/summary?${query}`, request);
-    return { minutes: summary.totalMinutes, goal: settings.dailyGoalMin };
+    return { minutes: summary.totalMinutes, goal: dailyGoalMin, day, timeZone };
 }
 
 async function getJson(path, request) {

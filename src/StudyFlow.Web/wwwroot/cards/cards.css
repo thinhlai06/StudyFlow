@@ -448,3 +448,35 @@
   background: var(--sf-surface-alt);
   animation: sf-deck-pulse 1.4s ease-in-out infinite;
 }
+
+.sf-import-file-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sf-import-textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+}
+
+.sf-import-preview {
+  background: var(--sf-surface-alt);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-sm);
+  padding: 12px 14px;
+}
+
+.sf-import-summary {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.sf-import-errors {
+  max-height: 180px;
+  overflow-y: auto;
+  padding-left: 18px;
+  color: var(--sf-danger);
+  font-size: 0.875rem;
+}

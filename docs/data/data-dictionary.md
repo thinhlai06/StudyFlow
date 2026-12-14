@@ -127,6 +127,8 @@ Tiến độ Plan **không lưu**: bằng số `StudyTasks` có `CompletedAt` kh
 
 Index: `(OwnerId, SortOrder)`.
 
+Khi chưa có danh sách nào, GET tạo "Việc của tôi" với màu đầu bảng màu môn và `SortOrder = 0`. ID lấy 16 byte đầu của `SHA-256("task-list:" + OwnerId)` để hai yêu cầu đồng thời dùng chung khóa chính. Danh sách này đổi tên, đổi màu và xóa như các danh sách khác.
+
 ## StudyTasks (module Tasks)
 
 | Cột | Kiểu | Null | Mặc định | Ghi chú |

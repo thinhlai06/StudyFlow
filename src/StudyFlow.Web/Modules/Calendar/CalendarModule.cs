@@ -12,6 +12,7 @@ public static class CalendarModule
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddScoped<ListCalendarOccurrences>();
+        services.AddScoped<GetTodayEvents>();
         services.AddScoped<GetEvent>();
         services.AddScoped<CreateEvent>();
         services.AddScoped<UpdateEvent>();

@@ -1,5 +1,101 @@
 @{
     ViewData["Title"] = "Việc cần làm";
-    ViewData["Subtitle"] = "Danh sách việc và hạn nộp.";
+    ViewData["Subtitle"] = "Quản lý danh sách việc.";
 }
-<partial name="_EmptyState" model='new EmptyStateModel("check2-square", "Việc đang được xây dựng", "Thêm việc, đặt hạn và đánh dấu xong ở đây. Sắp có ở US-17.")' />
+@section Head {
+    <link rel="stylesheet" href="~/tasks/tasks.css" asp-append-version="true" />
+}
+@section Actions {
+    <button id="task-list-add" class="btn btn-primary" type="button" disabled>
+        <icon name="plus-lg" size="18" /> Thêm danh sách
+    </button>
+}
+
+<div id="task-lists" data-api="@Url.Content("~/api/task-lists")">
+    <div id="task-lists-loading" class="sf-card p-3" role="status" hidden>
+        <span class="visually-hidden">Đang tải danh sách việc…</span>
+        <div class="placeholder-glow border-bottom pb-2" aria-hidden="true">
+            <span class="placeholder col-3 rounded"></span>
+            <span class="placeholder col-2 rounded"></span>
+        </div>
+        <div class="placeholder-glow pt-3" aria-hidden="true">
+            <span class="placeholder col-4 rounded"></span>
+        </div>
+    </div>
+    <div id="task-lists-error" role="alert" class="alert alert-danger" hidden>
+        Không tải được danh sách việc.
+        <button id="task-lists-retry" type="button" class="btn btn-outline-secondary">
+            <icon name="arrow-repeat" size="16" /> Thử lại
+        </button>
+    </div>
+    <section id="task-lists-content" class="sf-card p-3" hidden>
+        <div id="task-list-tabs" class="nav nav-tabs gap-1" role="tablist" aria-label="Danh sách việc"></div>
+        <div id="task-list-panel" class="py-3" role="tabpanel" tabindex="0">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <label for="task-list-progress" id="task-list-progress-label"></label>
+                    <progress id="task-list-progress" class="d-block" max="1" value="0"></progress>
+                </div>
+                <div class="d-flex gap-2">
+                    <button id="task-list-edit" type="button" class="btn btn-outline-secondary">Sửa danh sách</button>
+                    <button id="task-list-delete" type="button" class="btn btn-outline-danger">Xóa danh sách</button>
+                </div>
+            </div>
+            <p id="task-list-empty" class="mt-3 mb-0">Chưa có việc nào</p>
+        </div>
+    </section>
+
+    <div id="task-list-editor" class="modal fade" tabindex="-1" aria-labelledby="task-list-editor-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form id="task-list-form" class="modal-content" novalidate>
+                <div class="modal-header">
+                    <h2 id="task-list-editor-title" class="modal-title fs-5"></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng" data-task-list-close></button>
+                </div>
+                <div class="modal-body">
+                    <p id="task-list-save-error" class="alert alert-danger" role="alert" hidden>Không lưu được danh sách. Hãy thử lại.</p>
+                    <label for="task-list-name" class="form-label">Tên danh sách (bắt buộc)</label>
+                    <input id="task-list-name" name="name" class="form-control" required aria-describedby="task-list-name-error" />
+                    <div id="task-list-name-error" class="invalid-feedback"></div>
+                    <label for="task-list-color" class="form-label mt-3">Màu</label>
+                    <span id="task-list-color-preview" class="task-list-color ms-2" aria-hidden="true"></span>
+                    <select id="task-list-color" name="colorHex" class="form-select" required aria-describedby="task-list-color-error">
+                        <option value="#2563EB">Xanh dương</option><option value="#DB2777">Hồng</option>
+                        <option value="#059669">Xanh lá</option><option value="#D97706">Cam</option>
+                        <option value="#7C3AED">Tím</option><option value="#DC2626">Đỏ</option>
+                        <option value="#0891B2">Xanh ngọc</option><option value="#65A30D">Xanh lục</option>
+                    </select>
+                    <div id="task-list-color-error" class="invalid-feedback"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="task-list-confirm" class="modal fade" tabindex="-1" aria-labelledby="task-list-confirm-title"
+         aria-describedby="task-list-delete-text" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="task-list-confirm-title" class="modal-title fs-5">Xóa danh sách?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng" data-task-list-close></button>
+                </div>
+                <div class="modal-body">
+                    <p id="task-list-delete-text" class="mb-0"></p>
+                    <p id="task-list-delete-error" class="alert alert-danger mt-2 mb-0" role="alert" hidden>Không xóa được danh sách. Hãy thử lại.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-task-list-cancel>Hủy</button>
+                    <button id="task-list-delete-confirm" type="button" class="btn btn-danger">Xóa danh sách</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="module" src="~/tasks/lists.js" asp-append-version="true"></script>
+}

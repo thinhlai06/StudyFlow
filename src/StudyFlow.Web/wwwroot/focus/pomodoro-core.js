@@ -6,7 +6,7 @@ const modeSettings = {
     "long-break": "longBreakMinutes",
 };
 
-export function createPhase(settings, mode = "focus", cycle = 1, subjectId = null) {
+export function createPhase(settings, mode = "focus", cycle = 1, subjectId = null, followsStudy = false) {
     const durationMs = settings[modeSettings[mode]] * minuteMs;
     return {
         mode,
@@ -16,6 +16,7 @@ export function createPhase(settings, mode = "focus", cycle = 1, subjectId = nul
         endAt: null,
         studiedMs: 0,
         cycle,
+        followsStudy,
         cyclesBeforeLongBreak: settings.sessionsBeforeLongBreak,
         sessionKey: null,
         subjectId,
@@ -73,12 +74,13 @@ export function finishPhase(state, settings, now) {
         : null;
 
     if (state.mode === "focus") {
-        const mode = state.cycle >= settings.sessionsBeforeLongBreak ? "long-break" : "short-break";
         const cycle = Math.min(state.cycle, settings.sessionsBeforeLongBreak);
-        return { state: createPhase(settings, mode, cycle, state.subjectId), completion };
+        const mode = completion && cycle === settings.sessionsBeforeLongBreak ? "long-break" : "short-break";
+        return { state: createPhase(settings, mode, cycle, state.subjectId, Boolean(completion)), completion };
     }
 
-    const cycle = state.mode === "long-break" ? 1 : Math.min(state.cycle + 1, settings.sessionsBeforeLongBreak);
+    const cycle = state.followsStudy && state.mode === "long-break" ? 1
+        : Math.min(state.cycle + Number(Boolean(state.followsStudy)), settings.sessionsBeforeLongBreak);
     return { state: createPhase(settings, "focus", cycle, state.subjectId), completion };
 }
 
@@ -87,7 +89,11 @@ export function restoreTimer(state, settings, now) {
         return { state, completion: null };
     }
     if (now - state.endAt > lateLimitMs) {
-        return { state: createPhase(settings, state.mode, state.cycle, state.subjectId), completion: null, expired: true };
+        return {
+            state: createPhase(settings, state.mode, state.cycle, state.subjectId, state.followsStudy),
+            completion: null,
+            expired: true,
+        };
     }
     return finishPhase(state, settings, now);
 }
