@@ -15,7 +15,7 @@
   --sf-border-control: #64748B;
   --sf-text: #0F172A;
   --sf-muted: #526077;
-  --sf-subtle: #7B879E;
+  --sf-subtle: #5F6C84;
 
   --sf-primary: #4F46E5;
   --sf-primary-hover: #4338CA;
@@ -45,12 +45,10 @@
   --bs-body-bg: var(--sf-bg);
   --bs-body-color: var(--sf-text);
   --bs-secondary-color: var(--sf-muted);
+  --bs-secondary-rgb: 82, 96, 119;
+  --bs-secondary-bg: var(--sf-surface-alt);
   --bs-border-color: var(--sf-border);
   --bs-tertiary-bg: var(--sf-surface-alt);
-  --bs-card-bg: var(--sf-surface);
-  --bs-card-border-color: var(--sf-border);
-  --bs-modal-bg: var(--sf-surface);
-  --bs-modal-border-color: var(--sf-border);
   --bs-primary: var(--sf-primary);
   --bs-primary-rgb: 79, 70, 229;
   --bs-link-color: var(--sf-primary-text);
@@ -74,7 +72,7 @@
   --sf-subtle: #7484A8;
 
   --sf-primary: #818CF8;
-  --sf-primary-hover: #6366F1;
+  --sf-primary-hover: #A5B4FC;
   --sf-on-primary: #0A0F1E;
   --sf-primary-text: #A5B4FC;
   --sf-primary-tint: rgb(129 140 248 / 0.15);
@@ -93,12 +91,10 @@
   --bs-body-bg: var(--sf-bg);
   --bs-body-color: var(--sf-text);
   --bs-secondary-color: var(--sf-muted);
+  --bs-secondary-rgb: 152, 166, 199;
+  --bs-secondary-bg: var(--sf-surface-alt);
   --bs-border-color: var(--sf-border);
   --bs-tertiary-bg: var(--sf-surface-alt);
-  --bs-card-bg: var(--sf-surface);
-  --bs-card-border-color: var(--sf-border);
-  --bs-modal-bg: var(--sf-surface);
-  --bs-modal-border-color: var(--sf-border);
   --bs-primary: var(--sf-primary);
   --bs-primary-rgb: 129, 140, 248;
   --bs-link-color: var(--sf-primary-text);

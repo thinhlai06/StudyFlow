@@ -28,7 +28,7 @@ Theo [tài liệu color modes của Bootstrap 5.3](https://getbootstrap.com/docs
 | `--sf-border-control` | `#64748B` | `#7A86A8` | Viền ô nhập, checkbox (cần 3:1) |
 | `--sf-text` | `#0F172A` | `#ECF1FC` | Chữ chính |
 | `--sf-muted` | `#526077` | `#98A6C7` | Chữ phụ, nhãn |
-| `--sf-subtle` | `#7B879E` | `#7484A8` | Nhãn phụ rất nhẹ (tiêu đề nhóm sidebar) |
+| `--sf-subtle` | `#5F6C84` | `#7484A8` | Nhãn phụ rất nhẹ (tiêu đề nhóm sidebar) |
 | `--sf-border-strong` | `#CBD4E3` | `#364775` | Viền nút phụ, viền nút chỉ icon, khung gạch đứt. **Không** dùng cho ô nhập và checkbox |
 
 ## Màu chủ đạo (Indigo, đề xuất)
@@ -36,10 +36,11 @@ Theo [tài liệu color modes của Bootstrap 5.3](https://getbootstrap.com/docs
 | Token | Sáng | Tối | Dùng cho |
 |---|---|---|---|
 | `--sf-primary` | `#4F46E5` | `#818CF8` | Nút chính, vòng tiến độ, mục menu đang chọn |
-| `--sf-on-primary` | `#FFFFFF` | `#0B1020` | Chữ và icon trên nền primary |
+| `--sf-primary-hover` | `#4338CA` | `#A5B4FC` | Nền nút chính khi hover / active |
+| `--sf-on-primary` | `#FFFFFF` | `#0A0F1E` | Chữ và icon trên nền primary |
 | `--sf-primary-text` | `#4338CA` | `#A5B4FC` | Chữ và liên kết màu primary trên nền thường |
-| `--sf-primary-tint` | `#EEF2FF` | `#1E2447` | Nền nhẹ cho mục chọn, badge |
-| `--sf-primary-muted` | `#C7D2FE` | `#2E3766` | Cột biểu đồ chưa đạt mục tiêu, phần nền của thanh phân bố thẻ "mới" |
+| `--sf-primary-tint` | `#EEF2FF` | `rgb(129 140 248 / 0.15)` | Nền nhẹ cho mục chọn, badge |
+| `--sf-primary-muted` | `#C7D2FE` | `#2B3766` | Cột biểu đồ chưa đạt mục tiêu, phần nền của thanh phân bố thẻ "mới" |
 
 ## Màu trạng thái
 
@@ -47,10 +48,10 @@ Mỗi trạng thái có ba giá trị: **chữ** (đặt trên nền nhẹ), **n
 
 | Ý nghĩa | Token | Sáng (chữ / nền nhẹ / nét) | Tối (chữ / nền nhẹ / nét) |
 |---|---|---|---|
-| Thành công, đã xong | `--sf-success` | `#065F46` / `#D1FAE5` / `#059669` | `#6EE7B7` / `#12332A` / `#34D399` |
-| Cảnh báo, sắp đến hạn, streak | `--sf-warning` | `#92400E` / `#FEF3C7` / `#D97706` | `#FCD34D` / `#3A2E12` / `#FBBF24` |
-| Lỗi, quá hạn | `--sf-danger` | `#991B1B` / `#FEE2E2` / `#DC2626` | `#FCA5A5` / `#3F1D24` / `#F87171` |
-| Thông tin | `--sf-info` | `#1D4ED8` / `#DBEAFE` / `#2563EB` | `#93C5FD` / `#14233F` / `#60A5FA` |
+| Thành công, đã xong | `--sf-success` | `#065F46` / `#ECFDF5` / `#059669` | `#6EE7B7` / `rgb(52 211 153 / 0.14)` / `#34D399` |
+| Cảnh báo, sắp đến hạn, streak | `--sf-warning` | `#92400E` / `#FFFBEB` / `#D97706` | `#FCD34D` / `rgb(251 191 36 / 0.14)` / `#FBBF24` |
+| Lỗi, quá hạn | `--sf-danger` | `#991B1B` / `#FEF2F2` / `#DC2626` | `#FCA5A5` / `rgb(248 113 113 / 0.15)` / `#F87171` |
+| Thông tin | `--sf-info` | `#1D4ED8` / `#DBEAFE` / `#2563EB` | `#93C5FD` / `rgb(96 165 250 / 0.14)` / `#60A5FA` |
 
 Dòng "Thông tin" chưa dùng trong bản mẫu; giữ để module cần thì dùng, không tự đặt màu khác.
 
@@ -77,10 +78,12 @@ Mỗi màu đạt tối thiểu 3:1 so với `--sf-surface` cùng chế độ. P
 
 | Cặp | Sáng | Tối |
 |---|---|---|
-| Chữ chính trên nền thẻ | 17.9 | 14.1 |
-| Chữ phụ trên nền thẻ | 7.6 | 7.6 |
-| Chữ phụ trên `--sf-surface-alt` | 6.9 | 6.8 |
-| `--sf-on-primary` trên `--sf-primary` | 6.3 | 6.4 |
+| Chữ chính trên nền thẻ | 17.9 | 15.0 |
+| Chữ phụ (`--sf-muted`) trên nền thẻ | 6.4 | 7.0 |
+| Chữ phụ (`--sf-muted`) trên `--sf-surface-alt` | 5.8 | 6.2 |
+| Nhãn phụ (`--sf-subtle`) trên `--sf-sidebar-bg` | 5.2 | 4.9 |
+| `--sf-on-primary` trên `--sf-primary` | 6.3 | 6.7 |
+| `--sf-on-primary` trên `--sf-primary-hover` | 8.4 | 9.2 |
 | `--sf-primary-text` trên `--sf-primary-tint` | 7.1 | 7.5 |
 | Chữ cảnh báo trên nền cảnh báo | 6.4 | 9.2 |
 | Chữ lỗi trên nền lỗi | 6.8 | 7.8 |
@@ -99,7 +102,7 @@ Mỗi màu đạt tối thiểu 3:1 so với `--sf-surface` cùng chế độ. P
 |---|---|
 | Họ chữ | `system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` (không tải font ngoài, hợp hosting free) |
 | Cỡ nền | 16px (`1rem`), dòng 1.5 |
-| `h1` trang | 1.75rem (28px), đậm 700 |
+| `h1` trang | 1.625rem (26px), đậm 700 |
 | `h2` tiêu đề khối | 1rem đến 1.125rem, đậm 600 |
 | Chữ phụ | 0.875rem (14px) |
 | Nhãn nhỏ | 0.75rem (12px), chỉ cho nhãn ngắn, không cho đoạn văn |
@@ -142,7 +145,7 @@ Chữ tiếng Việt có dấu: không dùng `line-height` dưới 1.25 cho tiê
   --sf-border-strong: #CBD4E3;
   --sf-text: #0F172A;
   --sf-muted: #526077;
-  --sf-subtle: #7B879E;
+  --sf-subtle: #5F6C84;
   --sf-primary: #4F46E5;
   --sf-primary-hover: #4338CA;
   --sf-on-primary: #FFFFFF;
@@ -183,7 +186,7 @@ Chữ tiếng Việt có dấu: không dùng `line-height` dưới 1.25 cho tiê
   --sf-muted: #98A6C7;
   --sf-subtle: #7484A8;
   --sf-primary: #818CF8;
-  --sf-primary-hover: #6366F1;
+  --sf-primary-hover: #A5B4FC;
   --sf-on-primary: #0A0F1E;
   --sf-primary-text: #A5B4FC;
   --sf-primary-tint: rgb(129 140 248 / 0.15);

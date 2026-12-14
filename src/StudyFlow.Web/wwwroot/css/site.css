@@ -78,6 +78,7 @@ body {
 }
 
 .sf-nav-groups {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -191,7 +192,13 @@ body {
 }
 
 /* ---------- The khoi, SegmentedControl va Chip loc ---------- */
-.sf-card {
+.sf-card,
+.card {
+  --bs-card-bg: var(--sf-surface);
+  --bs-card-border-color: var(--sf-border);
+  --bs-card-border-radius: var(--sf-radius-lg);
+  --bs-card-spacer-y: 20px;
+  --bs-card-spacer-x: 20px;
   box-sizing: border-box;
   background: var(--sf-surface);
   border: 1px solid var(--sf-border);
@@ -248,6 +255,12 @@ body {
   color: var(--sf-text);
   font-weight: 600;
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.10);
+}
+
+[data-bs-theme="dark"] .sf-segmented > button[aria-selected="true"],
+[data-bs-theme="dark"] .sf-segmented > button[aria-pressed="true"],
+[data-bs-theme="dark"] .sf-segmented > a[aria-current="page"] {
+  background: var(--sf-surface-hover);
 }
 
 .sf-chip {
@@ -328,6 +341,9 @@ body {
   --bs-btn-active-color: var(--sf-text);
   --bs-btn-active-bg: var(--sf-surface-alt);
   --bs-btn-active-border-color: var(--sf-border-control);
+  --bs-btn-disabled-color: var(--sf-muted);
+  --bs-btn-disabled-bg: var(--sf-surface-alt);
+  --bs-btn-disabled-border-color: var(--sf-border);
 }
 
 .btn-icon {
@@ -349,6 +365,34 @@ body {
   color: var(--sf-text);
   border-color: var(--sf-primary);
   box-shadow: 0 0 0 0.2rem rgb(var(--bs-primary-rgb) / 0.18);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background-color: var(--sf-surface-alt);
+  color: var(--sf-muted);
+  opacity: 1;
+}
+
+.form-check-input {
+  background-color: var(--sf-surface);
+  border-color: var(--sf-border-control);
+}
+
+.form-check-input:checked {
+  background-color: var(--sf-primary);
+  border-color: var(--sf-primary);
+}
+
+.form-check-input:focus {
+  border-color: var(--sf-primary);
+  box-shadow: 0 0 0 0.2rem rgb(var(--bs-primary-rgb) / 0.18);
+}
+
+.modal {
+  --bs-modal-bg: var(--sf-surface);
+  --bs-modal-border-color: var(--sf-border);
+  --bs-modal-color: var(--sf-text);
 }
 
 .modal-content {

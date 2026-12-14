@@ -54,7 +54,7 @@ Cuối sidebar có thẻ nhỏ "Chuỗi 12 ngày / Giữ nhịp nhé" (icon `fir
 - Sidebar rộng 232px từ `lg` trở lên, cố định `100vh` (`sticky`), nền `--sf-sidebar-bg`, viền phải. Menu chia hai nhóm rõ ràng (**Học tập**: Hôm nay, Lịch, Plan, Việc, Thẻ, Tập trung; **Tổ chức**: Môn học, Cài đặt); đáy sidebar là `.sf-sidebar-footer` cho thẻ Streak và nút đổi Sáng/Tối. Mục đang chọn có nền `--sf-primary-tint` và chữ `--sf-primary-text`.
 - Sidebar luôn hiện, không thu gọn thành menu trượt hay thanh tab (không hỗ trợ điện thoại). Cửa sổ hẹp dưới 1024px không được tối ưu.
 - Logo và tên ứng dụng ở đầu sidebar. Cuối sidebar có nút đổi Sáng/Tối ([US-09](../specs/US-09-theme.md)).
-- Phần nội dung: tiêu đề trang `h1` bên trái (28px, đậm 700) với một dòng phụ `--sf-muted` bên dưới; nút hành động bên phải. Nút chính dùng nền primary, nút phụ viền `--sf-border-strong` chữ `--sf-primary-text`, cao 44px, bo 10px, có icon 18px.
+- Phần nội dung: tiêu đề trang `h1` bên trái (26px, đậm 700) với một dòng phụ `--sf-muted` bên dưới; nút hành động bên phải. Nút chính dùng nền primary, nút phụ viền `--sf-border-strong` chữ `--sf-primary-text`, cao 44px, bo 10px, có icon 18px.
 - Cả ứng dụng có đúng **một `h1` mỗi trang**, có liên kết "Bỏ qua đến nội dung" ở đầu trang cho bàn phím.
 
 ## Màn hình

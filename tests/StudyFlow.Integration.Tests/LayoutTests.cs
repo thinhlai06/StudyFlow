@@ -183,6 +183,48 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
     }
 
     [Fact]
+    public async Task Tokens_DefineAccessibleSubtlePrimaryHoverAndSecondaryMappings()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/tokens.css");
+
+        foreach (var expected in new[]
+        {
+            "--sf-subtle: #5F6C84",
+            "--sf-primary-hover: #A5B4FC",
+            "--bs-secondary-bg: var(--sf-surface-alt)",
+            "--bs-secondary-rgb: 82, 96, 119",
+            "--bs-secondary-rgb: 152, 166, 199",
+        })
+        {
+            Assert.Contains(expected, css, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task SiteCss_PreventsBootstrapDarkModeLeakageOnCardsFormsAndDisabledButtons()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/site.css");
+
+        foreach (var expected in new[]
+        {
+            ".sf-card,\n.card",
+            ".form-control:disabled",
+            ".form-check-input:checked",
+            "--bs-btn-disabled-color: var(--sf-muted)",
+            ".sf-nav-groups",
+            "flex-shrink: 0",
+        })
+        {
+            var normalizedCss = css.Replace("\r\n", "\n", StringComparison.Ordinal);
+            Assert.Contains(expected, normalizedCss, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public async Task UnknownUrl_ShowsFriendlyNotFoundPageWith404()
     {
         using var client = factory.CreateClient();
