@@ -1,10 +1,25 @@
+using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace StudyFlow.Integration.Tests;
 
 /// <summary>US-09: dark Bootstrap token mapping, shared control contrast, sidebar toggle and theme-toggle.js.</summary>
 public sealed partial class ThemeTests(StudyFlowWebFactory factory) : IClassFixture<StudyFlowWebFactory>
 {
+    public static TheoryData<string> SidebarPages =>
+    [
+        "/",
+        "/lich",
+        "/plan",
+        "/viec",
+        "/the",
+        "/tap-trung",
+        "/mon-hoc",
+        "/cai-dat",
+    ];
+
     [GeneratedRegex(@"\[data-bs-theme=""dark""\]\s*\{(?<body>[^}]*)\}", RegexOptions.Singleline)]
     private static partial Regex DarkThemeBlock();
 
@@ -49,5 +64,67 @@ public sealed partial class ThemeTests(StudyFlowWebFactory factory) : IClassFixt
         var toggleBody = toggleMatch.Groups["body"].Value;
         Assert.Contains("min-height: 44px", toggleBody, StringComparison.Ordinal);
         Assert.Contains("margin-top: auto", toggleBody, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [MemberData(nameof(SidebarPages))]
+    public async Task EverySidebarPage_ContainsThemeToggleButtonAndLoadsThemeInitBeforeCss(string path)
+    {
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync(path);
+
+        Assert.Contains("id=\"sf-theme-toggle\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-theme-toggle", html, StringComparison.Ordinal);
+        Assert.Matches(@"<button\b(?=[^>]*\bid=""sf-theme-toggle"")(?=[^>]*\btype=""button"")", html);
+        Assert.Contains("Giao diện tối", html, StringComparison.Ordinal);
+        Assert.Contains("bi-moon-stars", html, StringComparison.Ordinal);
+        Assert.Contains("bi-sun", html, StringComparison.Ordinal);
+
+        var headEnd = html.IndexOf("</head>", StringComparison.Ordinal);
+        Assert.True(headEnd > 0, "Missing </head>");
+        var themeInitIndex = html.IndexOf("/js/theme-init.js?v=", StringComparison.Ordinal);
+        var bootstrapCssIndex = html.IndexOf("/lib/bootstrap/dist/css/bootstrap.min.css", StringComparison.Ordinal);
+        var tokensCssIndex = html.IndexOf("/css/tokens.css", StringComparison.Ordinal);
+        Assert.True(themeInitIndex > 0 && themeInitIndex < headEnd, "theme-init.js must be in <head>");
+        Assert.True(themeInitIndex < bootstrapCssIndex, "theme-init.js must load before bootstrap.min.css");
+        Assert.True(themeInitIndex < tokensCssIndex, "theme-init.js must load before tokens.css");
+
+        Assert.Matches(@"/js/theme-toggle\.js\?v=[A-Za-z0-9_-]+", html);
+    }
+
+    [Fact]
+    public async Task BareLayout_DoesNotRenderSidebarToggle_ButLoadsThemeInit()
+    {
+        using var production = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Production");
+            builder.ConfigureServices(services => services.AddControllers().AddApplicationPart(typeof(ThrowingController).Assembly));
+        });
+        using var client = production.CreateClient();
+
+        using var response = await client.GetAsync("/test-throw");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Matches(@"/js/theme-init\.js\?v=[A-Za-z0-9_-]+", html);
+        Assert.DoesNotContain("sf-theme-toggle", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ThemeToggleScript_IsServedWithStorageFallbackOsListenerMultiTabAndCustomEvent()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/js/theme-toggle.js");
+        var js = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("'sf-theme'", js, StringComparison.Ordinal);
+        Assert.Contains("prefers-color-scheme", js, StringComparison.Ordinal);
+        Assert.Contains("'storage'", js, StringComparison.Ordinal);
+        Assert.Contains("'sf:theme-change'", js, StringComparison.Ordinal);
+        Assert.Contains("try", js, StringComparison.Ordinal);
+        Assert.Contains("catch", js, StringComparison.Ordinal);
     }
 }
