@@ -66,6 +66,27 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
         }
     }
 
+    [Fact]
+    public async Task Sidebar_GroupsNavigationIntoStudyAndOrganizationSections()
+    {
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+        var navStart = html.IndexOf("aria-label=\"Điều hướng chính\"", StringComparison.Ordinal);
+        Assert.True(navStart >= 0);
+
+        var studyHeading = html.IndexOf("Học tập", navStart, StringComparison.Ordinal);
+        var todayLink = html.IndexOf("Hôm nay", navStart, StringComparison.Ordinal);
+        var focusLink = html.IndexOf("Tập trung", navStart, StringComparison.Ordinal);
+        var orgHeading = html.IndexOf("Tổ chức", navStart, StringComparison.Ordinal);
+        var subjectsLink = html.IndexOf("Môn học", navStart, StringComparison.Ordinal);
+        var settingsLink = html.IndexOf("Cài đặt", navStart, StringComparison.Ordinal);
+
+        Assert.True(studyHeading > navStart && todayLink > studyHeading && focusLink > todayLink);
+        Assert.True(orgHeading > focusLink && subjectsLink > orgHeading && settingsLink > subjectsLink);
+        Assert.Contains("sf-sidebar-footer", html, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("/", "Hôm nay")]
     [InlineData("/viec", "Việc")]
@@ -115,6 +136,92 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
         Assert.Contains("--sf-primary: #4F46E5", css, StringComparison.Ordinal);
         Assert.Contains("[data-bs-theme=\"dark\"]", css, StringComparison.Ordinal);
         Assert.Contains("--sf-primary: #818CF8", css, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Tokens_DefineStudioPaletteSurfaceAndGlowVariables()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/tokens.css");
+
+        foreach (var expected in new[]
+        {
+            "--sf-bg: #F5F7FB",
+            "--sf-sidebar-bg: #FFFFFF",
+            "--sf-shadow-card:",
+            "--sf-glow:",
+            "--sf-glow-break:",
+            "--sf-bg: #0A0F1E",
+            "--sf-sidebar-bg: #0E1528",
+            "--sf-surface: #131C32",
+        })
+        {
+            Assert.Contains(expected, css, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task SiteCss_DefinesSharedCardSegmentedChipAndSidebarClasses()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/site.css");
+
+        foreach (var selector in new[]
+        {
+            ".sf-card",
+            "var(--sf-shadow-card)",
+            ".sf-segmented",
+            ".sf-chip",
+            ".sf-nav-group-label",
+            ".sf-sidebar-footer",
+        })
+        {
+            Assert.Contains(selector, css, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task Tokens_DefineAccessibleSubtlePrimaryHoverAndSecondaryMappings()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/tokens.css");
+
+        foreach (var expected in new[]
+        {
+            "--sf-subtle: #5F6C84",
+            "--sf-primary-hover: #A5B4FC",
+            "--bs-secondary-bg: var(--sf-surface-alt)",
+            "--bs-secondary-rgb: 82, 96, 119",
+            "--bs-secondary-rgb: 152, 166, 199",
+        })
+        {
+            Assert.Contains(expected, css, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task SiteCss_PreventsBootstrapDarkModeLeakageOnCardsFormsAndDisabledButtons()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/site.css");
+
+        foreach (var expected in new[]
+        {
+            ".sf-card,\n.card",
+            ".form-control:disabled",
+            ".form-check-input:checked",
+            "--bs-btn-disabled-color: var(--sf-muted)",
+            ".sf-nav-groups",
+            "flex-shrink: 0",
+        })
+        {
+            var normalizedCss = css.Replace("\r\n", "\n", StringComparison.Ordinal);
+            Assert.Contains(expected, normalizedCss, StringComparison.Ordinal);
+        }
     }
 
     [Fact]
