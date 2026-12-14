@@ -51,7 +51,7 @@ Laptop (từ 992px)
 
 Cuối sidebar có thẻ nhỏ "Chuỗi 12 ngày / Giữ nhịp nhé" (icon `fire`), đẩy xuống đáy bằng `margin-top: auto`.
 
-- Sidebar rộng 232px từ `lg` trở lên, nền `--sf-surface`, viền phải. Mục đang chọn có nền tint và chữ primary.
+- Sidebar rộng 232px từ `lg` trở lên, cố định `100vh` (`sticky`), nền `--sf-sidebar-bg`, viền phải. Menu chia hai nhóm rõ ràng (**Học tập**: Hôm nay, Lịch, Plan, Việc, Thẻ, Tập trung; **Tổ chức**: Môn học, Cài đặt); đáy sidebar là `.sf-sidebar-footer` cho thẻ Streak và nút đổi Sáng/Tối. Mục đang chọn có nền `--sf-primary-tint` và chữ `--sf-primary-text`.
 - Sidebar luôn hiện, không thu gọn thành menu trượt hay thanh tab (không hỗ trợ điện thoại). Cửa sổ hẹp dưới 1024px không được tối ưu.
 - Logo và tên ứng dụng ở đầu sidebar. Cuối sidebar có nút đổi Sáng/Tối ([US-09](../specs/US-09-theme.md)).
 - Phần nội dung: tiêu đề trang `h1` bên trái (28px, đậm 700) với một dòng phụ `--sf-muted` bên dưới; nút hành động bên phải. Nút chính dùng nền primary, nút phụ viền `--sf-border-strong` chữ `--sf-primary-text`, cao 44px, bo 10px, có icon 18px.
@@ -208,7 +208,7 @@ Tập trung
 
 ### Môn học (US-04)
 
-Danh sách môn: chấm màu, tên, số việc, số thẻ, số giờ học. Thêm, sửa, xóa bằng modal; chọn màu từ 8 màu cố định. Xóa môn hỏi xác nhận và nói rõ dữ liệu chuyển về "Không gắn môn".
+Lưới thẻ 3 cột (`.sf-subject-grid`), mỗi môn là một `.sf-card` có dải viền trên `4px` theo màu môn, chấm màu, tên môn, nút Sửa/Xóa và dải thống kê 3 cột (số việc, số thẻ, số giờ học) trên nền `--sf-surface-alt`. Thêm, sửa, xóa bằng modal; chọn màu từ 8 màu cố định. Xóa môn hỏi xác nhận và nói rõ dữ liệu chuyển về "Không gắn môn".
 
 ### Cài đặt (US-05, 06)
 
