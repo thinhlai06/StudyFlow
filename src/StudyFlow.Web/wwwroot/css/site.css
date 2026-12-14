@@ -255,3 +255,123 @@ body {
   max-width: 520px;
   width: 100%;
 }
+
+/* ---------- Thẻ chỉ số (StatCard) ---------- */
+.sf-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sf-stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sf-stat-label {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sf-muted);
+}
+
+.sf-stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sf-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sf-stat-goal .sf-stat-icon {
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary-text);
+}
+
+.sf-stat-goal-reached .sf-stat-icon {
+  background: var(--sf-success-tint);
+  color: var(--sf-success-text);
+}
+
+.sf-stat-streak .sf-stat-icon {
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+}
+
+.sf-stat-value {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--sf-text);
+}
+
+.sf-stat-unit {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--sf-muted);
+}
+
+.sf-stat-meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--sf-muted);
+}
+
+.sf-stat-progress {
+  height: 8px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-border);
+}
+
+.sf-stat-bar-primary {
+  background-color: var(--sf-primary);
+}
+
+.sf-stat-bar-success {
+  background-color: var(--sf-success);
+}
+
+.sf-streak-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sf-streak-day {
+  height: 8px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-border);
+}
+
+.sf-streak-day.is-reached {
+  background: var(--sf-warning);
+}
+
+.sf-stat-status {
+  margin: auto 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sf-muted);
+}
+
+.sf-stat-goal .sf-stat-status {
+  color: var(--sf-primary-text);
+}
+
+.sf-stat-goal-reached .sf-stat-status {
+  color: var(--sf-success-text);
+}
+
+.sf-stat-streak .sf-stat-status.is-warning {
+  color: var(--sf-warning-text);
+}
+
+.sf-stat-streak .sf-stat-status.is-reached {
+  color: var(--sf-success-text);
+}
