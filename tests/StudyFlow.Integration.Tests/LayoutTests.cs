@@ -66,6 +66,27 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
         }
     }
 
+    [Fact]
+    public async Task Sidebar_GroupsNavigationIntoStudyAndOrganizationSections()
+    {
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+        var navStart = html.IndexOf("aria-label=\"Điều hướng chính\"", StringComparison.Ordinal);
+        Assert.True(navStart >= 0);
+
+        var studyHeading = html.IndexOf("Học tập", navStart, StringComparison.Ordinal);
+        var todayLink = html.IndexOf("Hôm nay", navStart, StringComparison.Ordinal);
+        var focusLink = html.IndexOf("Tập trung", navStart, StringComparison.Ordinal);
+        var orgHeading = html.IndexOf("Tổ chức", navStart, StringComparison.Ordinal);
+        var subjectsLink = html.IndexOf("Môn học", navStart, StringComparison.Ordinal);
+        var settingsLink = html.IndexOf("Cài đặt", navStart, StringComparison.Ordinal);
+
+        Assert.True(studyHeading > navStart && todayLink > studyHeading && focusLink > todayLink);
+        Assert.True(orgHeading > focusLink && subjectsLink > orgHeading && settingsLink > subjectsLink);
+        Assert.Contains("sf-sidebar-footer", html, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("/", "Hôm nay")]
     [InlineData("/viec", "Việc")]
