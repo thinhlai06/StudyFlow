@@ -40,6 +40,8 @@
 
 .sf-subject-control { position: relative; }
 
+.sf-subject-control > .form-control { min-height: 44px; }
+
 .sf-subject-control > .sf-subject-dot {
   position: absolute;
   left: 14px;

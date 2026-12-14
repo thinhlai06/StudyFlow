@@ -106,6 +106,8 @@ internal sealed class FakeCardRepository : ICardRepository
 
     public int WriteCount { get; private set; }
 
+    public int BatchWriteCount { get; private set; }
+
     public string? LastLikePattern { get; private set; }
 
     public int LastPage { get; private set; }
@@ -159,10 +161,22 @@ internal sealed class FakeCardRepository : ICardRepository
         return Task.FromResult<(IReadOnlyList<Card> Items, int TotalItems)>((items, ordered.Count));
     }
 
+    public Task<IReadOnlyList<string>> ListFrontsByDeckAsync(Guid deckId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<string>>(
+            store.Where(c => c.DeckId == deckId).Select(c => c.Front).ToList());
+
     public Task AddAsync(Card card, CancellationToken cancellationToken)
     {
         WriteCount++;
         store.Add(card);
+        return Task.CompletedTask;
+    }
+
+    public Task AddRangeAsync(IReadOnlyCollection<Card> cards, CancellationToken cancellationToken)
+    {
+        WriteCount++;
+        BatchWriteCount++;
+        store.AddRange(cards);
         return Task.CompletedTask;
     }
 

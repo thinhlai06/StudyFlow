@@ -2,7 +2,7 @@
 
 Docker image chạy trên **Render** (Free Web Service), cơ sở dữ liệu **PostgreSQL trên Neon** (Free plan), CI/CD bằng **GitHub Actions**. Quyết định gốc: [ADR-0002](../adr/0002-postgresql-neon.md), [ADR-0003](../adr/0003-docker-render.md).
 
-> **Trạng thái.** Dockerfile và `docker-compose` (S0-13) đã có; quy trình CD (`cd.yml`, `smoke-test.sh`, `render.yaml`, [runbook deploy](../runbooks/deploy.md)) đã sẵn sàng ở US-03. Kết quả kiểm khả thi ngày 2026-12-09: Render gói Free chọn được với **Existing Image** (0.1 CPU, 512 MB RAM, không đĩa bền vững, không SSH, không đòi thẻ). Đang chờ thiết lập tay dịch vụ Render/Neon và ghi số đo thật (thời gian deploy, cold start, RAM). Điều khoản free tier thay đổi theo thời gian: kiểm tra lại trên trang chính thức trước khi dựa vào con số.
+> **Trạng thái.** Dockerfile và `docker-compose` (S0-13) đã có; quy trình CD (`cd.yml`, `smoke-test.sh`, `render.yaml`, [runbook deploy](../runbooks/deploy.md)) đã hoàn tất ở US-03. Bản chạy thật đang hoạt động tại `https://studyflow-2j33.onrender.com` (Render Free Existing Image: 0.1 CPU, 512 MB RAM, không đĩa bền vững, không SSH, không đòi thẻ). Số đo đã ghi nhận: deploy qua CD khoảng 2 phút (2026-12-10, PR #66), khởi động container khoảng 18 giây (2026-12-10, local 512 MB/0.1 CPU), cold start Render sau khi ngủ là 23,53 giây (`GET /health` trả `200`, đo ngày 2026-12-13), RAM 52 MiB lúc rảnh và 80 MiB sau tải, không OOM (2026-12-10, local 512 MB/0.1 CPU). Điều khoản free tier thay đổi theo thời gian: kiểm tra lại trên trang chính thức trước khi dựa vào con số.
 
 ## Sơ đồ
 
@@ -34,7 +34,7 @@ Thành viên khác **không** cần tài khoản Render hay Neon: code và test 
 
 - Không ghi file ra đĩa. Filesystem của Render là tạm thời (không đĩa bền vững trên gói Free).
 - Migration chạy khi khởi động với biến `ConnectionStrings__Default` từ môi trường (US-02).
-- Bộ nhớ 512 MB: số đo RAM thực tế trên bản chạy thật *(chờ Thịnh đo sau Giai đoạn 5 US-03)*.
+- Bộ nhớ 512 MB: số đo RAM thực tế đạt 52 MiB lúc rảnh và 80 MiB sau tải (không OOM, đo ngày 2026-12-10 trên image production giới hạn 512 MB RAM và 0.1 CPU).
 
 ## Biến môi trường
 
@@ -98,5 +98,5 @@ Nếu Render hoặc Neon không đáp ứng (điều khoản đổi, khó deploy
 |---|---|---|
 | Dockerfile, `docker-compose.yml` | S0-13 | Xong |
 | Pipeline CD (`cd.yml`), `smoke-test.sh`, `render.yaml`, runbook | US-03 | Xong phần mã & script |
-| Thiết lập tay Render/Neon, thử deploy thật, đo cold start và RAM | US-03 (Giai đoạn 5) | Chờ Thịnh làm tay |
+| Thiết lập tay Render/Neon, thử deploy thật, đo cold start và RAM | US-03 (Giai đoạn 5) | Xong (2026-12-10; cold start đo 2026-12-13) |
 | Xác nhận Docker hoạt động trên máy cả 4 người | S0-13 và ngày kickoff ([kickoff-sprint-1.md](../process/kickoff-sprint-1.md)) | Theo lịch nhóm |

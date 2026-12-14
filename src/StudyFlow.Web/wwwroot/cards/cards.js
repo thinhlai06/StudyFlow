@@ -497,6 +497,14 @@
         }
     });
 
+    document.addEventListener('sf:cards-imported', function (e) {
+        var result = (e && e.detail) || { added: 0, skipped: 0 };
+        currentPage = 1;
+        load(false);
+        refreshDeckCounts();
+        toast('Đã thêm ' + result.added + ' thẻ, bỏ qua ' + result.skipped, false);
+    });
+
     // ---------- Khoi dong ----------
     var addBtn = document.getElementById('sf-card-add');
     var addEmptyBtn = document.getElementById('sf-card-add-empty');

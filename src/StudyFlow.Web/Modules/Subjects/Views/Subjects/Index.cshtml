@@ -5,7 +5,7 @@
     ViewData["Subtitle"] = "Quản lý môn học và màu sắc.";
 }
 @section Head {
-    <link rel="stylesheet" href="~/subjects/subjects.css" />
+    <link rel="stylesheet" href="~/subjects/subjects.css" asp-append-version="true" />
 }
 @section Actions {
     <button type="button" class="btn btn-primary" id="sf-subject-add">
@@ -135,5 +135,5 @@
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="sf-subject-toasts"></div>
 
 @section Scripts {
-    <script src="~/subjects/subjects.js" defer></script>
+    <script src="~/subjects/subjects.js" asp-append-version="true" defer></script>
 }

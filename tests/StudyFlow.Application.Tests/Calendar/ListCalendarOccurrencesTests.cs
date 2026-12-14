@@ -145,6 +145,44 @@ public sealed class ListCalendarOccurrencesTests
         Assert.Equal(0, lookup.GetManyCallCount);
     }
 
+    [Fact]
+    public async Task Ac6_HandleAsync_MarksOverlappingTimedEvents_AndIgnoresTouchingAndAllDay()
+    {
+        var ev1 = CalendarEvent.Create("8h-9h", Utc(2026, 12, 7, 8, 0), Utc(2026, 12, 7, 9, 0));
+        var ev2 = CalendarEvent.Create("8h30-10h", Utc(2026, 12, 7, 8, 30), Utc(2026, 12, 7, 10, 0));
+        var touching = CalendarEvent.Create("10h-11h", Utc(2026, 12, 7, 10, 0), Utc(2026, 12, 7, 11, 0));
+        var allDay = CalendarEvent.Create("Ca ngay", Utc(2026, 12, 7, 0, 0), Utc(2026, 12, 8, 0, 0), allDay: true);
+
+        var repo = new FakeCalendarEventRepository([ev1, ev2, touching, allDay]);
+        var useCase = new ListCalendarOccurrences(repo, new FakeSubjectLookup());
+
+        var result = await useCase.HandleAsync(RangeStart, RangeEnd, CancellationToken.None);
+        var byId = result.ToDictionary(x => x.EventId);
+
+        Assert.True(byId[ev1.Id].Overlaps);
+        Assert.True(byId[ev2.Id].Overlaps);
+        Assert.False(byId[touching.Id].Overlaps);
+        Assert.False(byId[allDay.Id].Overlaps);
+    }
+
+    [Fact]
+    public async Task Ac6_HandleAsync_EventOutsideQueriedRange_DoesNotCauseOverlapInsideRange()
+    {
+        var windowStart = Utc(2026, 12, 7, 9, 0);
+        var windowEnd = Utc(2026, 12, 7, 12, 0);
+        var outside = CalendarEvent.Create("Ngoai khoang", Utc(2026, 12, 7, 8, 0), Utc(2026, 12, 7, 9, 0));
+        var inside = CalendarEvent.Create("Trong khoang", Utc(2026, 12, 7, 9, 0), Utc(2026, 12, 7, 10, 0));
+
+        var repo = new FakeCalendarEventRepository([outside, inside]);
+        var useCase = new ListCalendarOccurrences(repo, new FakeSubjectLookup());
+
+        var result = await useCase.HandleAsync(windowStart, windowEnd, CancellationToken.None);
+
+        var single = Assert.Single(result);
+        Assert.Equal(inside.Id, single.EventId);
+        Assert.False(single.Overlaps);
+    }
+
     private sealed class FakeCalendarEventRepository(IReadOnlyList<CalendarEvent>? events = null) : ICalendarEventRepository
     {
         private readonly IReadOnlyList<CalendarEvent> events = events ?? [];

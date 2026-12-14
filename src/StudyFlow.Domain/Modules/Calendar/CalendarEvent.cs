@@ -222,4 +222,54 @@ public sealed class CalendarEvent : BaseEntity
         return StartUtc < rangeEndUtc
             && (EndUtc > rangeStartUtc || (StartUtc == EndUtc && StartUtc >= rangeStartUtc));
     }
+
+    /// <summary>
+    /// Hai su kien co gio trung nhau khi a.StartUtc &lt; b.EndUtc va b.StartUtc &lt; a.EndUtc (US-12b).
+    /// Cham mep, su kien ca ngay va cung Id khong tinh la trung.
+    /// </summary>
+    public bool OverlapsWith(CalendarEvent other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        if (Id == other.Id || AllDay || other.AllDay)
+        {
+            return false;
+        }
+
+        return StartUtc < other.EndUtc && other.StartUtc < EndUtc;
+    }
+
+    /// <summary>
+    /// Tim tap Id cac su kien co gio bi trung voi it nhat mot su kien co gio khac trong danh sach (US-12b).
+    /// </summary>
+    public static IReadOnlySet<Guid> FindOverlappingIds(IEnumerable<CalendarEvent> events)
+    {
+        ArgumentNullException.ThrowIfNull(events);
+
+        var timed = events
+            .Where(e => !e.AllDay)
+            .OrderBy(e => e.StartUtc)
+            .ThenByDescending(e => e.EndUtc)
+            .ThenBy(e => e.Id)
+            .ToList();
+
+        var overlapping = new HashSet<Guid>();
+        CalendarEvent? maxEndEvent = null;
+
+        foreach (var current in timed)
+        {
+            if (maxEndEvent is not null && current.OverlapsWith(maxEndEvent))
+            {
+                overlapping.Add(maxEndEvent.Id);
+                overlapping.Add(current.Id);
+            }
+
+            if (maxEndEvent is null || current.EndUtc > maxEndEvent.EndUtc)
+            {
+                maxEndEvent = current;
+            }
+        }
+
+        return overlapping;
+    }
 }

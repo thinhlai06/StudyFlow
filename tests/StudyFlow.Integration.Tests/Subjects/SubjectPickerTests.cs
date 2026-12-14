@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -107,5 +108,28 @@ public sealed class SubjectPickerTests
             Assert.Contains($"[data-subject-color=\"{light}\"] {{ --sf-subject: {light}; }}", css, StringComparison.Ordinal);
             Assert.Contains($"[data-bs-theme=\"dark\"] [data-subject-color=\"{light}\"] {{ --sf-subject: {dark}; }}", css, StringComparison.Ordinal);
         }
+    }
+
+    [Fact]
+    public async Task PickerAssets_AppendCacheBustingVersion()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync("/the");
+
+        Assert.Matches(@"/subjects/subjects\.css\?v=[A-Za-z0-9_-]+", html);
+        Assert.Matches(@"/subjects/subject-picker\.js\?v=[A-Za-z0-9_-]+", html);
+    }
+
+    [Fact]
+    public async Task Stylesheet_Enforces44pxMinimumHeightOnPickerInput()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/subjects/subjects.css");
+
+        Assert.Matches(@"\.sf-subject-control\s*>\s*\.form-control\s*\{[^}]*min-height:\s*44px;", css);
     }
 }

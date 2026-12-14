@@ -21,6 +21,8 @@ public static class CardsModule
         services.AddScoped<CreateCard>();
         services.AddScoped<UpdateCard>();
         services.AddScoped<DeleteCard>();
+        services.AddScoped<PreviewCardImport>();
+        services.AddScoped<ImportCards>();
 
         return services.AddSingleton(new NavItem("cards", "Thẻ", "card-text", "/the", 50));
     }

@@ -1,17 +1,19 @@
 export function createPomodoroChime(AudioContext = globalThis.AudioContext) {
     let context;
 
-    function prepare() {
+    async function prepare() {
         if (!AudioContext) {
-            return;
+            return false;
         }
         try {
             context ??= new AudioContext();
-            if (context.state === "suspended") {
-                void context.resume().catch(() => {});
+            if (context.state !== "running") {
+                await context.resume();
             }
+            return context.state === "running";
         } catch {
             // Completion is still announced if the browser prevents access to audio.
+            return false;
         }
     }
 

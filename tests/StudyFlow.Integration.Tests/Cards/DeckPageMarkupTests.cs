@@ -48,4 +48,25 @@ public sealed class DeckPageMarkupTests
         Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
         Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task ImportScript_IsServed_AndUsesDomOnlyWithoutUnsafeApis()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/cards/import.js");
+        var js = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("/import/preview", js, StringComparison.Ordinal);
+        Assert.Contains("/cards/import", js, StringComparison.Ordinal);
+        Assert.Contains("FileReader", js, StringComparison.Ordinal);
+        Assert.Contains("textContent", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("outerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("insertAdjacentHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
+    }
 }

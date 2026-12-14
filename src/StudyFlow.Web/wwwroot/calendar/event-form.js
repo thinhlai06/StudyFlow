@@ -106,9 +106,17 @@
   }
 
   // ---------- Toast ----------
-  function showToast(message, isError) {
+  function showToast(message, isError, isWarning) {
+    if (window.sfCalendar && typeof window.sfCalendar.showToast === 'function') {
+      const variant = isError ? 'error' : (isWarning ? 'warning' : 'success');
+      window.sfCalendar.showToast(message, variant);
+      return;
+    }
+
     const el = document.createElement('div');
-    el.className = `toast align-items-center border-0 ${isError ? 'text-bg-danger' : 'text-bg-success'}`;
+    el.className = isWarning
+      ? 'toast align-items-center sf-cal-toast-warning'
+      : `toast align-items-center border-0 ${isError ? 'text-bg-danger' : 'text-bg-success'}`;
     el.setAttribute('role', isError ? 'alert' : 'status');
     el.setAttribute('aria-live', isError ? 'assertive' : 'polite');
     el.setAttribute('aria-atomic', 'true');
@@ -122,7 +130,7 @@
 
     const close = document.createElement('button');
     close.type = 'button';
-    close.className = 'btn-close btn-close-white me-2 m-auto';
+    close.className = isWarning ? 'btn-close me-2 m-auto' : 'btn-close btn-close-white me-2 m-auto';
     close.setAttribute('data-bs-dismiss', 'toast');
     close.setAttribute('aria-label', 'Đóng');
 
@@ -524,18 +532,29 @@
       });
 
       if (response.ok) {
+        let savedEvent = null;
+        try {
+          savedEvent = await response.json();
+        } catch {
+          savedEvent = null;
+        }
+        const savedId = (savedEvent && savedEvent.id) || editingId;
         const savedDateKey = payload.allDay
           ? String(payload.startUtc).slice(0, 10)
           : toDateInputValue(new Date(payload.startUtc));
         modal.hide();
+        let hasOverlap = false;
         if (window.sfCalendar) {
-          if (typeof window.sfCalendar.focusDate === 'function') {
+          if (typeof window.sfCalendar.focusDateAsync === 'function') {
+            const occurrences = await window.sfCalendar.focusDateAsync(savedDateKey);
+            hasOverlap = Boolean(savedId && occurrences.some((o) => o.eventId === savedId && o.overlaps));
+          } else if (typeof window.sfCalendar.focusDate === 'function') {
             window.sfCalendar.focusDate(savedDateKey);
           } else {
             window.sfCalendar.refetchEvents();
           }
         }
-        showToast('Đã lưu', false);
+        showToast(hasOverlap ? 'Đã lưu, có trùng giờ' : 'Đã lưu', false, hasOverlap);
         return;
       }
 
