@@ -47,7 +47,7 @@
     }
   }
 
-  var initial = readSavedTheme() || currentTheme();
+  var initial = readSavedTheme() || systemTheme();
   applyTheme(initial, false);
 
   var toggle = document.querySelector('[data-sf-theme-toggle]');

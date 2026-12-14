@@ -105,7 +105,7 @@ body {
   align-items: center;
   gap: 12px;
   padding: 0 12px;
-  border: 1px solid var(--sf-border);
+  border: 1px solid var(--sf-border-strong);
   border-radius: var(--sf-radius-sm);
   background: var(--sf-surface-alt);
   color: var(--sf-text);
@@ -179,7 +179,7 @@ body {
 .sf-card {
   box-sizing: border-box;
   background: var(--sf-surface);
-  border: 1px solid var(--sf-border);
+  border: 1px solid var(--sf-border-strong);
   border-radius: var(--sf-radius-lg);
   padding: 20px;
 }
@@ -221,19 +221,19 @@ body {
 .btn-outline-primary {
   --bs-btn-color: var(--sf-primary-text);
   --bs-btn-bg: var(--sf-surface);
-  --bs-btn-border-color: var(--sf-border-strong);
+  --bs-btn-border-color: var(--sf-primary);
   --bs-btn-hover-color: var(--sf-primary-text);
   --bs-btn-hover-bg: var(--sf-primary-tint);
-  --bs-btn-hover-border-color: var(--sf-border-strong);
+  --bs-btn-hover-border-color: var(--sf-primary-text);
   --bs-btn-active-color: var(--sf-primary-text);
   --bs-btn-active-bg: var(--sf-primary-tint);
-  --bs-btn-active-border-color: var(--sf-border-strong);
+  --bs-btn-active-border-color: var(--sf-primary-text);
 }
 
 .btn-outline-secondary {
   --bs-btn-color: var(--sf-text);
   --bs-btn-bg: var(--sf-surface);
-  --bs-btn-border-color: var(--sf-border-strong);
+  --bs-btn-border-color: var(--sf-border-control);
   --bs-btn-hover-color: var(--sf-text);
   --bs-btn-hover-bg: var(--sf-surface-alt);
   --bs-btn-hover-border-color: var(--sf-border-control);
@@ -243,6 +243,22 @@ body {
   --bs-btn-disabled-color: var(--sf-muted);
   --bs-btn-disabled-bg: var(--sf-surface);
   --bs-btn-disabled-border-color: var(--sf-border);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--sf-danger-text);
+  --bs-btn-bg: var(--sf-surface);
+  --bs-btn-border-color: var(--sf-danger);
+  --bs-btn-hover-color: var(--sf-danger-text);
+  --bs-btn-hover-bg: var(--sf-danger-tint);
+  --bs-btn-hover-border-color: var(--sf-danger-text);
+  --bs-btn-active-color: var(--sf-danger-text);
+  --bs-btn-active-bg: var(--sf-danger-tint);
+  --bs-btn-active-border-color: var(--sf-danger-text);
+}
+
+.text-secondary {
+  color: var(--sf-muted) !important;
 }
 
 .form-control,
@@ -269,9 +285,18 @@ body {
   border-color: var(--sf-border-control);
 }
 
+.form-check-input:focus {
+  border-color: var(--sf-primary);
+  box-shadow: 0 0 0 0.2rem rgb(var(--bs-primary-rgb) / 0.25);
+}
+
 .form-check-input:checked {
   background-color: var(--sf-primary);
   border-color: var(--sf-primary);
+}
+
+.form-switch .form-check-input:not(:checked) {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%2364748B'/%3e%3c/svg%3e");
 }
 
 [data-bs-theme="dark"] .form-check-input:checked[type="checkbox"] {
@@ -286,26 +311,26 @@ body {
   --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%230B1020'/%3e%3c/svg%3e");
 }
 
-[data-bs-theme="dark"] .form-switch .form-check-input:not(:checked):not(:focus) {
+[data-bs-theme="dark"] .form-switch .form-check-input:not(:checked) {
   --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23A3ACC7'/%3e%3c/svg%3e");
 }
 
 .modal-content {
   --bs-modal-bg: var(--sf-surface);
   --bs-modal-color: var(--sf-text);
-  --bs-modal-border-color: var(--sf-border);
+  --bs-modal-border-color: var(--sf-border-strong);
   --bs-modal-header-border-color: var(--sf-border);
   --bs-modal-footer-border-color: var(--sf-border);
   background-color: var(--sf-surface);
   color: var(--sf-text);
-  border-color: var(--sf-border);
+  border-color: var(--sf-border-strong);
   box-shadow: var(--sf-shadow-overlay);
 }
 
 .toast {
   --bs-toast-bg: var(--sf-surface);
   --bs-toast-color: var(--sf-text);
-  --bs-toast-border-color: var(--sf-border-strong);
+  --bs-toast-border-color: var(--sf-border-control);
   --bs-toast-header-bg: var(--sf-surface-alt);
   --bs-toast-header-color: var(--sf-text);
   --bs-toast-header-border-color: var(--sf-border);
