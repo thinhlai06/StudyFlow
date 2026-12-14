@@ -118,6 +118,50 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
     }
 
     [Fact]
+    public async Task Tokens_DefineStudioPaletteSurfaceAndGlowVariables()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/tokens.css");
+
+        foreach (var expected in new[]
+        {
+            "--sf-bg: #F5F7FB",
+            "--sf-sidebar-bg: #FFFFFF",
+            "--sf-shadow-card:",
+            "--sf-glow:",
+            "--sf-glow-break:",
+            "--sf-bg: #0A0F1E",
+            "--sf-sidebar-bg: #0E1528",
+            "--sf-surface: #131C32",
+        })
+        {
+            Assert.Contains(expected, css, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task SiteCss_DefinesSharedCardSegmentedChipAndSidebarClasses()
+    {
+        using var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/site.css");
+
+        foreach (var selector in new[]
+        {
+            ".sf-card",
+            "var(--sf-shadow-card)",
+            ".sf-segmented",
+            ".sf-chip",
+            ".sf-nav-group-label",
+            ".sf-sidebar-footer",
+        })
+        {
+            Assert.Contains(selector, css, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public async Task UnknownUrl_ShowsFriendlyNotFoundPageWith404()
     {
         using var client = factory.CreateClient();
