@@ -102,6 +102,7 @@ internal sealed class FakeCardsOwnerSettings(string timeZone = "Asia/Ho_Chi_Minh
 internal sealed class FakeCardRepository : ICardRepository
 {
     private readonly List<Card> store = [];
+    private readonly Dictionary<Guid, DateTime> createdAtById = [];
 
     public IReadOnlyList<Card> All => store;
 
@@ -121,8 +122,12 @@ internal sealed class FakeCardRepository : ICardRepository
     {
         var card = Card.CreateNew(deckId, front, back, dueAtUtc);
         store.Add(card);
+        createdAtById[card.Id] = dueAtUtc;
         return card;
     }
+
+    public DateTime CreatedAtOf(Card card) =>
+        createdAtById.GetValueOrDefault(card.Id, card.CreatedAt);
 
     public Task<Card?> FindAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(store.FirstOrDefault(c => c.Id == id));
@@ -263,7 +268,7 @@ internal sealed class FakeReviewLogRepository(FakeCardRepository cards) : IRevie
     {
         IReadOnlyList<Card> result = cards.All
             .Where(c => c.DeckId == deckId && c.State == CardState.New)
-            .OrderBy(c => c.CreatedAt)
+            .OrderBy(cards.CreatedAtOf)
             .ThenBy(c => c.Id)
             .Take(take)
             .ToList();
