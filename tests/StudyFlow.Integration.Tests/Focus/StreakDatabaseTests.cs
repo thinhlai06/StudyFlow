@@ -83,7 +83,25 @@ public sealed class StreakDatabaseTests(PostgresDatabaseFixture db) : IClassFixt
         Assert.Equal(HttpStatusCode.OK, widgetB.StatusCode);
         Assert.Contains("aria-valuenow=\"40\"", htmlA, StringComparison.Ordinal);
         Assert.Contains("aria-valuenow=\"0\"", htmlB, StringComparison.Ordinal);
+
+        using var badgeA = await TestSupport.SendAsync(client, HttpMethod.Get, "/test-streak-widgets/streak-badge", ownerA);
+        using var badgeB = await TestSupport.SendAsync(client, HttpMethod.Get, "/test-streak-widgets/streak-badge", ownerB);
+        var badgeTextA = NormalizeText(await badgeA.Content.ReadAsStringAsync());
+        var badgeTextB = NormalizeText(await badgeB.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.OK, badgeA.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, badgeB.StatusCode);
+        Assert.Contains("1 ngày", badgeTextA, StringComparison.Ordinal);
+        Assert.Contains("Đã đủ ngưỡng 10 phút hôm nay", badgeTextA, StringComparison.Ordinal);
+        Assert.Contains("0 ngày", badgeTextB, StringComparison.Ordinal);
+        Assert.Contains("Bắt đầu chuỗi mới hôm nay", badgeTextB, StringComparison.Ordinal);
     }
+
+    private static string NormalizeText(string html) =>
+        System.Text.RegularExpressions.Regex.Replace(
+            System.Text.RegularExpressions.Regex.Replace(html, "<[^>]+>", " "),
+            @"\s+",
+            " ").Trim();
 
     private WebApplicationFactory<Program> CreateFactory() =>
         new StudyFlowWebFactory(db.ConnectionString).WithWebHostBuilder(builder => builder.ConfigureServices(services =>

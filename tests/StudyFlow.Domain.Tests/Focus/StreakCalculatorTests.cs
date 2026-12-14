@@ -78,6 +78,15 @@ public sealed class StreakCalculatorTests
 
         Assert.Equal(new StreakResult(2, 2, true), StreakCalculator.Calculate(days, Today));
         Assert.Equal(new StreakResult(2, 2, true), StreakCalculator.Calculate(minutes, Today, 10));
+
+        DateOnly[] futureOnly = [Today.AddDays(1), Today.AddDays(2)];
+        var futureOnlyMinutes = new Dictionary<DateOnly, int>
+        {
+            [Today.AddDays(1)] = 60,
+            [Today.AddDays(2)] = 60,
+        };
+        Assert.Equal(new StreakResult(0, 0, false), StreakCalculator.Calculate(futureOnly, Today));
+        Assert.Equal(new StreakResult(0, 0, false), StreakCalculator.Calculate(futureOnlyMinutes, Today, 10));
     }
 
     [Fact]

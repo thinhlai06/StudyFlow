@@ -75,6 +75,9 @@ public sealed partial class StreakWidgetAndContractTests
         Assert.Contains("sf-stat-bar-success", html, StringComparison.Ordinal);
         Assert.Contains("75 / 60 phút", text, StringComparison.Ordinal);
         Assert.Contains("Đạt mục tiêu", text, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"75 trên 60 phút\"", html, StringComparison.Ordinal);
+        Assert.Contains("aria-valuenow=\"60\"", html, StringComparison.Ordinal);
+        Assert.Contains("aria-valuemax=\"60\"", html, StringComparison.Ordinal);
         Assert.Contains("width: 100%", html, StringComparison.Ordinal);
     }
 

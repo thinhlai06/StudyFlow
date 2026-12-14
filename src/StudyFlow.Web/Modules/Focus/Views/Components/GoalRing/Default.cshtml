@@ -5,6 +5,8 @@
         ? "sf-card card h-100 sf-stat-card sf-stat-goal sf-stat-goal-reached"
         : "sf-card card h-100 sf-stat-card sf-stat-goal";
     var barClass = Model.GoalReached ? "progress-bar sf-stat-bar-success" : "progress-bar sf-stat-bar-primary";
+    var ariaMax = Math.Max(0, Model.DailyGoalMin);
+    var ariaNow = Math.Clamp(Model.MinutesToday, 0, ariaMax);
     var statusText = Model.GoalReached
         ? "Đạt mục tiêu"
         : $"Còn {Model.RemainingMinutes} phút nữa là đạt mục tiêu";
@@ -23,9 +25,9 @@
     <div class="progress sf-stat-progress"
          role="progressbar"
          aria-label="@($"{Model.MinutesToday} trên {Model.DailyGoalMin} phút")"
-         aria-valuenow="@Model.MinutesToday"
+         aria-valuenow="@ariaNow"
          aria-valuemin="0"
-         aria-valuemax="@Model.DailyGoalMin">
+         aria-valuemax="@ariaMax">
         <div class="@barClass" style="width: @Model.Percent%"></div>
     </div>
     <p class="sf-stat-status">@statusText</p>
