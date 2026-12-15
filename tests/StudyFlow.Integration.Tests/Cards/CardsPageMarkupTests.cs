@@ -99,14 +99,34 @@ public sealed partial class CardsPageMarkupTests
         Assert.Equal(HttpStatusCode.OK, cssResponse.StatusCode);
         Assert.Equal(HttpStatusCode.OK, jsResponse.StatusCode);
         Assert.Contains("var(--sf-", css, StringComparison.Ordinal);
+        Assert.Contains("var(--sf-radius-xl)", css, StringComparison.Ordinal);
+        Assert.Contains("var(--sf-surface-hover)", css, StringComparison.Ordinal);
+        Assert.Contains("var(--sf-success-tint)", css, StringComparison.Ordinal);
+        Assert.Contains("var(--sf-warning-tint)", css, StringComparison.Ordinal);
+        Assert.Contains("var(--sf-danger-tint)", css, StringComparison.Ordinal);
+        Assert.Contains("tabular-nums", css, StringComparison.Ordinal);
+        Assert.Contains("min-height: 44px", css, StringComparison.Ordinal);
+        Assert.DoesNotMatch(HexColorRegex(), css);
         Assert.Contains("/api/decks", js, StringComparison.Ordinal);
         Assert.Contains("/api/subjects", js, StringComparison.Ordinal);
         Assert.Contains("aria-busy", js, StringComparison.Ordinal);
         Assert.Contains("keypress", js, StringComparison.Ordinal);
+        Assert.Contains("data-sf-deck-icon", js, StringComparison.Ordinal);
         Assert.Contains("textContent", js, StringComparison.Ordinal);
         Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
         Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_UsesBootstrapIconsWithoutInlineSvg_AndStyledDistLegend()
+    {
+        var html = await PageAsync();
+
+        Assert.DoesNotContain("<svg", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("bi-card-text", html, StringComparison.Ordinal);
+        Assert.Contains("sf-dist-dot", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-deck-icon", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -117,6 +137,9 @@ public sealed partial class CardsPageMarkupTests
         Assert.Matches(CardsCssVersionRegex(), html);
         Assert.Matches(DecksJsVersionRegex(), html);
     }
+
+    [GeneratedRegex(@"#[0-9a-fA-F]{3,8}\b")]
+    private static partial Regex HexColorRegex();
 
     [GeneratedRegex(@"/cards/cards\.css\?v=[A-Za-z0-9_-]+")]
     private static partial Regex CardsCssVersionRegex();

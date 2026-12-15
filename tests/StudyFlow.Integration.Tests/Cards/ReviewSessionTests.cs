@@ -37,7 +37,16 @@ public sealed class ReviewSessionTests(PostgresDatabaseFixture db) : IClassFixtu
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         var html = await page.Content.ReadAsStringAsync();
         Assert.DoesNotContain("<aside", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("<svg", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("id=\"sf-review\"", html, StringComparison.Ordinal);
+        Assert.Contains("Thoát phiên ôn", html, StringComparison.Ordinal);
+        Assert.Contains("role=\"progressbar\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-card-surface", html, StringComparison.Ordinal);
+        Assert.Contains("Mặt trước · Bấm thẻ hoặc nhấn Space", html, StringComparison.Ordinal);
+        Assert.Contains("Again", html, StringComparison.Ordinal);
+        Assert.Contains("Hard", html, StringComparison.Ordinal);
+        Assert.Contains("Good", html, StringComparison.Ordinal);
+        Assert.Contains("Easy", html, StringComparison.Ordinal);
         Assert.Contains("/cards/card-text.js", html, StringComparison.Ordinal);
         Assert.Contains("/cards/review.js", html, StringComparison.Ordinal);
 
@@ -45,6 +54,7 @@ public sealed class ReviewSessionTests(PostgresDatabaseFixture db) : IClassFixtu
         Assert.Equal(HttpStatusCode.OK, jsResponse.StatusCode);
         var js = await jsResponse.Content.ReadAsStringAsync();
         Assert.Contains("renderCardText", js, StringComparison.Ordinal);
+        Assert.Contains("data-sf-state-kind", js, StringComparison.Ordinal);
         Assert.Contains("textContent", js, StringComparison.Ordinal);
         Assert.Contains("keepalive", js, StringComparison.Ordinal);
         Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
