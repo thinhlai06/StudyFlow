@@ -11,7 +11,7 @@
     <header class="sf-review-topbar">
         <a class="btn btn-outline-secondary sf-review-exit" id="sf-review-exit" href="/the/@Model.Id">
             <icon name="chevron-left" size="18" />
-            <span>Thoát</span>
+            <span>Thoát phiên ôn</span>
         </a>
         <div class="sf-review-heading">
             <h1 class="sf-review-title">@Model.Name</h1>
@@ -46,9 +46,9 @@
     </section>
 
     <section class="sf-review-stage" data-sf-state="active" hidden>
-        <article class="sf-card sf-review-card" aria-live="polite">
+        <article class="sf-card sf-review-card" data-sf-card-surface aria-live="polite">
             <div class="sf-review-face">
-                <div class="sf-review-face-label">Mặt trước</div>
+                <div class="sf-review-face-label" id="sf-review-front-label">Mặt trước · Bấm thẻ hoặc nhấn Space</div>
                 <div class="sf-review-face-body" id="sf-review-front"></div>
             </div>
             <div class="sf-review-back-wrap" id="sf-review-back-wrap" hidden>
@@ -98,8 +98,8 @@
     </section>
 
     <section class="sf-card sf-review-card sf-review-message" data-sf-state="done" hidden>
-        <span class="sf-review-message-icon text-success" aria-hidden="true">
-            <icon name="check-circle" size="40" />
+        <span class="sf-review-message-icon sf-review-done-icon" aria-hidden="true">
+            <icon name="check-circle" size="32" />
         </span>
         <h2 class="h4 mb-2">Xong hôm nay</h2>
         <p class="text-secondary mb-3" id="sf-review-done-summary"></p>

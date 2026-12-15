@@ -22,6 +22,8 @@
     var retryLoadBtn = document.getElementById('sf-review-retry');
 
     var frontEl = document.getElementById('sf-review-front');
+    var frontLabelEl = document.getElementById('sf-review-front-label');
+    var cardSurfaceEl = root.querySelector('[data-sf-card-surface]');
     var backWrapEl = document.getElementById('sf-review-back-wrap');
     var backEl = document.getElementById('sf-review-back');
     var revealWrapEl = document.getElementById('sf-review-reveal-wrap');
@@ -125,7 +127,15 @@
         setProgress(completedCount, initialTotal);
 
         cardStateEl.textContent = formatCardState(card.state);
+        cardStateEl.setAttribute('data-sf-state-kind', card.state || 'Review');
         cardStateEl.hidden = false;
+
+        if (frontLabelEl) {
+            frontLabelEl.textContent = 'Mặt trước · Bấm thẻ hoặc nhấn Space';
+        }
+        if (cardSurfaceEl) {
+            cardSurfaceEl.classList.add('is-unrevealed');
+        }
 
         if (typeof window.renderCardText === 'function') {
             window.renderCardText(frontEl, card.front);
@@ -171,6 +181,12 @@
     function revealAnswer() {
         if (currentView !== 'active' || revealed || busy || queue.length === 0) { return; }
         revealed = true;
+        if (frontLabelEl) {
+            frontLabelEl.textContent = 'Mặt trước';
+        }
+        if (cardSurfaceEl) {
+            cardSurfaceEl.classList.remove('is-unrevealed');
+        }
         backWrapEl.hidden = false;
         revealWrapEl.hidden = true;
         gradesWrapEl.hidden = false;
@@ -304,6 +320,14 @@
     }
 
     revealBtn.addEventListener('click', revealAnswer);
+    if (cardSurfaceEl) {
+        cardSurfaceEl.addEventListener('click', function () {
+            if (revealed) { return; }
+            var sel = window.getSelection ? String(window.getSelection()) : '';
+            if (sel && sel.length > 0) { return; }
+            revealAnswer();
+        });
+    }
     retryLoadBtn.addEventListener('click', loadQueue);
 
     actionRetryBtn.addEventListener('click', function () {

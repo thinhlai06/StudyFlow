@@ -53,8 +53,8 @@
 <template id="sf-deck-card">
     <article class="sf-card sf-deck-card">
         <div class="sf-deck-head">
-            <span class="sf-deck-icon" aria-hidden="true">
-                <icon name="card-text" size="22" />
+            <span class="sf-deck-icon" data-sf-deck-icon aria-hidden="true">
+                <icon name="card-text" size="20" />
             </span>
             <div class="sf-deck-heading">
                 <h2 class="sf-deck-title">
@@ -78,13 +78,13 @@
             <span class="sf-dist-seg sf-dist-new" data-sf-bar-new></span>
         </div>
         <div class="sf-dist-legend">
-            <span class="sf-dist-item"><b class="sf-dist-num" data-sf-mature-count></b> thuộc</span>
-            <span class="sf-dist-item"><b class="sf-dist-num" data-sf-learning-count></b> đang học</span>
-            <span class="sf-dist-item"><b class="sf-dist-num" data-sf-new-count></b> mới</span>
+            <span class="sf-dist-item"><span class="sf-dist-dot sf-dist-mature" aria-hidden="true"></span><b class="sf-dist-num" data-sf-mature-count></b> thuộc</span>
+            <span class="sf-dist-item"><span class="sf-dist-dot sf-dist-learning" aria-hidden="true"></span><b class="sf-dist-num" data-sf-learning-count></b> đang học</span>
+            <span class="sf-dist-item"><span class="sf-dist-dot sf-dist-new" aria-hidden="true"></span><b class="sf-dist-num" data-sf-new-count></b> mới</span>
         </div>
         <div class="sf-deck-footer">
             <span class="sf-deck-due" data-sf-due></span>
-            <a class="btn btn-primary btn-sm sf-deck-review-btn" data-sf-review hidden>Ôn ngay</a>
+            <a class="btn btn-primary sf-deck-review-btn" data-sf-review hidden>Ôn ngay</a>
         </div>
     </article>
 </template>

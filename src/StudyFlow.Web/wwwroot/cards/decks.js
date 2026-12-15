@@ -71,7 +71,7 @@
     function metaText(deck, total) {
         var subject = deck.subjectId ? subjectMap[deck.subjectId] : null;
         if (subject && subject.name) {
-            return subject.name + ', ' + total + ' thẻ';
+            return subject.name + ' · ' + total + ' thẻ';
         }
         return total + ' thẻ';
     }
@@ -96,6 +96,11 @@
             } else {
                 descEl.textContent = '';
                 descEl.hidden = true;
+            }
+
+            var iconEl = card.querySelector('[data-sf-deck-icon]');
+            if (iconEl) {
+                iconEl.classList.toggle('is-clear', total > 0 && counts.due === 0 && counts.new === 0);
             }
 
             var bar = card.querySelector('[data-sf-dist-bar]');

@@ -1,9 +1,9 @@
 /*
-  CSS cua module Cards (/the, US-21). Chi dung token var(--sf-...) cua Platform.
-  Thanh phan bo 3 doan (thuoc / dang hoc / moi) dung --sf-success, --sf-primary, --sf-primary-muted
-  va luon di kem chu va so o ben duoi.
+  CSS cua module Cards (/the, /the/{id}, /the/{id}/on). Chi dung token var(--sf-...) cua Platform
+  theo phong cach Indigo Focus Studio (Issue #98), ho tro Sáng va Tối tu 1024px tro len.
 */
 
+/* ---------- Danh sach bo the (/the) ---------- */
 .sf-deck-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -17,7 +17,14 @@
 .sf-deck-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+  padding: 20px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.sf-deck-card:hover {
+  border-color: var(--sf-border-strong);
+  transform: translateY(-1px);
 }
 
 .sf-deck-head {
@@ -38,6 +45,11 @@
   justify-content: center;
 }
 
+.sf-deck-icon.is-clear {
+  background: var(--sf-success-tint);
+  color: var(--sf-success);
+}
+
 .sf-deck-heading {
   flex: 1 1 auto;
   min-width: 0;
@@ -45,9 +57,10 @@
 
 .sf-deck-title {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: 1rem;
   line-height: 1.35;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
@@ -65,6 +78,7 @@
   margin: 2px 0 0;
   font-size: 0.8125rem;
   color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
@@ -75,8 +89,12 @@
 }
 
 .btn-icon {
-  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .sf-deck-desc {
@@ -102,7 +120,7 @@
   border-radius: var(--sf-radius-pill);
   overflow: hidden;
   gap: 2px;
-  background: var(--sf-border);
+  background: var(--sf-surface-alt);
 }
 
 .sf-dist-seg {
@@ -129,13 +147,28 @@
 .sf-dist-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
+  justify-content: space-between;
+  gap: 6px 12px;
   font-size: 0.8125rem;
   color: var(--sf-muted);
 }
 
+.sf-dist-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sf-dist-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sf-radius-pill);
+  flex: none;
+}
+
 .sf-dist-num {
   color: var(--sf-text);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -153,16 +186,33 @@
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--sf-primary-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .sf-deck-due.is-clear {
   color: var(--sf-success-text);
 }
 
+.sf-deck-review-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .sf-deck-alert {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.sf-deck-alert .btn,
+.sf-review-inline-error .btn {
+  min-height: 44px;
 }
 
 /* Muc thu gon "Tuy chon on tap" trong modal */
@@ -235,9 +285,15 @@
   .sf-card-skeleton-row {
     animation: none;
   }
+
+  .sf-deck-card,
+  .sf-review-card,
+  .sf-grade-btn {
+    transition: none;
+  }
 }
 
-/* ---------- Trang /the/{id} (US-22) ---------- */
+/* ---------- Trang /the/{id} (US-22, US-23) ---------- */
 .sf-deck-summary {
   display: flex;
   flex-wrap: wrap;
@@ -253,30 +309,34 @@
   gap: 8px;
 }
 
+.sf-badge-new,
+.sf-badge-learning,
+.sf-badge-mature {
+  font-weight: 600;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  padding: 7px 12px;
+}
+
 .sf-badge-new {
   background: var(--sf-primary-tint);
   color: var(--sf-primary-text);
-  font-weight: 600;
-  padding: 6px 10px;
 }
 
 .sf-badge-learning {
   background: var(--sf-warning-tint);
   color: var(--sf-warning-text);
-  font-weight: 600;
-  padding: 6px 10px;
 }
 
 .sf-badge-mature {
   background: var(--sf-success-tint);
   color: var(--sf-success-text);
-  font-weight: 600;
-  padding: 6px 10px;
 }
 
 .sf-card-total {
   font-size: 0.875rem;
   color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
   margin-left: 4px;
 }
 
@@ -299,30 +359,53 @@
 }
 
 .sf-card-search-box .form-control {
-  padding-left: 36px;
+  min-height: 44px;
+  padding-left: 38px;
+  background: var(--sf-surface-alt);
+  border-color: var(--sf-border);
+  color: var(--sf-text);
+}
+
+.sf-card-search-box .form-control:focus {
+  background: var(--sf-surface);
+  border-color: var(--sf-primary);
 }
 
 .sf-card-table-card {
-  padding: 8px 20px 16px;
+  padding: 0;
+  overflow: hidden;
 }
 
 .sf-card-table {
   --bs-table-bg: transparent;
   --bs-table-color: var(--sf-text);
   --bs-table-border-color: var(--sf-border);
+  --bs-table-hover-bg: var(--sf-surface-hover);
+  --bs-table-hover-color: var(--sf-text);
 }
 
-.sf-card-table th {
-  font-size: 0.8125rem;
+.sf-card-table thead th {
+  background: var(--sf-surface-alt);
+  font-size: 0.75rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--sf-muted);
-  border-bottom-width: 1px;
-  padding: 12px 10px;
+  border-bottom: 1px solid var(--sf-border);
+  padding: 12px 16px;
+}
+
+.sf-card-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.sf-card-table tbody tr:hover {
+  background: var(--sf-surface-hover);
 }
 
 .sf-card-table td {
   vertical-align: middle;
-  padding: 12px 10px;
+  padding: 14px 16px;
 }
 
 .sf-card-cell-text {
@@ -333,6 +416,7 @@
   overflow: hidden;
   overflow-wrap: anywhere;
   font-size: 0.9375rem;
+  color: var(--sf-text);
 }
 
 .sf-card-text-line {
@@ -347,6 +431,7 @@
 .sf-card-due {
   font-size: 0.875rem;
   color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -356,19 +441,25 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 14px;
-  margin-top: 8px;
+  padding: 14px 16px;
   border-top: 1px solid var(--sf-border);
+  background: var(--sf-surface);
 }
 
 .sf-card-page-info {
   font-size: 0.875rem;
   color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .sf-card-page-buttons {
   display: flex;
   gap: 8px;
+}
+
+.sf-card-page-buttons .btn {
+  min-height: 44px;
+  padding: 0 14px;
 }
 
 .sf-card-toolbar {
@@ -380,7 +471,8 @@
 }
 
 .sf-card-toolbar .btn {
-  min-height: 36px;
+  min-height: 44px;
+  padding: 0 12px;
 }
 
 .sf-card-toolbar-hint {
@@ -438,6 +530,7 @@
 
 .sf-card-preview-body {
   font-size: 0.9375rem;
+  color: var(--sf-text);
   overflow-wrap: anywhere;
 }
 
@@ -456,9 +549,16 @@
   flex-wrap: wrap;
 }
 
+.sf-import-file-row .btn {
+  min-height: 44px;
+}
+
 .sf-import-textarea {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.875rem;
+  background: var(--sf-surface-alt);
+  border-color: var(--sf-border);
+  color: var(--sf-text);
 }
 
 .sf-import-preview {
@@ -471,30 +571,27 @@
 .sf-import-summary {
   font-weight: 600;
   font-size: 0.9375rem;
+  color: var(--sf-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .sf-import-errors {
   max-height: 180px;
   overflow-y: auto;
   padding-left: 18px;
-  color: var(--sf-danger);
+  color: var(--sf-danger-text);
   font-size: 0.875rem;
 }
 
 /* ---------- Man hinh on the SM-2 (/the/{id}/on) ---------- */
-.sf-deck-review-btn {
-  min-height: 38px;
-  display: inline-flex;
-  align-items: center;
-}
-
 .sf-review-shell {
   width: 100%;
   max-width: 660px;
   margin: 0 auto;
+  padding: 16px 0 36px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .sf-review-topbar {
@@ -502,6 +599,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.sf-review-exit {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
 .sf-review-heading {
@@ -516,7 +622,7 @@
 
 .sf-review-title {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--sf-text);
   overflow-wrap: anywhere;
@@ -532,8 +638,19 @@
   background: var(--sf-primary-tint);
   color: var(--sf-primary-text);
   font-weight: 600;
+  font-size: 0.75rem;
   padding: 6px 12px;
   flex-shrink: 0;
+}
+
+.sf-review-state[data-sf-state-kind="Learning"] {
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+}
+
+.sf-review-state[data-sf-state-kind="Review"] {
+  background: var(--sf-success-tint);
+  color: var(--sf-success-text);
 }
 
 .sf-review-progress {
@@ -543,37 +660,59 @@
 }
 
 .sf-review-progress .progress-bar {
+  border-radius: var(--sf-radius-pill);
   background: var(--sf-primary);
   transition: width 0.2s ease;
 }
 
 .sf-review-card {
-  padding: 28px;
-  min-height: 260px;
+  padding: 36px 32px;
+  min-height: 280px;
+  border-radius: var(--sf-radius-xl);
+  background-image: var(--sf-glow);
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
+  text-align: center;
   gap: 20px;
+  transition: border-color 0.15s ease;
+}
+
+.sf-review-card.is-unrevealed {
+  cursor: pointer;
+}
+
+.sf-review-card.is-unrevealed:hover {
+  border-color: var(--sf-border-strong);
+}
+
+.sf-review-face {
+  width: 100%;
+  max-width: 540px;
 }
 
 .sf-review-face-label {
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--sf-muted);
-  margin-bottom: 8px;
+  letter-spacing: 0.05em;
+  color: var(--sf-subtle);
+  margin-bottom: 10px;
 }
 
 .sf-review-face-body {
-  font-size: 1.375rem;
-  font-weight: 600;
-  line-height: 1.5;
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
   color: var(--sf-text);
   overflow-wrap: anywhere;
 }
 
 .sf-review-back-wrap {
+  width: 100%;
+  max-width: 540px;
   padding-top: 20px;
   border-top: 1px solid var(--sf-border);
 }
@@ -581,17 +720,20 @@
 .sf-review-face-back {
   font-size: 1.125rem;
   font-weight: 400;
+  letter-spacing: 0;
+  color: var(--sf-text);
 }
 
 .sf-review-controls {
   display: flex;
   justify-content: center;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .sf-review-reveal-btn {
   min-width: 240px;
   min-height: 48px;
+  border-radius: var(--sf-radius);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -602,21 +744,22 @@
 .sf-review-grades {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 16px;
+  gap: 12px;
+  margin-top: 18px;
 }
 
 .sf-grade-btn {
-  min-height: 68px;
-  padding: 10px 8px;
+  min-height: 72px;
+  padding: 12px 8px;
   border-radius: var(--sf-radius);
   border: 1px solid var(--sf-border);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   text-align: center;
+  transition: transform 0.12s ease, border-color 0.12s ease;
 }
 
 .sf-grade-name {
@@ -631,7 +774,7 @@
 
 .sf-grade-key {
   font-size: 0.75rem;
-  opacity: 0.85;
+  opacity: 0.82;
 }
 
 .sf-grade-again {
@@ -660,7 +803,8 @@
 
 .sf-grade-btn:hover:not(:disabled),
 .sf-grade-btn:focus-visible:not(:disabled) {
-  filter: brightness(0.97);
+  transform: translateY(-1px);
+  border-color: currentColor;
 }
 
 .sf-review-message {
@@ -668,7 +812,23 @@
   align-items: center;
 }
 
+.sf-review-done-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-success-tint);
+  color: var(--sf-success);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .sf-review-inline-error {
-  margin-top: 12px;
+  margin-top: 14px;
   margin-bottom: 0;
+}
+
+.sf-review-skeleton {
+  align-items: stretch;
+  text-align: left;
 }
