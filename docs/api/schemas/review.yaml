@@ -23,6 +23,9 @@ ReviewCard:
     deckId:
       type: string
       format: uuid
+    deckName:
+      type: [string, "null"]
+      description: Tên bộ thẻ chứa thẻ này (dùng để hiển thị khi ôn trộn nhiều bộ ở US-25).
     front:
       type: string
     back:

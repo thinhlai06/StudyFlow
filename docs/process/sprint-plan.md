@@ -116,6 +116,48 @@ Trong lúc chờ: Quang Anh làm US-23 trước, rồi dựng màn ôn với b�
 | 13 | Xong US-36 và US-09; đi thử "một ngày học" trên link thật, sửa lỗi |
 | 14 | Sprint Review, Hiếu nghiệm thu theo AC, Retrospective |
 
+## Sprint 3 chi tiết
+
+### Issue và spec
+
+| US | Người | SP | Issue | Spec | Hạn nội bộ |
+|---|---|---|---|---|---|
+| US-13 Plan (kế hoạch học) | Hiếu | 3 | #103 | [spec](../specs/US-13-plans.md) | **Must**, xong trước hết Ngày 16 |
+| US-14 Lặp lịch hàng tuần | Hiếu | 3 | #104 | [spec](../specs/US-14-weekly-recurrence.md) | trước Feature Freeze Ngày 18 |
+| US-05 Cài đặt cá nhân | Quang Anh | 2 | #105 | [spec](../specs/US-05-personal-settings.md) | trước Feature Freeze Ngày 18 |
+| US-25 Ôn tất cả đến hạn | Quang Anh | 2 | #106 | [spec](../specs/US-25-review-all-due.md) | trước Feature Freeze Ngày 18 |
+| US-06 Sao lưu và khôi phục | Thịnh | 3 | #107 | [spec](../specs/US-06-backup-restore.md) | trước Feature Freeze Ngày 18 |
+| US-32 Thư viện nhạc | Dũng | 2 | #108 | [spec](../specs/US-32-music-library.md) | xong Ngày 16 (chặn US-33, US-34) |
+| US-33 Trình phát nhạc | Dũng | 3 | #109 | [spec](../specs/US-33-music-player.md) | trước Feature Freeze Ngày 18 |
+| US-34 Playlist gợi ý | Dũng | 1 | #110 | [spec](../specs/US-34-suggested-playlists.md) | trước Feature Freeze Ngày 18 |
+
+### Việc tồn từ Sprint 2 (đóng ngay Ngày 15)
+
+| Issue | Việc | Người |
+|---|---|---|
+| #76 | US-18 Việc cần làm (Must — chặn phần nối tiến độ việc của US-13) | Dũng |
+| #98 | UI Refactor Bộ thẻ và màn Ôn thẻ SM-2 | Quang Anh |
+| #99 | UI Refactor Việc cần làm và Tập trung | Dũng |
+
+### Việc nền phải xong sớm
+
+| Việc | Người | Trước | Vì sao |
+|---|---|---|---|
+| Đóng US-18 (#76) và chốt port `IPlanTaskPort` | Dũng | Ngày 15 | US-13 cần đọc tiến độ việc và xóa việc khi `tasks=delete` |
+| Port `IPlanLookup` và lõi CRUD của US-13 | Hiếu | Ngày 16 | Mục Must cuối cùng; form việc US-18 dùng `IPlanLookup` để chọn Plan |
+| Xác nhận OQ4 và cập nhật [ADR-0010](../adr/0010-youtube-music.md) | Dũng, Thịnh | Ngày 15 | Chốt điều khoản YouTube trước khi code US-33 |
+
+### Thứ tự gợi ý theo ngày
+
+| Ngày | Việc chính |
+|---|---|
+| 15 | Sprint Planning ([kickoff-sprint-3.md](kickoff-sprint-3.md)); đóng `#76` (US-18); Hiếu làm US-13; Quang Anh làm US-25; Thịnh làm US-06; Dũng chốt OQ4 |
+| 16 | Xong US-13 (100% Must hoàn tất); Dũng xong US-32; Quang Anh xong US-25, sang US-05 |
+| 17 | Hiếu làm US-14 (Thịnh review DST/múi giờ); Dũng làm US-33 và US-34; Thịnh xong US-06 |
+| 18 | Hoàn thiện và merge các PR còn lại; **Feature Freeze chiều Ngày 18** |
+| 19 đến 20 | Sửa lỗi toàn hệ thống, chạy thử toàn bộ luồng trên link Render thật, kiểm tra cô lập hai không gian và không lỗi Console |
+| 21 | Hoàn thiện README, kịch bản demo, diễn tập demo trên link thật và báo cáo đóng góp từ Git |
+
 ## Mốc kiểm soát
 
 | Mốc | Đầu ra bắt buộc | Tiêu chí Go / No-Go |
