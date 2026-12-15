@@ -114,6 +114,10 @@ public sealed partial class ThemeTests(StudyFlowWebFactory factory) : IClassFixt
         Assert.Contains("min-height: 44px", toggleBody, StringComparison.Ordinal);
         Assert.Contains("margin-top: auto", toggleBody, StringComparison.Ordinal);
         Assert.Contains("border: 1px solid var(--sf-border-strong);", toggleBody, StringComparison.Ordinal);
+
+        Assert.Matches(@"html\[data-bs-theme=""dark""\]\s+\.sf-theme-icon-dark\s*\{\s*display:\s*none;", css);
+        Assert.Matches(@"html:not\(\[data-bs-theme=""dark""\]\)\s+\.sf-theme-icon-light\s*\{\s*display:\s*none;", css);
+        Assert.DoesNotMatch(@"(?m)^\s*:not\(\[data-bs-theme=""dark""\]\)\s+\.sf-theme-icon-light\b", css);
     }
 
     [Theory]

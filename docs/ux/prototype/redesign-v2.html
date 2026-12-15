@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow — UI/UX Redesign Prototype v2</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Scoped StudyFlow Design System Tokens (v2) — Light & Dark + 2 Style Presets */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .sf-workspace {
+      --sf-bg: #F5F7FB;
+      --sf-chrome-bg: #EEF1F8;
+      --sf-sidebar-bg: #FFFFFF;
+      --sf-surface: #FFFFFF;
+      --sf-surface-alt: #F3F5FA;
+      --sf-surface-hover: #F8FAFD;
+      --sf-border: #E5E9F2;
+      --sf-border-strong: #CBD4E3;
+      --sf-text: #0F172A;
+      --sf-muted: #526077;
+      --sf-subtle: #7B879E;
+      --sf-primary: #4F46E5;
+      --sf-primary-hover: #4338CA;
+      --sf-primary-text: #4338CA;
+      --sf-primary-tint: #EEF2FF;
+      --sf-primary-muted: #C7D2FE;
+      --sf-on-primary: #FFFFFF;
+      --sf-success: #059669;
+      --sf-success-tint: #ECFDF5;
+      --sf-success-text: #065F46;
+      --sf-warning: #D97706;
+      --sf-warning-tint: #FFFBEB;
+      --sf-warning-text: #92400E;
+      --sf-danger: #DC2626;
+      --sf-danger-tint: #FEF2F2;
+      --sf-danger-text: #991B1B;
+      --sf-glow: radial-gradient(circle at 50% 42%, rgba(79, 70, 229, 0.12), transparent 68%);
+      --sf-glow-break: radial-gradient(circle at 50% 42%, rgba(5, 150, 105, 0.14), transparent 68%);
+      --sf-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+      --sf-shadow-float: 0 10px 28px rgba(15, 23, 42, 0.10);
+      background: var(--sf-bg);
+      color: var(--sf-text);
+    }
+
+    /* Option B: Warm Calm Planner (Ellie / Notion-inspired) */
+    .sf-workspace[data-sf-style="editorial"] {
+      --sf-bg: #FAF8F4;
+      --sf-chrome-bg: #F1EEE7;
+      --sf-sidebar-bg: #F5F2EB;
+      --sf-surface: #FFFFFF;
+      --sf-surface-alt: #F4F1EA;
+      --sf-surface-hover: #FAF8F3;
+      --sf-border: #E6E1D6;
+      --sf-border-strong: #D1C9B8;
+      --sf-text: #1C1917;
+      --sf-muted: #57534E;
+      --sf-subtle: #78716C;
+      --sf-primary: #3B5BDB;
+      --sf-primary-hover: #364FC7;
+      --sf-primary-text: #364FC7;
+      --sf-primary-tint: #EDF2FF;
+      --sf-primary-muted: #BAC8FF;
+      --sf-glow: radial-gradient(circle at 50% 42%, rgba(59, 91, 219, 0.10), transparent 68%);
+      --sf-shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04), 0 2px 8px rgba(28, 25, 23, 0.025);
+    }
+
+    /* Dark Mode — Option A (Deep Indigo Focus Studio) */
+    .sf-workspace[data-sf-theme="dark"] {
+      --sf-bg: #0A0F1E;
+      --sf-chrome-bg: #060913;
+      --sf-sidebar-bg: #0E1528;
+      --sf-surface: #131C32;
+      --sf-surface-alt: #1A2542;
+      --sf-surface-hover: #1F2D4F;
+      --sf-border: #243154;
+      --sf-border-strong: #364775;
+      --sf-text: #ECF1FC;
+      --sf-muted: #98A6C7;
+      --sf-subtle: #7484A8;
+      --sf-primary: #818CF8;
+      --sf-primary-hover: #6366F1;
+      --sf-primary-text: #A5B4FC;
+      --sf-primary-tint: rgba(129, 140, 248, 0.15);
+      --sf-primary-muted: #2B3766;
+      --sf-on-primary: #0A0F1E;
+      --sf-success: #34D399;
+      --sf-success-tint: rgba(52, 211, 153, 0.14);
+      --sf-success-text: #6EE7B7;
+      --sf-warning: #FBBF24;
+      --sf-warning-tint: rgba(251, 191, 36, 0.14);
+      --sf-warning-text: #FCD34D;
+      --sf-danger: #F87171;
+      --sf-danger-tint: rgba(248, 113, 113, 0.15);
+      --sf-danger-text: #FCA5A5;
+      --sf-glow: radial-gradient(circle at 50% 42%, rgba(129, 140, 248, 0.22), transparent 66%);
+      --sf-glow-break: radial-gradient(circle at 50% 42%, rgba(52, 211, 153, 0.20), transparent 66%);
+      --sf-shadow-card: 0 2px 6px rgba(0, 0, 0, 0.30);
+      --sf-shadow-float: 0 12px 32px rgba(0, 0, 0, 0.50);
+    }
+
+    /* Dark Mode — Option B (Warm Charcoal Studio) */
+    .sf-workspace[data-sf-style="editorial"][data-sf-theme="dark"] {
+      --sf-bg: #141312;
+      --sf-chrome-bg: #0E0D0C;
+      --sf-sidebar-bg: #1A1917;
+      --sf-surface: #21201D;
+      --sf-surface-alt: #2A2824;
+      --sf-surface-hover: #32302B;
+      --sf-border: #34312B;
+      --sf-border-strong: #4A453D;
+      --sf-text: #F5F2EB;
+      --sf-muted: #A8A29E;
+      --sf-subtle: #857E77;
+      --sf-primary: #748FFC;
+      --sf-primary-hover: #5C7CFA;
+      --sf-primary-text: #91A7FF;
+      --sf-primary-tint: rgba(116, 143, 252, 0.16);
+      --sf-primary-muted: #2F3861;
+      --sf-glow: radial-gradient(circle at 50% 42%, rgba(116, 143, 252, 0.18), transparent 66%);
+    }
+
+    .sf-card {
+      background: var(--sf-surface);
+      border: 1px solid var(--sf-border);
+      border-radius: 14px;
+      box-shadow: var(--sf-shadow-card);
+    }
+
+    .sf-segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--sf-surface-alt);
+      border: 1px solid var(--sf-border);
+    }
+
+    .sf-segmented button {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--sf-muted);
+      transition: all 0.15s ease;
+    }
+
+    .sf-segmented button:hover {
+      color: var(--sf-text);
+    }
+
+    .sf-segmented button[aria-selected="true"] {
+      background: var(--sf-surface);
+      color: var(--sf-text);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
+    }
+
+    .sf-nav-item {
+      color: var(--sf-muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .sf-nav-item:hover {
+      background: var(--sf-surface-alt);
+      color: var(--sf-text);
+    }
+
+    .sf-nav-item.is-active {
+      background: var(--sf-primary-tint);
+      color: var(--sf-primary-text);
+      font-weight: 600;
+    }
+
+    .sf-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--sf-border);
+      background: var(--sf-surface);
+      color: var(--sf-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sf-chip:hover {
+      border-color: var(--sf-border-strong);
+      color: var(--sf-text);
+    }
+
+    .sf-chip[aria-pressed="true"] {
+      background: var(--sf-primary-tint);
+      border-color: var(--sf-primary-muted);
+      color: var(--sf-primary-text);
+      font-weight: 600;
+    }
+
+    .sf-btn-primary {
+      background: var(--sf-primary);
+      color: var(--sf-on-primary);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .sf-btn-primary:hover {
+      background: var(--sf-primary-hover);
+    }
+
+    .sf-btn-outline {
+      background: var(--sf-surface);
+      border: 1px solid var(--sf-border-strong);
+      color: var(--sf-text);
+      transition: background-color 0.15s ease;
+    }
+    .sf-btn-outline:hover {
+      background: var(--sf-surface-alt);
+    }
+
+    .sf-cal-event-block {
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .sf-cal-event-block:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.10);
+    }
+
+    .sf-timegrid-scroll::-webkit-scrollbar { width: 6px; }
+    .sf-timegrid-scroll::-webkit-scrollbar-thumb {
+      background: var(--sf-border-strong);
+      border-radius: 999px;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div id="sf-root" class="sf-workspace min-h-screen flex flex-col" data-sf-style="studio" data-sf-theme="light">
+    <!-- Top Design Review Switcher Bar (blends cleanly with Light & Dark modes) -->
+    <header class="sticky top-0 z-30 h-12 px-5 flex items-center justify-between gap-4 border-b text-xs shrink-0" style="background: var(--sf-chrome-bg); border-color: var(--sf-border);">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="font-bold tracking-tight" style="color: var(--sf-text);">StudyFlow Redesign v2</span>
+        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full font-medium" style="background: var(--sf-surface); border: 1px solid var(--sf-border); color: var(--sf-muted);">
+          Desktop >= 1024px · Bootstrap 5 + Bootstrap Icons
+        </span>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="hidden md:inline font-medium" style="color: var(--sf-muted);">Phong cách:</span>
+        <div class="sf-segmented" role="tablist" aria-label="Chọn phong cách thiết kế">
+          <button id="style-studio" type="button" role="tab" aria-selected="true" onclick="setStyle('studio')">A · Indigo Focus Studio</button>
+          <button id="style-editorial" type="button" role="tab" aria-selected="false" onclick="setStyle('editorial')">B · Warm Calm Planner</button>
+        </div>
+        <button id="theme-btn" type="button" onclick="toggleTheme()" class="sf-btn-outline h-8 px-3 rounded-[9px] font-semibold flex items-center gap-1.5">
+          <svg id="theme-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7Z"/></svg>
+          <span id="theme-btn-text">Sáng</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main App Shell (Viewport-locked sidebar, clean independent main scroll) -->
+    <div class="flex flex-1 min-h-0">
+      <!-- Fixed Sticky Sidebar (232px — strictly outline icons per icon-guidelines.md) -->
+      <aside id="sf-sidebar" class="w-[232px] shrink-0 sticky top-12 h-[calc(100vh-3rem)] flex flex-col justify-between border-r px-3.5 py-4 overflow-y-auto" style="background: var(--sf-sidebar-bg); border-color: var(--sf-border);">
+        <div class="space-y-5">
+          <!-- Brand -->
+          <div class="flex items-center gap-2.5 px-2 pt-0.5">
+            <div class="w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0" style="background: var(--sf-primary); color: var(--sf-on-primary);">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-[15px] leading-tight tracking-tight truncate">StudyFlow</div>
+              <div class="text-[11px] truncate" style="color: var(--sf-subtle);">Không gian của Minh</div>
+            </div>
+          </div>
+
+          <!-- Navigation Groups -->
+          <div class="space-y-4">
+            <div>
+              <div class="px-2.5 mb-1.5 text-[11px] font-semibold uppercase tracking-wider" style="color: var(--sf-subtle);">Học tập</div>
+              <nav class="space-y-0.5" aria-label="Điều hướng chính">
+                <button data-screen="today" onclick="go('today')" class="sf-nav-item is-active w-full flex items-center justify-between px-2.5 min-h-[42px] rounded-[10px] text-sm font-medium">
+                  <span class="flex items-center gap-2.5">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+                    Hôm nay
+                  </span>
+                </button>
+                <button data-screen="calendar" onclick="go('calendar')" class="sf-nav-item w-full flex items-center justify-between px-2.5 min-h-[42px] rounded-[10px] text-sm font-medium">
+                  <span class="flex items-center gap-2.5">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    Lịch
+                  </span>
+                  <span class="text-[11px] px-1.5 py-0.5 rounded-full font-semibold tabular-nums" style="background: var(--sf-surface-alt); color: var(--sf-muted);">3</span>
+                </button>
+                <button data-screen="plans" onclick="go('plans')" class="sf-nav-item w-full flex items-center justify-between px-2.5 min-h-[42px] rounded-[10px] text-sm font-medium">
+                  <span class="flex items-center gap-2.5">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    Plan
+                  </span>
+                </button>
+                <button data-screen="tasks" onclick="go('tasks')" class="sf-nav-item w-full flex items-center justify-between px-2.5 min-h-[42px] rounded-[10px] text-sm font-medium">
+                  <span class="flex items-center gap-2.5">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg>
+                    Việc
+                  </span>
+                  <span class="text-[11px] px-1.5 py-0.5 rounded-full font-semibold" style="background: var(--sf-danger-tint); color: var(--sf-danger-text);">1 trễ</span>
+                </button>
+                <button data-screen="cards" onclick="go('cards')" class="sf-nav-item w-full flex items-center justify-between px-2.5 min-h-[42px] rounded-[10px] text-sm font-medium">
+                  <span class="flex items-center gap-2.5">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="16" height="12" rx="2"/><path d="M6 2h14a2 2 0 0 1 2 2v10"/></svg>
+                    Thẻ
+                  </span>
+                  <span class="text-[11px] px-1.5 py-0.5 rounded-full font-semibold tabular-nums" style="background: var(--sf-primary-tint); color: var(--sf-primary-text);">18</span>
+                </button>
+                <button data-screen="focus" onclick="go('focus')" class="sf-nav-item w-full flex items-center justify-between px-2.5 min-h-[42px] rounded-[10px] text-sm font-medium">
+                  <span class="flex items-center gap-2.5">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M10 2h4"/></svg>
+                    Tập trung
+                  </span>
+                  <span id="sidebar-focus-dot" class="w-2 h-2 rounded-full" style="background: var(--sf-success);" title="Đang chạy Pomodoro"></span>
+                </button>
+              </nav>
+            </div>
+
+            <div>
+              <div class="px-2.5 mb-1.5 text-[11px] font-semibold uppercase tracking-wider" style="color: var(--sf-subtle);">Tổ chức</div>
+              <nav class="space-y-0.5">
+                <button data-screen="subjects" onclick="go('subjects')" class="sf-nav-item w-full flex items-center gap-2.5 px-2.5 min-h-[42px] rounded-[10px] text-sm font-medium">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  Môn học
+                </button>
+                <button data-screen="settings" onclick="go('settings')" class="sf-nav-item w-full flex items-center gap-2.5 px-2.5 min-h-[42px] rounded-[10px] text-sm font-medium">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  Cài đặt
+                </button>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Pinned Streak Card + Theme Switch -->
+        <div class="space-y-2.5 pt-3 border-t" style="border-color: var(--sf-border);">
+          <div class="p-3 rounded-xl" style="background: var(--sf-warning-tint);">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background: var(--sf-surface); color: var(--sf-warning);">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4-2 6.5-2 10a4 4 0 0 0 8 0c0-3-1.5-5.5-3.5-7.5 0 2-1 3.5-2.5 4.5 0-2.5.5-5 0-7z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate" style="color: var(--sf-warning-text);">Chuỗi 12 ngày</div>
+                  <div class="text-[11px] truncate" style="color: var(--sf-warning-text); opacity: .82;">Giữ nhịp nhé</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold tabular-nums shrink-0" style="color: var(--sf-warning-text);">42/60p</span>
+            </div>
+          </div>
+
+          <button onclick="toggleTheme()" class="sf-btn-outline w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-xs font-medium" style="color: var(--sf-muted);">
+            <span id="sidebar-theme-label">Giao diện: Sáng</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7Z"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content Canvas -->
+      <main id="sf-main" class="flex-1 min-w-0 px-6 lg:px-8 py-5">
+        <!-- ================= SCREEN 1: TODAY ================= -->
+        <section id="screen-today" class="sf-screen max-w-[1220px] mx-auto space-y-4">
+          <!-- Page Header -->
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-[26px] font-bold tracking-tight leading-snug">Chào buổi sáng, Minh</h1>
+              <p class="text-sm mt-0.5" style="color: var(--sf-muted);">Thứ Hai, 14 tháng 12 · Còn 18 phút nữa để đạt mục tiêu hôm nay</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="go('cards'); toggleReviewMode(true)" class="sf-btn-outline px-4 min-h-[42px] rounded-[10px] text-sm font-semibold" style="color: var(--sf-primary-text);">
+                Ôn 18 thẻ đến hạn
+              </button>
+              <button onclick="go('focus')" class="sf-btn-primary px-4 min-h-[42px] rounded-[10px] text-sm font-semibold flex items-center gap-2">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                Bắt đầu Pomodoro
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 1: 4 Equal StatCards (consistent outline icons!) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Stat 1 -->
+            <div class="sf-card p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-medium" style="color: var(--sf-muted);">Học hôm nay</span>
+                <span class="w-9 h-9 rounded-[10px] flex items-center justify-center" style="background: var(--sf-primary-tint); color: var(--sf-primary);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M10 2h4"/></svg>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-1.5 tabular-nums">
+                <span class="text-[28px] font-bold leading-none">42</span>
+                <span class="text-sm font-medium" style="color: var(--sf-muted);">/ 60 phút</span>
+              </div>
+              <div class="h-1.5 rounded-full overflow-hidden" style="background: var(--sf-surface-alt);">
+                <div class="h-full rounded-full" style="width: 70%; background: var(--sf-primary);"></div>
+              </div>
+              <div class="text-xs font-semibold" style="color: var(--sf-primary-text);">Còn 18 phút nữa đạt mục tiêu</div>
+            </div>
+
+            <!-- Stat 2 -->
+            <div class="sf-card p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-medium" style="color: var(--sf-muted);">Chuỗi học</span>
+                <span class="w-9 h-9 rounded-[10px] flex items-center justify-center" style="background: var(--sf-warning-tint); color: var(--sf-warning);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4-2 6.5-2 10a4 4 0 0 0 8 0c0-3-1.5-5.5-3.5-7.5 0 2-1 3.5-2.5 4.5 0-2.5.5-5 0-7z"/></svg>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-1.5 tabular-nums">
+                <span class="text-[28px] font-bold leading-none">12</span>
+                <span class="text-sm font-medium" style="color: var(--sf-muted);">ngày</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1.5 pt-0.5" aria-label="7 ngày gần nhất">
+                <span class="h-1.5 rounded-full" style="background: var(--sf-warning);"></span>
+                <span class="h-1.5 rounded-full" style="background: var(--sf-warning);"></span>
+                <span class="h-1.5 rounded-full" style="background: var(--sf-warning);"></span>
+                <span class="h-1.5 rounded-full" style="background: var(--sf-border);"></span>
+                <span class="h-1.5 rounded-full" style="background: var(--sf-warning);"></span>
+                <span class="h-1.5 rounded-full" style="background: var(--sf-warning);"></span>
+                <span class="h-1.5 rounded-full" style="background: var(--sf-warning);"></span>
+              </div>
+              <div class="text-xs font-semibold" style="color: var(--sf-warning-text);">Dài nhất: 21 ngày · Đủ ngưỡng</div>
+            </div>
+
+            <!-- Stat 3 -->
+            <div class="sf-card p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-medium" style="color: var(--sf-muted);">Việc cần làm</span>
+                <span class="w-9 h-9 rounded-[10px] flex items-center justify-center" style="background: var(--sf-danger-tint); color: var(--sf-danger);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-1.5 tabular-nums">
+                <span class="text-[28px] font-bold leading-none">4</span>
+                <span class="text-sm font-medium" style="color: var(--sf-muted);">/ 7 việc</span>
+              </div>
+              <div class="h-1.5 rounded-full overflow-hidden" style="background: var(--sf-surface-alt);">
+                <div class="h-full rounded-full" style="width: 57%; background: var(--sf-success);"></div>
+              </div>
+              <div class="text-xs font-semibold" style="color: var(--sf-danger-text);">1 việc quá hạn cần xử lý</div>
+            </div>
+
+            <!-- Stat 4 (Fixed crisp outline flashcard stack icon!) -->
+            <div class="sf-card p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-medium" style="color: var(--sf-muted);">Thẻ đến hạn</span>
+                <span class="w-9 h-9 rounded-[10px] flex items-center justify-center" style="background: var(--sf-success-tint); color: var(--sf-success);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="12" rx="2"/><path d="M6 3h14a2 2 0 0 1 2 2v10"/></svg>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-1.5 tabular-nums">
+                <span class="text-[28px] font-bold leading-none">18</span>
+                <span class="text-sm font-medium" style="color: var(--sf-muted);">thẻ</span>
+              </div>
+              <div class="h-1.5 rounded-full overflow-hidden flex gap-0.5">
+                <div class="h-full" style="width: 66%; background: var(--sf-primary);"></div>
+                <div class="h-full" style="width: 28%; background: var(--sf-success);"></div>
+                <div class="h-full" style="width: 6%; background: var(--sf-danger);"></div>
+              </div>
+              <div class="text-xs font-semibold" style="color: var(--sf-success-text);">12 đến hạn · 5 mới · 1 học lại</div>
+            </div>
+          </div>
+
+          <!-- Row 2: Asymmetric 12-Col Bento (7 cols Tasks — ZERO truncation! | 5 cols Today Timeline) -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- Today Priority Tasks (7 cols wide) -->
+            <div class="xl:col-span-7 sf-card p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h2 class="text-base font-bold">Việc ưu tiên hôm nay</h2>
+                  </div>
+                  <button onclick="go('tasks')" class="text-xs font-semibold" style="color: var(--sf-primary-text);">Xem tất cả</button>
+                </div>
+
+                <div class="space-y-2">
+                  <label class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border cursor-pointer transition" style="border-color: var(--sf-border); background: var(--sf-danger-tint);">
+                    <input type="checkbox" onchange="toggleTaskRow(this)" class="w-4 h-4 rounded accent-indigo-600 shrink-0" />
+                    <span class="w-1 h-7 rounded-full shrink-0" style="background: #059669;"></span>
+                    <div class="min-w-0 flex-1">
+                      <div class="task-title text-sm font-semibold">Nộp bài tập Hóa chương 3</div>
+                      <div class="text-xs" style="color: var(--sf-muted);">Hóa học · Hạn hôm qua 22:00</div>
+                    </div>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0" style="background: var(--sf-surface); color: var(--sf-danger-text);">Quá hạn</span>
+                  </label>
+
+                  <label class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border cursor-pointer transition" style="border-color: var(--sf-border);">
+                    <input type="checkbox" onchange="toggleTaskRow(this)" class="w-4 h-4 rounded accent-indigo-600 shrink-0" />
+                    <span class="w-1 h-7 rounded-full shrink-0" style="background: #2563EB;"></span>
+                    <div class="min-w-0 flex-1">
+                      <div class="task-title text-sm font-semibold">Giải 10 bài tích phân từng phần</div>
+                      <div class="text-xs" style="color: var(--sf-muted);">Toán cao cấp · Hạn 17:00 · Plan: Ôn thi cuối kỳ</div>
+                    </div>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0" style="background: var(--sf-danger-tint); color: var(--sf-danger-text);">Cao</span>
+                  </label>
+
+                  <label class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border cursor-pointer transition" style="border-color: var(--sf-border);">
+                    <input type="checkbox" onchange="toggleTaskRow(this)" class="w-4 h-4 rounded accent-indigo-600 shrink-0" />
+                    <span class="w-1 h-7 rounded-full shrink-0" style="background: #7C3AED;"></span>
+                    <div class="min-w-0 flex-1">
+                      <div class="task-title text-sm font-semibold">Ôn 30 từ vựng IELTS Academic</div>
+                      <div class="text-xs" style="color: var(--sf-muted);">Tiếng Anh · Hạn 21:00</div>
+                    </div>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0" style="background: var(--sf-primary-tint); color: var(--sf-primary-text);">Vừa</span>
+                  </label>
+
+                  <label class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border cursor-pointer transition" style="border-color: var(--sf-border);">
+                    <input type="checkbox" checked onchange="toggleTaskRow(this)" class="w-4 h-4 rounded accent-indigo-600 shrink-0" />
+                    <span class="w-1 h-7 rounded-full shrink-0" style="background: #D97706;"></span>
+                    <div class="min-w-0 flex-1">
+                      <div class="task-title text-sm font-semibold line-through opacity-55">Làm 15 câu trắc nghiệm Vật lý</div>
+                      <div class="text-xs" style="color: var(--sf-muted);">Vật lý · Hoàn thành lúc 09:40</div>
+                    </div>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0" style="background: var(--sf-success-tint); color: var(--sf-success-text);">Xong</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Today Schedule Timeline (5 cols) -->
+            <div class="xl:col-span-5 sf-card p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-bold">Lịch hôm nay</h2>
+                  <button onclick="go('calendar')" class="text-xs font-semibold" style="color: var(--sf-primary-text);">Xem lịch</button>
+                </div>
+                <div class="space-y-2.5">
+                  <div class="flex items-stretch gap-3 p-3 rounded-xl" style="background: var(--sf-surface-alt);">
+                    <span class="text-xs font-semibold tabular-nums pt-0.5 w-11 shrink-0" style="color: var(--sf-muted);">08:00</span>
+                    <span class="w-1 rounded-full shrink-0" style="background: #2563EB;"></span>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-sm font-semibold truncate">Giải tích I — Ôn chương 3</div>
+                      <div class="text-xs" style="color: var(--sf-muted);">08:00 – 09:30 · Toán cao cấp</div>
+                    </div>
+                  </div>
+                  <div class="flex items-stretch gap-3 p-3 rounded-xl" style="background: var(--sf-surface-alt);">
+                    <span class="text-xs font-semibold tabular-nums pt-0.5 w-11 shrink-0" style="color: var(--sf-muted);">14:00</span>
+                    <span class="w-1 rounded-full shrink-0" style="background: #059669;"></span>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-sm font-semibold truncate">Phản ứng Este & Lipit</div>
+                      <div class="text-xs" style="color: var(--sf-muted);">14:00 – 15:15 · Hóa học</div>
+                    </div>
+                  </div>
+                  <div class="flex items-stretch gap-3 p-3 rounded-xl border" style="background: var(--sf-primary-tint); border-color: var(--sf-primary-muted);">
+                    <span class="text-xs font-bold tabular-nums pt-0.5 w-11 shrink-0" style="color: var(--sf-primary-text);">19:30</span>
+                    <span class="w-1 rounded-full shrink-0" style="background: #7C3AED;"></span>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-sm font-semibold truncate">Luyện Reading IELTS Test 4</div>
+                      <div class="text-xs" style="color: var(--sf-primary-text);">19:30 – 20:30 · Sắp diễn ra</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button onclick="go('calendar')" class="w-full py-2.5 rounded-[10px] text-xs font-semibold border border-dashed transition" style="border-color: var(--sf-border-strong); color: var(--sf-muted);">
+                + Thêm lịch hôm nay
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 3: Asymmetric 12-Col (7 cols StudyLog 7-Day Chart with Target Line | 5 cols Due Flashcards) -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- StudyLog 7-Day Chart -->
+            <div class="xl:col-span-7 sf-card p-5 flex flex-col justify-between space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-base font-bold">Thời gian học 7 ngày qua</h2>
+                  <p class="text-xs mt-0.5" style="color: var(--sf-muted);">Tổng 315 phút · Trung bình 45 phút/ngày</p>
+                </div>
+                <div class="sf-segmented">
+                  <button aria-selected="true">7 ngày</button>
+                  <button aria-selected="false">30 ngày</button>
+                </div>
+              </div>
+              <!-- Chart Stage with Dashed 60-min Goal Line -->
+              <div class="relative pt-4 pb-1">
+                <div class="absolute left-0 right-0 flex items-center pointer-events-none" style="bottom: 72px;">
+                  <div class="flex-1 border-t border-dashed" style="border-color: var(--sf-border-strong);"></div>
+                  <span class="text-[11px] font-semibold pl-2" style="color: var(--sf-muted);">Mục tiêu 60p</span>
+                </div>
+                <div class="grid grid-cols-7 gap-3 items-end h-[106px] pr-20">
+                  <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                    <span class="text-[11px] font-semibold tabular-nums" style="color: var(--sf-muted);">45</span>
+                    <div class="w-full max-w-[38px] rounded-t-lg" style="height: 56%; background: var(--sf-primary-muted);"></div>
+                    <span class="text-xs" style="color: var(--sf-muted);">T3</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                    <span class="text-[11px] font-semibold tabular-nums" style="color: var(--sf-primary-text);">68</span>
+                    <div class="w-full max-w-[38px] rounded-t-lg" style="height: 85%; background: var(--sf-primary);"></div>
+                    <span class="text-xs" style="color: var(--sf-muted);">T4</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                    <span class="text-[11px] font-semibold tabular-nums" style="color: var(--sf-primary-text);">72</span>
+                    <div class="w-full max-w-[38px] rounded-t-lg" style="height: 90%; background: var(--sf-primary);"></div>
+                    <span class="text-xs" style="color: var(--sf-muted);">T5</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                    <span class="text-[11px] font-semibold tabular-nums" style="color: var(--sf-muted);">0</span>
+                    <div class="w-full max-w-[38px] rounded-t-lg" style="height: 4px; background: var(--sf-border);"></div>
+                    <span class="text-xs" style="color: var(--sf-muted);">T6</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                    <span class="text-[11px] font-semibold tabular-nums" style="color: var(--sf-muted);">38</span>
+                    <div class="w-full max-w-[38px] rounded-t-lg" style="height: 48%; background: var(--sf-primary-muted);"></div>
+                    <span class="text-xs" style="color: var(--sf-muted);">T7</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                    <span class="text-[11px] font-semibold tabular-nums" style="color: var(--sf-muted);">50</span>
+                    <div class="w-full max-w-[38px] rounded-t-lg" style="height: 62%; background: var(--sf-primary-muted);"></div>
+                    <span class="text-xs" style="color: var(--sf-muted);">CN</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                    <span class="text-[11px] font-bold tabular-nums" style="color: var(--sf-primary-text);">42</span>
+                    <div class="w-full max-w-[38px] rounded-t-lg" style="height: 54%; background: var(--sf-primary);"></div>
+                    <span class="text-xs font-bold" style="color: var(--sf-primary-text);">Hôm nay</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Due Flashcards Summary (5 cols) -->
+            <div class="xl:col-span-5 sf-card p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-bold">Bộ thẻ cần ôn</h2>
+                  <button onclick="go('cards')" class="text-xs font-semibold" style="color: var(--sf-primary-text);">Xem bộ thẻ</button>
+                </div>
+                <div class="p-3.5 rounded-xl space-y-2" style="background: var(--sf-surface-alt);">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold truncate">Từ vựng IELTS Topic Tech</div>
+                      <div class="text-xs" style="color: var(--sf-muted);">Tiếng Anh · 12 thẻ đến hạn</div>
+                    </div>
+                    <button onclick="go('cards'); toggleReviewMode(true)" class="sf-btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">Ôn ngay</button>
+                  </div>
+                  <div class="h-1.5 rounded-full overflow-hidden flex gap-0.5">
+                    <div style="width: 55%; background: var(--sf-success);"></div>
+                    <div style="width: 30%; background: var(--sf-primary);"></div>
+                    <div style="width: 15%; background: var(--sf-primary-muted);"></div>
+                  </div>
+                </div>
+                <div class="p-3.5 rounded-xl space-y-2" style="background: var(--sf-surface-alt);">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold truncate">Công thức Nguyên hàm</div>
+                      <div class="text-xs" style="color: var(--sf-muted);">Toán cao cấp · 6 thẻ đến hạn</div>
+                    </div>
+                    <button onclick="go('cards'); toggleReviewMode(true)" class="sf-btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">Ôn ngay</button>
+                  </div>
+                  <div class="h-1.5 rounded-full overflow-hidden flex gap-0.5">
+                    <div style="width: 65%; background: var(--sf-success);"></div>
+                    <div style="width: 25%; background: var(--sf-primary);"></div>
+                    <div style="width: 10%; background: var(--sf-primary-muted);"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SCREEN 2: CALENDAR (Maximum Grid Width + Single Contextual Drawer) ================= -->
+        <section id="screen-calendar" class="sf-screen hidden space-y-3.5">
+          <!-- Single Unified Calendar Header Bar (Notion Calendar / FullCalendar Monarch style) -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 id="cal-range-title" class="text-[22px] font-bold tracking-tight min-w-[160px]">Tháng 12, 2026</h1>
+              <div class="inline-flex items-center rounded-[10px] border overflow-hidden" style="border-color: var(--sf-border); background: var(--sf-surface);">
+                <button class="w-9 h-9 flex items-center justify-center border-r hover:opacity-75" style="border-color: var(--sf-border);" aria-label="Khoảng trước">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button onclick="selectDay('2026-12-14')" class="px-3 h-9 text-xs font-semibold border-r hover:opacity-75" style="border-color: var(--sf-border);">Hôm nay</button>
+                <button class="w-9 h-9 flex items-center justify-center hover:opacity-75" aria-label="Khoảng sau">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="sf-segmented" id="cal-view-tabs" role="tablist">
+                <button data-calview="week" role="tab" aria-selected="true" onclick="setCalView('week')">Tuần</button>
+                <button data-calview="month" role="tab" aria-selected="false" onclick="setCalView('month')">Tháng</button>
+                <button data-calview="day" role="tab" aria-selected="false" onclick="setCalView('day')">Ngày</button>
+                <button data-calview="list" role="tab" aria-selected="false" onclick="setCalView('list')">Danh sách</button>
+              </div>
+              <button id="cal-drawer-toggle" onclick="toggleCalDrawer()" class="sf-btn-outline h-9 px-3 rounded-[10px] text-xs font-semibold flex items-center gap-1.5" aria-pressed="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+                Chi tiết
+              </button>
+              <button class="sf-btn-primary h-9 px-3.5 rounded-[10px] text-xs font-semibold flex items-center gap-1.5">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                Thêm lịch
+              </button>
+            </div>
+          </div>
+
+          <!-- Horizontal Subject Layer Filter Chips (replaces the cramped 220px left column!) -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5" id="cal-subject-filters">
+              <button class="sf-chip" data-subj="math" aria-pressed="true" onclick="toggleSubjectFilter(this)">
+                <span class="w-2 h-2 rounded-full" style="background:#2563EB"></span> Toán cao cấp
+              </button>
+              <button class="sf-chip" data-subj="chem" aria-pressed="true" onclick="toggleSubjectFilter(this)">
+                <span class="w-2 h-2 rounded-full" style="background:#059669"></span> Hóa học
+              </button>
+              <button class="sf-chip" data-subj="eng" aria-pressed="true" onclick="toggleSubjectFilter(this)">
+                <span class="w-2 h-2 rounded-full" style="background:#7C3AED"></span> Tiếng Anh IELTS
+              </button>
+              <button class="sf-chip" data-subj="phys" aria-pressed="true" onclick="toggleSubjectFilter(this)">
+                <span class="w-2 h-2 rounded-full" style="background:#D97706"></span> Vật lý
+              </button>
+              <button class="sf-chip" data-subj="plan" aria-pressed="true" onclick="toggleSubjectFilter(this)">
+                Dải Plan
+              </button>
+            </div>
+            <span class="text-xs hidden md:inline" style="color: var(--sf-subtle);">Bấm sự kiện để xem nhanh · Kéo thả để đổi giờ</span>
+          </div>
+
+          <!-- 2-Pane Calendar Workspace: WIDE Calendar Grid (minmax 0, 1fr) + Single Collapsible Right Drawer (280px) -->
+          <div id="cal-workspace-grid" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-4 items-start">
+            <!-- Primary Calendar Card -->
+            <div class="sf-card overflow-hidden">
+              <!-- VIEW 1: WEEK TIME-GRID (07:00 - 21:00 scrollable, crisp readable blocks!) -->
+              <div id="cal-panel-week" class="cal-subview">
+                <!-- Day Headers -->
+                <div class="grid grid-cols-[58px_repeat(7,1fr)] border-b text-center" style="border-color: var(--sf-border); background: var(--sf-surface-alt);">
+                  <div class="py-2.5 text-[11px] font-semibold flex items-center justify-center" style="color: var(--sf-subtle);">GMT+7</div>
+                  <div class="py-2 border-l" style="border-color: var(--sf-border); background: var(--sf-primary-tint);">
+                    <div class="text-[11px] font-semibold" style="color: var(--sf-primary-text);">Thứ 2</div>
+                    <div class="w-7 h-7 mx-auto mt-0.5 rounded-full text-xs font-bold flex items-center justify-center" style="background: var(--sf-primary); color: var(--sf-on-primary);">14</div>
+                  </div>
+                  <div class="py-2 border-l" style="border-color: var(--sf-border);"><div class="text-[11px]" style="color: var(--sf-muted);">Thứ 3</div><div class="text-sm font-semibold mt-0.5">15</div></div>
+                  <div class="py-2 border-l" style="border-color: var(--sf-border);"><div class="text-[11px]" style="color: var(--sf-muted);">Thứ 4</div><div class="text-sm font-semibold mt-0.5">16</div></div>
+                  <div class="py-2 border-l" style="border-color: var(--sf-border);"><div class="text-[11px]" style="color: var(--sf-muted);">Thứ 5</div><div class="text-sm font-semibold mt-0.5">17</div></div>
+                  <div class="py-2 border-l" style="border-color: var(--sf-border);"><div class="text-[11px]" style="color: var(--sf-muted);">Thứ 6</div><div class="text-sm font-semibold mt-0.5">18</div></div>
+                  <div class="py-2 border-l" style="border-color: var(--sf-border);"><div class="text-[11px]" style="color: var(--sf-muted);">Thứ 7</div><div class="text-sm font-semibold mt-0.5">19</div></div>
+                  <div class="py-2 border-l" style="border-color: var(--sf-border);"><div class="text-[11px]" style="color: var(--sf-muted);">CN</div><div class="text-sm font-semibold mt-0.5">20</div></div>
+                </div>
+
+                <!-- All-Day / Plan Multi-Day Row (Spans full week cleanly!) -->
+                <div class="grid grid-cols-[58px_repeat(7,1fr)] border-b text-xs" style="border-color: var(--sf-border);" data-cal-layer="plan">
+                  <div class="px-2 py-2 text-[11px] font-medium text-right" style="color: var(--sf-subtle);">Cả ngày</div>
+                  <div class="col-span-7 p-1.5 border-l" style="border-color: var(--sf-border);">
+                    <div class="w-full px-2.5 py-1 rounded-md font-semibold flex items-center justify-between text-xs" style="background: var(--sf-primary-tint); color: var(--sf-primary-text); border-left: 3px solid var(--sf-primary);">
+                      <span>Plan: Ôn thi cuối kỳ Toán & Hóa (10/12 – 22/12)</span>
+                      <span class="opacity-80 tabular-nums">7 / 12 việc</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Scrollable Hourly Time Grid (07:00 - 21:00 = 14 hours x 44px = 616px, visible viewport 540px) -->
+                <div class="sf-timegrid-scroll overflow-y-auto" style="height: 540px;">
+                  <div class="relative grid grid-cols-[58px_repeat(7,1fr)] text-xs tabular-nums" style="height: 660px;">
+                    <!-- Background Horizontal Hour Lines -->
+                    <div class="pointer-events-none absolute inset-0 left-[58px] flex flex-col">
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px] border-b" style="border-color: var(--sf-border); opacity: .6;"></div>
+                      <div class="h-[44px]"></div>
+                    </div>
+
+                    <!-- Hour Axis -->
+                    <div class="flex flex-col text-[11px] pr-2 text-right" style="color: var(--sf-subtle);">
+                      <span class="h-[44px] leading-none pt-1">07:00</span>
+                      <span class="h-[44px] leading-none pt-1">08:00</span>
+                      <span class="h-[44px] leading-none pt-1">09:00</span>
+                      <span class="h-[44px] leading-none pt-1">10:00</span>
+                      <span class="h-[44px] leading-none pt-1">11:00</span>
+                      <span class="h-[44px] leading-none pt-1">12:00</span>
+                      <span class="h-[44px] leading-none pt-1">13:00</span>
+                      <span class="h-[44px] leading-none pt-1">14:00</span>
+                      <span class="h-[44px] leading-none pt-1">15:00</span>
+                      <span class="h-[44px] leading-none pt-1">16:00</span>
+                      <span class="h-[44px] leading-none pt-1">17:00</span>
+                      <span class="h-[44px] leading-none pt-1">18:00</span>
+                      <span class="h-[44px] leading-none pt-1">19:00</span>
+                      <span class="h-[44px] leading-none pt-1">20:00</span>
+                      <span class="h-[44px] leading-none pt-1">21:00</span>
+                    </div>
+
+                    <!-- Col 1: Mon 14 (Today) -->
+                    <div class="relative border-l" style="border-color: var(--sf-border); background: rgba(79,70,229,0.025);">
+                      <!-- 08:00 - 09:30 -->
+                      <button type="button" data-cal-layer="math" onclick="inspectEvent('calc1')" class="sf-cal-event-block text-left absolute left-1 right-1 rounded-lg px-2 py-1.5 border-l-[3px]" style="top: 44px; height: 64px; background: rgba(37,99,235,0.13); border-left-color: #2563EB;">
+                        <div class="font-bold text-xs leading-tight truncate">Giải tích I</div>
+                        <div class="text-[11px] mt-0.5 opacity-80">08:00 – 09:30</div>
+                      </button>
+                      <!-- Current time indicator 11:15 -->
+                      <div class="absolute left-0 right-0 flex items-center z-10 pointer-events-none" style="top: 187px;">
+                        <span class="w-2.5 h-2.5 -ml-1.5 rounded-full shrink-0" style="background: #DC2626;"></span>
+                        <div class="flex-1 h-[2px]" style="background: #DC2626;"></div>
+                      </div>
+                      <!-- 14:00 - 15:15 -->
+                      <button type="button" data-cal-layer="chem" onclick="inspectEvent('chem1')" class="sf-cal-event-block text-left absolute left-1 right-1 rounded-lg px-2 py-1.5 border-l-[3px]" style="top: 308px; height: 55px; background: rgba(5,150,105,0.13); border-left-color: #059669;">
+                        <div class="font-bold text-xs leading-tight truncate">Hóa hữu cơ</div>
+                        <div class="text-[11px] mt-0.5 opacity-80">14:00 – 15:15</div>
+                      </button>
+                      <!-- 19:30 - 20:30 (NOW VISIBLE ON GRID!) -->
+                      <button type="button" data-cal-layer="eng" onclick="inspectEvent('ielts1')" class="sf-cal-event-block text-left absolute left-1 right-1 rounded-lg px-2 py-1.5 border-l-[3px]" style="top: 550px; height: 48px; background: rgba(124,58,237,0.14); border-left-color: #7C3AED;">
+                        <div class="font-bold text-xs leading-tight truncate">IELTS Test 4</div>
+                        <div class="text-[11px] mt-0.5 opacity-80">19:30 – 20:30</div>
+                      </button>
+                    </div>
+
+                    <!-- Col 2: Tue 15 -->
+                    <div class="relative border-l" style="border-color: var(--sf-border);">
+                      <button type="button" data-cal-layer="eng" onclick="inspectEvent('ielts2')" class="sf-cal-event-block text-left absolute left-1 right-1 rounded-lg px-2 py-1.5 border-l-[3px]" style="top: 110px; height: 64px; background: rgba(124,58,237,0.13); border-left-color: #7C3AED;">
+                        <div class="font-bold text-xs leading-tight truncate">IELTS Reading</div>
+                        <div class="text-[11px] mt-0.5 opacity-80">09:30 – 11:00</div>
+                      </button>
+                    </div>
+
+                    <!-- Col 3: Wed 16 (Clean side-by-side overlap with warning border) -->
+                    <div class="relative border-l" style="border-color: var(--sf-border);">
+                      <button type="button" data-cal-layer="math" onclick="inspectEvent('overlap1')" class="sf-cal-event-block text-left absolute left-1 rounded-lg px-1.5 py-1 border-l-[3px]" style="top: 242px; width: calc(50% - 5px); height: 64px; background: rgba(37,99,235,0.13); border-left-color: #2563EB; box-shadow: inset 0 0 0 1.5px var(--sf-warning);">
+                        <div class="font-bold text-[11px] leading-tight truncate">Ôn Toán</div>
+                        <div class="text-[10px] mt-0.5 opacity-80">12:30</div>
+                      </button>
+                      <button type="button" data-cal-layer="phys" onclick="inspectEvent('overlap2')" class="sf-cal-event-block text-left absolute right-1 rounded-lg px-1.5 py-1 border-l-[3px]" style="top: 264px; width: calc(50% - 5px); height: 64px; background: rgba(217,119,6,0.15); border-left-color: #D97706; box-shadow: inset 0 0 0 1.5px var(--sf-warning);">
+                        <div class="font-bold text-[11px] leading-tight truncate">Lý nhóm</div>
+                        <div class="text-[10px] mt-0.5 opacity-80">13:00</div>
+                      </button>
+                    </div>
+
+                    <!-- Col 4: Thu 17 -->
+                    <div class="relative border-l" style="border-color: var(--sf-border);">
+                      <button type="button" data-cal-layer="math" onclick="inspectEvent('calc1')" class="sf-cal-event-block text-left absolute left-1 right-1 rounded-lg px-2 py-1.5 border-l-[3px]" style="top: 44px; height: 64px; background: rgba(37,99,235,0.13); border-left-color: #2563EB;">
+                        <div class="font-bold text-xs leading-tight truncate">Giải tích I</div>
+                        <div class="text-[11px] mt-0.5 opacity-80">08:00 – 09:30</div>
+                      </button>
+                    </div>
+
+                    <!-- Col 5: Fri 18 -->
+                    <div class="relative border-l" style="border-color: var(--sf-border);">
+                      <button type="button" data-cal-layer="phys" onclick="inspectEvent('phys1')" class="sf-cal-event-block text-left absolute left-1 right-1 rounded-lg px-2 py-1.5 border-l-[3px]" style="top: 330px; height: 64px; background: rgba(217,119,6,0.14); border-left-color: #D97706;">
+                        <div class="font-bold text-xs leading-tight truncate">Thi thử Vật lý</div>
+                        <div class="text-[11px] mt-0.5 opacity-80">14:30 – 16:00</div>
+                      </button>
+                    </div>
+
+                    <!-- Weekend Columns -->
+                    <div class="relative border-l" style="border-color: var(--sf-border); background: var(--sf-surface-alt); opacity: .55;"></div>
+                    <div class="relative border-l" style="border-color: var(--sf-border); background: var(--sf-surface-alt); opacity: .55;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- VIEW 2: FULL 5-WEEK MONTH GRID (FullCalendar Monarch style — 35 real cells!) -->
+              <div id="cal-panel-month" class="cal-subview hidden">
+                <div class="grid grid-cols-7 border-b text-center text-xs font-semibold" style="background: var(--sf-surface-alt); border-color: var(--sf-border); color: var(--sf-muted);">
+                  <div class="py-2.5">Thứ 2</div><div class="py-2.5">Thứ 3</div><div class="py-2.5">Thứ 4</div><div class="py-2.5">Thứ 5</div><div class="py-2.5">Thứ 6</div><div class="py-2.5">Thứ 7</div><div class="py-2.5">CN</div>
+                </div>
+                <div id="month-grid-cells" class="grid grid-cols-7"></div>
+              </div>
+
+              <!-- VIEW 3: DAY VIEW -->
+              <div id="cal-panel-day" class="cal-subview hidden p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="text-sm font-bold">Thứ Hai, 14 tháng 12, 2026</div>
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="background: var(--sf-primary-tint); color: var(--sf-primary-text);">Hôm nay · 3 sự kiện</span>
+                </div>
+                <div class="space-y-2.5 text-sm">
+                  <button onclick="inspectEvent('calc1')" class="w-full text-left flex items-center justify-between gap-4 p-3.5 rounded-xl border-l-4" style="background: var(--sf-surface-alt); border-left-color: #2563EB;">
+                    <div class="flex items-center gap-4"><span class="font-semibold text-xs tabular-nums w-24 shrink-0" style="color:var(--sf-muted)">08:00 – 09:30</span><span class="font-semibold">Giải tích I — Ôn chương 3</span></div>
+                    <span class="text-xs" style="color:var(--sf-muted)">Toán cao cấp</span>
+                  </button>
+                  <button onclick="inspectEvent('chem1')" class="w-full text-left flex items-center justify-between gap-4 p-3.5 rounded-xl border-l-4" style="background: var(--sf-surface-alt); border-left-color: #059669;">
+                    <div class="flex items-center gap-4"><span class="font-semibold text-xs tabular-nums w-24 shrink-0" style="color:var(--sf-muted)">14:00 – 15:15</span><span class="font-semibold">Phản ứng Este & Lipit</span></div>
+                    <span class="text-xs" style="color:var(--sf-muted)">Hóa học</span>
+                  </button>
+                  <button onclick="inspectEvent('ielts1')" class="w-full text-left flex items-center justify-between gap-4 p-3.5 rounded-xl border-l-4" style="background: var(--sf-primary-tint); border-left-color: #7C3AED;">
+                    <div class="flex items-center gap-4"><span class="font-semibold text-xs tabular-nums w-24 shrink-0" style="color:var(--sf-primary-text)">19:30 – 20:30</span><span class="font-semibold">Luyện Reading IELTS Test 4</span></div>
+                    <span class="text-xs" style="color:var(--sf-primary-text)">Tiếng Anh IELTS</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- VIEW 4: LIST / AGENDA VIEW -->
+              <div id="cal-panel-list" class="cal-subview hidden p-5 space-y-4">
+                <div class="text-xs font-bold uppercase tracking-wider" style="color: var(--sf-muted);">Tuần 51 · 14/12 – 20/12/2026</div>
+                <div class="divide-y text-sm" style="border-color: var(--sf-border);">
+                  <div class="py-3 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#2563EB"></i><b>T2 14/12</b> · Giải tích I — Ôn chương 3</span><span class="text-xs tabular-nums" style="color:var(--sf-muted)">08:00 – 09:30</span></div>
+                  <div class="py-3 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#059669"></i><b>T2 14/12</b> · Phản ứng Este & Lipit</span><span class="text-xs tabular-nums" style="color:var(--sf-muted)">14:00 – 15:15</span></div>
+                  <div class="py-3 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#7C3AED"></i><b>T2 14/12</b> · Luyện Reading IELTS Test 4</span><span class="text-xs tabular-nums" style="color:var(--sf-muted)">19:30 – 20:30</span></div>
+                  <div class="py-3 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#7C3AED"></i><b>T3 15/12</b> · IELTS Reading Practice</span><span class="text-xs tabular-nums" style="color:var(--sf-muted)">09:30 – 11:00</span></div>
+                  <div class="py-3 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#D97706"></i><b>T6 18/12</b> · Thi thử Vật lý học kỳ</span><span class="text-xs tabular-nums" style="color:var(--sf-muted)">14:30 – 16:00</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Single Collapsible Right Drawer: Mini-Month + Day Agenda / Event Quick Inspector -->
+            <aside id="cal-right-drawer" class="space-y-4">
+              <!-- Compact Mini-Month (FULL 5 rows: Nov 30 -> Jan 3!) -->
+              <div class="sf-card p-3.5 space-y-2">
+                <div class="flex items-center justify-between text-xs font-bold px-1">
+                  <span>Tháng 12, 2026</span>
+                  <div class="flex gap-1" style="color: var(--sf-muted);">
+                    <button class="w-6 h-6 rounded hover:opacity-75">&lt;</button>
+                    <button class="w-6 h-6 rounded hover:opacity-75">&gt;</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-7 text-center text-[10px] font-semibold" style="color: var(--sf-subtle);">
+                  <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+                </div>
+                <div id="mini-month-grid" class="grid grid-cols-7 gap-y-0.5 text-center text-[11px] tabular-nums"></div>
+              </div>
+
+              <!-- Dynamic Inspector: Shows Selected Day Agenda OR Selected Event Details -->
+              <div class="sf-card p-4 space-y-3.5" id="cal-inspector-card"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================= SCREEN 3: PLANS ================= -->
+        <section id="screen-plans" class="sf-screen hidden max-w-[1140px] mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-[26px] font-bold tracking-tight">Plan</h1>
+              <p class="text-sm mt-0.5" style="color: var(--sf-muted);">Kế hoạch học tập dài hạn và tiến độ hoàn thành công việc</p>
+            </div>
+            <button class="sf-btn-primary px-4 min-h-[42px] rounded-[10px] text-sm font-semibold">+ Tạo Plan</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="sf-card p-5 space-y-3.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-3 h-3 rounded-full" style="background: #2563EB;"></span>
+                  <h2 class="text-base font-bold">Ôn thi cuối kỳ Toán & Hóa</h2>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background: var(--sf-primary-tint); color: var(--sf-primary-text);">Còn 8 ngày</span>
+              </div>
+              <p class="text-sm" style="color: var(--sf-muted);">Mục tiêu: Đạt tối thiểu 8.5 điểm tổng kết hai môn</p>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-semibold tabular-nums"><span>Tiến độ</span><span>7 / 12 việc (58%)</span></div>
+                <div class="h-2 rounded-full overflow-hidden" style="background: var(--sf-surface-alt);"><div class="h-full rounded-full" style="width: 58%; background: var(--sf-primary);"></div></div>
+              </div>
+            </div>
+            <div class="sf-card p-5 space-y-3.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-3 h-3 rounded-full" style="background: #7C3AED;"></span>
+                  <h2 class="text-base font-bold">IELTS 7.0 Sprint</h2>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background: var(--sf-warning-tint); color: var(--sf-warning-text);">Còn 21 ngày</span>
+              </div>
+              <p class="text-sm" style="color: var(--sf-muted);">Mục tiêu: Hoàn thành 10 bộ đề Listening & Reading và 600 từ vựng</p>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-semibold tabular-nums"><span>Tiến độ</span><span>11 / 15 việc (73%)</span></div>
+                <div class="h-2 rounded-full overflow-hidden" style="background: var(--sf-surface-alt);"><div class="h-full rounded-full" style="width: 73%; background: var(--sf-success);"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SCREEN 4: TASKS (Consistent Counts + Live Filter + Quick-Add) ================= -->
+        <section id="screen-tasks" class="sf-screen hidden max-w-[1140px] mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-[26px] font-bold tracking-tight">Việc cần làm</h1>
+              <p class="text-sm mt-0.5" style="color: var(--sf-muted);">Quản lý danh sách việc theo môn học, hạn nộp và mức độ ưu tiên</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="sf-btn-outline px-3.5 min-h-[42px] rounded-[10px] text-sm font-semibold">+ Thêm danh sách</button>
+              <button class="sf-btn-primary px-4 min-h-[42px] rounded-[10px] text-sm font-semibold">+ Thêm việc</button>
+            </div>
+          </div>
+
+          <!-- List Pill Tabs + Filter Segmented -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border" style="background: var(--sf-primary-tint); border-color: var(--sf-primary-muted); color: var(--sf-primary-text);">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:#2563EB;"></span> Ôn thi học kỳ <span class="tabular-nums opacity-80">5</span>
+              </button>
+              <button class="px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 border" style="background: var(--sf-surface); border-color: var(--sf-border); color: var(--sf-muted);">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:#7C3AED;"></span> Tiếng Anh IELTS <span class="tabular-nums opacity-80">3</span>
+              </button>
+              <button class="px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 border" style="background: var(--sf-surface); border-color: var(--sf-border); color: var(--sf-muted);">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:#059669;"></span> Việc cá nhân <span class="tabular-nums opacity-80">2</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="sf-segmented" id="task-filter-tabs">
+                <button data-tfilter="all" aria-selected="true" onclick="filterTasks('all')">Tất cả</button>
+                <button data-tfilter="today" aria-selected="false" onclick="filterTasks('today')">Hôm nay</button>
+                <button data-tfilter="overdue" aria-selected="false" onclick="filterTasks('overdue')">Quá hạn</button>
+                <button data-tfilter="done" aria-selected="false" onclick="filterTasks('done')">Đã xong</button>
+              </div>
+              <span class="text-xs font-medium tabular-nums hidden md:inline" style="color: var(--sf-muted);">Đã xong 1 trên 6 việc</span>
+            </div>
+          </div>
+
+          <!-- Inline Quick-Add + Grouped Tasks (exact count = 5 active: 1 Quá hạn + 2 Hôm nay + 2 Sắp tới) -->
+          <div class="sf-card p-5 space-y-5">
+            <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border" style="background: var(--sf-surface-alt); border-color: var(--sf-border);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--sf-muted);"><path d="M12 5v14M5 12h14"/></svg>
+              <input id="quick-task-input" type="text" placeholder="Thêm nhanh việc vào Ôn thi học kỳ, nhấn Enter..." onkeydown="if(event.key==='Enter') addQuickTask()" class="flex-1 bg-transparent text-sm outline-none" />
+              <button onclick="addQuickTask()" class="text-xs font-semibold px-2.5 py-1 rounded-lg" style="background: var(--sf-surface); border: 1px solid var(--sf-border); color: var(--sf-primary-text);">Thêm</button>
+            </div>
+
+            <div class="task-group" data-group="overdue">
+              <div class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--sf-danger-text);">Quá hạn (1)</div>
+              <div class="flex items-center gap-3.5 p-3 rounded-xl border" style="border-color: var(--sf-border); background: var(--sf-danger-tint);">
+                <input type="checkbox" onchange="toggleTaskRow(this)" class="w-4 h-4 rounded accent-indigo-600" />
+                <div class="w-1 h-8 rounded-full" style="background:#059669;"></div>
+                <div class="flex-1 min-w-0">
+                  <div class="task-title text-sm font-semibold">Nộp bài tập Hóa chương 3</div>
+                  <div class="text-xs" style="color: var(--sf-muted);">Hóa học · Hạn hôm qua 22:00 · 30 phút</div>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background: var(--sf-surface); color: var(--sf-danger-text);">Quá hạn</span>
+              </div>
+            </div>
+
+            <div class="task-group" data-group="today">
+              <div class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--sf-warning-text);">Hôm nay (2)</div>
+              <div class="space-y-2" id="today-group-body">
+                <div class="flex items-center gap-3.5 p-3 rounded-xl border" style="border-color: var(--sf-border);">
+                  <input type="checkbox" onchange="toggleTaskRow(this)" class="w-4 h-4 rounded accent-indigo-600" />
+                  <div class="w-1 h-8 rounded-full" style="background:#2563EB;"></div>
+                  <div class="flex-1 min-w-0">
+                    <div class="task-title text-sm font-semibold">Giải 10 bài tích phân từng phần</div>
+                    <div class="text-xs" style="color: var(--sf-muted);">Toán cao cấp · Hạn 17:00 · Plan: Ôn thi cuối kỳ</div>
+                  </div>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background: var(--sf-danger-tint); color: var(--sf-danger-text);">Cao</span>
+                </div>
+                <div class="flex items-center gap-3.5 p-3 rounded-xl border" style="border-color: var(--sf-border);">
+                  <input type="checkbox" onchange="toggleTaskRow(this)" class="w-4 h-4 rounded accent-indigo-600" />
+                  <div class="w-1 h-8 rounded-full" style="background:#7C3AED;"></div>
+                  <div class="flex-1 min-w-0">
+                    <div class="task-title text-sm font-semibold">Ôn 30 từ vựng IELTS Academic</div>
+                    <div class="text-xs" style="color: var(--sf-muted);">Tiếng Anh · Hạn 21:00</div>
+                  </div>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background: var(--sf-primary-tint); color: var(--sf-primary-text);">Vừa</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="task-group" data-group="upcoming">
+              <div class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--sf-muted);">Sắp tới (2)</div>
+              <div class="space-y-2">
+                <div class="flex items-center gap-3.5 p-3 rounded-xl border" style="border-color: var(--sf-border);">
+                  <input type="checkbox" onchange="toggleTaskRow(this)" class="w-4 h-4 rounded accent-indigo-600" />
+                  <div class="w-1 h-8 rounded-full" style="background:#D97706;"></div>
+                  <div class="flex-1 min-w-0">
+                    <div class="task-title text-sm font-semibold">Làm 20 câu trắc nghiệm Dao động điều hòa</div>
+                    <div class="text-xs" style="color: var(--sf-muted);">Vật lý · Hạn Thứ Tư 16/12 · 45 phút</div>
+                  </div>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background: var(--sf-primary-tint); color: var(--sf-primary-text);">Vừa</span>
+                </div>
+                <div class="flex items-center gap-3.5 p-3 rounded-xl border" style="border-color: var(--sf-border);">
+                  <input type="checkbox" onchange="toggleTaskRow(this)" class="w-4 h-4 rounded accent-indigo-600" />
+                  <div class="w-1 h-8 rounded-full" style="background:#2563EB;"></div>
+                  <div class="flex-1 min-w-0">
+                    <div class="task-title text-sm font-semibold">Tóm tắt công thức đạo hàm & vi phân</div>
+                    <div class="text-xs" style="color: var(--sf-muted);">Toán cao cấp · Hạn Thứ Sáu 18/12</div>
+                  </div>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background: var(--sf-surface-alt); color: var(--sf-muted);">Thấp</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="task-group hidden" data-group="done">
+              <div class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--sf-success-text);">Đã xong (1)</div>
+              <div class="flex items-center gap-3.5 p-3 rounded-xl border" style="border-color: var(--sf-border);">
+                <input type="checkbox" checked onchange="toggleTaskRow(this)" class="w-4 h-4 rounded accent-indigo-600" />
+                <div class="w-1 h-8 rounded-full" style="background:#D97706;"></div>
+                <div class="flex-1 min-w-0">
+                  <div class="task-title text-sm font-semibold line-through opacity-55">Làm 15 câu trắc nghiệm Vật lý</div>
+                  <div class="text-xs" style="color: var(--sf-muted);">Vật lý · Hoàn thành lúc 09:40</div>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background: var(--sf-success-tint); color: var(--sf-success-text);">Xong</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SCREEN 5: CARDS & FULL-FOCUS SM-2 REVIEW ================= -->
+        <section id="screen-cards" class="sf-screen hidden max-w-[1140px] mx-auto space-y-5">
+          <div id="cards-header" class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-[26px] font-bold tracking-tight">Thẻ ghi nhớ</h1>
+              <p class="text-sm mt-0.5" style="color: var(--sf-muted);">Ôn tập lặp lại ngắt quãng theo thuật toán SM-2</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="sf-btn-outline px-3.5 min-h-[42px] rounded-[10px] text-sm font-semibold">Nhập hàng loạt</button>
+              <button class="sf-btn-primary px-4 min-h-[42px] rounded-[10px] text-sm font-semibold">+ Tạo bộ thẻ</button>
+            </div>
+          </div>
+
+          <div id="deck-grid-view" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div class="sf-card p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: var(--sf-primary-tint); color: var(--sf-primary);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="7" width="16" height="12" rx="2"/><path d="M6 3h14a2 2 0 0 1 2 2v10"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <h2 class="text-base font-bold truncate">Từ vựng IELTS Topic Tech</h2>
+                    <div class="text-xs" style="color: var(--sf-muted);">Tiếng Anh · 120 thẻ</div>
+                  </div>
+                </div>
+                <div class="h-2 rounded-full overflow-hidden flex gap-0.5">
+                  <div style="width:54%; background:var(--sf-success)"></div>
+                  <div style="width:31%; background:var(--sf-primary)"></div>
+                  <div style="width:15%; background:var(--sf-primary-muted)"></div>
+                </div>
+                <div class="flex justify-between text-xs tabular-nums" style="color: var(--sf-muted);">
+                  <span>64 thuộc</span><span>38 đang học</span><span>18 mới</span>
+                </div>
+              </div>
+              <div class="pt-3 border-t flex items-center justify-between" style="border-color: var(--sf-border);">
+                <span class="text-xs font-semibold" style="color: var(--sf-primary-text);">12 thẻ đến hạn</span>
+                <button onclick="toggleReviewMode(true)" class="sf-btn-primary px-3.5 py-2 rounded-[10px] text-xs font-semibold">Ôn ngay</button>
+              </div>
+            </div>
+
+            <div class="sf-card p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: var(--sf-success-tint); color: var(--sf-success);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="7" width="16" height="12" rx="2"/><path d="M6 3h14a2 2 0 0 1 2 2v10"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <h2 class="text-base font-bold truncate">Công thức Nguyên hàm</h2>
+                    <div class="text-xs" style="color: var(--sf-muted);">Toán cao cấp · 40 thẻ</div>
+                  </div>
+                </div>
+                <div class="h-2 rounded-full overflow-hidden flex gap-0.5">
+                  <div style="width:65%; background:var(--sf-success)"></div>
+                  <div style="width:25%; background:var(--sf-primary)"></div>
+                  <div style="width:10%; background:var(--sf-primary-muted)"></div>
+                </div>
+                <div class="flex justify-between text-xs tabular-nums" style="color: var(--sf-muted);">
+                  <span>26 thuộc</span><span>10 đang học</span><span>4 mới</span>
+                </div>
+              </div>
+              <div class="pt-3 border-t flex items-center justify-between" style="border-color: var(--sf-border);">
+                <span class="text-xs font-semibold" style="color: var(--sf-primary-text);">6 thẻ đến hạn</span>
+                <button onclick="toggleReviewMode(true)" class="sf-btn-primary px-3.5 py-2 rounded-[10px] text-xs font-semibold">Ôn ngay</button>
+              </div>
+            </div>
+
+            <div class="sf-card p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: var(--sf-warning-tint); color: var(--sf-warning);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="7" width="16" height="12" rx="2"/><path d="M6 3h14a2 2 0 0 1 2 2v10"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <h2 class="text-base font-bold truncate">Phản ứng Hóa hữu cơ</h2>
+                    <div class="text-xs" style="color: var(--sf-muted);">Hóa học · 32 thẻ</div>
+                  </div>
+                </div>
+                <div class="h-2 rounded-full overflow-hidden flex gap-0.5">
+                  <div style="width:82%; background:var(--sf-success)"></div>
+                  <div style="width:18%; background:var(--sf-primary)"></div>
+                </div>
+                <div class="flex justify-between text-xs tabular-nums" style="color: var(--sf-muted);">
+                  <span>26 thuộc</span><span>6 đang học</span><span>0 mới</span>
+                </div>
+              </div>
+              <div class="pt-3 border-t flex items-center justify-between" style="border-color: var(--sf-border);">
+                <span class="text-xs font-semibold" style="color: var(--sf-success-text);">Đã ôn xong hôm nay</span>
+                <button onclick="toggleReviewMode(true)" class="sf-btn-outline px-3.5 py-2 rounded-[10px] text-xs font-semibold">Ôn thêm</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full-Focus Review Mode (hides sidebar like Anki/ui-ux-spec!) -->
+          <div id="review-mode-view" class="hidden max-w-[660px] mx-auto py-4 space-y-6">
+            <div class="flex items-center justify-between text-xs">
+              <button onclick="toggleReviewMode(false)" class="sf-btn-outline px-3.5 py-2 rounded-[10px] font-semibold">Thoát phiên ôn</button>
+              <span class="font-bold text-sm">Từ vựng IELTS · 8 / 20 thẻ</span>
+              <span class="px-2.5 py-1 rounded-full font-semibold" style="background: var(--sf-primary-tint); color: var(--sf-primary-text);">Đang học</span>
+            </div>
+            <div class="h-2 rounded-full overflow-hidden" style="background: var(--sf-surface-alt);">
+              <div class="h-full rounded-full" style="width: 40%; background: var(--sf-primary);"></div>
+            </div>
+            <div onclick="flipCard()" class="sf-card cursor-pointer min-h-[260px] p-10 flex flex-col items-center justify-center text-center space-y-4">
+              <span class="text-xs uppercase tracking-wider font-semibold" style="color: var(--sf-subtle);" id="card-side-label">Mặt trước · Bấm thẻ hoặc nhấn Space</span>
+              <div class="text-3xl font-bold tracking-tight">ubiquitous (adj)</div>
+              <div class="text-base hidden pt-3 border-t w-full max-w-md" id="card-answer" style="color: var(--sf-muted); border-color: var(--sf-border);">
+                Có mặt ở khắp mọi nơi, phổ biến rộng rãi.<br/><span class="text-xs opacity-80">VD: Smartphones have become ubiquitous in daily study.</span>
+              </div>
+            </div>
+            <div id="reveal-btn-wrap" class="flex justify-center">
+              <button onclick="flipCard()" class="sf-btn-primary px-8 py-3 rounded-xl text-sm font-semibold">Hiện đáp án (Space)</button>
+            </div>
+            <div id="rating-btns-wrap" class="hidden grid grid-cols-4 gap-3 text-center">
+              <button onclick="toggleReviewMode(false)" class="py-3 px-2 rounded-xl text-xs font-bold" style="background: var(--sf-danger-tint); color: var(--sf-danger-text);"><div>Again</div><div class="font-medium opacity-80 mt-0.5">1 ngày · 1</div></button>
+              <button onclick="toggleReviewMode(false)" class="py-3 px-2 rounded-xl text-xs font-bold" style="background: var(--sf-warning-tint); color: var(--sf-warning-text);"><div>Hard</div><div class="font-medium opacity-80 mt-0.5">3 ngày · 2</div></button>
+              <button onclick="toggleReviewMode(false)" class="py-3 px-2 rounded-xl text-xs font-bold" style="background: var(--sf-primary-tint); color: var(--sf-primary-text);"><div>Good</div><div class="font-medium opacity-80 mt-0.5">6 ngày · 3</div></button>
+              <button onclick="toggleReviewMode(false)" class="py-3 px-2 rounded-xl text-xs font-bold" style="background: var(--sf-success-tint); color: var(--sf-success-text);"><div>Easy</div><div class="font-medium opacity-80 mt-0.5">10 ngày · 4</div></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SCREEN 6: FOCUS (Flocus-inspired Ambient Glow + Live Interactive Timer) ================= -->
+        <section id="screen-focus" class="sf-screen hidden max-w-[1160px] mx-auto space-y-5">
+          <div>
+            <h1 class="text-[26px] font-bold tracking-tight">Tập trung</h1>
+            <p class="text-sm mt-0.5" style="color: var(--sf-muted);">Học sâu theo nhịp Pomodoro, tự động ghi phút học vào StudyLog và chuỗi ngày</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-5 items-start">
+            <!-- Left Pomodoro Card with Subtle Ambient Glow -->
+            <div id="pomodoro-card" class="sf-card p-7 md:p-9 flex flex-col items-center space-y-5" style="background-image: var(--sf-glow);">
+              <div class="sf-segmented" id="pomo-mode-tabs">
+                <button data-pmode="focus" aria-selected="true" onclick="setPomoMode('focus', 25)">Học · 25p</button>
+                <button data-pmode="short" aria-selected="false" onclick="setPomoMode('short', 5)">Nghỉ ngắn · 5p</button>
+                <button data-pmode="long" aria-selected="false" onclick="setPomoMode('long', 15)">Nghỉ dài · 15p</button>
+              </div>
+
+              <!-- 4 Cycle Progress Dots (inspired by Flocus) -->
+              <div class="flex items-center gap-2" aria-label="Phiên 2 trên 4">
+                <span class="w-2.5 h-2.5 rounded-full" style="background: var(--sf-primary);"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background: var(--sf-primary);"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background: var(--sf-border-strong);"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background: var(--sf-border-strong);"></span>
+                <span class="text-xs font-medium ml-1.5" style="color: var(--sf-muted);">Phiên 2 / 4</span>
+              </div>
+
+              <!-- Timer Ring -->
+              <div class="relative w-[252px] h-[252px] flex items-center justify-center my-1">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 252 252">
+                  <circle cx="126" cy="126" r="112" fill="none" stroke-width="11" style="stroke: var(--sf-border);" />
+                  <circle id="pomo-ring-progress" cx="126" cy="126" r="112" fill="none" stroke-width="11" stroke-linecap="round" stroke-dasharray="704" stroke-dashoffset="176" style="stroke: var(--sf-primary); transition: stroke-dashoffset 0.5s linear, stroke 0.25s ease;" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span id="pomo-clock" class="text-[54px] font-bold tracking-tight tabular-nums leading-none">18:45</span>
+                  <span id="pomo-phase-pill" class="text-xs font-semibold mt-2.5 px-3 py-1 rounded-full" style="background: var(--sf-primary-tint); color: var(--sf-primary-text);">Đang tập trung</span>
+                </div>
+              </div>
+
+              <!-- Controls -->
+              <div class="flex items-center gap-3">
+                <button onclick="resetPomo()" class="sf-btn-outline w-11 h-11 rounded-full flex items-center justify-center" aria-label="Đặt lại" title="Đặt lại">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+                <button id="pomo-toggle-btn" onclick="togglePomoRun()" class="sf-btn-primary px-9 min-h-[46px] rounded-full text-sm font-semibold">
+                  Tạm dừng
+                </button>
+                <button onclick="setPomoMode('short', 5)" class="sf-btn-outline w-11 h-11 rounded-full flex items-center justify-center" aria-label="Chuyển pha kế tiếp" title="Bỏ qua">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                </button>
+              </div>
+
+              <!-- Subject + Compact Settings Row -->
+              <div class="w-full pt-4 border-t flex flex-wrap items-center justify-between gap-3" style="border-color: var(--sf-border);">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold" style="background: var(--sf-surface-alt); border-color: var(--sf-border);">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:#2563EB;"></span>
+                  <span>Môn học: Toán cao cấp</span>
+                </div>
+                <button class="text-xs font-semibold hover:underline" style="color: var(--sf-muted);">Tùy chỉnh thời lượng & chuông</button>
+              </div>
+            </div>
+
+            <!-- Right Balanced Stack: Today Sessions + YouTube Focus Music -->
+            <div class="space-y-4">
+              <div class="sf-card p-5 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-bold">Phiên hôm nay</h2>
+                  <span class="text-xs font-bold tabular-nums" style="color: var(--sf-primary-text);">42 / 60 phút</span>
+                </div>
+                <div class="h-2 rounded-full overflow-hidden" style="background: var(--sf-surface-alt);">
+                  <div class="h-full rounded-full" style="width: 70%; background: var(--sf-primary);"></div>
+                </div>
+                <div class="space-y-2 pt-1 text-xs">
+                  <div class="flex items-center justify-between p-2.5 rounded-xl" style="background: var(--sf-surface-alt);">
+                    <span class="flex items-center gap-2 font-semibold"><i class="w-2 h-2 rounded-full inline-block" style="background:#2563EB;"></i>Toán cao cấp</span>
+                    <span class="tabular-nums" style="color: var(--sf-muted);">08:25 · 25 phút</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2.5 rounded-xl" style="background: var(--sf-surface-alt);">
+                    <span class="flex items-center gap-2 font-semibold"><i class="w-2 h-2 rounded-full inline-block" style="background:#7C3AED;"></i>Tiếng Anh IELTS</span>
+                    <span class="tabular-nums" style="color: var(--sf-muted);">10:40 · 17 phút</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sf-card p-5 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-bold">Nhạc nền học bài</h2>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold" style="background: var(--sf-surface-alt); color: var(--sf-muted);">YouTube</span>
+                </div>
+                <div class="rounded-xl border p-3.5 flex items-center gap-3" style="background: var(--sf-surface-alt); border-color: var(--sf-border);">
+                  <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background: var(--sf-primary-tint); color: var(--sf-primary);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm font-semibold truncate">Lofi Hip Hop Radio — Beats to Study</div>
+                    <div class="text-xs truncate" style="color: var(--sf-muted);">Bấm Mở để hiện trình phát YouTube</div>
+                  </div>
+                  <button onclick="document.getElementById('yt-embed-preview').classList.toggle('hidden')" class="sf-btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">Mở</button>
+                </div>
+                <div id="yt-embed-preview" class="hidden rounded-xl p-4 text-center text-xs border" style="background: var(--sf-bg); border-color: var(--sf-border); color: var(--sf-muted);">
+                  Khung phát YouTube nhúng trực tiếp (tỷ lệ 16:9, không có lớp phủ đè điều khiển)
+                </div>
+                <div class="flex gap-2">
+                  <input type="text" value="https://youtu.be/jfKfPfyJRdk" class="flex-1 min-w-0 text-xs px-3 py-2 rounded-[10px] border bg-transparent" style="border-color: var(--sf-border-strong); color: var(--sf-muted);" />
+                  <button class="sf-btn-outline px-3 py-2 rounded-[10px] text-xs font-semibold">Đổi link</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SCREEN 7: SUBJECTS ================= -->
+        <section id="screen-subjects" class="sf-screen hidden max-w-[1140px] mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-[26px] font-bold tracking-tight">Môn học</h1>
+              <p class="text-sm mt-0.5" style="color: var(--sf-muted);">Quản lý màu sắc nhận diện và thống kê học tập theo từng môn</p>
+            </div>
+            <button class="sf-btn-primary px-4 min-h-[42px] rounded-[10px] text-sm font-semibold">+ Thêm môn học</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="sf-card p-5 space-y-3 border-t-4" style="border-top-color: #2563EB;">
+              <div class="flex items-center justify-between"><h2 class="text-base font-bold">Toán cao cấp</h2><span class="w-3 h-3 rounded-full" style="background: #2563EB;"></span></div>
+              <div class="grid grid-cols-3 gap-2 text-center py-2.5 rounded-xl text-xs" style="background: var(--sf-surface-alt);">
+                <div><div class="font-bold text-sm tabular-nums">5</div><div style="color:var(--sf-muted)">Việc</div></div>
+                <div><div class="font-bold text-sm tabular-nums">40</div><div style="color:var(--sf-muted)">Thẻ</div></div>
+                <div><div class="font-bold text-sm tabular-nums">6.5h</div><div style="color:var(--sf-muted)">Đã học</div></div>
+              </div>
+            </div>
+            <div class="sf-card p-5 space-y-3 border-t-4" style="border-top-color: #7C3AED;">
+              <div class="flex items-center justify-between"><h2 class="text-base font-bold">Tiếng Anh IELTS</h2><span class="w-3 h-3 rounded-full" style="background: #7C3AED;"></span></div>
+              <div class="grid grid-cols-3 gap-2 text-center py-2.5 rounded-xl text-xs" style="background: var(--sf-surface-alt);">
+                <div><div class="font-bold text-sm tabular-nums">3</div><div style="color:var(--sf-muted)">Việc</div></div>
+                <div><div class="font-bold text-sm tabular-nums">120</div><div style="color:var(--sf-muted)">Thẻ</div></div>
+                <div><div class="font-bold text-sm tabular-nums">11.2h</div><div style="color:var(--sf-muted)">Đã học</div></div>
+              </div>
+            </div>
+            <div class="sf-card p-5 space-y-3 border-t-4" style="border-top-color: #059669;">
+              <div class="flex items-center justify-between"><h2 class="text-base font-bold">Hóa học</h2><span class="w-3 h-3 rounded-full" style="background: #059669;"></span></div>
+              <div class="grid grid-cols-3 gap-2 text-center py-2.5 rounded-xl text-xs" style="background: var(--sf-surface-alt);">
+                <div><div class="font-bold text-sm tabular-nums">2</div><div style="color:var(--sf-muted)">Việc</div></div>
+                <div><div class="font-bold text-sm tabular-nums">32</div><div style="color:var(--sf-muted)">Thẻ</div></div>
+                <div><div class="font-bold text-sm tabular-nums">3.0h</div><div style="color:var(--sf-muted)">Đã học</div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SCREEN 8: SETTINGS ================= -->
+        <section id="screen-settings" class="sf-screen hidden max-w-3xl mx-auto space-y-5">
+          <div>
+            <h1 class="text-[26px] font-bold tracking-tight">Cài đặt</h1>
+            <p class="text-sm mt-0.5" style="color: var(--sf-muted);">Hồ sơ học tập ẩn danh, mục tiêu ngày và sao lưu dữ liệu JSON</p>
+          </div>
+          <div class="sf-card p-5 space-y-4">
+            <h2 class="text-base font-bold">Hồ sơ & Mục tiêu</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <label class="block text-xs font-semibold mb-1.5" style="color: var(--sf-muted);">Tên hiển thị</label>
+                <input type="text" value="Minh" class="w-full px-3 py-2 rounded-[10px] border bg-transparent" style="border-color: var(--sf-border-strong);" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5" style="color: var(--sf-muted);">Mục tiêu mỗi ngày (phút)</label>
+                <input type="number" value="60" class="w-full px-3 py-2 rounded-[10px] border bg-transparent" style="border-color: var(--sf-border-strong);" />
+              </div>
+            </div>
+            <div class="flex justify-end"><button class="sf-btn-primary px-4 py-2 rounded-[10px] text-xs font-semibold">Lưu thay đổi</button></div>
+          </div>
+          <div class="sf-card p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base font-bold">Sao lưu & Khôi phục</h2>
+              <p class="text-xs mt-0.5" style="color: var(--sf-muted);">Xuất toàn bộ dữ liệu sang tệp JSON để mang sang trình duyệt khác</p>
+            </div>
+            <div class="flex gap-2">
+              <button class="sf-btn-outline px-3.5 py-2 rounded-[10px] text-xs font-semibold">Tải bản sao lưu</button>
+              <button class="sf-btn-outline px-3.5 py-2 rounded-[10px] text-xs font-semibold">Khôi phục</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const root = document.getElementById('sf-root');
+
+    // Navigation
+    function go(screen) {
+      document.getElementById('sf-sidebar').classList.remove('hidden');
+      document.getElementById('cards-header').classList.remove('hidden');
+      document.getElementById('deck-grid-view').classList.remove('hidden');
+      document.getElementById('review-mode-view').classList.add('hidden');
+      document.querySelectorAll('.sf-screen').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('screen-' + screen);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.sf-nav-item').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.screen === screen);
+      });
+    }
+
+    // Style Preset & Theme
+    function setStyle(style) {
+      root.dataset.sfStyle = style;
+      document.getElementById('style-studio').setAttribute('aria-selected', style === 'studio' ? 'true' : 'false');
+      document.getElementById('style-editorial').setAttribute('aria-selected', style === 'editorial' ? 'true' : 'false');
+    }
+
+    function toggleTheme() {
+      const next = root.dataset.sfTheme === 'light' ? 'dark' : 'light';
+      root.dataset.sfTheme = next;
+      const text = next === 'light' ? 'Sáng' : 'Tối';
+      document.getElementById('theme-btn-text').textContent = text;
+      document.getElementById('sidebar-theme-label').textContent = 'Giao diện: ' + text;
+    }
+
+    // Calendar Data + Dynamic Month (35 cells!) + Mini-Month (35 cells!) + Contextual Inspector
+    const CAL_EVENTS = {
+      calc1: { id: 'calc1', date: '2026-12-14', title: 'Giải tích I — Ôn chương 3', time: '08:00 – 09:30', subject: 'Toán cao cấp', color: '#2563EB', layer: 'math', repeat: 'Lặp hàng tuần (T2, T5)', note: 'Làm lại các dạng tích phân suy rộng và chuỗi số.' },
+      chem1: { id: 'chem1', date: '2026-12-14', title: 'Phản ứng Este & Lipit', time: '14:00 – 15:15', subject: 'Hóa học', color: '#059669', layer: 'chem', repeat: null, note: 'Tổng hợp phương trình thủy phân trong môi trường kiềm.' },
+      ielts1: { id: 'ielts1', date: '2026-12-14', title: 'Luyện Reading IELTS Test 4', time: '19:30 – 20:30', subject: 'Tiếng Anh IELTS', color: '#7C3AED', layer: 'eng', repeat: null, note: 'Bấm giờ 60 phút nghiêm túc như thi thật.' },
+      ielts2: { id: 'ielts2', date: '2026-12-15', title: 'IELTS Reading Practice', time: '09:30 – 11:00', subject: 'Tiếng Anh IELTS', color: '#7C3AED', layer: 'eng', repeat: null, note: 'Chữa lỗi True/False/Not Given.' },
+      overlap1: { id: 'overlap1', date: '2026-12-16', title: 'Ôn Toán cuối kỳ', time: '12:30 – 14:00', subject: 'Toán cao cấp', color: '#2563EB', layer: 'math', overlap: true, note: 'Trùng giờ với buổi học nhóm Vật lý.' },
+      overlap2: { id: 'overlap2', date: '2026-12-16', title: 'Học nhóm Vật lý', time: '13:00 – 14:30', subject: 'Vật lý', color: '#D97706', layer: 'phys', overlap: true, note: 'Trao đổi bài tập Dao động điều hòa.' },
+      phys1: { id: 'phys1', date: '2026-12-18', title: 'Thi thử Vật lý học kỳ', time: '14:30 – 16:00', subject: 'Vật lý', color: '#D97706', layer: 'phys', repeat: null, note: 'Đề chuẩn 40 câu trắc nghiệm.' }
+    };
+
+    const MONTH_DAYS = [
+      { key:'2026-11-30', d:30, other:true }, { key:'2026-12-01', d:1 }, { key:'2026-12-02', d:2 }, { key:'2026-12-03', d:3 }, { key:'2026-12-04', d:4 }, { key:'2026-12-05', d:5, wknd:true }, { key:'2026-12-06', d:6, wknd:true },
+      { key:'2026-12-07', d:7 }, { key:'2026-12-08', d:8 }, { key:'2026-12-09', d:9 }, { key:'2026-12-10', d:10 }, { key:'2026-12-11', d:11 }, { key:'2026-12-12', d:12, wknd:true }, { key:'2026-12-13', d:13, wknd:true },
+      { key:'2026-12-14', d:14, today:true }, { key:'2026-12-15', d:15 }, { key:'2026-12-16', d:16 }, { key:'2026-12-17', d:17 }, { key:'2026-12-18', d:18 }, { key:'2026-12-19', d:19, wknd:true }, { key:'2026-12-20', d:20, wknd:true },
+      { key:'2026-12-21', d:21 }, { key:'2026-12-22', d:22 }, { key:'2026-12-23', d:23 }, { key:'2026-12-24', d:24 }, { key:'2026-12-25', d:25 }, { key:'2026-12-26', d:26, wknd:true }, { key:'2026-12-27', d:27, wknd:true },
+      { key:'2026-12-28', d:28 }, { key:'2026-12-29', d:29 }, { key:'2026-12-30', d:30 }, { key:'2026-12-31', d:31 }, { key:'2027-01-01', d:1, other:true }, { key:'2027-01-02', d:2, other:true, wknd:true }, { key:'2027-01-03', d:3, other:true, wknd:true }
+    ];
+
+    const MONTH_DAY_EVENTS = {
+      '2026-12-07': [{ id:'calc1', label:'08:00 Giải tích I', color:'#2563EB', layer:'math' }],
+      '2026-12-10': [{ id:'calc1', label:'08:00 Giải tích I', color:'#2563EB', layer:'math' }, { id:'plan', label:'Bắt đầu Plan ôn thi', color:'#4F46E5', layer:'plan', solid:true }],
+      '2026-12-14': [
+        { id:'calc1', label:'08:00 Giải tích I', color:'#2563EB', layer:'math' },
+        { id:'chem1', label:'14:00 Hóa hữu cơ', color:'#059669', layer:'chem' },
+        { id:'ielts1', label:'19:30 IELTS Test 4', color:'#7C3AED', layer:'eng' }
+      ],
+      '2026-12-15': [{ id:'ielts2', label:'09:30 IELTS Reading', color:'#7C3AED', layer:'eng' }],
+      '2026-12-16': [
+        { id:'overlap1', label:'12:30 Ôn Toán', color:'#2563EB', layer:'math' },
+        { id:'overlap2', label:'13:00 Lý nhóm', color:'#D97706', layer:'phys' }
+      ],
+      '2026-12-17': [{ id:'calc1', label:'08:00 Giải tích I', color:'#2563EB', layer:'math' }],
+      '2026-12-18': [{ id:'phys1', label:'14:30 Thi thử Vật lý', color:'#D97706', layer:'phys' }],
+      '2026-12-21': [{ id:'calc1', label:'08:00 Giải tích I', color:'#2563EB', layer:'math' }],
+      '2026-12-22': [{ id:'plan', label:'Hạn chót Plan ôn thi', color:'#4F46E5', layer:'plan', solid:true }]
+    };
+
+    let selectedDayKey = '2026-12-14';
+    let drawerOpen = true;
+
+    function renderCalendarGrids() {
+      const mini = document.getElementById('mini-month-grid');
+      mini.innerHTML = MONTH_DAYS.map(item => {
+        const isSel = item.key === selectedDayKey;
+        const style = item.today
+          ? 'background: var(--sf-primary); color: var(--sf-on-primary); font-weight: 700;'
+          : isSel
+            ? 'background: var(--sf-primary-tint); color: var(--sf-primary-text); font-weight: 700;'
+            : item.other ? 'opacity: .38;' : '';
+        return `<button type="button" onclick="selectDay('${item.key}')" class="py-1 rounded-full hover:opacity-80" style="${style}">${item.d}</button>`;
+      }).join('');
+
+      const grid = document.getElementById('month-grid-cells');
+      grid.innerHTML = MONTH_DAYS.map(item => {
+        const evs = MONTH_DAY_EVENTS[item.key] || [];
+        const isSel = item.key === selectedDayKey;
+        const bg = isSel ? 'background: var(--sf-primary-tint);' : item.wknd ? 'background: var(--sf-surface-alt);' : '';
+        const pills = evs.slice(0, 2).map(ev =>
+          `<div data-cal-layer="${ev.layer}" onclick="event.stopPropagation(); inspectEvent('${ev.id}')" class="sf-cal-event-block text-[11px] font-medium px-1.5 py-0.5 rounded truncate flex items-center gap-1" style="background: ${ev.color}20; border-left: 2.5px solid ${ev.color};">
+            <span class="truncate">${ev.label}</span>
+          </div>`
+        ).join('');
+        const more = evs.length > 2 ? `<div class="text-[10px] font-semibold px-1" style="color: var(--sf-primary-text);">+${evs.length - 2} khác</div>` : '';
+        return `
+          <div onclick="selectDay('${item.key}')" class="min-h-[104px] p-1.5 border-r border-b space-y-1 cursor-pointer transition" style="border-color: var(--sf-border); ${bg}">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex w-6 h-6 items-center justify-center rounded-full text-xs ${item.today ? 'font-bold' : 'font-medium'}" style="${item.today ? 'background: var(--sf-primary); color: var(--sf-on-primary);' : item.other ? 'color: var(--sf-subtle); opacity: .55;' : ''}">${item.d}</span>
+            </div>
+            <div class="space-y-1">${pills}${more}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function selectDay(key) {
+      selectedDayKey = key;
+      renderCalendarGrids();
+      renderDayInspector(key);
+    }
+
+    function renderDayInspector(key) {
+      const card = document.getElementById('cal-inspector-card');
+      const items = Object.values(CAL_EVENTS).filter(e => e.date === key);
+      const dayNum = Number(key.split('-')[2]);
+      const monthNum = Number(key.split('-')[1]);
+      const isToday = key === '2026-12-14';
+      const listHtml = items.length
+        ? items.map(ev => `
+            <button type="button" onclick="inspectEvent('${ev.id}')" class="w-full text-left p-3 rounded-xl border-l-4 transition hover:opacity-90" style="background: var(--sf-surface-alt); border-left-color: ${ev.color};">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold tabular-nums" style="color: var(--sf-muted);">${ev.time}</span>
+                ${ev.overlap ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style="background: var(--sf-warning-tint); color: var(--sf-warning-text);">Trùng giờ</span>' : ''}
+              </div>
+              <div class="text-xs font-bold mt-0.5">${ev.title}</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--sf-muted);">${ev.repeat || ev.subject}</div>
+            </button>`).join('')
+        : `<div class="py-6 text-center text-xs" style="color: var(--sf-muted);">Ngày này chưa có lịch học</div>`;
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--sf-primary-text);">Chi tiết ngày</div>
+            <h2 class="text-sm font-bold">Ngày ${dayNum} tháng ${monthNum}${isToday ? ' (hôm nay)' : ''}</h2>
+          </div>
+          <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold" style="background: var(--sf-surface-alt); color: var(--sf-muted);">${items.length} lịch</span>
+        </div>
+        <div class="space-y-2">${listHtml}</div>
+        <button class="sf-btn-outline w-full py-2 rounded-[10px] text-xs font-semibold" style="color: var(--sf-primary-text);">+ Thêm sự kiện ngày ${dayNum}/${monthNum}</button>`;
+    }
+
+    function inspectEvent(id) {
+      const ev = CAL_EVENTS[id];
+      if (!ev) return;
+      if (!drawerOpen) toggleCalDrawer();
+      const card = document.getElementById('cal-inspector-card');
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <button onclick="renderDayInspector('${ev.date}')" class="text-xs font-semibold" style="color: var(--sf-primary-text);">&lt; Danh sách ngày</button>
+          <span class="w-2.5 h-2.5 rounded-full" style="background:${ev.color}"></span>
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-sm font-bold leading-snug">${ev.title}</h2>
+          <div class="text-xs tabular-nums" style="color: var(--sf-muted);">${ev.time} · ${ev.date.split('-').reverse().join('/')}</div>
+        </div>
+        ${ev.overlap ? '<div class="px-2.5 py-1.5 rounded-lg text-xs font-semibold" style="background: var(--sf-warning-tint); color: var(--sf-warning-text);">Cảnh báo: Trùng giờ với lịch khác</div>' : ''}
+        <div class="space-y-2 text-xs pt-2 border-t" style="border-color: var(--sf-border);">
+          <div><span style="color: var(--sf-subtle);">Môn học:</span> <span class="font-semibold">${ev.subject}</span></div>
+          ${ev.repeat ? `<div><span style="color: var(--sf-subtle);">Lặp lại:</span> <span class="font-semibold">${ev.repeat}</span></div>` : ''}
+          <div><span style="color: var(--sf-subtle);">Ghi chú:</span> <p class="mt-0.5 leading-relaxed" style="color: var(--sf-muted);">${ev.note}</p></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button class="sf-btn-outline py-2 rounded-[10px] text-xs font-semibold">Sửa lịch</button>
+          <button class="py-2 rounded-[10px] text-xs font-semibold" style="background: var(--sf-danger-tint); color: var(--sf-danger-text);">Xóa</button>
+        </div>`;
+    }
+
+    function setCalView(mode) {
+      document.querySelectorAll('.cal-subview').forEach(el => el.classList.add('hidden'));
+      const panel = document.getElementById('cal-panel-' + mode);
+      if (panel) panel.classList.remove('hidden');
+      document.querySelectorAll('#cal-view-tabs button').forEach(btn => {
+        btn.setAttribute('aria-selected', btn.dataset.calview === mode ? 'true' : 'false');
+      });
+      const titles = {
+        week: '14 – 20 tháng 12, 2026',
+        month: 'Tháng 12, 2026',
+        day: 'Thứ Hai, 14 tháng 12',
+        list: 'Tuần 51, Tháng 12'
+      };
+      document.getElementById('cal-range-title').textContent = titles[mode] || 'Tháng 12, 2026';
+    }
+
+    function toggleCalDrawer() {
+      drawerOpen = !drawerOpen;
+      const drawer = document.getElementById('cal-right-drawer');
+      const grid = document.getElementById('cal-workspace-grid');
+      const btn = document.getElementById('cal-drawer-toggle');
+      drawer.classList.toggle('hidden', !drawerOpen);
+      grid.className = drawerOpen
+        ? 'grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-4 items-start'
+        : 'grid grid-cols-1 gap-4 items-start';
+      btn.setAttribute('aria-pressed', drawerOpen ? 'true' : 'false');
+    }
+
+    function toggleSubjectFilter(btn) {
+      const next = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      const layer = btn.dataset.subj;
+      document.querySelectorAll(`[data-cal-layer="${layer}"]`).forEach(el => {
+        el.style.display = next ? '' : 'none';
+      });
+    }
+
+    // Tasks Interactions
+    function toggleTaskRow(cb) {
+      const title = cb.closest('label, div').querySelector('.task-title');
+      if (title) {
+        title.classList.toggle('line-through', cb.checked);
+        title.classList.toggle('opacity-55', cb.checked);
+      }
+    }
+
+    function filterTasks(filter) {
+      document.querySelectorAll('#task-filter-tabs button').forEach(btn => {
+        btn.setAttribute('aria-selected', btn.dataset.tfilter === filter ? 'true' : 'false');
+      });
+      document.querySelectorAll('.task-group').forEach(grp => {
+        const g = grp.dataset.group;
+        if (filter === 'all') grp.classList.toggle('hidden', g === 'done');
+        else grp.classList.toggle('hidden', g !== filter);
+      });
+    }
+
+    function addQuickTask() {
+      const input = document.getElementById('quick-task-input');
+      const val = input.value.trim();
+      if (!val) return;
+      const body = document.getElementById('today-group-body');
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-3.5 p-3 rounded-xl border';
+      row.style.borderColor = 'var(--sf-border)';
+      row.innerHTML = `<input type="checkbox" onchange="toggleTaskRow(this)" class="w-4 h-4 rounded accent-indigo-600" /><div class="w-1 h-8 rounded-full" style="background:var(--sf-primary);"></div><div class="flex-1 min-w-0"><div class="task-title text-sm font-semibold"></div><div class="text-xs" style="color: var(--sf-muted);">Hôm nay · Mới thêm</div></div><span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background: var(--sf-primary-tint); color: var(--sf-primary-text);">Vừa</span>`;
+      row.querySelector('.task-title').textContent = val;
+      body.prepend(row);
+      input.value = '';
+    }
+
+    // Cards Full-Focus Review Mode
+    function toggleReviewMode(show) {
+      document.getElementById('sf-sidebar').classList.toggle('hidden', show);
+      document.getElementById('cards-header').classList.toggle('hidden', show);
+      document.getElementById('deck-grid-view').classList.toggle('hidden', show);
+      document.getElementById('review-mode-view').classList.toggle('hidden', !show);
+      if (show) {
+        document.getElementById('card-answer').classList.add('hidden');
+        document.getElementById('reveal-btn-wrap').classList.remove('hidden');
+        document.getElementById('rating-btns-wrap').classList.add('hidden');
+        document.getElementById('card-side-label').textContent = 'Mặt trước · Bấm thẻ hoặc nhấn Space';
+      }
+    }
+
+    function flipCard() {
+      document.getElementById('card-answer').classList.remove('hidden');
+      document.getElementById('reveal-btn-wrap').classList.add('hidden');
+      document.getElementById('rating-btns-wrap').classList.remove('hidden');
+      document.getElementById('card-side-label').textContent = 'Đáp án · Chọn mức độ nhớ SM-2';
+    }
+
+    // Live Pomodoro Interactive Timer
+    let pomoTotal = 25 * 60;
+    let pomoLeft = 18 * 60 + 45;
+    let pomoRunning = false;
+    let pomoInterval = null;
+
+    function updatePomoUI() {
+      const m = String(Math.floor(pomoLeft / 60)).padStart(2, '0');
+      const s = String(pomoLeft % 60).padStart(2, '0');
+      document.getElementById('pomo-clock').textContent = `${m}:${s}`;
+      const ratio = 1 - (pomoLeft / pomoTotal);
+      document.getElementById('pomo-ring-progress').setAttribute('stroke-dashoffset', String(Math.round(704 * (1 - ratio))));
+    }
+
+    function setPomoMode(mode, mins) {
+      if (pomoInterval) clearInterval(pomoInterval);
+      pomoRunning = false;
+      pomoTotal = mins * 60;
+      pomoLeft = mins * 60;
+      document.querySelectorAll('#pomo-mode-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.pmode === mode ? 'true' : 'false'));
+      const isBreak = mode !== 'focus';
+      const ring = document.getElementById('pomo-ring-progress');
+      const card = document.getElementById('pomodoro-card');
+      const pill = document.getElementById('pomo-phase-pill');
+      ring.style.stroke = isBreak ? 'var(--sf-success)' : 'var(--sf-primary)';
+      card.style.backgroundImage = isBreak ? 'var(--sf-glow-break)' : 'var(--sf-glow)';
+      pill.style.background = isBreak ? 'var(--sf-success-tint)' : 'var(--sf-primary-tint)';
+      pill.style.color = isBreak ? 'var(--sf-success-text)' : 'var(--sf-primary-text)';
+      pill.textContent = mode === 'focus' ? 'Sẵn sàng tập trung' : mode === 'short' ? 'Nghỉ ngắn' : 'Nghỉ dài';
+      document.getElementById('pomo-toggle-btn').textContent = 'Bắt đầu';
+      updatePomoUI();
+    }
+
+    function togglePomoRun() {
+      pomoRunning = !pomoRunning;
+      document.getElementById('pomo-toggle-btn').textContent = pomoRunning ? 'Tạm dừng' : 'Tiếp tục';
+      if (pomoRunning) {
+        pomoInterval = setInterval(() => {
+          if (pomoLeft > 0) { pomoLeft--; updatePomoUI(); }
+          else { clearInterval(pomoInterval); pomoRunning = false; }
+        }, 1000);
+      } else if (pomoInterval) {
+        clearInterval(pomoInterval);
+      }
+    }
+
+    function resetPomo() {
+      if (pomoInterval) clearInterval(pomoInterval);
+      pomoRunning = false;
+      pomoLeft = pomoTotal;
+      document.getElementById('pomo-toggle-btn').textContent = 'Bắt đầu';
+      updatePomoUI();
+    }
+
+    // Init
+    renderCalendarGrids();
+    renderDayInspector(selectedDayKey);
+    updatePomoUI();
+  </script>
+</body>
+</html>
