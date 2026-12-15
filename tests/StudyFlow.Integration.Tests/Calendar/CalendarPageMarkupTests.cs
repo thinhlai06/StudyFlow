@@ -17,15 +17,23 @@ public sealed class CalendarPageMarkupTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("id=\"sf-calendar-app\"", html);
-        Assert.Contains("data-sf-view=\"dayGridMonth\"", html);
         Assert.Contains("data-sf-view=\"timeGridWeek\"", html);
+        Assert.Contains("data-sf-view=\"dayGridMonth\"", html);
         Assert.Contains("data-sf-view=\"timeGridDay\"", html);
+        Assert.Contains("data-sf-view=\"listWeek\"", html);
         Assert.Contains("id=\"sf-cal-today\"", html);
+        Assert.Contains("id=\"sf-cal-drawer-toggle\"", html);
+        Assert.Contains("aria-pressed=\"true\"", html);
+        Assert.Contains("id=\"sf-cal-subject-filters\"", html);
+        Assert.Contains("id=\"sf-cal-mini-grid\"", html);
         Assert.Contains("id=\"sf-cal-day-panel\"", html);
         Assert.Contains("Ngày này chưa có lịch", html);
         Assert.Contains("id=\"sf-cal-quickview\"", html);
+        Assert.Contains("id=\"sf-cal-qv-back\"", html);
         Assert.Contains("id=\"sf-cal-error\"", html);
         Assert.Contains("Thử lại", html);
+        Assert.DoesNotContain("sf-page-subtitle", html);
+        Assert.DoesNotContain("sf-cal-toolbar\"", html);
         Assert.Contains("/lib/fullcalendar/index.global.min.js", html);
         Assert.Contains("/lib/fullcalendar/locales/vi.global.min.js", html);
         Assert.Contains("/calendar/calendar.js", html);
@@ -64,7 +72,7 @@ public sealed class CalendarPageMarkupTests
     }
 
     [Fact]
-    public async Task CalendarStyles_AllowMonthEventsToWrapAndShowTitleAtLaptopWidths()
+    public async Task CalendarStyles_UseSingleLineMonthPillsAndCollapsible280pxDrawer()
     {
         using var factory = new StudyFlowWebFactory();
         using var client = factory.CreateClient();
@@ -75,7 +83,9 @@ public sealed class CalendarPageMarkupTests
         Assert.Equal(HttpStatusCode.OK, cssResponse.StatusCode);
         Assert.Contains("var(--sf-", css, StringComparison.Ordinal);
         Assert.Contains(".fc-daygrid-event", css, StringComparison.Ordinal);
-        Assert.Contains("-webkit-line-clamp", css, StringComparison.Ordinal);
+        Assert.Contains("text-overflow: ellipsis", css, StringComparison.Ordinal);
+        Assert.Contains("white-space: nowrap", css, StringComparison.Ordinal);
+        Assert.Contains("minmax(0, 1fr) 280px", css, StringComparison.Ordinal);
     }
 
     [Fact]

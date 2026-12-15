@@ -9,10 +9,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using StudyFlow.Application.Modules.Calendar.Ports;
+using StudyFlow.Application.Modules.Cards.Ports;
 using StudyFlow.Application.Modules.Focus.Ports;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Application.Modules.Subjects.Ports;
 using StudyFlow.Domain.Modules.Calendar;
+using StudyFlow.Domain.Modules.Cards;
 using StudyFlow.Web.Modules.Today;
 
 namespace StudyFlow.Integration.Tests.Today;
@@ -47,7 +49,7 @@ public sealed partial class TodayPageIntegrationTests
         Assert.Contains("Bắt đầu Pomodoro", hcmHtml, StringComparison.Ordinal);
         Assert.Contains("href=\"/tap-trung\"", hcmHtml, StringComparison.Ordinal);
         Assert.Contains("Ôn thẻ đến hạn", hcmHtml, StringComparison.Ordinal);
-        Assert.Contains("href=\"/the\"", hcmHtml, StringComparison.Ordinal);
+        Assert.Contains("href=\"/the/on\"", hcmHtml, StringComparison.Ordinal);
         Assert.Matches(@"/today/today\.css\?v=[A-Za-z0-9_-]+", hcmHtml);
 
         using var nyFactory = CreateFactory(
@@ -62,7 +64,7 @@ public sealed partial class TodayPageIntegrationTests
     }
 
     [Fact]
-    public async Task Ac02_TodayPage_RendersAllFiveWidgetsInTwoRowsWhenRegistered()
+    public async Task Ac02_TodayPage_RendersAllFiveWidgetsInBentoRowsWhenRegistered()
     {
         using var factory = CreateFactory(
             Utc(2026, 12, 7, 2, 0),
@@ -76,15 +78,20 @@ public sealed partial class TodayPageIntegrationTests
 
         var iGoal = html.IndexOf("Học hôm nay", StringComparison.Ordinal);
         var iStreak = html.IndexOf("Chuỗi học", StringComparison.Ordinal);
-        var iEvents = html.IndexOf("Lịch hôm nay", StringComparison.Ordinal);
         var iTasks = html.IndexOf("WIDGET-TODAY-TASKS", StringComparison.Ordinal);
-        var iCards = html.IndexOf("WIDGET-DUE-CARDS", StringComparison.Ordinal);
+        var iEvents = html.IndexOf("Lịch hôm nay", StringComparison.Ordinal);
+        var iCards = html.IndexOf("Thẻ cần ôn", StringComparison.Ordinal);
 
         Assert.True(iGoal > 0, "Thieu widget GoalRing");
         Assert.True(iStreak > iGoal, "StreakBadge phai dung sau GoalRing");
-        Assert.True(iEvents > iStreak, "TodayEvents phai dung sau hang 1");
-        Assert.True(iTasks > iEvents, "TodayTasks phai dung sau TodayEvents");
-        Assert.True(iCards > iTasks, "DueCards phai dung sau TodayTasks");
+        Assert.True(iTasks > iStreak, "TodayTasks phai dung sau hang 1");
+        Assert.True(iEvents > iTasks, "TodayEvents phai dung sau TodayTasks trong Bento 7 + 5");
+        Assert.True(iCards > iEvents, "DueCards phai dung sau hang 2");
+        Assert.Contains("data-sf-today-row=\"metrics\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-row=\"work\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-row=\"review\"", html, StringComparison.Ordinal);
+        Assert.Contains("col-12 col-xl-7", html, StringComparison.Ordinal);
+        Assert.Contains("col-12 col-xl-5", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -184,6 +191,8 @@ public sealed partial class TodayPageIntegrationTests
         Assert.DoesNotContain("Ngày mai 00:00", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Sự kiện 7 bị ẩn", html, StringComparison.Ordinal);
         Assert.Contains("và 1 sự kiện khác", html, StringComparison.Ordinal);
+        Assert.Contains("sf-timeline-row--highlight", html, StringComparison.Ordinal);
+        Assert.Contains("Đang diễn ra", html, StringComparison.Ordinal);
     }
 
     private static WebApplicationFactory<Program> CreateFactory(
@@ -199,11 +208,15 @@ public sealed partial class TodayPageIntegrationTests
             services.RemoveAll<ICalendarEventRepository>();
             services.RemoveAll<ISubjectLookup>();
             services.RemoveAll<IStudyLogService>();
+            services.RemoveAll<IDeckRepository>();
+            services.RemoveAll<IReviewLogRepository>();
             services.AddSingleton<IClock>(new FakeClock(nowUtc));
             services.AddSingleton<IOwnerSettings>(new FakeOwnerSettings(ownerSettings));
             services.AddScoped<ICalendarEventRepository>(_ => new FakeCalendarRepo(events));
             services.AddScoped<ISubjectLookup>(_ => new FakeSubjectLookup(subjects ?? new Dictionary<Guid, SubjectRef>()));
             services.AddSingleton<IStudyLogService>(new EmptyStudyLogService());
+            services.AddScoped<IDeckRepository, EmptyDeckRepo>();
+            services.AddScoped<IReviewLogRepository, EmptyReviewLogRepo>();
             configureExtraServices?.Invoke(services);
         }));
 
@@ -312,9 +325,31 @@ public sealed class TodayTasksViewComponent : ViewComponent
     public IViewComponentResult Invoke() => Content("WIDGET-TODAY-TASKS");
 }
 
-public sealed class DueCardsViewComponent : ViewComponent
+internal sealed class EmptyDeckRepo : IDeckRepository
 {
-    public IViewComponentResult Invoke() => Content("WIDGET-DUE-CARDS");
+    public Task<IReadOnlyList<Deck>> ListAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Deck>>([]);
+    public Task<Deck?> FindAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult<Deck?>(null);
+    public Task<IReadOnlyDictionary<Guid, DeckCounts>> GetCountsByDeckAsync(DateTime nextLearningDayStartUtc, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, DeckCounts>>(new Dictionary<Guid, DeckCounts>());
+    public Task<DeckCounts> GetCountsAsync(Guid deckId, DateTime nextLearningDayStartUtc, CancellationToken cancellationToken) =>
+        Task.FromResult(DeckCounts.Empty);
+    public Task AddAsync(Deck deck, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task UpdateAsync(Deck deck, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task DeleteAsync(Deck deck, CancellationToken cancellationToken) => throw new NotSupportedException();
+}
+
+internal sealed class EmptyReviewLogRepo : IReviewLogRepository
+{
+    public Task<IReadOnlyList<Sm2DailyReviewEntry>> ListTodayEntriesByDeckAsync(Guid deckId, DateTime todayStartUtc, DateTime nextDayStartUtc, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Sm2DailyReviewEntry>>([]);
+    public Task<IReadOnlyDictionary<Guid, IReadOnlyList<Sm2DailyReviewEntry>>> ListTodayEntriesByAllDecksAsync(DateTime todayStartUtc, DateTime nextDayStartUtc, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, IReadOnlyList<Sm2DailyReviewEntry>>>(new Dictionary<Guid, IReadOnlyList<Sm2DailyReviewEntry>>());
+    public Task<IReadOnlyList<Card>> ListDueCardsAsync(Guid deckId, DateTime nextLearningDayStartUtc, int take, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Card>>([]);
+    public Task<IReadOnlyList<Card>> ListNewCardsAsync(Guid deckId, int take, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Card>>([]);
+    public Task SaveReviewAsync(Card card, ReviewLog log, CancellationToken cancellationToken) => throw new NotSupportedException();
 }
 
 /// <summary>US-36 AC 8 (R1): hai khong gian an danh co lap du lieu tren trang Hom nay voi PostgreSQL that.</summary>

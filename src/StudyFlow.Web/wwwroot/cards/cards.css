@@ -480,3 +480,195 @@
   color: var(--sf-danger);
   font-size: 0.875rem;
 }
+
+/* ---------- Man hinh on the SM-2 (/the/{id}/on) ---------- */
+.sf-deck-review-btn {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.sf-review-shell {
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sf-review-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sf-review-heading {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.sf-review-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--sf-text);
+  overflow-wrap: anywhere;
+}
+
+.sf-review-counter {
+  font-size: 0.8125rem;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-review-state {
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary-text);
+  font-weight: 600;
+  padding: 6px 12px;
+  flex-shrink: 0;
+}
+
+.sf-review-progress {
+  height: 8px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-surface-alt);
+}
+
+.sf-review-progress .progress-bar {
+  background: var(--sf-primary);
+  transition: width 0.2s ease;
+}
+
+.sf-review-card {
+  padding: 28px;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+
+.sf-review-face-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sf-muted);
+  margin-bottom: 8px;
+}
+
+.sf-review-face-body {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--sf-text);
+  overflow-wrap: anywhere;
+}
+
+.sf-review-back-wrap {
+  padding-top: 20px;
+  border-top: 1px solid var(--sf-border);
+}
+
+.sf-review-face-back {
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+.sf-review-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.sf-review-reveal-btn {
+  min-width: 240px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.sf-review-grades {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.sf-grade-btn {
+  min-height: 68px;
+  padding: 10px 8px;
+  border-radius: var(--sf-radius);
+  border: 1px solid var(--sf-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.sf-grade-name {
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.sf-grade-interval {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-grade-key {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.sf-grade-again {
+  background: var(--sf-danger-tint);
+  color: var(--sf-danger-text);
+  border-color: color-mix(in srgb, var(--sf-danger) 28%, transparent);
+}
+
+.sf-grade-hard {
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+  border-color: color-mix(in srgb, var(--sf-warning) 28%, transparent);
+}
+
+.sf-grade-good {
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary-text);
+  border-color: color-mix(in srgb, var(--sf-primary) 30%, transparent);
+}
+
+.sf-grade-easy {
+  background: var(--sf-success-tint);
+  color: var(--sf-success-text);
+  border-color: color-mix(in srgb, var(--sf-success) 28%, transparent);
+}
+
+.sf-grade-btn:hover:not(:disabled),
+.sf-grade-btn:focus-visible:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+.sf-review-message {
+  text-align: center;
+  align-items: center;
+}
+
+.sf-review-inline-error {
+  margin-top: 12px;
+  margin-bottom: 0;
+}

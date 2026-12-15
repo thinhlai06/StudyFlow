@@ -95,6 +95,19 @@ public sealed class Card : BaseEntity
         Back = normalizedBack;
     }
 
+    public Sm2State ToSm2State() => new(State, Ease, IntervalDays, Reps, Lapses);
+
+    /// <summary>Cap nhat cac cot lap lich SM-2 sau mot lan cham the (US-24b).</summary>
+    public void ApplyReview(Sm2Result result)
+    {
+        State = result.State;
+        Ease = result.Ease;
+        IntervalDays = result.IntervalDays;
+        Reps = result.Reps;
+        Lapses = result.Lapses;
+        DueAt = result.DueAtUtc;
+    }
+
     /// <summary>
     /// Chuan hoa noi dung van ban thuan cua mat the: doi \r\n va \r thanh \n, cat khoang trang hai dau,
     /// chan rong, chan ky tu NUL va gioi han 2.000 ky tu. Giu nguyen xuong dong ben trong va ky tu HTML thuan.

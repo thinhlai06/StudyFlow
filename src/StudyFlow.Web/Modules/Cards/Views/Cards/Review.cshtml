@@ -1,0 +1,124 @@
+@using StudyFlow.Application.Modules.Cards
+@model DeckDto
+@{
+    Layout = "_LayoutBare";
+    ViewData["Title"] = $"Ôn thẻ: {Model.Name}";
+}
+
+<link rel="stylesheet" href="~/cards/cards.css" asp-append-version="true" />
+
+<div class="sf-review-shell" id="sf-review" data-deck-id="@Model.Id">
+    <header class="sf-review-topbar">
+        <a class="btn btn-outline-secondary sf-review-exit" id="sf-review-exit" href="/the/@Model.Id">
+            <icon name="chevron-left" size="18" />
+            <span>Thoát</span>
+        </a>
+        <div class="sf-review-heading">
+            <h1 class="sf-review-title">@Model.Name</h1>
+            <span class="sf-review-counter" id="sf-review-counter"></span>
+        </div>
+        <span class="badge rounded-pill sf-review-state" id="sf-review-state" hidden></span>
+    </header>
+
+    <div class="progress sf-review-progress" id="sf-review-progress" role="progressbar"
+         aria-label="Tiến độ phiên ôn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-bar" id="sf-review-progress-bar"></div>
+    </div>
+
+    <section class="sf-card sf-review-card sf-review-skeleton" data-sf-state="loading" aria-busy="true" aria-label="Đang tải hàng đợi ôn thẻ" hidden>
+        <div class="sf-card-skeleton-row"></div>
+        <div class="sf-card-skeleton-row"></div>
+    </section>
+
+    <section class="sf-card sf-review-card sf-review-message" data-sf-state="error" role="alert" hidden>
+        <span class="sf-review-message-icon text-danger" aria-hidden="true">
+            <icon name="x-circle" size="36" />
+        </span>
+        <h2 class="h5 mb-1">Không tải được hàng đợi ôn thẻ</h2>
+        <p class="text-secondary mb-3" id="sf-review-error-text">Kiểm tra kết nối mạng rồi thử lại.</p>
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <button type="button" class="btn btn-primary" id="sf-review-retry">
+                <icon name="arrow-repeat" size="18" />
+                <span>Thử lại</span>
+            </button>
+            <a class="btn btn-outline-secondary" href="/the/@Model.Id">Về bộ thẻ</a>
+        </div>
+    </section>
+
+    <section class="sf-review-stage" data-sf-state="active" hidden>
+        <article class="sf-card sf-review-card" aria-live="polite">
+            <div class="sf-review-face">
+                <div class="sf-review-face-label">Mặt trước</div>
+                <div class="sf-review-face-body" id="sf-review-front"></div>
+            </div>
+            <div class="sf-review-back-wrap" id="sf-review-back-wrap" hidden>
+                <div class="sf-review-face-label">Đáp án</div>
+                <div class="sf-review-face-body sf-review-face-back" id="sf-review-back"></div>
+            </div>
+        </article>
+
+        <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 sf-review-inline-error"
+             id="sf-review-action-error" role="alert" hidden>
+            <span id="sf-review-action-error-text">Không lưu được lượt chấm. Thử lại.</span>
+            <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" id="sf-review-action-retry">
+                <icon name="arrow-repeat" size="16" />
+                <span>Thử lại</span>
+            </button>
+        </div>
+
+        <div class="sf-review-controls" id="sf-review-reveal-wrap">
+            <button type="button" class="btn btn-primary sf-review-reveal-btn" id="sf-review-reveal">
+                <icon name="eye" size="18" />
+                <span>Hiện đáp án (Space)</span>
+            </button>
+        </div>
+
+        <div class="sf-review-grades" id="sf-review-grades" hidden>
+            <button type="button" class="btn sf-grade-btn sf-grade-again" data-sf-grade="1">
+                <span class="sf-grade-name">Again</span>
+                <span class="sf-grade-interval" data-sf-interval>1 ngày</span>
+                <span class="sf-grade-key">Phím 1</span>
+            </button>
+            <button type="button" class="btn sf-grade-btn sf-grade-hard" data-sf-grade="2">
+                <span class="sf-grade-name">Hard</span>
+                <span class="sf-grade-interval" data-sf-interval>1 ngày</span>
+                <span class="sf-grade-key">Phím 2</span>
+            </button>
+            <button type="button" class="btn sf-grade-btn sf-grade-good" data-sf-grade="3">
+                <span class="sf-grade-name">Good</span>
+                <span class="sf-grade-interval" data-sf-interval>1 ngày</span>
+                <span class="sf-grade-key">Phím 3 / Space</span>
+            </button>
+            <button type="button" class="btn sf-grade-btn sf-grade-easy" data-sf-grade="4">
+                <span class="sf-grade-name">Easy</span>
+                <span class="sf-grade-interval" data-sf-interval>4 ngày</span>
+                <span class="sf-grade-key">Phím 4</span>
+            </button>
+        </div>
+    </section>
+
+    <section class="sf-card sf-review-card sf-review-message" data-sf-state="done" hidden>
+        <span class="sf-review-message-icon text-success" aria-hidden="true">
+            <icon name="check-circle" size="40" />
+        </span>
+        <h2 class="h4 mb-2">Xong hôm nay</h2>
+        <p class="text-secondary mb-3" id="sf-review-done-summary"></p>
+
+        <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 text-start sf-review-inline-error mb-3"
+             id="sf-review-session-error" role="alert" hidden>
+            <span>Không ghi được phiên học vào nhật ký. Bấm thử lại để không mất thời gian ôn.</span>
+            <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" id="sf-review-session-retry">
+                <icon name="arrow-repeat" size="16" />
+                <span>Thử lại</span>
+            </button>
+        </div>
+
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <a class="btn btn-primary" href="/" id="sf-review-home">Về Hôm nay</a>
+            <a class="btn btn-outline-secondary" href="/the/@Model.Id">Về bộ thẻ</a>
+        </div>
+    </section>
+</div>
+
+<script src="~/cards/card-text.js" asp-append-version="true" defer></script>
+<script src="~/cards/review.js" asp-append-version="true" defer></script>
