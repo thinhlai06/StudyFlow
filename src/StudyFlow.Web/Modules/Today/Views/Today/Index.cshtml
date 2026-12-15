@@ -1,5 +1,89 @@
+@using Microsoft.AspNetCore.Html
+@using Microsoft.Extensions.Logging
+@using StudyFlow.Web.Modules.Today
+@model TodayViewModel
+@inject ILogger<TodayController> Logger
 @{
-    ViewData["Title"] = "Hôm nay";
-    ViewData["Subtitle"] = "Tổng quan ngày học của bạn.";
+    ViewData["Title"] = Model.Greeting;
+    ViewData["Subtitle"] = Model.DateText;
+
+    var row1Names = new[] { "GoalRing", "StreakBadge" };
+    var row2Names = new[] { "TodayEvents", "TodayTasks", "DueCards" };
+
+    var row1Widgets = new List<IHtmlContent>();
+    foreach (var name in row1Names)
+    {
+        var content = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, name);
+        if (content is not null)
+        {
+            row1Widgets.Add(content);
+        }
+    }
+
+    var row2Widgets = new List<IHtmlContent>();
+    foreach (var name in row2Names)
+    {
+        var content = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, name);
+        if (content is not null)
+        {
+            row2Widgets.Add(content);
+        }
+    }
 }
-<partial name="_EmptyState" model='new EmptyStateModel("house", "Hôm nay chưa có gì", "Trang Hôm nay sẽ gom mục tiêu, chuỗi học, lịch, việc và thẻ đến hạn. Sắp có ở US-36.")' />
+@section Head {
+    <link rel="stylesheet" href="~/today/today.css" asp-append-version="true" />
+}
+@section Actions {
+    <a class="btn btn-primary" href="/tap-trung">
+        <icon name="play-fill" size="18" />
+        <span>Bắt đầu Pomodoro</span>
+    </a>
+    <a class="btn btn-outline-primary" href="@Model.ReviewCardsHref">
+        <icon name="card-text" size="18" />
+        <span>Ôn thẻ đến hạn</span>
+    </a>
+}
+
+<div class="sf-today-grid" id="sf-today-page">
+    @if (row1Widgets.Count > 0)
+    {
+        <div class="row row-cols-1 row-cols-md-2 g-3 sf-today-row" data-sf-today-row="metrics">
+            @foreach (var widget in row1Widgets)
+            {
+                <div class="col">@widget</div>
+            }
+        </div>
+    }
+
+    @if (row2Widgets.Count > 0)
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 sf-today-row" data-sf-today-row="work">
+            @foreach (var widget in row2Widgets)
+            {
+                <div class="col">@widget</div>
+            }
+        </div>
+    }
+
+    @if (row1Widgets.Count == 0 && row2Widgets.Count == 0)
+    {
+        <section class="sf-card card sf-today-fallback" aria-label="Bắt đầu buổi học">
+            <h2 class="sf-card-title">Bắt đầu ngày học của bạn</h2>
+            <p class="sf-today-empty-text">Chọn một công cụ bên dưới để thêm lịch, việc cần làm hoặc vào phiên tập trung.</p>
+            <div class="sf-today-fallback-links">
+                <a class="btn btn-outline-primary" href="/lich">
+                    <icon name="calendar3" size="18" />
+                    <span>Mở Lịch</span>
+                </a>
+                <a class="btn btn-outline-primary" href="/viec">
+                    <icon name="check2-square" size="18" />
+                    <span>Mở Việc cần làm</span>
+                </a>
+                <a class="btn btn-outline-primary" href="/the">
+                    <icon name="card-text" size="18" />
+                    <span>Mở Bộ thẻ</span>
+                </a>
+            </div>
+        </section>
+    }
+</div>

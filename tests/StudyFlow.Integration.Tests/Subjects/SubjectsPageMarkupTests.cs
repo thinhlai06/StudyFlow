@@ -125,4 +125,20 @@ public sealed class SubjectsPageMarkupTests
         Assert.Matches(@"/subjects/subjects\.css\?v=[A-Za-z0-9_-]+", html);
         Assert.Matches(@"/subjects/subjects\.js\?v=[A-Za-z0-9_-]+", html);
     }
+
+    [Fact]
+    public async Task Page_UsesCardGridTemplateAndStatTiles()
+    {
+        var html = await PageAsync();
+        Assert.Contains("sf-subject-grid", html, StringComparison.Ordinal);
+        Assert.Contains("sf-subject-card", html, StringComparison.Ordinal);
+
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+        var css = await client.GetStringAsync("/subjects/subjects.css");
+
+        Assert.Contains(".sf-subject-grid", css, StringComparison.Ordinal);
+        Assert.Contains("grid-template-columns", css, StringComparison.Ordinal);
+        Assert.Contains(".sf-subject-card", css, StringComparison.Ordinal);
+    }
 }

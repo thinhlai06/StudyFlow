@@ -4,8 +4,11 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using StudyFlow.Application.Modules.Calendar.Ports;
 using StudyFlow.Application.Modules.Focus.Ports;
 using StudyFlow.Application.Modules.Platform.Ports;
+using StudyFlow.Application.Modules.Subjects.Ports;
+using StudyFlow.Domain.Modules.Calendar;
 using StudyFlow.Domain.SharedKernel;
 
 namespace StudyFlow.Integration.Tests.Focus;
@@ -155,6 +158,37 @@ public sealed partial class StreakWidgetAndContractTests
     }
 
     [Fact]
+    public async Task Ac09_Ac10_TodayPage_RendersGoalRingAndStreakBadgeInMetricsRow()
+    {
+        var logs = new FakeStudyLogService(new Dictionary<DateOnly, int>
+        {
+            [Today.AddDays(-2)] = 15,
+            [Today.AddDays(-1)] = 20,
+            [Today] = 42,
+        });
+        var settings = new FakeOwnerSettings("Asia/Ho_Chi_Minh", dailyGoalMin: 60, streakThresholdMin: 10);
+        using var factory = CreateFactory(logs, settings).WithWebHostBuilder(builder =>
+            builder.ConfigureServices(services =>
+            {
+                services.RemoveAll<ICalendarEventRepository>();
+                services.RemoveAll<ISubjectLookup>();
+                services.AddScoped<ICalendarEventRepository, EmptyCalendarRepo>();
+                services.AddScoped<ISubjectLookup, EmptySubjectLookup>();
+            }));
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+        var text = NormalizeText(html);
+
+        Assert.Contains("data-sf-today-row=\"metrics\"", html, StringComparison.Ordinal);
+        Assert.Contains("42 / 60 phút", text, StringComparison.Ordinal);
+        Assert.Contains("Còn 18 phút nữa là đạt mục tiêu", text, StringComparison.Ordinal);
+        Assert.Contains("3 ngày", text, StringComparison.Ordinal);
+        Assert.Contains("Dài nhất: 3 ngày", text, StringComparison.Ordinal);
+        Assert.Contains("Đã đủ ngưỡng 10 phút hôm nay", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Ac08_StreakApi_ReturnsExactContractFields()
     {
         var logs = new FakeStudyLogService(new Dictionary<DateOnly, int>
@@ -240,5 +274,25 @@ public sealed partial class StreakWidgetAndContractTests
 
         public Task<StudySummaryResult> GetSummaryAsync(DateOnly from, DateOnly toDay, StudyGroupBy groupBy, CancellationToken ct) =>
             throw new NotSupportedException();
+    }
+
+    private sealed class EmptyCalendarRepo : ICalendarEventRepository
+    {
+        public Task<IReadOnlyList<CalendarEvent>> ListInRangeAsync(DateTime rangeStartUtc, DateTime rangeEndUtc, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<CalendarEvent>>([]);
+
+        public Task<CalendarEvent?> FindAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<int> CountAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddAsync(CalendarEvent calendarEvent, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task UpdateAsync(CalendarEvent calendarEvent, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task DeleteAsync(CalendarEvent calendarEvent, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    private sealed class EmptySubjectLookup : ISubjectLookup
+    {
+        public Task<bool> ExistsAsync(Guid subjectId, CancellationToken ct) => Task.FromResult(false);
+
+        public Task<IReadOnlyDictionary<Guid, SubjectRef>> GetManyAsync(IEnumerable<Guid> ids, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyDictionary<Guid, SubjectRef>>(new Dictionary<Guid, SubjectRef>());
     }
 }
