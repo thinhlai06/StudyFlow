@@ -545,6 +545,9 @@
         modal.hide();
         let hasOverlap = false;
         if (window.sfCalendar) {
+          if (typeof window.sfCalendar.refreshSubjects === 'function') {
+            window.sfCalendar.refreshSubjects();
+          }
           if (typeof window.sfCalendar.focusDateAsync === 'function') {
             const occurrences = await window.sfCalendar.focusDateAsync(savedDateKey);
             hasOverlap = Boolean(savedId && occurrences.some((o) => o.eventId === savedId && o.overlaps));
@@ -609,6 +612,9 @@
         deleteModal.hide();
         deletingEvent = null;
         if (window.sfCalendar) {
+          if (typeof window.sfCalendar.closeQuickView === 'function') {
+            window.sfCalendar.closeQuickView();
+          }
           window.sfCalendar.refetchEvents();
         }
         showToast('Đã xóa', false);

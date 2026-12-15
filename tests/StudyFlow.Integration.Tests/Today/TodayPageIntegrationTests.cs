@@ -63,7 +63,7 @@ public sealed partial class TodayPageIntegrationTests
     }
 
     [Fact]
-    public async Task Ac02_TodayPage_RendersAllFiveWidgetsInTwoRowsWhenRegistered()
+    public async Task Ac02_TodayPage_RendersAllFiveWidgetsInBentoRowsWhenRegistered()
     {
         using var factory = CreateFactory(
             Utc(2026, 12, 7, 2, 0),
@@ -77,15 +77,20 @@ public sealed partial class TodayPageIntegrationTests
 
         var iGoal = html.IndexOf("WIDGET-GOAL-RING", StringComparison.Ordinal);
         var iStreak = html.IndexOf("WIDGET-STREAK-BADGE", StringComparison.Ordinal);
-        var iEvents = html.IndexOf("Lịch hôm nay", StringComparison.Ordinal);
         var iTasks = html.IndexOf("WIDGET-TODAY-TASKS", StringComparison.Ordinal);
+        var iEvents = html.IndexOf("Lịch hôm nay", StringComparison.Ordinal);
         var iCards = html.IndexOf("Thẻ cần ôn", StringComparison.Ordinal);
 
         Assert.True(iGoal > 0, "Thieu widget GoalRing");
         Assert.True(iStreak > iGoal, "StreakBadge phai dung sau GoalRing");
-        Assert.True(iEvents > iStreak, "TodayEvents phai dung sau hang 1");
-        Assert.True(iTasks > iEvents, "TodayTasks phai dung sau TodayEvents");
-        Assert.True(iCards > iTasks, "DueCards phai dung sau TodayTasks");
+        Assert.True(iTasks > iStreak, "TodayTasks phai dung sau hang 1");
+        Assert.True(iEvents > iTasks, "TodayEvents phai dung sau TodayTasks trong Bento 7 + 5");
+        Assert.True(iCards > iEvents, "DueCards phai dung sau hang 2");
+        Assert.Contains("data-sf-today-row=\"metrics\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-row=\"work\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-row=\"review\"", html, StringComparison.Ordinal);
+        Assert.Contains("col-12 col-xl-7", html, StringComparison.Ordinal);
+        Assert.Contains("col-12 col-xl-5", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -183,6 +188,8 @@ public sealed partial class TodayPageIntegrationTests
         Assert.DoesNotContain("Ngày mai 00:00", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Sự kiện 7 bị ẩn", html, StringComparison.Ordinal);
         Assert.Contains("và 1 sự kiện khác", html, StringComparison.Ordinal);
+        Assert.Contains("sf-timeline-row--highlight", html, StringComparison.Ordinal);
+        Assert.Contains("Đang diễn ra", html, StringComparison.Ordinal);
     }
 
     private static WebApplicationFactory<Program> CreateFactory(

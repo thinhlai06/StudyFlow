@@ -27,10 +27,20 @@
             @foreach (var item in Model.Items)
             {
                 var colorAttr = item.ColorHex ?? string.Empty;
-                var metaText = string.IsNullOrWhiteSpace(item.SubjectName)
-                    ? item.TimeRangeLabel
-                    : $"{item.TimeRangeLabel} · {item.SubjectName}";
-                <li class="sf-timeline-row" data-subject-color="@colorAttr">
+                var isHighlighted = item.IsOngoing || item.IsUpcoming;
+                var rowClass = isHighlighted ? "sf-timeline-row sf-timeline-row--highlight" : "sf-timeline-row";
+                var statusLabel = item.IsOngoing ? "Đang diễn ra" : (item.IsUpcoming ? "Sắp diễn ra" : null);
+                var metaParts = new List<string> { item.TimeRangeLabel };
+                if (!string.IsNullOrWhiteSpace(item.SubjectName))
+                {
+                    metaParts.Add(item.SubjectName);
+                }
+                if (statusLabel is not null)
+                {
+                    metaParts.Add(statusLabel);
+                }
+                var metaText = string.Join(" · ", metaParts);
+                <li class="@rowClass" data-subject-color="@colorAttr">
                     <span class="sf-timeline-time">@item.StartTimeLabel</span>
                     <span class="sf-timeline-bar" aria-hidden="true"></span>
                     <div class="sf-timeline-body">
@@ -45,5 +55,10 @@
         {
             <p class="sf-today-more">và @Model.RemainingCount sự kiện khác</p>
         }
+
+        <a class="sf-today-add-dashed" href="/lich">
+            <icon name="plus-lg" size="16" />
+            <span>Thêm lịch hôm nay</span>
+        </a>
     }
 </section>

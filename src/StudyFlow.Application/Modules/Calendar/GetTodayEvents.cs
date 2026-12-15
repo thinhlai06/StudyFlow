@@ -14,7 +14,9 @@ public sealed record TodayEventItemDto(
     string StartTimeLabel,
     string TimeRangeLabel,
     string? SubjectName,
-    string? ColorHex);
+    string? ColorHex,
+    bool IsUpcoming = false,
+    bool IsOngoing = false);
 
 public sealed record TodayEventsDto(
     DateOnly LearningDate,
@@ -63,6 +65,12 @@ public sealed class GetTodayEvents(
             ? await subjectLookup.GetManyAsync(subjectIds, cancellationToken)
             : new Dictionary<Guid, SubjectRef>();
 
+        var nowUtc = clock.UtcNow;
+        var ongoingId = visible.FirstOrDefault(e => !e.AllDay && e.StartUtc <= nowUtc && e.EndUtc > nowUtc)?.Id;
+        var upcomingId = ongoingId is null
+            ? visible.FirstOrDefault(e => !e.AllDay && e.StartUtc > nowUtc)?.Id
+            : null;
+
         var items = visible
             .Select(e =>
             {
@@ -78,7 +86,9 @@ public sealed class GetTodayEvents(
                     startLabel,
                     rangeLabel,
                     subject?.Name,
-                    subject?.ColorHex);
+                    subject?.ColorHex,
+                    IsUpcoming: upcomingId == e.Id,
+                    IsOngoing: ongoingId == e.Id);
             })
             .ToList();
 
