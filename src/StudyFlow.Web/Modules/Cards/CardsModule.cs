@@ -23,6 +23,10 @@ public static class CardsModule
         services.AddScoped<DeleteCard>();
         services.AddScoped<PreviewCardImport>();
         services.AddScoped<ImportCards>();
+        services.AddScoped<GetReviewQueueQuery>();
+        services.AddScoped<AnswerCard>();
+        services.AddScoped<CompleteReviewSession>();
+        services.AddScoped<GetDueCardsSummary>();
 
         return services.AddSingleton(new NavItem("cards", "Thẻ", "card-text", "/the", 50));
     }
