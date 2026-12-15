@@ -54,6 +54,9 @@ BackupFile:
     exportedAt:
       type: string
       format: date-time
+    settings:
+      $ref: '#/Settings'
+      description: Cài đặt cá nhân của không gian tại thời điểm sao lưu (US-06).
     data:
       type: object
       description: Dữ liệu theo bảng. Cấu trúc chi tiết do spec US-06 chốt, bám theo data-dictionary.md.
@@ -80,4 +83,4 @@ EraseRequest:
   properties:
     confirmText:
       type: string
-      description: Chuỗi người dùng phải gõ để xác nhận xóa toàn bộ dữ liệu. Giá trị chính xác do spec US-06 chốt.
+      description: Chuỗi người dùng phải gõ để xác nhận xóa toàn bộ dữ liệu. Giá trị chính xác: "XÓA TOÀN BỘ" (US-06).

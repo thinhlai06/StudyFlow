@@ -11,11 +11,11 @@ Nguồn: kế hoạch v5.1, sheet 1 mục 2 và ghi chú kỹ thuật trong [04-
 | Platform | Thịnh | `Owners` | US-01, 02, 03, 05, 06, 09 | `ICurrentOwner`, `IClock`, `IOwnerSettings` (đọc múi giờ, mục tiêu, ngưỡng streak; US-02) | |
 | Subjects | Thịnh | `Subjects` | US-04 | `ISubjectLookup`, `ISubjectUsageSource` (chữ ký chốt ở [US-04](../specs/US-04-subjects.md)) và `SubjectPicker` (ViewComponent dùng chung) | |
 | Calendar | Hiếu | `CalendarEvents` | US-11, 12a/b, 14, 15 | (chưa cần) | `TodayEvents` |
-| Plans | Hiếu | `Plans` | US-13 | (chưa cần) | |
+| Plans | Hiếu | `Plans` | US-13 | `IPlanLookup` ([US-13](../specs/US-13-plans.md)) | |
 | Today | Hiếu | không có bảng | US-36 | | Trang ghép các widget |
-| Tasks | Dũng | `TaskLists`, `StudyTasks` | US-17, 18, 19 | `ITaskLookup` ([US-18](../specs/US-18-tasks.md)); port đếm và liệt kê việc cho Plan và lịch (đề xuất) | `TodayTasks` |
+| Tasks | Dũng | `TaskLists`, `StudyTasks` | US-17, 18, 19 | `ITaskLookup` ([US-18](../specs/US-18-tasks.md)), `IPlanTaskPort` ([US-13](../specs/US-13-plans.md)) | `TodayTasks` |
 | Focus | Dũng (US-37 Streak: Thịnh) | `StudyLogs` | US-27, 28, 37 | `IStudyLogService` (chữ ký chốt ở [US-27](../specs/US-27-studylog.md)) | `GoalRing`, `StreakBadge` |
-| Music | Dũng | `MusicItems` | US-32, 33, 34 | (chưa cần) | |
+| Music | Dũng | `MusicItems` | US-32, 33, 34 | ViewComponent `MusicPanel` nhúng theo tên ở trang `/tap-trung` ([US-32](../specs/US-32-music-library.md), [US-33](../specs/US-33-music-player.md)) | |
 | Cards | Quang Anh | `Decks`, `Cards`, `ReviewLogs` | US-21, 22, 23, 24a/b | (chưa cần) | `DueCards` |
 
 Ghi chú:
@@ -35,6 +35,8 @@ Ghi chú:
 | `ISubjectUsageSource` | Application, Subjects | Mỗi module có dữ liệu gắn môn hiện thực một nguồn đếm theo môn (`Kind` = `Tasks`, `Cards` hoặc `StudyMinutes`) để Subjects hiện số việc, số thẻ, số phút mà không đọc bảng của họ. Cards (US-21), Focus (US-27), Tasks (US-18) hiện thực, đăng ký ở `AddXxxModule()` của Infrastructure. Chưa có nguồn nào thì Subjects trả 0. | Infrastructure của từng module |
 | `IOwnerSettings` | Application, Platform | Đọc múi giờ, mục tiêu phút và ngưỡng streak của không gian hiện tại (US-02). | Application (use case `OwnerSettings`, dùng `IOwnerRepository`) |
 | `ITaskLookup` | Application, Tasks | Kiểm một việc có thuộc không gian hiện tại không (`ExistsAsync`), dùng khi gắn `taskId` vào `StudyLog` ([US-18](../specs/US-18-tasks.md)). | Infrastructure |
+| `IPlanLookup` | Application, Plans | Kiểm một Plan có thuộc không gian hiện tại không (`ExistsAsync`), dùng khi gắn `planId` vào việc ([US-13](../specs/US-13-plans.md)). | Infrastructure |
+| `IPlanTaskPort` | Application, Tasks | Đếm `(done, total)` theo danh sách `PlanId` và xóa việc thuộc Plan khi `DELETE /api/plans/{id}?tasks=delete` ([US-13](../specs/US-13-plans.md)). | Infrastructure |
 | `IOwnerResolver` | Application, Platform | Tìm hoặc tạo không gian theo giá trị cookie (chỉ Web dùng, ở bộ lọc `OwnerResourceFilter`). | Application (`ResolveOwner`) |
 | Ngoại lệ dùng chung | Application, Platform | `NotFoundException` (404), `ConflictException` (409), `LimitExceededException` (422), `ValidationFailedException` (400, lỗi theo trường). Mọi module chỉ ném ngoại lệ; Web chuyển thành ProblemDetails. | Web (`ApiExceptionFilter`) |
 
