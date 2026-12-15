@@ -17,6 +17,7 @@
 
 @section Head {
     <link rel="stylesheet" href="~/focus/focus.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/music/music.css" asp-append-version="true" />
 }
 
 <div class="sf-pomodoro-layout" data-sf-pomodoro>
@@ -81,13 +82,16 @@
         </details>
     </section>
 
-    <section class="sf-card sf-pomodoro-summary" aria-labelledby="sf-pomodoro-today">
-        <h2 id="sf-pomodoro-today" class="h5">Hôm nay</h2>
-        <div class="placeholder-glow" aria-label="Đang tải tổng phút học" data-sf-today-loading hidden>
-            <span class="placeholder col-6" aria-hidden="true"></span>
-        </div>
-        <p class="sf-pomodoro-today-total" data-sf-today-total>— / — phút</p>
-    </section>
+    <div class="d-grid gap-3">
+        <section class="sf-card sf-pomodoro-summary" aria-labelledby="sf-pomodoro-today">
+            <h2 id="sf-pomodoro-today" class="h5">Hôm nay</h2>
+            <div class="placeholder-glow" aria-label="Đang tải tổng phút học" data-sf-today-loading hidden>
+                <span class="placeholder col-6" aria-hidden="true"></span>
+            </div>
+            <p class="sf-pomodoro-today-total" data-sf-today-total>— / — phút</p>
+        </section>
+        @await Component.InvokeAsync("MusicPanel")
+    </div>
     <div class="modal fade" tabindex="-1" aria-labelledby="sf-pomodoro-discard-title"
          aria-describedby="sf-pomodoro-discard-description" aria-hidden="true" data-sf-discard-modal>
         <div class="modal-dialog modal-dialog-centered">
@@ -122,5 +126,6 @@
     @* Write the complete tag so Razor's import map Tag Helper leaves the manual map intact. *@
     @Html.Raw($"<script type=\"importmap\">{JsonSerializer.Serialize(new { imports })}</script>")
     <script src="~/focus/pomodoro.js" type="module" asp-append-version="true"></script>
+    <script src="~/music/library.js" type="module" asp-append-version="true"></script>
     <partial name="_SubjectPickerAssets" />
 }
