@@ -1,12 +1,13 @@
 using System.Net;
+using System.Text.RegularExpressions;
 
 namespace StudyFlow.Integration.Tests.Platform;
 
-/// <summary>UI shell cho trang /cai-dat (US-05 sẽ bổ sung biểu mẫu và sao lưu thật).</summary>
-public sealed class SettingsPageMarkupTests(StudyFlowWebFactory factory) : IClassFixture<StudyFlowWebFactory>
+/// <summary>US-05 AC 1, 5, 6, 7: bieu mau Ho so & Muc tieu tren /cai-dat, giu the Sao luu cho US-06 va settings.js an toan DOM.</summary>
+public sealed partial class SettingsPageMarkupTests(StudyFlowWebFactory factory) : IClassFixture<StudyFlowWebFactory>
 {
     [Fact]
-    public async Task Page_RendersGroupedCardShellAndUpcomingNotice()
+    public async Task Page_RendersProfileGoalsFormAndBackupPlaceholder_WithoutInlineSvg()
     {
         using var client = TestSupport.NewClient(factory);
         using var response = await client.GetAsync("/cai-dat");
@@ -17,6 +18,47 @@ public sealed class SettingsPageMarkupTests(StudyFlowWebFactory factory) : IClas
         Assert.Contains("sf-card", html, StringComparison.Ordinal);
         Assert.Contains("Hồ sơ &amp; Mục tiêu", html, StringComparison.Ordinal);
         Assert.Contains("Sao lưu &amp; Khôi phục", html, StringComparison.Ordinal);
-        Assert.Contains("Sắp có ở US-05", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Sắp có ở US-05", html, StringComparison.Ordinal);
+        Assert.Contains("Sắp có ở US-06", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<svg", html, StringComparison.OrdinalIgnoreCase);
+
+        Assert.Contains("id=\"sf-settings-form\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-settings-display-name\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-settings-daily-goal\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-settings-streak-threshold\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-settings-timezone\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-settings-detect-tz\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-settings-save\"", html, StringComparison.Ordinal);
+        Assert.Contains("Tự nhận theo trình duyệt", html, StringComparison.Ordinal);
+        Assert.Contains("Lưu cài đặt", html, StringComparison.Ordinal);
+        Assert.Contains("10 đến 720 phút", html, StringComparison.Ordinal);
+        Assert.Contains("1 đến 120 phút", html, StringComparison.Ordinal);
+        Assert.Contains("Asia/Ho_Chi_Minh", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"alert alert-danger mt-4 mb-0\" id=\"sf-settings-load-error\"", html, StringComparison.Ordinal);
+        Assert.Matches(SettingsJsVersionRegex(), html);
     }
+
+    [Fact]
+    public async Task SettingsScript_IsServed_UsesSafeDomOnly_AndTargetsSettingsApi()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/platform/settings.js");
+        var js = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("/api/settings", js, StringComparison.Ordinal);
+        Assert.Contains("PATCH", js, StringComparison.Ordinal);
+        Assert.Contains("application/json", js, StringComparison.Ordinal);
+        Assert.Contains("Intl.DateTimeFormat", js, StringComparison.Ordinal);
+        Assert.Contains("textContent", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("outerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("insertAdjacentHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex(@"/platform/settings\.js\?v=[A-Za-z0-9_-]+")]
+    private static partial Regex SettingsJsVersionRegex();
 }

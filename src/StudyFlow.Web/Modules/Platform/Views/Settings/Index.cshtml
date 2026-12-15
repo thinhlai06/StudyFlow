@@ -5,22 +5,95 @@
 
 <div class="d-flex flex-column gap-4" style="max-width: 780px;">
     <section class="sf-card" aria-labelledby="sf-settings-profile-heading">
-        <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
-            <div class="d-flex align-items-start gap-3">
-                <div class="sf-empty-icon m-0" style="width: 44px; height: 44px; font-size: 20px; border-radius: var(--sf-radius);">
-                    <icon name="gear" size="20" />
-                </div>
-                <div>
-                    <h2 id="sf-settings-profile-heading" class="sf-card-title mb-1">Hồ sơ &amp; Mục tiêu</h2>
-                    <p class="mb-0" style="color: var(--sf-muted); font-size: 0.9375rem;">
-                        Chỉnh tên hiển thị, mục tiêu phút học mỗi ngày, ngưỡng giữ chuỗi streak và múi giờ của bạn.
-                    </p>
-                </div>
+        <div class="d-flex align-items-start gap-3">
+            <div class="sf-empty-icon m-0" style="width: 44px; height: 44px; font-size: 20px; border-radius: var(--sf-radius);">
+                <icon name="gear" size="20" />
             </div>
-            <span class="badge rounded-pill px-3 py-2" style="background: var(--sf-primary-tint); color: var(--sf-primary-text);">
-                Sắp có ở US-05
-            </span>
+            <div>
+                <h2 id="sf-settings-profile-heading" class="sf-card-title mb-1">Hồ sơ &amp; Mục tiêu</h2>
+                <p class="mb-0" style="color: var(--sf-muted); font-size: 0.9375rem;">
+                    Chỉnh tên hiển thị, mục tiêu phút học mỗi ngày, ngưỡng giữ chuỗi streak và múi giờ của bạn.
+                </p>
+            </div>
         </div>
+
+        <div class="alert alert-danger mt-4 mb-0" id="sf-settings-load-error" role="alert" hidden>
+            <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                <span id="sf-settings-load-error-text">Không tải được cài đặt hiện tại. Hãy kiểm tra kết nối và thử lại.</span>
+                <button type="button" class="btn btn-outline-danger flex-shrink-0" id="sf-settings-retry" style="min-height: 44px;">
+                    <icon name="arrow-repeat" size="16" />
+                    <span>Thử lại</span>
+                </button>
+            </div>
+        </div>
+
+        <form class="mt-4" id="sf-settings-form" novalidate>
+            <fieldset id="sf-settings-fieldset" disabled>
+                <div class="mb-3">
+                    <label class="form-label" for="sf-settings-display-name">Tên hiển thị</label>
+                    <input class="form-control" id="sf-settings-display-name" name="displayName" type="text"
+                           maxlength="50" autocomplete="name" placeholder="Ví dụ: Minh (có thể để trống)"
+                           style="min-height: 44px;" />
+                    <div class="form-text">Tối đa 50 ký tự. Xóa trống nếu muốn hiển thị lời chào chung.</div>
+                    <div class="invalid-feedback" id="sf-settings-display-name-error"></div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="sf-settings-daily-goal">Mục tiêu mỗi ngày (phút)</label>
+                        <input class="form-control" id="sf-settings-daily-goal" name="dailyGoalMin" type="number"
+                               min="10" max="720" step="1" required style="min-height: 44px;" />
+                        <div class="form-text">10 đến 720 phút mỗi ngày (mặc định 60).</div>
+                        <div class="invalid-feedback" id="sf-settings-daily-goal-error"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="sf-settings-streak-threshold">Ngưỡng giữ chuỗi streak (phút)</label>
+                        <input class="form-control" id="sf-settings-streak-threshold" name="streakThresholdMin" type="number"
+                               min="1" max="120" step="1" required style="min-height: 44px;" />
+                        <div class="form-text">1 đến 120 phút mỗi ngày (mặc định 10).</div>
+                        <div class="invalid-feedback" id="sf-settings-streak-threshold-error"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="sf-settings-timezone">Múi giờ</label>
+                    <div class="d-flex flex-wrap gap-2 align-items-start">
+                        <div class="flex-grow-1" style="min-width: 240px;">
+                            <select class="form-select" id="sf-settings-timezone" name="timeZone" style="min-height: 44px;">
+                                <option value="Asia/Ho_Chi_Minh">Asia/Ho_Chi_Minh (Việt Nam, GMT+7)</option>
+                                <option value="Asia/Bangkok">Asia/Bangkok (Thái Lan, GMT+7)</option>
+                                <option value="Asia/Singapore">Asia/Singapore (Singapore, GMT+8)</option>
+                                <option value="Asia/Tokyo">Asia/Tokyo (Nhật Bản, GMT+9)</option>
+                                <option value="Asia/Seoul">Asia/Seoul (Hàn Quốc, GMT+9)</option>
+                                <option value="UTC">UTC (Giờ phối hợp quốc tế)</option>
+                                <option value="Europe/London">Europe/London (Anh)</option>
+                                <option value="America/New_York">America/New_York (Bờ Đông Hoa Kỳ)</option>
+                                <option value="America/Los_Angeles">America/Los_Angeles (Bờ Tây Hoa Kỳ)</option>
+                                <option value="Australia/Sydney">Australia/Sydney (Úc)</option>
+                            </select>
+                            <div class="invalid-feedback" id="sf-settings-timezone-error"></div>
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+                                id="sf-settings-detect-tz" style="min-height: 44px;">
+                            <icon name="clock" size="16" />
+                            <span>Tự nhận theo trình duyệt</span>
+                        </button>
+                    </div>
+                    <div class="form-text">Dùng để xác định ranh giới ngày học cho mục tiêu, streak và lịch ôn thẻ.</div>
+                </div>
+
+                <div class="alert mb-3" id="sf-settings-status" role="status" aria-live="polite" hidden></div>
+
+                <div class="d-flex align-items-center justify-content-end">
+                    <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-2"
+                            id="sf-settings-save" style="min-height: 44px;">
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+                        <icon name="check-lg" size="18" />
+                        <span id="sf-settings-save-label">Lưu cài đặt</span>
+                    </button>
+                </div>
+            </fieldset>
+        </form>
     </section>
 
     <section class="sf-card" aria-labelledby="sf-settings-backup-heading">
@@ -42,3 +115,7 @@
         </div>
     </section>
 </div>
+
+@section Scripts {
+    <script src="~/platform/settings.js" asp-append-version="true" defer></script>
+}
