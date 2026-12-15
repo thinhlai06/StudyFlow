@@ -83,4 +83,4 @@ EraseRequest:
   properties:
     confirmText:
       type: string
-      description: Chuỗi người dùng phải gõ để xác nhận xóa toàn bộ dữ liệu. Giá trị chính xác: "XÓA TOÀN BỘ" (US-06).
+      description: 'Chuỗi người dùng phải gõ để xác nhận xóa toàn bộ dữ liệu. Giá trị chính xác: "XÓA TOÀN BỘ" (US-06).'
