@@ -11,6 +11,8 @@ public static class TasksModule
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<TaskLists>();
+        services.AddScoped<StudyTasks>();
+        services.AddScoped<GetTodayTasks>();
         return services.AddSingleton(new NavItem("tasks", "Việc", "check2-square", "/viec", 40));
     }
 }

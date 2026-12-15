@@ -11,7 +11,7 @@ internal sealed class StudyTaskConfiguration : IEntityTypeConfiguration<StudyTas
         b.ToTable("StudyTasks");
         b.Property(x => x.Title).HasMaxLength(200).IsRequired();
         b.Property(x => x.Note).HasMaxLength(2000);
-        b.Property(x => x.Priority).HasDefaultValue(TaskPriority.Medium);
+        b.Property(x => x.Priority).HasDefaultValue(TaskPriority.Normal).HasSentinel(TaskPriority.Normal);
         b.Property(x => x.SortOrder).HasDefaultValue(0);
         b.HasOne<TaskList>().WithMany().HasForeignKey(x => x.ListId).OnDelete(DeleteBehavior.Cascade);
         b.HasIndex(x => new { x.OwnerId, x.ListId, x.SortOrder });
