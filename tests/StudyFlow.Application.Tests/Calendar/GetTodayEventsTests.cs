@@ -60,6 +60,63 @@ public sealed class GetTodayEventsTests
         Assert.Equal("Toán", result.Items[2].SubjectName);
     }
 
+    [Fact]
+    public async Task HandleAsync_MarksOnlyOngoingEventWhenOneIsRunning()
+    {
+        // Now: 08:30 HCM (01:30 UTC) -> "Đang học" (08:00-09:30) is ongoing; "Buổi chiều" (14:00-15:00) is future.
+        var events = new List<CalendarEvent>
+        {
+            CalendarEvent.Create("Cả ngày", Utc(2026, 12, 7, 0, 0), Utc(2026, 12, 8, 0, 0), allDay: true),
+            CalendarEvent.Create("Đã xong", Utc(2026, 12, 7, 0, 0), Utc(2026, 12, 7, 0, 45)),
+            CalendarEvent.Create("Đang học", Utc(2026, 12, 7, 1, 0), Utc(2026, 12, 7, 2, 30)),
+            CalendarEvent.Create("Buổi chiều", Utc(2026, 12, 7, 7, 0), Utc(2026, 12, 7, 8, 0)),
+        };
+
+        var useCase = new GetTodayEvents(
+            new FakeCalendarRepo(events),
+            new FakeSubjectLookup(new Dictionary<Guid, SubjectRef>()),
+            new FakeOwnerSettings("Asia/Ho_Chi_Minh"),
+            new FakeClock(Utc(2026, 12, 7, 1, 30)));
+
+        var result = await useCase.HandleAsync(CancellationToken.None);
+
+        Assert.False(result.Items[0].IsOngoing);
+        Assert.False(result.Items[0].IsUpcoming);
+        Assert.False(result.Items[1].IsOngoing);
+        Assert.False(result.Items[1].IsUpcoming);
+        Assert.True(result.Items[2].IsOngoing);
+        Assert.False(result.Items[2].IsUpcoming);
+        Assert.False(result.Items[3].IsOngoing);
+        Assert.False(result.Items[3].IsUpcoming);
+    }
+
+    [Fact]
+    public async Task HandleAsync_MarksOnlyFirstFutureTimedEventAsUpcomingWhenNoneOngoing()
+    {
+        // Now: 10:00 HCM (03:00 UTC) -> "Sáng" ended; "Chiều 1" (14:00) is upcoming; "Tối" (19:00) is not highlighted.
+        var events = new List<CalendarEvent>
+        {
+            CalendarEvent.Create("Cả ngày", Utc(2026, 12, 7, 0, 0), Utc(2026, 12, 8, 0, 0), allDay: true),
+            CalendarEvent.Create("Sáng", Utc(2026, 12, 7, 1, 0), Utc(2026, 12, 7, 2, 0)),
+            CalendarEvent.Create("Chiều 1", Utc(2026, 12, 7, 7, 0), Utc(2026, 12, 7, 8, 0)),
+            CalendarEvent.Create("Tối", Utc(2026, 12, 7, 12, 0), Utc(2026, 12, 7, 13, 0)),
+        };
+
+        var useCase = new GetTodayEvents(
+            new FakeCalendarRepo(events),
+            new FakeSubjectLookup(new Dictionary<Guid, SubjectRef>()),
+            new FakeOwnerSettings("Asia/Ho_Chi_Minh"),
+            new FakeClock(Utc(2026, 12, 7, 3, 0)));
+
+        var result = await useCase.HandleAsync(CancellationToken.None);
+
+        Assert.False(result.Items[0].IsUpcoming);
+        Assert.False(result.Items[1].IsUpcoming);
+        Assert.True(result.Items[2].IsUpcoming);
+        Assert.False(result.Items[2].IsOngoing);
+        Assert.False(result.Items[3].IsUpcoming);
+    }
+
     private sealed record FakeClock(DateTime UtcNow) : IClock;
 
     private sealed class FakeOwnerSettings(string timeZone) : IOwnerSettings

@@ -7,28 +7,37 @@
     ViewData["Title"] = Model.Greeting;
     ViewData["Subtitle"] = Model.DateText;
 
-    var row1Names = new[] { "GoalRing", "StreakBadge" };
-    var row2Names = new[] { "TodayEvents", "TodayTasks", "DueCards" };
-
-    var row1Widgets = new List<IHtmlContent>();
-    foreach (var name in row1Names)
+    var metricNames = new[] { "GoalRing", "StreakBadge" };
+    var metricWidgets = new List<IHtmlContent>();
+    foreach (var name in metricNames)
     {
         var content = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, name);
         if (content is not null)
         {
-            row1Widgets.Add(content);
+            metricWidgets.Add(content);
         }
     }
 
-    var row2Widgets = new List<IHtmlContent>();
-    foreach (var name in row2Names)
+    var todayTasksWidget = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, "TodayTasks");
+    var todayEventsWidget = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, "TodayEvents");
+    var studyChartWidget = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, "StudyChart7Days");
+    var dueCardsWidget = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, "DueCards");
+
+    var hasWorkRow = todayTasksWidget is not null || todayEventsWidget is not null;
+    var hasReviewRow = studyChartWidget is not null || dueCardsWidget is not null;
+    var hasAnyWidget = metricWidgets.Count > 0 || hasWorkRow || hasReviewRow;
+
+    var metricsGridClass = metricWidgets.Count switch
     {
-        var content = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, name);
-        if (content is not null)
-        {
-            row2Widgets.Add(content);
-        }
-    }
+        1 => "row row-cols-1 g-3 sf-today-row sf-today-metrics",
+        2 => "row row-cols-1 row-cols-md-2 g-3 sf-today-row sf-today-metrics",
+        _ => "row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 sf-today-row sf-today-metrics"
+    };
+
+    var tasksColClass = todayEventsWidget is not null ? "col-12 col-xl-7" : "col-12";
+    var eventsColClass = todayTasksWidget is not null ? "col-12 col-xl-5" : "col-12";
+    var chartColClass = dueCardsWidget is not null ? "col-12 col-xl-7" : "col-12";
+    var cardsColClass = studyChartWidget is not null ? "col-12 col-xl-5" : "col-12";
 }
 @section Head {
     <link rel="stylesheet" href="~/today/today.css" asp-append-version="true" />
@@ -45,27 +54,45 @@
 }
 
 <div class="sf-today-grid" id="sf-today-page">
-    @if (row1Widgets.Count > 0)
+    @if (metricWidgets.Count > 0)
     {
-        <div class="row row-cols-1 row-cols-md-2 g-3 sf-today-row" data-sf-today-row="metrics">
-            @foreach (var widget in row1Widgets)
+        <div class="@metricsGridClass" data-sf-today-row="metrics">
+            @foreach (var widget in metricWidgets)
             {
                 <div class="col">@widget</div>
             }
         </div>
     }
 
-    @if (row2Widgets.Count > 0)
+    @if (hasWorkRow)
     {
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 sf-today-row" data-sf-today-row="work">
-            @foreach (var widget in row2Widgets)
+        <div class="row g-4 sf-today-row sf-today-bento" data-sf-today-row="work">
+            @if (todayTasksWidget is not null)
             {
-                <div class="col">@widget</div>
+                <div class="@tasksColClass">@todayTasksWidget</div>
+            }
+            @if (todayEventsWidget is not null)
+            {
+                <div class="@eventsColClass">@todayEventsWidget</div>
             }
         </div>
     }
 
-    @if (row1Widgets.Count == 0 && row2Widgets.Count == 0)
+    @if (hasReviewRow)
+    {
+        <div class="row g-4 sf-today-row sf-today-bento" data-sf-today-row="review">
+            @if (studyChartWidget is not null)
+            {
+                <div class="@chartColClass">@studyChartWidget</div>
+            }
+            @if (dueCardsWidget is not null)
+            {
+                <div class="@cardsColClass">@dueCardsWidget</div>
+            }
+        </div>
+    }
+
+    @if (!hasAnyWidget)
     {
         <section class="sf-card card sf-today-fallback" aria-label="Bắt đầu buổi học">
             <h2 class="sf-card-title">Bắt đầu ngày học của bạn</h2>

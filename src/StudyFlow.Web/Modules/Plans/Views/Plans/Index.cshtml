@@ -1,5 +1,11 @@
 @{
     ViewData["Title"] = "Plan";
-    ViewData["Subtitle"] = "Kế hoạch học và tiến độ.";
+    ViewData["Subtitle"] = "Kế hoạch học tập dài hạn và tiến độ hoàn thành công việc.";
 }
-<partial name="_EmptyState" model='new EmptyStateModel("flag", "Plan đang được xây dựng", "Mỗi Plan có mục tiêu, thời hạn và thanh tiến độ. Sắp có ở US-13.")' />
+@section Head {
+    <link rel="stylesheet" href="~/plans/plans.css" asp-append-version="true" />
+}
+
+<div class="sf-plans-page">
+    <partial name="_EmptyState" model='new EmptyStateModel("flag", "Plan đang được xây dựng", "Mỗi Plan có mục tiêu, thời hạn và thanh tiến độ. Sắp có ở US-13.")' />
+</div>
