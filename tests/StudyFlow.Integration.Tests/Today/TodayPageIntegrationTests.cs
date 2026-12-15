@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using StudyFlow.Application.Modules.Calendar.Ports;
 using StudyFlow.Application.Modules.Cards.Ports;
+using StudyFlow.Application.Modules.Focus.Ports;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Application.Modules.Subjects.Ports;
 using StudyFlow.Domain.Modules.Calendar;
@@ -70,13 +71,13 @@ public sealed partial class TodayPageIntegrationTests
             new OwnerSettingsDto("Minh", "Asia/Ho_Chi_Minh", 60, 10),
             [],
             configureExtraServices: services =>
-                services.AddControllersWithViews().AddApplicationPart(typeof(GoalRingViewComponent).Assembly));
+                services.AddControllersWithViews().AddApplicationPart(typeof(TodayTasksViewComponent).Assembly));
         using var client = factory.CreateClient();
 
         var html = await client.GetStringAsync("/");
 
-        var iGoal = html.IndexOf("WIDGET-GOAL-RING", StringComparison.Ordinal);
-        var iStreak = html.IndexOf("WIDGET-STREAK-BADGE", StringComparison.Ordinal);
+        var iGoal = html.IndexOf("Học hôm nay", StringComparison.Ordinal);
+        var iStreak = html.IndexOf("Chuỗi học", StringComparison.Ordinal);
         var iTasks = html.IndexOf("WIDGET-TODAY-TASKS", StringComparison.Ordinal);
         var iEvents = html.IndexOf("Lịch hôm nay", StringComparison.Ordinal);
         var iCards = html.IndexOf("Thẻ cần ôn", StringComparison.Ordinal);
@@ -103,13 +104,15 @@ public sealed partial class TodayPageIntegrationTests
             builder.ConfigureLogging(logging => logging.AddProvider(logs));
             builder.ConfigureServices(services =>
             {
-                services.AddControllersWithViews().AddApplicationPart(typeof(GoalRingViewComponent).Assembly);
+                services.AddControllersWithViews().AddApplicationPart(typeof(TodayTasksViewComponent).Assembly);
                 services.RemoveAll<IClock>();
                 services.RemoveAll<IOwnerSettings>();
                 services.RemoveAll<ICalendarEventRepository>();
+                services.RemoveAll<IStudyLogService>();
                 services.AddSingleton<IClock>(new FakeClock(Utc(2026, 12, 7, 2, 0)));
                 services.AddSingleton<IOwnerSettings>(new FakeOwnerSettings(new OwnerSettingsDto("Minh", "Asia/Ho_Chi_Minh", 60, 10)));
                 services.AddScoped<ICalendarEventRepository, ThrowingCalendarEventRepository>();
+                services.AddSingleton<IStudyLogService>(new EmptyStudyLogService());
             });
         });
 
@@ -120,7 +123,7 @@ public sealed partial class TodayPageIntegrationTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.DoesNotContain("secret-calendar-failure", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Lịch hôm nay", html, StringComparison.Ordinal);
-        Assert.Contains("WIDGET-GOAL-RING", html, StringComparison.Ordinal);
+        Assert.Contains("Học hôm nay", html, StringComparison.Ordinal);
         Assert.Contains(logs.Entries, e => e.Level == LogLevel.Warning && e.Message.Contains("TodayEvents", StringComparison.Ordinal));
     }
 
@@ -204,12 +207,14 @@ public sealed partial class TodayPageIntegrationTests
             services.RemoveAll<IOwnerSettings>();
             services.RemoveAll<ICalendarEventRepository>();
             services.RemoveAll<ISubjectLookup>();
+            services.RemoveAll<IStudyLogService>();
             services.RemoveAll<IDeckRepository>();
             services.RemoveAll<IReviewLogRepository>();
             services.AddSingleton<IClock>(new FakeClock(nowUtc));
             services.AddSingleton<IOwnerSettings>(new FakeOwnerSettings(ownerSettings));
             services.AddScoped<ICalendarEventRepository>(_ => new FakeCalendarRepo(events));
             services.AddScoped<ISubjectLookup>(_ => new FakeSubjectLookup(subjects ?? new Dictionary<Guid, SubjectRef>()));
+            services.AddSingleton<IStudyLogService>(new EmptyStudyLogService());
             services.AddScoped<IDeckRepository, EmptyDeckRepo>();
             services.AddScoped<IReviewLogRepository, EmptyReviewLogRepo>();
             configureExtraServices?.Invoke(services);
@@ -274,6 +279,20 @@ public sealed partial class TodayPageIntegrationTests
             throw new OperationCanceledException("cancelled");
     }
 
+    private sealed class EmptyStudyLogService : IStudyLogService
+    {
+        private static readonly IReadOnlyDictionary<DateOnly, int> EmptyDays = new Dictionary<DateOnly, int>();
+
+        public Task<IReadOnlyDictionary<DateOnly, int>> GetMinutesByDayAsync(DateOnly from, DateOnly toDay, CancellationToken ct) =>
+            Task.FromResult(EmptyDays);
+
+        public Task<RecordStudyLogResult> RecordAsync(RecordStudyLogRequest request, CancellationToken ct) =>
+            throw new NotSupportedException();
+
+        public Task<StudySummaryResult> GetSummaryAsync(DateOnly from, DateOnly toDay, StudyGroupBy groupBy, CancellationToken ct) =>
+            throw new NotSupportedException();
+    }
+
     private sealed class InMemoryLoggerProvider : ILoggerProvider
     {
         public ConcurrentQueue<(LogLevel Level, string Message)> Entries { get; } = new();
@@ -299,16 +318,6 @@ public sealed partial class TodayPageIntegrationTests
                 entries.Enqueue((logLevel, formatter(state, exception)));
         }
     }
-}
-
-public sealed class GoalRingViewComponent : ViewComponent
-{
-    public IViewComponentResult Invoke() => Content("WIDGET-GOAL-RING");
-}
-
-public sealed class StreakBadgeViewComponent : ViewComponent
-{
-    public IViewComponentResult Invoke() => Content("WIDGET-STREAK-BADGE");
 }
 
 public sealed class TodayTasksViewComponent : ViewComponent
