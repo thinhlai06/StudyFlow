@@ -31,6 +31,7 @@
     var deckNewEl = root.querySelector('[data-sf-deck-new]');
     var deckLearningEl = root.querySelector('[data-sf-deck-learning]');
     var deckMatureEl = root.querySelector('[data-sf-deck-mature]');
+    var deckReviewLink = document.getElementById('sf-deck-review');
 
     var modalEl = document.getElementById('sf-card-modal');
     var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -162,6 +163,9 @@
                 deckNewEl.textContent = String(deck.counts.new);
                 deckLearningEl.textContent = String(deck.counts.learning);
                 deckMatureEl.textContent = String(deck.counts.mature);
+                if (deckReviewLink) {
+                    deckReviewLink.hidden = (deck.counts.due || 0) === 0 && (deck.counts.new || 0) === 0;
+                }
             })
             .catch(function () { });
     }

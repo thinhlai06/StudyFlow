@@ -30,7 +30,8 @@ public sealed class CardsPageMarkupTests
         Assert.Contains("/subjects/subjects.css", html, StringComparison.Ordinal);
         Assert.Contains("/subjects/subject-picker.js", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Nhập hàng loạt", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("Ôn ngay", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-review", html, StringComparison.Ordinal);
+        Assert.Contains("Ôn ngay", html, StringComparison.Ordinal);
     }
 
     [Fact]

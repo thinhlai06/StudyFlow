@@ -111,12 +111,23 @@
             card.querySelector('[data-sf-new-count]').textContent = String(counts.new);
 
             var dueEl = card.querySelector('[data-sf-due]');
+            var reviewEl = card.querySelector('[data-sf-review]');
             if (counts.due > 0) {
                 dueEl.textContent = counts.due + ' thẻ đến hạn';
                 dueEl.classList.remove('is-clear');
             } else {
                 dueEl.textContent = 'Không còn thẻ đến hạn hôm nay';
                 dueEl.classList.add('is-clear');
+            }
+
+            if (reviewEl) {
+                if (counts.due > 0 || counts.new > 0) {
+                    reviewEl.setAttribute('href', '/the/' + encodeURIComponent(deck.id) + '/on');
+                    reviewEl.hidden = false;
+                } else {
+                    reviewEl.hidden = true;
+                    reviewEl.removeAttribute('href');
+                }
             }
 
             var edit = card.querySelector('[data-sf-edit]');
