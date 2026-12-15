@@ -206,7 +206,7 @@ Nguồn duy nhất cho giờ học, streak, biểu đồ (R4). Chỉ thêm, khô
 | `Type` | `smallint` | không | | Enum: 0 Focus (Pomodoro, Stopwatch), 1 Review (ôn thẻ). |
 | `Minutes` | `smallint` | không | | Số phút của phiên. `CHECK (Minutes BETWEEN 1 AND 240)` (US-27). |
 | `SubjectId` | `uuid` | có | | FK `Subjects(Id)` `SET NULL`. |
-| `TaskId` | `uuid` | có | | FK `StudyTasks(Id)` `SET NULL`. |
+| `TaskId` | `uuid` | có | | FK `StudyTasks(Id)` `SET NULL`. Từ US-18, chỉ nhận ID việc thuộc không gian hiện tại. |
 | `EndedAtUtc` | `timestamptz` | không | | Thời điểm kết thúc phiên. Ngày học suy ra bằng `LearningDay.From(EndedAtUtc, tz)` (R3). |
 | `SessionKey` | `varchar(100)` | không | | Khóa phiên do client sinh để chống ghi trùng. |
 

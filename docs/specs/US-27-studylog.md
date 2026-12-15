@@ -28,7 +28,7 @@ Là học sinh, tôi muốn mọi thời gian học (Pomodoro, ôn thẻ) đư�
 | Gom nhóm | Lấy các dòng trong khoảng `EndedAtUtc` (chỉ cột `EndedAtUtc`, `Minutes`, `SubjectId`), **gom trong bộ nhớ** bằng hàm thuần ở Domain, không dùng SQL thô (R1) và không dùng `AT TIME ZONE`. Với trần dữ liệu của bản free, khối lượng này nhỏ. |
 | Khóa idempotent | `UNIQUE (OwnerId, SessionKey)` đã có. Kiểm tra dữ liệu trước khi xử lý trùng khóa. Yêu cầu hợp lệ dùng lại cùng `SessionKey` trả bản ghi cũ, **không ghi đè** dù nội dung hợp lệ khác. Hai yêu cầu hợp lệ đồng thời cùng khóa: bên thua gặp lỗi trùng của PostgreSQL (mã `23505`), repository bắt lại rồi đọc bản ghi đã có, nên người gọi không thấy lỗi `500`. |
 | `endedAtUtc` | Không được sau thời điểm hiện tại quá 5 phút (lệch đồng hồ máy khách). Không giới hạn quá khứ (Pomodoro làm lại khi mất mạng có thể ghi muộn). |
-| `taskId` | Chưa có module Tasks (US-18, Sprint 2) để kiểm chủ sở hữu, nên tới lúc đó `taskId` khác `null` bị `400`. US-18 gỡ giới hạn khi đã có port tra cứu việc. |
+| `taskId` | Trước US-18, mọi `taskId` khác `null` bị `400`. Từ US-18, chấp nhận ID việc thuộc không gian hiện tại qua `ITaskLookup`; ID không tồn tại hoặc thuộc không gian khác trả `400`. |
 | `subjectId` | Kiểm bằng `ISubjectLookup.ExistsAsync` (R1), sai thì `400` ở `subjectId`. |
 | Giới hạn khoảng | HTTP: `summary` tối đa 400 ngày. Port: không giới hạn (US-37 cần lịch sử dài), tự giữ bộ nhớ nhỏ vì chỉ lấy ba cột. |
 | Số giờ theo môn | Focus hiện thực `ISubjectUsageSource` (`Kind = StudyMinutes`, tổng `Minutes` theo `SubjectId`; [US-04](US-04-subjects.md)) để trang Môn học hiện số giờ. |
@@ -76,7 +76,7 @@ Người dùng port: Pomodoro (US-28, qua HTTP), ôn thẻ (US-24b gọi `Record
 1. **Given** yêu cầu hợp lệ (`type` Focus, `minutes` 25, `endedAtUtc`, `sessionKey` mới) **When** `POST /api/studylogs` **Then** trả `201` với bản ghi vừa lưu (có `id`); một dòng mới trong `StudyLogs`.
 2. **Given** `sessionKey` đã được ghi **When** gửi lại yêu cầu hợp lệ với cùng khóa (kể cả nội dung hợp lệ khác hoặc gửi nhiều lần) **Then** trả `200` với **bản ghi cũ**. Nếu hai yêu cầu hợp lệ cùng khóa mới đến đồng thời, một yêu cầu nhận `201`, yêu cầu còn lại nhận `200` với cùng bản ghi. Trong DB chỉ có **một** dòng cho khóa đó (R4).
 3. **Given** `minutes` ngoài 1 đến 240 hoặc không phải số nguyên, `type` lạ, `sessionKey` ngắn hơn 8 hoặc dài hơn 100 ký tự, `endedAtUtc` thiếu hoặc quá 5 phút trong tương lai **When** ghi **Then** `400` ProblemDetails với lỗi theo đúng trường, kể cả khi `sessionKey` đã tồn tại. Yêu cầu sai không tạo hoặc thay đổi bản ghi.
-4. **Given** `subjectId` không thuộc không gian hiện tại (không tồn tại, hoặc của người khác), hoặc `taskId` khác `null` **When** ghi **Then** `400` ở trường đó, không lưu, không lộ môn có tồn tại hay không (R1).
+4. **Given** `subjectId` không thuộc không gian hiện tại, hoặc từ US-18 `taskId` không thuộc không gian hiện tại **When** ghi **Then** trả `400` ở trường đó, không lưu và không tiết lộ dữ liệu có tồn tại ở không gian khác hay không (R1).
 5. **Given** các phiên kết thúc lúc 23:59 và 00:00 giờ địa phương liền nhau **When** `GET /api/studylogs/summary?groupBy=day` **Then** phiên 23:59 tính vào ngày hôm đó và phiên 00:00 tính vào ngày hôm sau; phiên bắt đầu 23:50 kết thúc 00:10 tính vào ngày kết thúc (R3).
 6. **Given** nhiều phiên trải trên nhiều tuần và môn **When** `groupBy=week` **Then** khóa là ngày Thứ Hai của tuần (định dạng `YYYY-MM-DD`); **When** `groupBy=subject` **Then** khóa là mã môn, phiên không gắn môn có khóa rỗng `""`, sắp theo số phút giảm dần; `groupBy=day` sắp tăng dần theo ngày. Chỉ các khóa có dữ liệu xuất hiện.
 7. **Given** `from` sau `to`, khoảng dài hơn 400 ngày, thiếu tham số hoặc sai định dạng ngày **When** gọi `summary` **Then** `400`.
@@ -111,7 +111,7 @@ Không có giao diện trong US này (Pomodoro ở US-28, số giờ ở trang M
 Viết trước, thấy đỏ rồi mới code.
 
 - Unit test (Domain), bắt buộc theo AC của backlog: `StudyLogAggregator` với phiên 23:59 và 00:00 (R3), phiên vắt qua nửa đêm, múi giờ khác nhau cho cùng một tập phiên (`Asia/Ho_Chi_Minh`, `America/New_York` qua đổi giờ mùa hè), tuần bắt đầu Thứ Hai kể cả Chủ nhật, ngày không có phiên, tập rỗng; bất biến `StudyLog` (phút 1 đến 240, khóa 8 đến 100 ký tự).
-- Test use case với port giả (Application): ghi mới, ghi lại cùng khóa, `endedAtUtc` quá 5 phút tương lai (dùng `IClock` giả), môn không tồn tại, `taskId` khác `null`; `from` sau `to`; gom đúng theo múi giờ giả.
+- Test use case với port giả (Application): ghi mới, ghi lại cùng khóa, `endedAtUtc` quá 5 phút tương lai (dùng `IClock` giả), môn không tồn tại, việc không tồn tại; `from` sau `to`; gom đúng theo múi giờ giả.
 - Integration test hai không gian ẩn danh (bắt buộc, R1): như AC 8, kể cả cùng `sessionKey` ở hai không gian.
 - Integration test: AC 2 với hai request đồng thời (một `201`, một `200`, đúng một dòng); AC 9 (xóa môn, dòng còn); chạy trên PostgreSQL thật để chỉ mục unique có tác dụng (không dùng cơ sở dữ liệu giả trong bộ nhớ).
 - Kiểm tay: gọi API bằng công cụ như DevTools hoặc Postman; đối chiếu số trên trang `/mon-hoc`.

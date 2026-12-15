@@ -90,7 +90,7 @@
       - name: planId
         in: query
         required: false
-        description: Chỉ lấy việc thuộc Plan này.
+        description: Tham số dành cho US-13. US-18 trả 400 ở trường planId nếu gửi giá trị.
         schema:
           type: string
           format: uuid
