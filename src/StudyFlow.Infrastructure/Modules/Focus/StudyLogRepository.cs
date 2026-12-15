@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using StudyFlow.Application.Modules.Focus;
+using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Domain.Modules.Focus;
 using StudyFlow.Infrastructure.Persistence;
 
@@ -38,6 +39,11 @@ internal sealed class StudyLogRepository(AppDbContext db) : IStudyLogRepository
             db.Entry(entry).State = EntityState.Detached;
             var winner = await logs.AsNoTracking().SingleAsync(log => log.SessionKey == entry.SessionKey, cancellationToken);
             return (winner, false);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.ForeignKeyViolation, ConstraintName: "FK_StudyLogs_StudyTasks_TaskId" })
+        {
+            throw new ValidationFailedException("taskId", "Việc cần làm không hợp lệ.");
         }
     }
 
