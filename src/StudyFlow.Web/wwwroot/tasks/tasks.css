@@ -265,8 +265,9 @@
 }
 
 .sf-task-badge-danger {
-  color: #fff;
-  background: var(--sf-danger);
+  color: var(--sf-danger-text);
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-danger);
 }
 
 .task-due-soon {
@@ -277,6 +278,11 @@
 .sf-task-priority-high {
   color: var(--sf-danger-text);
   background: var(--sf-danger-tint);
+}
+
+.sf-task-row.is-overdue .sf-task-priority-high {
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-danger);
 }
 
 .sf-task-priority-normal {

@@ -32,4 +32,15 @@ public sealed class FocusAndTaskRedesignTests(StudyFlowWebFactory factory) : ICl
         Assert.Contains("data-sf-discard-modal", html);
         Assert.Contains("data-sf-setting", html);
     }
+
+    [Fact]
+    public async Task Ac01_TasksCss_PreservesWcagContrastForOverdueBadgesInDarkMode()
+    {
+        using var client = TestSupport.NewClient(factory);
+        var css = await client.GetStringAsync("/tasks/tasks.css");
+
+        Assert.DoesNotContain(".sf-task-badge-danger {\r\n  color: #fff;", css);
+        Assert.DoesNotContain(".sf-task-badge-danger {\n  color: #fff;", css);
+        Assert.Contains(".sf-task-row.is-overdue .sf-task-priority-high", css);
+    }
 }
