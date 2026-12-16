@@ -17,6 +17,7 @@ const localDate = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeSty
 const picker = form.querySelector("[data-sf-subject-picker]");
 const template = element("task-row-template");
 let subjectNames = new Map();
+let subjectColors = new Map();
 let listId;
 let page = 1;
 let version = 0;
@@ -97,22 +98,38 @@ function openEditor(task, trigger) {
 function row(task) {
     const item = template.content.firstElementChild.cloneNode(true);
     item.dataset.taskId = task.id;
+    item.classList.toggle("is-completed", Boolean(task.completedAt));
+    const accent = item.querySelector("[data-task-accent]");
+    const subjectColor = subjectColors.get(task.subjectId);
+    if (subjectColor) {
+        accent.style.setProperty("--sf-task-subject-color", subjectColor);
+        accent.classList.add("has-subject");
+    }
     const checkbox = item.querySelector('input[type="checkbox"]');
     checkbox.checked = Boolean(task.completedAt);
     checkbox.setAttribute("aria-label", (checkbox.checked ? "Đánh dấu chưa xong: " : "Đánh dấu xong: ") + task.title);
     item.querySelector("[data-task-title]").textContent = task.title;
     const deadline = item.querySelector("[data-task-deadline]");
     const remaining = task.dueAt ? new Date(task.dueAt).getTime() - Date.now() : Infinity;
+    const isOverdue = !task.completedAt && remaining < 0;
+    item.classList.toggle("is-overdue", isOverdue);
     if (!task.completedAt && remaining < 48 * 60 * 60 * 1000) {
         deadline.hidden = false;
-        deadline.classList.add(remaining < 0 ? "text-bg-danger" : "task-due-soon");
-        deadline.textContent = remaining < 0 ? "Quá hạn" : "Sắp đến";
+        deadline.classList.add(isOverdue ? "sf-task-badge-danger" : "task-due-soon");
+        deadline.textContent = isOverdue ? "Quá hạn" : "Sắp đến";
+    }
+    const priorityBadge = item.querySelector("[data-task-priority]");
+    if (task.completedAt) {
+        priorityBadge.textContent = "Xong";
+        priorityBadge.classList.add("sf-task-badge-done");
+    } else {
+        priorityBadge.textContent = priorities[task.priority] ?? "Vừa";
+        priorityBadge.classList.add(`sf-task-priority-${(task.priority ?? "Normal").toLowerCase()}`);
     }
     item.querySelector("[data-task-meta]").textContent = [
-        priorities[task.priority],
+        subjectNames.get(task.subjectId),
         task.dueAt && "Hạn " + localDate.format(new Date(task.dueAt)),
         task.estimateMin && task.estimateMin + " phút",
-        subjectNames.get(task.subjectId),
     ].filter(Boolean).join(" · ");
     const note = item.querySelector("[data-task-note]");
     note.textContent = task.note ?? "";
@@ -283,5 +300,6 @@ deleteButton.addEventListener("click", async () => {
 
 void request("/api/subjects", "GET").then(subjects => {
     subjectNames = new Map(subjects.map(subject => [subject.id, subject.name]));
+    subjectColors = new Map(subjects.map(subject => [subject.id, subject.colorHex]));
     if (listId) void loadTasks();
 }).catch(() => {});
