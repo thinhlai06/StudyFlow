@@ -74,7 +74,21 @@
 
             setBusy(true);
             patchSettings({ displayName: name }).then(function (response) {
-                if (response.ok) { setBusy(false); modal.hide(); return; }
+                if (response.ok) {
+                    setBusy(false);
+                    if (window.location.pathname === '/' || window.location.pathname === '') {
+                        var heading = document.querySelector('.sf-page-title');
+                        if (heading) {
+                            var base = heading.textContent.trim();
+                            var greeting = base.indexOf(',') !== -1 ? base.slice(0, base.indexOf(',')) : base;
+                            var updated = (greeting || 'Xin chào') + ', ' + name;
+                            heading.textContent = updated;
+                            document.title = updated + ' - StudyFlow';
+                        }
+                    }
+                    modal.hide();
+                    return;
+                }
                 return errorText(response).then(function (message) {
                     setBusy(false);
                     feedback.textContent = message;

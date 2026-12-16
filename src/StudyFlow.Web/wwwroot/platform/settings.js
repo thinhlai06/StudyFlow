@@ -7,6 +7,7 @@
     if (!form) { return; }
 
     var fieldset = document.getElementById('sf-settings-fieldset');
+    var loadingEl = document.getElementById('sf-settings-loading');
     var loadErrorEl = document.getElementById('sf-settings-load-error');
     var loadErrorTextEl = document.getElementById('sf-settings-load-error-text');
     var retryBtn = document.getElementById('sf-settings-retry');
@@ -20,6 +21,7 @@
     var timeZoneEl = document.getElementById('sf-settings-timezone');
     var timeZoneErrEl = document.getElementById('sf-settings-timezone-error');
     var detectTzBtn = document.getElementById('sf-settings-detect-tz');
+    var tzFeedbackEl = document.getElementById('sf-settings-tz-feedback');
 
     var statusEl = document.getElementById('sf-settings-status');
     var saveBtn = document.getElementById('sf-settings-save');
@@ -95,9 +97,12 @@
 
     function loadSettings() {
         fieldset.disabled = true;
+        form.hidden = true;
+        if (loadingEl) { loadingEl.hidden = false; }
         loadErrorEl.hidden = true;
         clearFieldErrors();
         clearStatus();
+        clearTzFeedback();
 
         fetch('/api/settings', { headers: { 'Accept': 'application/json' } })
             .then(function (response) {
@@ -108,9 +113,12 @@
             })
             .then(function (data) {
                 populate(data);
+                if (loadingEl) { loadingEl.hidden = true; }
+                form.hidden = false;
                 fieldset.disabled = false;
             })
             .catch(function () {
+                if (loadingEl) { loadingEl.hidden = true; }
                 loadErrorTextEl.textContent = 'Không tải được cài đặt hiện tại. Hãy kiểm tra kết nối và thử lại.';
                 loadErrorEl.hidden = false;
                 retryBtn.focus();
@@ -167,10 +175,25 @@
         }
 
         ensureTimeZoneOption(detected);
-        showStatus('Đã chọn múi giờ trình duyệt (' + detected + '). Bấm Lưu cài đặt để áp dụng.', 'info');
+        if (tzFeedbackEl) {
+            tzFeedbackEl.textContent = 'Đã chọn múi giờ trình duyệt (' + detected + '). Bấm Lưu cài đặt để áp dụng.';
+            tzFeedbackEl.hidden = false;
+        }
     });
 
-    retryBtn.addEventListener('click', loadSettings);
+    function clearTzFeedback() {
+        if (tzFeedbackEl) {
+            tzFeedbackEl.textContent = '';
+            tzFeedbackEl.hidden = true;
+        }
+    }
+
+    retryBtn.addEventListener('click', function () {
+        clearTzFeedback();
+        loadSettings();
+    });
+
+    timeZoneEl.addEventListener('change', clearTzFeedback);
 
     var inputs = [displayNameEl, dailyGoalEl, streakEl, timeZoneEl];
     for (var i = 0; i < inputs.length; i++) {
@@ -189,18 +212,22 @@
 
         clearFieldErrors();
         clearStatus();
+        clearTzFeedback();
 
         var rawGoal = dailyGoalEl.value.trim();
         var rawStreak = streakEl.value.trim();
         var hasClientError = false;
         var firstClientErr = null;
 
-        if (!/^-?\d+$/.test(rawGoal)) {
+        var parsedGoal = /^-?\d+$/.test(rawGoal) ? parseInt(rawGoal, 10) : NaN;
+        var parsedStreak = /^-?\d+$/.test(rawStreak) ? parseInt(rawStreak, 10) : NaN;
+
+        if (isNaN(parsedGoal) || parsedGoal < 10 || parsedGoal > 720) {
             setFieldError(dailyGoalEl, dailyGoalErrEl, 'Mục tiêu mỗi ngày phải là số nguyên từ 10 đến 720 phút.');
             hasClientError = true;
             firstClientErr = dailyGoalEl;
         }
-        if (!/^-?\d+$/.test(rawStreak)) {
+        if (isNaN(parsedStreak) || parsedStreak < 1 || parsedStreak > 120) {
             setFieldError(streakEl, streakErrEl, 'Ngưỡng chuỗi học phải là số nguyên từ 1 đến 120 phút.');
             hasClientError = true;
             if (!firstClientErr) { firstClientErr = streakEl; }
@@ -213,8 +240,8 @@
         var trimmedName = displayNameEl.value.trim();
         var payload = {
             displayName: trimmedName.length > 0 ? trimmedName : null,
-            dailyGoalMin: parseInt(rawGoal, 10),
-            streakThresholdMin: parseInt(rawStreak, 10),
+            dailyGoalMin: parsedGoal,
+            streakThresholdMin: parsedStreak,
             timeZone: timeZoneEl.value
         };
 

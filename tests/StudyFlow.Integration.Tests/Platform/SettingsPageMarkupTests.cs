@@ -27,7 +27,16 @@ public sealed partial class SettingsPageMarkupTests(StudyFlowWebFactory factory)
         Assert.Contains("id=\"sf-erase-input\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"sf-erase-submit\"", html, StringComparison.Ordinal);
         Assert.Contains("XÓA TOÀN BỘ", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-settings-loading\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-settings-tz-feedback\"", html, StringComparison.Ordinal);
+        Assert.Contains("sf-settings-stack", html, StringComparison.Ordinal);
+        Assert.Matches(SettingsCssVersionRegex(), html);
         Assert.Matches(BackupJsVersionRegex(), html);
+
+        var mainStart = html.IndexOf("<div class=\"sf-settings-stack\"", StringComparison.Ordinal);
+        Assert.True(mainStart > 0);
+        Assert.DoesNotContain("style=\"max-width", html[mainStart..], StringComparison.Ordinal);
+        Assert.DoesNotContain("style=\"border-color", html[mainStart..], StringComparison.Ordinal);
         Assert.DoesNotContain("<svg", html, StringComparison.OrdinalIgnoreCase);
 
         Assert.Contains("id=\"sf-settings-form\"", html, StringComparison.Ordinal);
@@ -86,6 +95,23 @@ public sealed partial class SettingsPageMarkupTests(StudyFlowWebFactory factory)
         Assert.DoesNotContain("insertAdjacentHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task SubjectsAndPickerScripts_ExposeSetValueSpellcheckAndFocusDeepLink()
+    {
+        using var client = factory.CreateClient();
+
+        var pickerJs = await client.GetStringAsync("/subjects/subject-picker.js");
+        Assert.Contains("Picker.prototype.setValue", pickerJs, StringComparison.Ordinal);
+        Assert.Contains("spellcheck", pickerJs, StringComparison.Ordinal);
+
+        var subjectsJs = await client.GetStringAsync("/subjects/subjects.js");
+        Assert.Contains("/tap-trung?subjectId=", subjectsJs, StringComparison.Ordinal);
+        Assert.Contains("btn-icon-danger", await client.GetStringAsync("/mon-hoc"), StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex(@"/platform/settings\.css\?v=[A-Za-z0-9_-]+")]
+    private static partial Regex SettingsCssVersionRegex();
 
     [GeneratedRegex(@"/platform/settings\.js\?v=[A-Za-z0-9_-]+")]
     private static partial Regex SettingsJsVersionRegex();

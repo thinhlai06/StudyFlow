@@ -202,8 +202,23 @@
   overflow-wrap: anywhere;
 }
 
+.sf-subject-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+.sf-subject-focus-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 14px;
+  font-weight: 600;
+}
+
 .sf-skeleton-card {
-  height: 144px;
+  height: 196px;
   background: var(--sf-surface-alt);
   animation: sf-skeleton-pulse 1.4s ease-in-out infinite;
 }
@@ -238,7 +253,7 @@
   background: var(--sf-subject);
 }
 
-.sf-color-name { font-size: 0.875rem; }
+.sf-color-name { font-size: 0.875rem; white-space: nowrap; }
 
 .sf-color-option:has(.sf-color-input:checked) { border-color: var(--sf-primary); box-shadow: inset 0 0 0 1px var(--sf-primary); background: var(--sf-primary-tint); font-weight: 600; }
 
@@ -247,5 +262,3 @@
 .sf-subject-alert { display: flex; align-items: center; gap: 12px; }
 
 #sf-subject-modal .modal-dialog { --bs-modal-width: 560px; }
-
-.sf-color-name { white-space: nowrap; }

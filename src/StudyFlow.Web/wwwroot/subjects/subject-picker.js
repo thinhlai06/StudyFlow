@@ -104,6 +104,7 @@
         this.root = root;
         this.hidden = root.querySelector('[data-sf-subject-value]');
         this.input = root.querySelector('[data-sf-subject-input]');
+        if (this.input) { this.input.setAttribute('spellcheck', 'false'); }
         this.list = root.querySelector('[data-sf-subject-list]');
         this.dot = root.querySelector('[data-sf-subject-dot]');
         this.message = root.querySelector('[data-sf-subject-message]');
@@ -360,6 +361,14 @@
                 detail: { id: id || null, name: subject ? subject.name : null, colorHex: subject ? subject.colorHex : null }
             }));
         }
+    };
+
+    Picker.prototype.setValue = function (id) {
+        this.selectedId = id || '';
+        this.hidden.value = this.selectedId;
+        this.touched = false;
+        this.say('');
+        this.close(true);
     };
 
     function init() {

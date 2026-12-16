@@ -3,6 +3,7 @@
 
     var MAX_BYTES = 5 * 1024 * 1024;
     var ERASE_PHRASE = "XÓA TOÀN BỘ";
+    var FLASH_KEY = "studyflow.settings.flash";
     var TABLE_LABELS = [
         ["subjects", "Môn học"],
         ["plans", "Kế hoạch"],
@@ -17,16 +18,23 @@
     ];
 
     var fileInput = document.getElementById("sf-backup-file");
+    var fileText = document.getElementById("sf-backup-file-text");
+    var previewSpinner = document.getElementById("sf-backup-preview-spinner");
     var backupStatus = document.getElementById("sf-backup-status");
     var previewModalEl = document.getElementById("sf-backup-preview-modal");
     var previewMeta = document.getElementById("sf-backup-preview-meta");
     var previewCounts = document.getElementById("sf-backup-preview-counts");
+    var previewZeros = document.getElementById("sf-backup-preview-zeros");
     var modalError = document.getElementById("sf-backup-modal-error");
     var restoreConfirmBtn = document.getElementById("sf-backup-restore-confirm");
+    var restoreSpinner = document.getElementById("sf-backup-restore-spinner");
+    var restoreLabel = document.getElementById("sf-backup-restore-label");
 
     var eraseForm = document.getElementById("sf-erase-form");
     var eraseInput = document.getElementById("sf-erase-input");
     var eraseSubmitBtn = document.getElementById("sf-erase-submit");
+    var eraseSpinner = document.getElementById("sf-erase-spinner");
+    var eraseLabel = document.getElementById("sf-erase-label");
     var eraseStatus = document.getElementById("sf-erase-status");
 
     if (!fileInput || !previewModalEl || !eraseForm) {
@@ -35,6 +43,7 @@
 
     var previewModal = window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(previewModalEl) : null;
     var pendingRawJson = null;
+    var restoring = false;
 
     function showStatus(el, kind, message) {
         el.className = "alert mt-3 mb-0 alert-" + kind;
@@ -45,6 +54,23 @@
     function hideStatus(el) {
         el.textContent = "";
         el.hidden = true;
+    }
+
+    function saveFlash(target, message) {
+        try {
+            window.sessionStorage.setItem(FLASH_KEY, JSON.stringify({ target: target, message: message }));
+        } catch (err) { /* bo qua neu private mode */ }
+    }
+
+    function consumeFlash() {
+        try {
+            var raw = window.sessionStorage.getItem(FLASH_KEY);
+            if (!raw) { return; }
+            window.sessionStorage.removeItem(FLASH_KEY);
+            var flash = JSON.parse(raw);
+            if (!flash || !flash.message) { return; }
+            showStatus(flash.target === "erase" ? eraseStatus : backupStatus, "success", flash.message);
+        } catch (err) { /* bo qua */ }
     }
 
     function extractProblemMessage(problem, fallback) {
@@ -66,12 +92,40 @@
         return fallback;
     }
 
+    function setPreviewBusy(busy) {
+        fileInput.disabled = busy;
+        if (previewSpinner) { previewSpinner.hidden = !busy; }
+        if (fileText) { fileText.textContent = busy ? "Đang kiểm tra tệp..." : "Chọn tệp khôi phục (.json)"; }
+    }
+
+    function setRestoreBusy(busy) {
+        restoring = busy;
+        restoreConfirmBtn.disabled = busy;
+        if (restoreSpinner) { restoreSpinner.hidden = !busy; }
+        if (restoreLabel) { restoreLabel.textContent = busy ? "Đang khôi phục..." : "Khôi phục và ghi đè"; }
+    }
+
+    var erasing = false;
+
+    function setEraseBusy(busy) {
+        erasing = busy;
+        eraseInput.disabled = busy;
+        eraseSubmitBtn.disabled = busy || eraseInput.value.trim() !== ERASE_PHRASE;
+        if (eraseSpinner) { eraseSpinner.hidden = !busy; }
+        if (eraseLabel) { eraseLabel.textContent = busy ? "Đang xóa..." : "Xóa toàn bộ dữ liệu"; }
+    }
+
     function renderCounts(counts) {
         previewCounts.replaceChildren();
+        var zeroNames = [];
         for (var i = 0; i < TABLE_LABELS.length; i += 1) {
             var key = TABLE_LABELS[i][0];
             var label = TABLE_LABELS[i][1];
             var value = counts && typeof counts[key] === "number" ? counts[key] : 0;
+            if (value === 0) {
+                zeroNames.push(label);
+                continue;
+            }
 
             var li = document.createElement("li");
             li.className = "list-group-item d-flex justify-content-between align-items-center px-0";
@@ -80,12 +134,24 @@
             nameSpan.textContent = label;
 
             var countBadge = document.createElement("span");
-            countBadge.className = "badge rounded-pill text-bg-secondary";
+            countBadge.className = "badge rounded-pill sf-backup-count-badge";
             countBadge.textContent = String(value);
 
             li.appendChild(nameSpan);
             li.appendChild(countBadge);
             previewCounts.appendChild(li);
+        }
+
+        if (previewZeros) {
+            if (zeroNames.length === TABLE_LABELS.length) {
+                previewZeros.textContent = "Tệp sao lưu này không chứa bản ghi dữ liệu nào (chỉ có cài đặt).";
+                previewZeros.hidden = false;
+            } else if (zeroNames.length > 0) {
+                previewZeros.textContent = "Không có bản ghi: " + zeroNames.join(", ") + ".";
+                previewZeros.hidden = false;
+            } else {
+                previewZeros.hidden = true;
+            }
         }
     }
 
@@ -105,11 +171,13 @@
             return;
         }
 
+        setPreviewBusy(true);
         var raw;
         try {
             raw = await file.text();
             JSON.parse(raw);
         } catch (err) {
+            setPreviewBusy(false);
             showStatus(backupStatus, "danger", "Tệp không phải định dạng JSON hợp lệ.");
             return;
         }
@@ -136,15 +204,23 @@
             }
         } catch (err) {
             showStatus(backupStatus, "danger", "Không kết nối được máy chủ để kiểm tra tệp sao lưu.");
+        } finally {
+            setPreviewBusy(false);
+        }
+    });
+
+    previewModalEl.addEventListener("hide.bs.modal", function (event) {
+        if (restoring) {
+            event.preventDefault();
         }
     });
 
     restoreConfirmBtn.addEventListener("click", async function () {
-        if (!pendingRawJson || restoreConfirmBtn.disabled) {
+        if (!pendingRawJson || restoring) {
             return;
         }
 
-        restoreConfirmBtn.disabled = true;
+        setRestoreBusy(true);
         hideStatus(modalError);
         try {
             var response = await fetch("/api/backup/restore", {
@@ -160,15 +236,16 @@
             }
 
             pendingRawJson = null;
+            setRestoreBusy(false);
             if (previewModal) {
                 previewModal.hide();
             }
-            showStatus(backupStatus, "success", "Đã khôi phục toàn bộ dữ liệu thành công.");
-            window.setTimeout(function () { window.location.reload(); }, 600);
+            saveFlash("backup", "Đã khôi phục toàn bộ dữ liệu thành công.");
+            window.location.reload();
         } catch (err) {
             showStatus(modalError, "danger", "Không kết nối được máy chủ. Dữ liệu cũ vẫn được giữ nguyên.");
         } finally {
-            restoreConfirmBtn.disabled = false;
+            setRestoreBusy(false);
         }
     });
 
@@ -178,17 +255,18 @@
     });
 
     eraseInput.addEventListener("input", function () {
+        if (erasing) { return; }
         eraseSubmitBtn.disabled = eraseInput.value.trim() !== ERASE_PHRASE;
         hideStatus(eraseStatus);
     });
 
     eraseForm.addEventListener("submit", async function (event) {
         event.preventDefault();
-        if (eraseSubmitBtn.disabled) {
+        if (erasing || eraseSubmitBtn.disabled) {
             return;
         }
 
-        eraseSubmitBtn.disabled = true;
+        setEraseBusy(true);
         hideStatus(eraseStatus);
         try {
             var response = await fetch("/api/data/erase", {
@@ -200,17 +278,19 @@
 
             if (response.status === 204) {
                 eraseInput.value = "";
-                showStatus(eraseStatus, "success", "Đã xóa toàn bộ dữ liệu và đặt lại cài đặt mặc định.");
-                window.setTimeout(function () { window.location.reload(); }, 600);
+                saveFlash("erase", "Đã xóa toàn bộ dữ liệu và đặt lại cài đặt mặc định.");
+                window.location.reload();
                 return;
             }
 
             var payload = await response.json().catch(function () { return null; });
             showStatus(eraseStatus, "danger", extractProblemMessage(payload, "Không thể xóa dữ liệu. Hãy thử lại."));
-            eraseSubmitBtn.disabled = eraseInput.value.trim() !== ERASE_PHRASE;
+            setEraseBusy(false);
         } catch (err) {
             showStatus(eraseStatus, "danger", "Không kết nối được máy chủ. Dữ liệu chưa bị xóa.");
-            eraseSubmitBtn.disabled = eraseInput.value.trim() !== ERASE_PHRASE;
+            setEraseBusy(false);
         }
     });
+
+    consumeFlash();
 })();
