@@ -35,6 +35,7 @@
   --sf-radius-xl: 18px;
   --sf-radius-pill: 999px;
   --sf-shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 14px rgb(15 23 42 / 0.03);
+  --sf-shadow-segmented: 0 1px 3px rgb(15 23 42 / 0.10);
   --sf-shadow-overlay: 0 10px 28px rgb(15 23 42 / 0.12);
   --sf-glow: radial-gradient(circle at 50% 42%, rgb(79 70 229 / 0.12), transparent 68%);
   --sf-glow-break: radial-gradient(circle at 50% 42%, rgb(5 150 105 / 0.14), transparent 68%);
@@ -43,7 +44,7 @@
 
   /* Gan vao Bootstrap de lop co san dung dung mau */
   --bs-body-bg: var(--sf-bg);
-  --bs-body-bg-rgb: 248, 250, 252;
+  --bs-body-bg-rgb: 245, 247, 251;
   --bs-body-color: var(--sf-text);
   --bs-body-color-rgb: 15, 23, 42;
   --bs-emphasis-color: var(--sf-text);
@@ -109,6 +110,7 @@
   --sf-info:    #60A5FA;  --sf-info-text:    #93C5FD;  --sf-info-tint:    rgb(96 165 250 / 0.14);
 
   --sf-shadow-card: 0 2px 6px rgb(0 0 0 / 0.30);
+  --sf-shadow-segmented: 0 1px 3px rgb(0 0 0 / 0.40);
   --sf-shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.50);
   --sf-glow: radial-gradient(circle at 50% 42%, rgb(129 140 248 / 0.22), transparent 66%);
   --sf-glow-break: radial-gradient(circle at 50% 42%, rgb(52 211 153 / 0.20), transparent 66%);
@@ -151,3 +153,22 @@
   --bs-form-invalid-color: var(--sf-danger-text);
   --bs-form-invalid-border-color: var(--sf-danger);
 }
+
+/* Bang 8 mau mon hoc dung chung toan ung dung (Sang + Toi) */
+[data-sf-color="#2563EB"] { --sf-swatch: #2563EB; }
+[data-sf-color="#DB2777"] { --sf-swatch: #DB2777; }
+[data-sf-color="#059669"] { --sf-swatch: #059669; }
+[data-sf-color="#D97706"] { --sf-swatch: #D97706; }
+[data-sf-color="#7C3AED"] { --sf-swatch: #7C3AED; }
+[data-sf-color="#DC2626"] { --sf-swatch: #DC2626; }
+[data-sf-color="#0891B2"] { --sf-swatch: #0891B2; }
+[data-sf-color="#65A30D"] { --sf-swatch: #65A30D; }
+
+[data-bs-theme="dark"] [data-sf-color="#2563EB"] { --sf-swatch: #60A5FA; }
+[data-bs-theme="dark"] [data-sf-color="#DB2777"] { --sf-swatch: #F472B6; }
+[data-bs-theme="dark"] [data-sf-color="#059669"] { --sf-swatch: #34D399; }
+[data-bs-theme="dark"] [data-sf-color="#D97706"] { --sf-swatch: #FBBF24; }
+[data-bs-theme="dark"] [data-sf-color="#7C3AED"] { --sf-swatch: #A78BFA; }
+[data-bs-theme="dark"] [data-sf-color="#DC2626"] { --sf-swatch: #F87171; }
+[data-bs-theme="dark"] [data-sf-color="#0891B2"] { --sf-swatch: #22D3EE; }
+[data-bs-theme="dark"] [data-sf-color="#65A30D"] { --sf-swatch: #A3E635; }
