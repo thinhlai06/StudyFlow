@@ -66,6 +66,17 @@ function render() {
             thumb.hidden = false;
             fallback.hidden = true;
         }
+        const openLink = row.querySelector("[data-music-open]");
+        if (openLink) {
+            const href = item.videoId
+                ? `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`
+                : (item.playlistId ? `https://www.youtube.com/playlist?list=${encodeURIComponent(item.playlistId)}` : "");
+            if (href) {
+                openLink.href = href;
+                openLink.setAttribute("aria-label", `Mở ${item.title} trên YouTube`);
+                openLink.hidden = false;
+            }
+        }
         const rename = row.querySelector("[data-music-rename]");
         rename.setAttribute("aria-label", `Đổi tên ${item.title}`);
         rename.addEventListener("click", () => {

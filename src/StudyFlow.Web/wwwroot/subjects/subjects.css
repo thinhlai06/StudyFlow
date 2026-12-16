@@ -40,7 +40,18 @@
 
 .sf-subject-control { position: relative; }
 
-.sf-subject-control > .form-control { min-height: 44px; }
+.sf-subject-control > .form-control { min-height: 44px; padding-right: 36px; }
+
+.sf-subject-chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sf-muted);
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+}
 
 .sf-subject-control > .sf-subject-dot {
   position: absolute;
@@ -126,9 +137,12 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
-  border-top: 4px solid var(--sf-subject-accent);
-  transition: border-color 0.15s ease, transform 0.12s ease;
+  gap: 14px;
+  transition: border-color 0.14s ease;
+}
+
+.sf-subject-card:hover {
+  border-color: var(--sf-border-strong);
 }
 
 .sf-subject-card:has([data-subject-color="#2563EB"]) { --sf-subject-accent: #2563EB; }

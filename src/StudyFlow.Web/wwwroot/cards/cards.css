@@ -832,3 +832,9 @@
   align-items: stretch;
   text-align: left;
 }
+
+.sf-grade-en {
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.72;
+}

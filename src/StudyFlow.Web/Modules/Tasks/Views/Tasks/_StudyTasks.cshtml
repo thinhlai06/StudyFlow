@@ -39,44 +39,56 @@
             <p data-task-note class="sf-task-note mb-0" hidden></p>
         </div>
         <div class="sf-task-row-actions flex-shrink-0">
-            <button data-task-edit type="button" class="btn btn-outline-secondary btn-sm">
-                <icon name="pencil" size="16" /> Sửa
+            <button data-task-edit type="button" class="btn btn-outline-secondary btn-icon" aria-label="Sửa việc" title="Sửa việc">
+                <icon name="pencil" size="16" />
             </button>
-            <button data-task-delete type="button" class="btn btn-outline-danger btn-sm">
-                <icon name="trash3" size="16" /> Xóa
+            <button data-task-delete type="button" class="btn btn-icon-danger" aria-label="Xóa việc" title="Xóa việc">
+                <icon name="trash3" size="16" />
             </button>
         </div>
     </li>
 </template>
 
 <div id="task-editor" class="modal fade" tabindex="-1" aria-labelledby="task-editor-title" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-centered">
         <form id="task-editor-form" class="modal-content" novalidate>
             <div class="modal-header">
                 <h2 id="task-editor-title" class="modal-title fs-5"></h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
             <div class="modal-body">
-                <label class="form-label" for="task-title">Tiêu đề việc (bắt buộc)</label>
-                <input class="form-control" id="task-title" name="title" aria-describedby="task-title-error" required />
-                <div id="task-title-error" class="invalid-feedback"></div>
-                <label class="form-label mt-3" for="task-note">Ghi chú</label>
-                <textarea class="form-control" id="task-note" name="note" rows="2" aria-describedby="task-note-error"></textarea>
-                <div id="task-note-error" class="invalid-feedback"></div>
-                <label class="form-label mt-3" for="task-dueAt">Hạn hoàn thành</label>
-                <input class="form-control" id="task-dueAt" name="dueAt" type="datetime-local" aria-describedby="task-dueAt-error" />
-                <div id="task-dueAt-error" class="invalid-feedback"></div>
-                <label class="form-label mt-3" for="task-priority">Độ ưu tiên</label>
-                <select class="form-select" id="task-priority" name="priority" aria-describedby="task-priority-error">
-                    <option value="Low">Thấp</option>
-                    <option value="Normal" selected>Vừa</option>
-                    <option value="High">Cao</option>
-                </select>
-                <div id="task-priority-error" class="invalid-feedback"></div>
-                <label class="form-label mt-3" for="task-estimateMin">Thời lượng dự kiến (phút)</label>
-                <input class="form-control" type="number" id="task-estimateMin" name="estimateMin" min="1" max="1440"
-                       aria-describedby="task-estimateMin-error" />
-                <div id="task-estimateMin-error" class="invalid-feedback"></div>
+                <div>
+                    <label class="form-label" for="task-title">Tiêu đề việc (bắt buộc)</label>
+                    <input class="form-control" id="task-title" name="title" aria-describedby="task-title-error" required />
+                    <div id="task-title-error" class="invalid-feedback"></div>
+                </div>
+                <div class="mt-3">
+                    <label class="form-label" for="task-note">Ghi chú</label>
+                    <textarea class="form-control" id="task-note" name="note" rows="2" aria-describedby="task-note-error"></textarea>
+                    <div id="task-note-error" class="invalid-feedback"></div>
+                </div>
+                <div class="mt-3">
+                    <label class="form-label" for="task-dueAt">Hạn hoàn thành</label>
+                    <input class="form-control" id="task-dueAt" name="dueAt" type="datetime-local" aria-describedby="task-dueAt-error" />
+                    <div id="task-dueAt-error" class="invalid-feedback"></div>
+                </div>
+                <div class="row g-3 mt-1">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="task-priority">Độ ưu tiên</label>
+                        <select class="form-select" id="task-priority" name="priority" aria-describedby="task-priority-error">
+                            <option value="Low">Thấp</option>
+                            <option value="Normal" selected>Vừa</option>
+                            <option value="High">Cao</option>
+                        </select>
+                        <div id="task-priority-error" class="invalid-feedback"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="task-estimateMin">Thời lượng dự kiến (phút)</label>
+                        <input class="form-control" type="number" id="task-estimateMin" name="estimateMin" min="1" max="1440"
+                               aria-describedby="task-estimateMin-error" />
+                        <div id="task-estimateMin-error" class="invalid-feedback"></div>
+                    </div>
+                </div>
                 <div class="mt-3">
                     <vc:subject-picker name="subjectId" label="Môn học" />
                     <div class="text-danger small" id="task-subjectId-error" role="alert"></div>

@@ -64,7 +64,7 @@
 
   let selectedDateKey = toLocalDateKey(new Date());
   let miniMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-  let drawerOpen = true;
+  let drawerOpen = window.innerWidth >= 1280;
   let loadingTimer = null;
   let activeFetchController = null;
   let activeQuickViewOccurrence = null;
@@ -351,6 +351,20 @@
     }
 
     filterBarEl.hidden = false;
+    if (hiddenSubjectKeys.size > 0) {
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'sf-chip';
+      resetBtn.setAttribute('aria-pressed', 'false');
+      resetBtn.textContent = 'Hiện tất cả';
+      resetBtn.addEventListener('click', () => {
+        hiddenSubjectKeys.clear();
+        renderSubjectFilters();
+        applyClientFilter();
+      });
+      filterChipsEl.appendChild(resetBtn);
+    }
+
     items.forEach((item) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1143,6 +1157,31 @@
     closeQuickView: () => closeQuickView(false)
   };
 
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) {
+      return;
+    }
+    const target = e.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
+      return;
+    }
+    if (document.querySelector('.modal.show')) {
+      return;
+    }
+    const key = e.key.toLowerCase();
+    if (key === 't') {
+      e.preventDefault();
+      if (todayBtn) { todayBtn.click(); }
+    } else if (key === 'n') {
+      e.preventDefault();
+      const addBtn = document.getElementById('sf-cal-add-btn');
+      if (addBtn) { addBtn.click(); }
+    }
+  });
+
+  if (!drawerOpen) {
+    setDrawerOpen(false);
+  }
   refreshSubjects();
   calendar.render();
 })();

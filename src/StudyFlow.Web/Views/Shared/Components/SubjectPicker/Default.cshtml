@@ -8,6 +8,7 @@
         <input id="@Model.InputId" type="text" class="form-control" role="combobox" autocomplete="off" maxlength="100"
                placeholder="Không gắn môn" aria-autocomplete="list" aria-expanded="false" aria-controls="@Model.ListId"
                data-sf-subject-input />
+        <span class="sf-subject-chevron" aria-hidden="true"><icon name="chevron-down" size="14" /></span>
         <ul id="@Model.ListId" class="sf-subject-list" role="listbox" aria-label="@Model.Label" hidden data-sf-subject-list></ul>
     </div>
     <div class="sf-subject-message" role="status" aria-live="polite" hidden data-sf-subject-message></div>
