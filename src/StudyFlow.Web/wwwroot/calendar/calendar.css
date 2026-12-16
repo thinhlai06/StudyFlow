@@ -1,6 +1,6 @@
 /*
-  CSS cua module Calendar (/lich) — Issue #97. Chi dung token var(--sf-...) cua Platform.
-  Bang mau mon hoc dong bo voi US-04 (docs/ux/design-tokens.md); che do Toi doi sang mau sang hon o day.
+  CSS cua module Calendar (/lich) — Phong cach Google Calendar, chi dung token var(--sf-...).
+  Khong dung vien 1 canh (side-tab) tren hop bo goc; tat ca nut tuong tac chuan >= 44px.
 */
 
 [data-subject-color] { --sf-cal-accent: var(--sf-primary); }
@@ -23,14 +23,18 @@
 [data-bs-theme="dark"] [data-subject-color="#0891B2"] { --sf-cal-accent: #22D3EE; }
 [data-bs-theme="dark"] [data-subject-color="#65A30D"] { --sf-cal-accent: #A3E635; }
 
-/* ---------- Thanh cong cu duy nhat tren .sf-page-header (chi nap o /lich) ---------- */
+/* ---------- Thanh dieu huong kieu Google Calendar ---------- */
 .sf-page-header {
   gap: 12px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--sf-border);
 }
 
 .sf-page-title {
   font-size: 1.375rem;
+  font-weight: 600;
   line-height: 1.25;
+  letter-spacing: -0.02em;
   min-width: 170px;
   white-space: nowrap;
 }
@@ -47,49 +51,51 @@
 
 .sf-cal-nav-group {
   display: inline-flex;
-  align-items: stretch;
-  border-radius: var(--sf-radius-sm);
-  border: 1px solid var(--sf-border);
-  background: var(--sf-surface);
-  overflow: hidden;
-  box-shadow: var(--sf-shadow-card, 0 1px 2px rgb(15 23 42 / 0.04));
+  align-items: center;
+  gap: 4px;
 }
 
-.sf-cal-nav-btn,
 .sf-cal-today-btn {
-  border: 0;
-  background: transparent;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--sf-radius-pill);
+  border: 1px solid var(--sf-border-strong);
+  background: var(--sf-surface);
   color: var(--sf-text);
-  min-height: 40px;
+  font-size: 0.875rem;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  margin-right: 4px;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .sf-cal-nav-btn {
-  width: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sf-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
-.sf-cal-today-btn {
-  padding: 0 14px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  border-left: 1px solid var(--sf-border);
-  border-right: 1px solid var(--sf-border);
-}
-
-.sf-cal-nav-btn:hover,
-.sf-cal-nav-btn:focus-visible,
 .sf-cal-today-btn:hover,
-.sf-cal-today-btn:focus-visible {
-  background: var(--sf-surface-alt);
+.sf-cal-today-btn:focus-visible,
+.sf-cal-nav-btn:hover,
+.sf-cal-nav-btn:focus-visible {
+  background: var(--sf-surface-hover);
   color: var(--sf-text);
 }
 
-.sf-cal-toolbar-right {
+.sf-cal-actions-right {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -97,15 +103,22 @@
   margin-left: auto;
 }
 
+.sf-cal-views {
+  border-radius: var(--sf-radius-pill);
+  padding: 2px;
+}
+
 .sf-cal-views > .sf-cal-view-btn {
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--sf-radius-pill);
   white-space: nowrap;
 }
 
 .sf-cal-drawer-toggle {
-  min-height: 40px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--sf-radius-pill);
   font-size: 0.8125rem;
   font-weight: 600;
 }
@@ -117,17 +130,20 @@
 }
 
 .sf-cal-add-btn {
-  min-height: 40px;
-  padding: 0 14px;
-  font-size: 0.8125rem;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--sf-radius-pill);
+  font-size: 0.875rem;
+  font-weight: 600;
   white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(17 24 39 / 0.14);
 }
 
-/* ---------- Trang Lich & Dai chip loc mon ---------- */
+/* ---------- Trang Lich & Dai loc mon ---------- */
 .sf-cal-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .sf-cal-error {
@@ -192,13 +208,13 @@
 }
 
 .sf-cal-filter-chips .sf-chip {
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
 }
 
 .sf-cal-chip-dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   flex: none;
   background: var(--sf-cal-accent, var(--sf-primary));
@@ -210,13 +226,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1199.98px) {
-  .sf-cal-filter-hint {
-    display: none;
-  }
-}
-
-/* ---------- Bo cuc 2 vung thoang rong (1fr + ngan phai 280px thu gon duoc) ---------- */
+/* ---------- Bo cuc 2 vung kieu Google Calendar (1fr + ngan chi tiet 280px) ---------- */
 .sf-cal-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -224,16 +234,16 @@
   align-items: start;
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1280px) {
   .sf-cal-layout[data-drawer-open="true"] {
     grid-template-columns: minmax(0, 1fr) 280px;
   }
 }
 
-@media (min-width: 768px) and (max-width: 1199.98px) {
+@media (min-width: 768px) and (max-width: 1279.98px) {
   .sf-cal-layout[data-drawer-open="true"] .sf-cal-drawer {
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: 272px minmax(0, 1fr);
     gap: 16px;
     align-items: start;
   }
@@ -247,12 +257,13 @@
   padding: 0;
   overflow: hidden;
   min-width: 0;
+  border-radius: var(--sf-radius-lg);
 }
 
 /* ---------- Khung xuong khi tai > 300ms ---------- */
 .sf-cal-stage {
   position: relative;
-  min-height: 520px;
+  min-height: 560px;
 }
 
 .sf-cal-skeleton {
@@ -264,7 +275,7 @@
   gap: 12px;
   padding: 16px;
   border-radius: var(--sf-radius-lg);
-  background: color-mix(in srgb, var(--sf-surface) 88%, transparent);
+  background: color-mix(in srgb, var(--sf-surface) 90%, transparent);
 }
 
 .sf-cal-skeleton[hidden] {
@@ -287,27 +298,23 @@
   .sf-cal-skeleton-row { animation: none; }
 }
 
-/* ---------- FullCalendar 6 theo token ---------- */
+/* ---------- FullCalendar 6 theo tham my Google Calendar ---------- */
 #sf-cal-root.fc {
   --fc-border-color: var(--sf-border);
   --fc-page-bg-color: var(--sf-surface);
   --fc-neutral-bg-color: var(--sf-surface-alt);
   --fc-neutral-text-color: var(--sf-muted);
-  --fc-today-bg-color: color-mix(in srgb, var(--sf-primary) 5%, transparent);
+  --fc-today-bg-color: transparent;
   --fc-highlight-color: var(--sf-primary-tint);
   --fc-more-link-bg-color: transparent;
   --fc-more-link-text-color: var(--sf-primary-text);
   --fc-list-event-hover-bg-color: var(--sf-surface-alt);
-  --fc-non-business-color: color-mix(in srgb, var(--sf-surface-alt) 65%, transparent);
+  --fc-non-business-color: transparent;
   --fc-now-indicator-color: var(--sf-danger);
   --fc-event-border-color: transparent;
   --fc-event-bg-color: transparent;
   --fc-event-text-color: var(--sf-text);
   color: var(--sf-text);
-}
-
-[data-bs-theme="dark"] #sf-cal-root.fc {
-  --fc-today-bg-color: color-mix(in srgb, var(--sf-primary) 9%, transparent);
 }
 
 #sf-cal-root .fc-scrollgrid {
@@ -320,19 +327,22 @@
 }
 
 #sf-cal-root .fc-col-header-cell {
-  background: var(--sf-surface-alt);
+  background: var(--sf-surface);
+  border-bottom: 1px solid var(--sf-border);
 }
 
 #sf-cal-root .fc-col-header-cell-cushion {
   color: var(--sf-muted);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: none;
   padding: 10px 4px;
 }
 
 #sf-cal-root .fc-col-header-cell.fc-day-today {
-  background: var(--sf-primary-tint);
+  background: var(--sf-surface);
 }
 
 #sf-cal-root .fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion {
@@ -343,12 +353,12 @@
 #sf-cal-root .fc-timegrid-slot-label-cushion,
 #sf-cal-root .fc-timegrid-axis-cushion {
   color: var(--sf-subtle, var(--sf-muted));
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
 }
 
 #sf-cal-root .fc-timegrid-slot {
-  height: 2.5rem;
+  height: 2.75rem;
 }
 
 #sf-cal-root .fc-timegrid-now-indicator-line {
@@ -362,12 +372,16 @@
   border-bottom-color: transparent;
 }
 
-/* Che do Thang: o ngay thoang, pill 1 dong gon + "+N khac" */
+/* Che do Thang kieu Google Calendar */
 #sf-cal-root .fc-daygrid-day-frame {
-  min-height: 98px;
-  padding: 4px 5px;
+  min-height: 106px;
+  padding: 4px 6px;
   cursor: pointer;
   transition: background-color 0.12s ease;
+}
+
+#sf-cal-root .fc-daygrid-day-frame:hover {
+  background: var(--sf-surface-alt);
 }
 
 #sf-cal-root .fc-daygrid-day-top {
@@ -379,8 +393,8 @@
 }
 
 #sf-cal-root .fc-daygrid-day-number {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border-radius: 50%;
   display: inline-flex;
@@ -405,12 +419,10 @@
 
 #sf-cal-root .fc-day-other .fc-daygrid-day-number {
   color: var(--sf-subtle, var(--sf-muted));
-  opacity: 0.65;
 }
 
 #sf-cal-root .fc-daygrid-day.sf-cal-day-selected {
   background: var(--sf-primary-tint);
-  box-shadow: inset 0 0 0 1.5px var(--sf-primary);
 }
 
 .sf-cal-day-dots {
@@ -427,26 +439,26 @@
   background: var(--sf-cal-accent, var(--sf-primary));
 }
 
-/* Su kien tren lich: bo 8px, vien trai 3px mau mon, nen pha nhat */
+/* Su kien kieu Google Calendar: nen pha pastel + vien day du (khong dung side-tab 1 canh) */
 #sf-cal-root .fc-event.sf-cal-event {
-  border: 0;
-  border-left: 3px solid var(--sf-cal-accent, var(--sf-primary));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 13%, var(--sf-surface));
+  border: 1px solid color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 30%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 14%, var(--sf-surface));
   color: var(--sf-text);
-  padding: 3px 7px;
+  padding: 2px 7px;
   margin-bottom: 2px;
   cursor: pointer;
-  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
 [data-bs-theme="dark"] #sf-cal-root .fc-event.sf-cal-event {
   background: color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 22%, var(--sf-surface));
+  border-color: color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 40%, transparent);
 }
 
 #sf-cal-root .fc-event.sf-cal-event:hover {
   background: color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 22%, var(--sf-surface));
-  box-shadow: 0 2px 8px rgb(15 23 42 / 0.10);
+  border-color: var(--sf-cal-accent, var(--sf-primary));
 }
 
 #sf-cal-root .fc-event.sf-cal-event:focus-visible {
@@ -455,7 +467,8 @@
 }
 
 #sf-cal-root .fc-event.sf-cal-event.sf-cal-event--overlap {
-  box-shadow: inset 0 0 0 1.5px var(--sf-warning);
+  border-color: var(--sf-warning);
+  box-shadow: 0 0 0 1px var(--sf-warning);
 }
 
 .sf-cal-event-overlap-icon {
@@ -471,7 +484,7 @@
   min-width: 0;
   width: 100%;
   font-size: 0.75rem;
-  line-height: 1.3;
+  line-height: 1.35;
   color: var(--sf-text);
 }
 
@@ -484,8 +497,8 @@
 }
 
 .sf-cal-event-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex: none;
   background: var(--sf-cal-accent, var(--sf-primary));
@@ -545,7 +558,8 @@
 
 #sf-cal-root .fc-daygrid-more-link {
   display: inline-block;
-  padding: 1px 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
   color: var(--sf-primary-text);
   font-weight: 600;
   font-size: 0.72rem;
@@ -553,7 +567,7 @@
 }
 
 #sf-cal-root .fc-daygrid-more-link:hover {
-  text-decoration: underline;
+  background: var(--sf-primary-tint);
 }
 
 /* Che do Danh sach (listWeek) */
@@ -567,6 +581,12 @@
   font-size: 0.8125rem;
   font-weight: 700;
   padding: 10px 16px;
+}
+
+#sf-cal-root .fc-list-day-text,
+#sf-cal-root .fc-list-day-side-text {
+  text-decoration: none;
+  color: var(--sf-text);
 }
 
 #sf-cal-root .fc-list-day-side-text {
@@ -596,8 +616,8 @@
   border-color: var(--sf-cal-accent, var(--sf-primary));
 }
 
-#sf-cal-root .fc-list-event.sf-cal-event--overlap td:first-child {
-  box-shadow: inset 3px 0 0 var(--sf-warning);
+#sf-cal-root .fc-list-event.sf-cal-event--overlap td {
+  background: color-mix(in srgb, var(--sf-warning) 10%, var(--sf-surface));
 }
 
 .sf-cal-list-row {
@@ -678,10 +698,10 @@
 }
 
 .sf-cal-mini-nav-btn {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 50%;
   background: transparent;
   color: var(--sf-muted);
   display: inline-flex;
@@ -715,9 +735,9 @@
 
 .sf-cal-mini-day {
   position: relative;
-  height: 30px;
+  height: 32px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 50%;
   background: transparent;
   color: var(--sf-text);
   font-size: 0.75rem;
@@ -737,7 +757,6 @@
 
 .sf-cal-mini-day--other {
   color: var(--sf-subtle, var(--sf-muted));
-  opacity: 0.45;
 }
 
 .sf-cal-mini-day--selected {
@@ -782,7 +801,7 @@
 
 .sf-cal-day-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 12px;
@@ -792,17 +811,8 @@
   min-width: 0;
 }
 
-.sf-cal-day-eyebrow {
-  display: block;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--sf-primary-text);
-}
-
 .sf-cal-day-title {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 0.9375rem;
   font-weight: 700;
   color: var(--sf-text);
@@ -831,12 +841,12 @@
 .sf-cal-day-item {
   width: 100%;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 10px;
-  padding: 10px 11px;
-  border: 1px solid transparent;
+  padding: 10px 12px;
+  border: 1px solid var(--sf-border);
   border-radius: var(--sf-radius-sm);
-  background: var(--sf-surface-alt);
+  background: var(--sf-surface);
   color: var(--sf-text);
   text-align: left;
   cursor: pointer;
@@ -845,7 +855,7 @@
 
 .sf-cal-day-item:hover {
   border-color: var(--sf-border-strong);
-  background: color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 10%, var(--sf-surface-alt));
+  background: var(--sf-surface-alt);
 }
 
 .sf-cal-day-item:focus-visible {
@@ -880,9 +890,10 @@
 }
 
 .sf-cal-day-bar {
-  width: 4px;
-  border-radius: var(--sf-radius-pill);
-  flex: 0 0 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
   background: var(--sf-cal-accent, var(--sf-primary));
 }
 
@@ -914,7 +925,7 @@
 .sf-cal-add-dashed {
   margin-top: 12px;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -949,11 +960,12 @@
 }
 
 .sf-cal-qv-back {
+  min-height: 44px;
   border: 0;
   padding: 4px 6px 4px 0;
   background: transparent;
   color: var(--sf-primary-text);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -1059,7 +1071,7 @@
 }
 
 .sf-cal-qv-btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 10px;
   font-size: 0.8125rem;
 }
@@ -1077,7 +1089,7 @@
 }
 
 .sf-cal-toast-warning {
-  background: var(--sf-warning-tint);
+  background: color-mix(in srgb, var(--sf-warning) 16%, var(--sf-surface));
   color: var(--sf-warning-text);
   border: 1px solid var(--sf-warning);
 }

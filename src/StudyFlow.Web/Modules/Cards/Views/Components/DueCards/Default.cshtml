@@ -3,14 +3,20 @@
 
 <section class="sf-card card h-100 sf-today-widget" aria-labelledby="sf-today-cards-heading">
     <div class="sf-today-widget-header">
-        <h2 id="sf-today-cards-heading" class="sf-card-title mb-0">Thẻ cần ôn</h2>
+        <div class="sf-today-widget-title-group">
+            <h2 id="sf-today-cards-heading" class="sf-card-title mb-0">Thẻ cần ôn</h2>
+            @if (Model.TotalCount > 0)
+            {
+                <span class="sf-today-count-pill">Còn @Model.TotalCount thẻ trong hạn mức hôm nay</span>
+            }
+        </div>
         <a class="sf-today-widget-link" href="/the">Bộ thẻ</a>
     </div>
 
     @if (!Model.HasAnyDecks)
     {
         <div class="sf-today-empty">
-            <span class="sf-today-empty-icon">
+            <span class="sf-today-empty-icon" aria-hidden="true">
                 <icon name="collection" size="20" />
             </span>
             <p class="sf-today-empty-title">Chưa có bộ thẻ</p>
@@ -24,7 +30,7 @@
     else if (Model.TotalCount == 0)
     {
         <div class="sf-today-empty">
-            <span class="sf-today-empty-icon">
+            <span class="sf-today-empty-icon is-success" aria-hidden="true">
                 <icon name="check-circle" size="20" />
             </span>
             <p class="sf-today-empty-title">Không còn thẻ cần ôn hôm nay</p>
@@ -33,14 +39,13 @@
     }
     else
     {
-        <p class="small text-secondary mb-0">Còn <strong class="text-body">@Model.TotalCount thẻ</strong> trong hạn mức hôm nay</p>
-        <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+        <ul class="sf-today-deck-grid">
             @foreach (var deck in Model.Decks)
             {
-                <li class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top">
-                    <div class="min-w-0">
-                        <div class="fw-semibold text-truncate">@deck.Name</div>
-                        <div class="small text-secondary">@deck.DueCount đến hạn, @deck.NewCount mới</div>
+                <li class="sf-today-deck-item">
+                    <div class="sf-today-deck-info">
+                        <a class="sf-today-deck-name" href="/the/@deck.DeckId">@deck.Name</a>
+                        <span class="sf-today-deck-meta">@deck.DueCount đến hạn, @deck.NewCount mới</span>
                     </div>
                     <a class="btn btn-sm btn-outline-primary flex-shrink-0" href="/the/@deck.DeckId/on">Ôn</a>
                 </li>

@@ -183,26 +183,25 @@
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  min-height: 56px;
-  padding: 0.5rem 0.875rem 0.5rem 0.5rem;
+  min-height: 54px;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--sf-border);
-  border-radius: 12px;
+  border-radius: var(--sf-radius);
   background: var(--sf-surface);
-  overflow: hidden;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .sf-task-row:hover {
-  border-color: var(--sf-primary-muted);
+  border-color: var(--sf-border-strong);
+  background: var(--sf-surface-alt);
 }
 
 .sf-task-row.is-overdue {
-  background: var(--sf-danger-tint);
   border-color: var(--sf-danger);
 }
 
 .sf-task-row.is-completed {
-  opacity: 0.82;
+  opacity: 0.78;
 }
 
 .sf-task-row.is-completed .sf-task-title {
@@ -211,9 +210,10 @@
 }
 
 .sf-task-accent {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
   background: transparent;
 }
 

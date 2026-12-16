@@ -100,7 +100,7 @@
 
     function updateIntervalLabels(intervals) {
         var map = {
-            '1': intervals && intervals.again ? intervals.again : '1 ngày',
+            '1': 'Ôn lại trong phiên',
             '2': intervals && intervals.hard ? intervals.hard : '1 ngày',
             '3': intervals && intervals.good ? intervals.good : '1 ngày',
             '4': intervals && intervals.easy ? intervals.easy : '4 ngày'
@@ -159,7 +159,7 @@
 
     function showDoneScreen(alreadyCompletedAll) {
         cardStateEl.hidden = true;
-        setProgress(initialTotal, initialTotal);
+        setProgress(1, 1);
 
         if (gradedAttempts === 0) {
             counterEl.textContent = '0 thẻ';
@@ -172,7 +172,7 @@
 
         showView('done');
         if (alreadyCompletedAll && gradedAttempts > 0 && !sessionSaved) {
-            recordSession(false);
+            recordSession(true);
         } else {
             homeBtn.focus();
         }

@@ -130,6 +130,12 @@ const settings = Object.fromEntries(inputs.map(input => {
 
 const restored = readStored(timerKey);
 let state = isTimerState(restored) ? restored : createPhase(settings);
+// Honor ?subjectId=... deep-link from Subjects when timer is idle; otherwise restore saved subject.
+const urlSubjectId = new URLSearchParams(window.location.search).get("subjectId");
+if (urlSubjectId && state.status === "idle") {
+    state = { ...state, subjectId: urlSubjectId };
+    store(timerKey, state);
+}
 // Restore the hidden value before the shared SubjectPicker initializes.
 subject.value = state.subjectId ?? "";
 
@@ -392,5 +398,31 @@ setInterval(() => {
         void refreshToday();
     }
 }, 30_000);
+document.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) {
+        return;
+    }
+    const target = event.target;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
+        return;
+    }
+    if (document.querySelector(".modal.show")) {
+        return;
+    }
+    if (event.code === "Space" || event.key === " ") {
+        event.preventDefault();
+        root.querySelector("[data-sf-toggle]")?.click();
+    } else if (event.key.toLowerCase() === "r") {
+        event.preventDefault();
+        root.querySelector("[data-sf-reset]")?.click();
+    } else if (event.key.toLowerCase() === "m") {
+        event.preventDefault();
+        if (!mute.disabled) {
+            mute.checked = !mute.checked;
+            mute.dispatchEvent(new Event("change"));
+        }
+    }
+});
+
 void studyLogs.flush();
 void refreshToday(true);

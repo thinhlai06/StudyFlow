@@ -37,9 +37,17 @@
                 <img data-music-thumb alt="" loading="lazy" referrerpolicy="no-referrer" hidden />
             </div>
             <p data-music-title class="fw-semibold mb-0 text-break"></p>
-            <div class="d-flex gap-2 flex-wrap">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-music-rename>Đổi tên</button>
-                <button type="button" class="btn btn-outline-danger btn-sm" data-music-delete>Xóa</button>
+            <div class="sf-music-actions">
+                <a class="btn btn-outline-primary btn-sm" data-music-open target="_blank" rel="noopener noreferrer" hidden>
+                    <icon name="play-fill" size="15" />
+                    <span>Mở YouTube</span>
+                </a>
+                <button type="button" class="btn btn-outline-secondary btn-icon" data-music-rename title="Đổi tên">
+                    <icon name="pencil" size="15" />
+                </button>
+                <button type="button" class="btn btn-icon-danger" data-music-delete title="Xóa">
+                    <icon name="trash3" size="15" />
+                </button>
             </div>
         </li>
     </template>
@@ -48,7 +56,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <form id="music-rename-form" class="modal-content" novalidate>
                 <div class="modal-header">
-                    <h3 class="modal-title fs-5" id="music-rename-heading">Đổi tên mục nhạc</h3>
+                    <h2 class="modal-title fs-5" id="music-rename-heading">Đổi tên mục nhạc</h2>
                     <button type="button" class="btn-close" aria-label="Đóng" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -69,7 +77,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3 class="modal-title fs-5" id="music-delete-heading">Xóa mục nhạc?</h3>
+                    <h2 class="modal-title fs-5" id="music-delete-heading">Xóa mục nhạc?</h2>
                     <button type="button" class="btn-close" aria-label="Đóng" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">

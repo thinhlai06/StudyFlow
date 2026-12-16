@@ -1,63 +1,71 @@
 /*
-  Design tokens cua StudyFlow. Nguon: docs/ux/design-tokens.md. Chi chu Platform (Thinh) sua file nay;
-  module chi DUNG token (var(--sf-...)), khong tu dat ma mau roi.
-  Sang/Toi chuyen bang data-bs-theme tren <html> (US-09 lam nut chuyen).
+  Design tokens cua StudyFlow — Paper & Ink Studio (Light) / Linear Obsidian (Dark).
+  Module chi dung token var(--sf-...), khong tu dat ma mau roi.
+  Sang/Toi chuyen bang data-bs-theme tren <html>.
 */
 :root,
 [data-bs-theme="light"] {
-  --sf-bg: #F5F7FB;
-  --sf-sidebar-bg: #FFFFFF;
+  --sf-bg: #F7F8FA;
+  --sf-sidebar-bg: #F1F3F6;
   --sf-surface: #FFFFFF;
-  --sf-surface-alt: #F3F5FA;
-  --sf-surface-hover: #F8FAFD;
-  --sf-border: #E5E9F2;
-  --sf-border-strong: #CBD4E3;
-  --sf-border-control: #64748B;
-  --sf-text: #0F172A;
-  --sf-muted: #526077;
-  --sf-subtle: #5F6C84;
+  --sf-surface-alt: #F3F4F6;
+  --sf-surface-hover: #EAEDF1;
+  --sf-border: #E4E7EC;
+  --sf-border-strong: #CDD3DC;
+  --sf-border-control: #7B8494;
+  --sf-text: #111827;
+  --sf-muted: #4B5563;
+  --sf-subtle: #667085;
 
-  --sf-primary: #4F46E5;
-  --sf-primary-hover: #4338CA;
+  --sf-primary: #1967D2;
+  --sf-primary-hover: #1557B0;
   --sf-on-primary: #FFFFFF;
-  --sf-primary-text: #4338CA;
-  --sf-primary-tint: #EEF2FF;
-  --sf-primary-muted: #C7D2FE;
+  --sf-primary-text: #1557B0;
+  --sf-primary-tint: #E8F0FE;
+  --sf-primary-muted: #AECBFA;
 
-  --sf-success: #059669;  --sf-success-text: #065F46;  --sf-success-tint: #ECFDF5;
-  --sf-warning: #D97706;  --sf-warning-text: #92400E;  --sf-warning-tint: #FFFBEB;
-  --sf-danger:  #DC2626;  --sf-danger-text:  #991B1B;  --sf-danger-tint:  #FEF2F2;
-  --sf-info:    #2563EB;  --sf-info-text:    #1D4ED8;  --sf-info-tint:    #DBEAFE;
+  --sf-success: #188038;  --sf-success-text: #137333;  --sf-success-tint: #E6F4EA;
+  --sf-warning: #B06000;  --sf-warning-text: #8A4B00;  --sf-warning-tint: #FEF7E0;
+  --sf-danger:  #D93025;  --sf-danger-text:  #A50E0E;  --sf-danger-tint:  #FCE8E6;
+  --sf-info:    #1967D2;  --sf-info-text:    #1557B0;  --sf-info-tint:    #E8F0FE;
 
-  --sf-radius-sm: 10px;
-  --sf-radius: 12px;
-  --sf-radius-lg: 14px;
-  --sf-radius-xl: 18px;
+  --sf-radius-sm: 8px;
+  --sf-radius: 10px;
+  --sf-radius-lg: 12px;
+  --sf-radius-xl: 14px;
   --sf-radius-pill: 999px;
-  --sf-shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 14px rgb(15 23 42 / 0.03);
-  --sf-shadow-segmented: 0 1px 3px rgb(15 23 42 / 0.10);
-  --sf-shadow-overlay: 0 10px 28px rgb(15 23 42 / 0.12);
-  --sf-glow: radial-gradient(circle at 50% 42%, rgb(79 70 229 / 0.12), transparent 68%);
-  --sf-glow-break: radial-gradient(circle at 50% 42%, rgb(5 150 105 / 0.14), transparent 68%);
+  --sf-shadow-card: 0 1px 2px rgb(17 24 39 / 0.04);
+  --sf-shadow-segmented: 0 1px 2px rgb(17 24 39 / 0.08);
+  --sf-shadow-overlay: 0 8px 24px rgb(17 24 39 / 0.12);
+  --sf-glow: radial-gradient(circle at 50% 42%, rgb(25 103 210 / 0.07), transparent 68%);
+  --sf-glow-break: radial-gradient(circle at 50% 42%, rgb(24 128 56 / 0.08), transparent 68%);
 
-  --sf-sidebar-width: 232px;
+  --sf-sidebar-width: 228px;
 
-  /* Gan vao Bootstrap de lop co san dung dung mau */
+  /* Gan vao Bootstrap de lop co san dung dung mau StudyFlow */
   --bs-body-bg: var(--sf-bg);
-  --bs-body-bg-rgb: 245, 247, 251;
+  --bs-body-bg-rgb: 247, 248, 250;
   --bs-body-color: var(--sf-text);
-  --bs-body-color-rgb: 15, 23, 42;
+  --bs-body-color-rgb: 17, 24, 39;
   --bs-emphasis-color: var(--sf-text);
   --bs-heading-color: var(--sf-text);
   --bs-secondary-color: var(--sf-muted);
-  --bs-secondary-rgb: 82, 96, 119;
+  --bs-secondary-rgb: 75, 85, 99;
   --bs-secondary-bg: var(--sf-surface-alt);
   --bs-tertiary-color: var(--sf-muted);
   --bs-tertiary-bg: var(--sf-surface-alt);
   --bs-border-color: var(--sf-border);
   --bs-border-color-translucent: var(--sf-border);
   --bs-primary: var(--sf-primary);
-  --bs-primary-rgb: 79, 70, 229;
+  --bs-primary-rgb: 25, 103, 210;
+  --bs-success: var(--sf-success);
+  --bs-success-rgb: 24, 128, 56;
+  --bs-warning: var(--sf-warning);
+  --bs-warning-rgb: 176, 96, 0;
+  --bs-danger: var(--sf-danger);
+  --bs-danger-rgb: 217, 48, 37;
+  --bs-info: var(--sf-info);
+  --bs-info-rgb: 25, 103, 210;
   --bs-link-color: var(--sf-primary-text);
   --bs-link-hover-color: var(--sf-primary-hover);
   --bs-primary-bg-subtle: var(--sf-primary-tint);
@@ -85,52 +93,60 @@
 }
 
 [data-bs-theme="dark"] {
-  --sf-bg: #0A0F1E;
-  --sf-sidebar-bg: #0E1528;
-  --sf-surface: #131C32;
-  --sf-surface-alt: #1A2542;
-  --sf-surface-hover: #1F2D4F;
-  --sf-border: #243154;
-  --sf-border-strong: #364775;
-  --sf-border-control: #7A86A8;
-  --sf-text: #ECF1FC;
-  --sf-muted: #98A6C7;
-  --sf-subtle: #7484A8;
+  --sf-bg: #0D1117;
+  --sf-sidebar-bg: #090D12;
+  --sf-surface: #161B22;
+  --sf-surface-alt: #1C2128;
+  --sf-surface-hover: #242B35;
+  --sf-border: #2B313B;
+  --sf-border-strong: #3B4351;
+  --sf-border-control: #7D8590;
+  --sf-text: #F0F6FC;
+  --sf-muted: #9CA3AF;
+  --sf-subtle: #8B949E;
 
-  --sf-primary: #818CF8;
-  --sf-primary-hover: #A5B4FC;
-  --sf-on-primary: #0A0F1E;
-  --sf-primary-text: #A5B4FC;
-  --sf-primary-tint: rgb(129 140 248 / 0.15);
-  --sf-primary-muted: #2B3766;
+  --sf-primary: #58A6FF;
+  --sf-primary-hover: #79B8FF;
+  --sf-on-primary: #090D12;
+  --sf-primary-text: #79B8FF;
+  --sf-primary-tint: rgb(88 166 255 / 0.14);
+  --sf-primary-muted: #1F3A5F;
 
-  --sf-success: #34D399;  --sf-success-text: #6EE7B7;  --sf-success-tint: rgb(52 211 153 / 0.14);
-  --sf-warning: #FBBF24;  --sf-warning-text: #FCD34D;  --sf-warning-tint: rgb(251 191 36 / 0.14);
-  --sf-danger:  #F87171;  --sf-danger-text:  #FCA5A5;  --sf-danger-tint:  rgb(248 113 113 / 0.15);
-  --sf-info:    #60A5FA;  --sf-info-text:    #93C5FD;  --sf-info-tint:    rgb(96 165 250 / 0.14);
+  --sf-success: #3FB950;  --sf-success-text: #7EE787;  --sf-success-tint: rgb(63 185 80 / 0.15);
+  --sf-warning: #D29922;  --sf-warning-text: #F2CC60;  --sf-warning-tint: rgb(210 153 34 / 0.16);
+  --sf-danger:  #F85149;  --sf-danger-text:  #FFA198;  --sf-danger-tint:  rgb(248 81 73 / 0.15);
+  --sf-info:    #58A6FF;  --sf-info-text:    #79B8FF;  --sf-info-tint:    rgb(88 166 255 / 0.14);
 
-  --sf-shadow-card: 0 2px 6px rgb(0 0 0 / 0.30);
+  --sf-shadow-card: 0 1px 2px rgb(0 0 0 / 0.28);
   --sf-shadow-segmented: 0 1px 3px rgb(0 0 0 / 0.40);
-  --sf-shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.50);
-  --sf-glow: radial-gradient(circle at 50% 42%, rgb(129 140 248 / 0.22), transparent 66%);
-  --sf-glow-break: radial-gradient(circle at 50% 42%, rgb(52 211 153 / 0.20), transparent 66%);
+  --sf-shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.55);
+  --sf-glow: radial-gradient(circle at 50% 42%, rgb(88 166 255 / 0.10), transparent 66%);
+  --sf-glow-break: radial-gradient(circle at 50% 42%, rgb(63 185 80 / 0.10), transparent 66%);
 
   /* Ghi de bien dark mac dinh cua Bootstrap bang token StudyFlow */
   --bs-body-bg: var(--sf-bg);
-  --bs-body-bg-rgb: 10, 15, 30;
+  --bs-body-bg-rgb: 13, 17, 23;
   --bs-body-color: var(--sf-text);
-  --bs-body-color-rgb: 236, 241, 252;
+  --bs-body-color-rgb: 240, 246, 252;
   --bs-emphasis-color: var(--sf-text);
   --bs-heading-color: var(--sf-text);
   --bs-secondary-color: var(--sf-muted);
-  --bs-secondary-rgb: 152, 166, 199;
+  --bs-secondary-rgb: 156, 163, 175;
   --bs-secondary-bg: var(--sf-surface-alt);
   --bs-tertiary-color: var(--sf-muted);
   --bs-tertiary-bg: var(--sf-surface-alt);
   --bs-border-color: var(--sf-border);
   --bs-border-color-translucent: var(--sf-border);
   --bs-primary: var(--sf-primary);
-  --bs-primary-rgb: 129, 140, 248;
+  --bs-primary-rgb: 88, 166, 255;
+  --bs-success: var(--sf-success);
+  --bs-success-rgb: 63, 185, 80;
+  --bs-warning: var(--sf-warning);
+  --bs-warning-rgb: 210, 153, 34;
+  --bs-danger: var(--sf-danger);
+  --bs-danger-rgb: 248, 81, 73;
+  --bs-info: var(--sf-info);
+  --bs-info-rgb: 88, 166, 255;
   --bs-link-color: var(--sf-primary-text);
   --bs-link-hover-color: var(--sf-primary-text);
   --bs-primary-bg-subtle: var(--sf-primary-tint);

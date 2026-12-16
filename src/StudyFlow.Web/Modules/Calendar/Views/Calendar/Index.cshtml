@@ -6,16 +6,16 @@
 }
 @section Actions {
     <div class="sf-cal-nav-group" role="group" aria-label="Điều hướng thời gian">
+        <button type="button" class="sf-cal-today-btn" id="sf-cal-today">Hôm nay</button>
         <button type="button" class="sf-cal-nav-btn" id="sf-cal-prev" aria-label="Khoảng trước">
             <icon name="chevron-left" size="16" />
         </button>
-        <button type="button" class="sf-cal-today-btn" id="sf-cal-today">Hôm nay</button>
         <button type="button" class="sf-cal-nav-btn" id="sf-cal-next" aria-label="Khoảng sau">
             <icon name="chevron-right" size="16" />
         </button>
     </div>
 
-    <div class="sf-cal-toolbar-right">
+    <div class="sf-cal-actions-right">
         <div class="sf-segmented sf-cal-views" role="tablist" aria-label="Chế độ xem lịch">
             <button type="button" role="tab" class="sf-cal-view-btn" data-sf-view="timeGridWeek" aria-selected="false" tabindex="-1">Tuần</button>
             <button type="button" role="tab" class="sf-cal-view-btn" data-sf-view="dayGridMonth" aria-selected="true" tabindex="0">Tháng</button>
@@ -30,7 +30,7 @@
 
         <button type="button" class="btn btn-primary sf-cal-add-btn" id="sf-cal-add-btn">
             <icon name="plus-lg" size="16" />
-            <span>Thêm lịch</span>
+            <span>Tạo lịch</span>
         </button>
     </div>
 }
@@ -88,7 +88,6 @@
                 <div class="sf-cal-day-agenda" id="sf-cal-day-agenda">
                     <div class="sf-cal-day-header">
                         <div class="sf-cal-day-heading">
-                            <span class="sf-cal-day-eyebrow">Chi tiết ngày</span>
                             <h2 class="sf-cal-day-title" id="sf-cal-day-title">Hôm nay</h2>
                         </div>
                         <span class="sf-cal-day-count" id="sf-cal-day-count">Trống</span>

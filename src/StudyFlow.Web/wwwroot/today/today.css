@@ -1,13 +1,18 @@
 /*
-  CSS cua trang Hom nay (/) — Bo cuc Bento 12 cot & TimelineRow (US-36 / Issue #97).
-  Chi dung token var(--sf-...) cua Platform; bang 8 mau mon hoc dong bo voi US-04 (docs/ux/design-tokens.md).
+  CSS cua trang Hom nay (/) — Bo cuc Bento gon gang, khong AI Slop.
+  Chi dung token var(--sf-...) cua Platform.
 */
 
 .sf-today-grid {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  max-width: 1220px;
+  gap: 16px;
+  max-width: 1200px;
+}
+
+.sf-today-grid .sf-today-bento {
+  --bs-gutter-x: 16px;
+  --bs-gutter-y: 16px;
 }
 
 .sf-today-widget {
@@ -17,8 +22,8 @@
   background: var(--sf-surface);
   border: 1px solid var(--sf-border);
   border-radius: var(--sf-radius-lg);
-  padding: 20px;
-  box-shadow: var(--sf-shadow-card, 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 14px rgb(15 23 42 / 0.03));
+  padding: 18px 20px;
+  box-shadow: var(--sf-shadow-card);
 }
 
 .sf-today-widget-header {
@@ -28,43 +33,178 @@
   gap: 12px;
 }
 
+.sf-today-widget-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sf-today-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-surface-alt);
+  color: var(--sf-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .sf-today-widget-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 4px;
+  padding: 0 6px;
+  border-radius: var(--sf-radius-sm);
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--sf-primary-text);
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .sf-today-widget-link:hover,
 .sf-today-widget-link:focus-visible {
-  text-decoration: underline;
+  background: var(--sf-primary-tint);
   color: var(--sf-primary-text);
+  text-decoration: none;
 }
 
-/* ---------- Ho tro StatCard hang 1 (tabular-nums, progress 6px-8px, o icon 36px bo 10px) ---------- */
+/* ---------- Ho tro StatCard hang 1 ---------- */
 .sf-today-metrics .sf-stat-value {
   font-variant-numeric: tabular-nums;
-}
-
-.sf-today-metrics .sf-stat-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--sf-radius-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
 }
 
 .sf-today-metrics .progress {
   height: 6px;
   border-radius: var(--sf-radius-pill);
   background: var(--sf-surface-alt);
+}
+
+/* ---------- TodayTasks list ---------- */
+.sf-today-task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sf-today-task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--sf-radius-sm);
+  border-bottom: 1px solid var(--sf-border);
+  transition: background-color 0.14s ease;
+}
+
+.sf-today-task-row:last-child {
+  border-bottom: 0;
+}
+
+.sf-today-task-row:hover {
+  background: var(--sf-surface-alt);
+}
+
+.sf-today-task-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  border: 2px solid var(--sf-border-control);
+}
+
+.sf-today-task-row.is-overdue .sf-today-task-dot {
+  border-color: var(--sf-danger);
+  background: var(--sf-danger);
+}
+
+.sf-today-task-title {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--sf-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.sf-today-task-title:hover {
+  color: var(--sf-primary-text);
+}
+
+.sf-today-badge-danger {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-danger-tint);
+  color: var(--sf-danger-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- DueCards horizontal grid ---------- */
+.sf-today-deck-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+
+.sf-today-deck-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius);
+  background: var(--sf-surface-alt);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.sf-today-deck-item:hover {
+  border-color: var(--sf-border-strong);
+  background: var(--sf-surface);
+}
+
+.sf-today-deck-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sf-today-deck-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sf-text);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sf-today-deck-name:hover {
+  color: var(--sf-primary-text);
+}
+
+.sf-today-deck-meta {
+  font-size: 0.75rem;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- TimelineRow cho widget TodayEvents ---------- */
@@ -74,19 +214,23 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .sf-timeline-row {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 12px;
   min-width: 0;
-  padding: 11px 12px;
-  border-radius: var(--sf-radius);
-  border: 1px solid transparent;
+  padding: 10px 12px;
+  border-radius: var(--sf-radius-sm);
+  border: 1px solid var(--sf-border);
+  background: var(--sf-surface);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.sf-timeline-row:hover {
   background: var(--sf-surface-alt);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .sf-timeline-row--highlight {
@@ -114,9 +258,8 @@
 [data-bs-theme="dark"] .sf-timeline-row[data-subject-color="#65A30D"] { --sf-today-accent: #A3E635; }
 
 .sf-timeline-time {
-  flex: 0 0 46px;
-  width: 46px;
-  padding-top: 2px;
+  flex: 0 0 44px;
+  width: 44px;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.35;
@@ -130,9 +273,10 @@
 }
 
 .sf-timeline-bar {
-  flex: 0 0 4px;
-  width: 4px;
-  border-radius: var(--sf-radius-pill);
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: var(--sf-today-accent, var(--sf-primary));
 }
 
@@ -176,7 +320,7 @@
 .sf-today-add-dashed {
   margin-top: auto;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -188,7 +332,7 @@
   font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
 .sf-today-add-dashed:hover,
@@ -198,27 +342,26 @@
   color: var(--sf-primary-text);
 }
 
-/* ---------- Trang thai trong cho nguoi moi ---------- */
+/* ---------- Trang thai trong gon gang ---------- */
 .sf-today-empty {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 8px;
-  padding: 8px 0 4px;
+  gap: 6px;
+  padding: 6px 0 2px;
 }
 
 .sf-today-empty-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--sf-radius-sm);
-  background: var(--sf-primary-tint);
-  color: var(--sf-primary-text);
+  color: var(--sf-subtle);
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.sf-today-empty-icon.is-success {
+  color: var(--sf-success-text);
 }
 
 .sf-today-empty-title {
@@ -229,8 +372,8 @@
 }
 
 .sf-today-empty-text {
-  margin: 0 0 6px;
-  font-size: 0.875rem;
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
   color: var(--sf-muted);
 }
 

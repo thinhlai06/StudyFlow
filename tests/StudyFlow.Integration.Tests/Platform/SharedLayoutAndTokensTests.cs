@@ -20,7 +20,8 @@ public sealed class SharedLayoutAndTokensTests(PostgresDatabaseFixture db) : ICl
         Assert.Equal(HttpStatusCode.OK, tokensRes.StatusCode);
         var tokens = await tokensRes.Content.ReadAsStringAsync();
 
-        Assert.Contains("--bs-body-bg-rgb: 245, 247, 251;", tokens, StringComparison.Ordinal);
+        Assert.Contains("--bs-body-bg-rgb: 247, 248, 250;", tokens, StringComparison.Ordinal);
+        Assert.Contains("--bs-danger-rgb: 217, 48, 37;", tokens, StringComparison.Ordinal);
         Assert.Contains("--sf-shadow-segmented:", tokens, StringComparison.Ordinal);
         Assert.Contains("[data-sf-color=\"#2563EB\"]", tokens, StringComparison.Ordinal);
 

@@ -133,9 +133,9 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
 
         var css = await client.GetStringAsync("/css/tokens.css");
 
-        Assert.Contains("--sf-primary: #4F46E5", css, StringComparison.Ordinal);
+        Assert.Contains("--sf-primary: #1967D2", css, StringComparison.Ordinal);
         Assert.Contains("[data-bs-theme=\"dark\"]", css, StringComparison.Ordinal);
-        Assert.Contains("--sf-primary: #818CF8", css, StringComparison.Ordinal);
+        Assert.Contains("--sf-primary: #58A6FF", css, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -147,14 +147,14 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
 
         foreach (var expected in new[]
         {
-            "--sf-bg: #F5F7FB",
-            "--sf-sidebar-bg: #FFFFFF",
+            "--sf-bg: #F7F8FA",
+            "--sf-sidebar-bg: #F1F3F6",
             "--sf-shadow-card:",
             "--sf-glow:",
             "--sf-glow-break:",
-            "--sf-bg: #0A0F1E",
-            "--sf-sidebar-bg: #0E1528",
-            "--sf-surface: #131C32",
+            "--sf-bg: #0D1117",
+            "--sf-sidebar-bg: #090D12",
+            "--sf-surface: #161B22",
         })
         {
             Assert.Contains(expected, css, StringComparison.Ordinal);
@@ -191,11 +191,11 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
 
         foreach (var expected in new[]
         {
-            "--sf-subtle: #5F6C84",
-            "--sf-primary-hover: #A5B4FC",
+            "--sf-subtle: #667085",
+            "--sf-primary-hover: #79B8FF",
             "--bs-secondary-bg: var(--sf-surface-alt)",
-            "--bs-secondary-rgb: 82, 96, 119",
-            "--bs-secondary-rgb: 152, 166, 199",
+            "--bs-secondary-rgb: 75, 85, 99",
+            "--bs-secondary-rgb: 156, 163, 175",
         })
         {
             Assert.Contains(expected, css, StringComparison.Ordinal);

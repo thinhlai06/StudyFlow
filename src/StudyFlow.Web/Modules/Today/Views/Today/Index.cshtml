@@ -34,10 +34,10 @@
         _ => "row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 sf-today-row sf-today-metrics"
     };
 
-    var tasksColClass = todayEventsWidget is not null ? "col-12 col-xl-7" : "col-12";
-    var eventsColClass = todayTasksWidget is not null ? "col-12 col-xl-5" : "col-12";
-    var chartColClass = dueCardsWidget is not null ? "col-12 col-xl-7" : "col-12";
-    var cardsColClass = studyChartWidget is not null ? "col-12 col-xl-5" : "col-12";
+    var tasksColClass = todayEventsWidget is not null ? "col-12 col-xl-7 col-lg-7" : "col-12";
+    var eventsColClass = todayTasksWidget is not null ? "col-12 col-xl-5 col-lg-5" : "col-12";
+    var chartColClass = dueCardsWidget is not null ? "col-12 col-xl-7 col-lg-7" : "col-12";
+    var cardsColClass = studyChartWidget is not null ? "col-12 col-xl-5 col-lg-5" : "col-12";
 }
 @section Head {
     <link rel="stylesheet" href="~/today/today.css" asp-append-version="true" />

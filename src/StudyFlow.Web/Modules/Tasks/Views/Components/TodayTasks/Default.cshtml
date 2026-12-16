@@ -1,31 +1,51 @@
 @model StudyFlow.Application.Modules.Tasks.TodayTasksModel
 
-<section class="card h-100" aria-labelledby="today-tasks-heading">
-    <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start gap-2">
-            <h2 class="h5" id="today-tasks-heading">Việc hôm nay</h2>
-            <a href="~/viec">Xem tất cả</a>
+<section class="sf-card card h-100 sf-today-widget" aria-labelledby="today-tasks-heading">
+    <div class="sf-today-widget-header">
+        <div class="sf-today-widget-title-group">
+            <h2 class="sf-card-title mb-0" id="today-tasks-heading">Việc hôm nay</h2>
+            @if (Model.Total > 0)
+            {
+                <span class="sf-today-count-pill">@Model.Total việc@(Model.Overdue > 0 ? $", {Model.Overdue} quá hạn" : string.Empty)</span>
+            }
         </div>
-        @if (Model.Total == 0)
-        {
-            <p>Hôm nay không có việc đến hạn</p>
-            <a href="~/viec#task-quick-title">Thêm việc</a>
-        }
-        else
-        {
-            <p>@Model.Total việc, @Model.Overdue quá hạn</p>
-            <ul class="list-group list-group-flush">
-                @foreach (var task in Model.Items)
-                {
-                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2 px-0">
-                        <span class="text-break">@task.Title</span>
-                        @if (task.Overdue)
-                        {
-                            <span class="badge rounded-pill text-bg-danger">Quá hạn</span>
-                        }
-                    </li>
-                }
-            </ul>
-        }
+        <a class="sf-today-widget-link" href="~/viec">Xem tất cả</a>
     </div>
+
+    @if (Model.Total == 0)
+    {
+        <div class="sf-today-empty">
+            <span class="sf-today-empty-icon" aria-hidden="true">
+                <icon name="check2-square" size="20" />
+            </span>
+            <p class="sf-today-empty-title">Hôm nay không có việc đến hạn</p>
+            <p class="sf-today-empty-text">Thêm bài tập hoặc mục tiêu ngắn để bắt đầu ngay.</p>
+            <a class="btn btn-outline-primary" href="~/viec#task-quick-title">
+                <icon name="plus-lg" size="16" />
+                <span>Thêm việc</span>
+            </a>
+        </div>
+    }
+    else
+    {
+        <ul class="sf-today-task-list">
+            @foreach (var task in Model.Items)
+            {
+                var rowClass = task.Overdue ? "sf-today-task-row is-overdue" : "sf-today-task-row";
+                <li class="@rowClass">
+                    <span class="sf-today-task-dot" aria-hidden="true"></span>
+                    <a class="sf-today-task-title" href="~/viec">@task.Title</a>
+                    @if (task.Overdue)
+                    {
+                        <span class="sf-today-badge-danger">Quá hạn</span>
+                    }
+                </li>
+            }
+        </ul>
+
+        <a class="sf-today-add-dashed" href="~/viec#task-quick-title">
+            <icon name="plus-lg" size="16" />
+            <span>Thêm việc mới</span>
+        </a>
+    }
 </section>

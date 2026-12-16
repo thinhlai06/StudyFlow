@@ -22,8 +22,13 @@
     border-top: 1px solid var(--sf-border);
 }
 
-.sf-music-item > div:last-child {
+.sf-music-item > div:last-child,
+.sf-music-actions {
     grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
 .sf-music-thumbnail {

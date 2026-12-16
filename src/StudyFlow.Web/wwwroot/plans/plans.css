@@ -1,6 +1,6 @@
 /*
-  CSS cua module Plans (/plan) — Issue #97. Chi dung token var(--sf-...) cua Platform.
-  San sang cho US-13: luoi 2 cot .sf-card, cham mau mon, badge dem nguoc, muc tieu va thanh tien do.
+  CSS cua module Plans (/plan). Chi dung token var(--sf-...) cua Platform.
+  Luoi 2 cot .sf-plan-card voi cham mau mon, badge dem nguoc, danh sach moc va thanh tien do.
 */
 
 .sf-plans-page {
@@ -8,6 +8,129 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.sf-plan-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-lg);
+  box-shadow: var(--sf-shadow-card);
+}
+
+@media (max-width: 1080px) {
+  .sf-plan-banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sf-plan-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sf-plan-banner-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.sf-plan-preview-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.sf-plan-banner-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--sf-text);
+}
+
+.sf-plan-banner-text {
+  margin: 0;
+  max-width: 66ch;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--sf-muted);
+}
+
+.sf-plan-summary {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius);
+  background: var(--sf-surface-alt);
+  overflow: hidden;
+}
+
+.sf-plan-metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 12px 18px;
+  min-width: 108px;
+  border-right: 1px solid var(--sf-border);
+}
+
+.sf-plan-metric:last-child {
+  border-right: 0;
+}
+
+.sf-plan-metric-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--sf-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-plan-metric-label {
+  font-size: 0.75rem;
+  color: var(--sf-muted);
+  white-space: nowrap;
+}
+
+.sf-plan-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sf-plan-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sf-plan-section-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--sf-text);
+}
+
+.sf-plan-section-note {
+  font-size: 0.8125rem;
+  color: var(--sf-muted);
 }
 
 .sf-plan-grid {
@@ -30,7 +153,12 @@
   border: 1px solid var(--sf-border);
   border-radius: var(--sf-radius-lg);
   padding: 20px;
-  box-shadow: var(--sf-shadow-card, 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 14px rgb(15 23 42 / 0.03));
+  box-shadow: var(--sf-shadow-card);
+  transition: border-color 0.15s ease;
+}
+
+.sf-plan-card:hover {
+  border-color: var(--sf-border-strong);
 }
 
 .sf-plan-card[data-subject-color] { --sf-plan-accent: var(--sf-primary); }
@@ -61,14 +189,15 @@
 
 .sf-plan-title-wrap {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   min-width: 0;
 }
 
 .sf-plan-dot {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
   border-radius: 50%;
   flex: none;
   background: var(--sf-plan-accent, var(--sf-primary));
@@ -76,17 +205,26 @@
 
 .sf-plan-title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 700;
+  line-height: 1.35;
   color: var(--sf-text);
   overflow-wrap: anywhere;
+}
+
+.sf-plan-subject {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .sf-plan-badge {
   flex: none;
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: var(--sf-radius-pill);
   font-size: 0.75rem;
   font-weight: 600;
@@ -116,7 +254,35 @@
   line-height: 1.5;
 }
 
+.sf-plan-milestones {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-plan-milestones li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--sf-muted);
+}
+
+.sf-plan-milestones li.is-done {
+  color: var(--sf-text);
+}
+
+.sf-plan-milestones li.is-done .bi {
+  color: var(--sf-success);
+}
+
 .sf-plan-progress {
+  margin-top: auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -134,7 +300,7 @@
 }
 
 .sf-plan-progress-track {
-  height: 8px;
+  height: 6px;
   border-radius: var(--sf-radius-pill);
   background: var(--sf-surface-alt);
   overflow: hidden;
