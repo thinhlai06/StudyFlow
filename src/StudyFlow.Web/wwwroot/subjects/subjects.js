@@ -12,7 +12,6 @@
 
     // 8 mau cua bang mau mon hoc (docs/ux/design-tokens.md), dung thu tu de chon mau mac dinh cho mon moi.
     var PALETTE = ['#2563EB', '#DB2777', '#059669', '#D97706', '#7C3AED', '#DC2626', '#0891B2', '#65A30D'];
-    var LOADING_DELAY_MS = 300;
 
     var stateEls = root.querySelectorAll('[data-sf-state]');
     var rowsEl = document.getElementById('sf-subject-rows');
@@ -76,27 +75,30 @@
             del.setAttribute('title', 'Xóa môn ' + subject.name);
             del.addEventListener('click', function () { openDelete(subject); });
 
+            var focusLink = row.querySelector('[data-sf-focus-link]');
+            if (focusLink) {
+                focusLink.href = '/tap-trung?subjectId=' + encodeURIComponent(subject.id);
+                focusLink.setAttribute('aria-label', 'Tập trung môn ' + subject.name);
+            }
+
             rowsEl.appendChild(row);
         });
         show(items.length ? 'list' : 'empty');
     }
 
-    // showSkeleton: chi lan tai dau va "Thu lai"; tai lai sau khi luu thi giu danh sach cu cho den khi co du lieu moi.
+    // showSkeleton: hien khung xuong ngay lap tuc cho lan tai dau va "Thu lai" de tranh nhay man hinh trang (BUG-36).
     function load(showSkeleton) {
-        var timer = null;
-        if (showSkeleton) { timer = setTimeout(function () { show('loading'); }, LOADING_DELAY_MS); }
+        if (showSkeleton) { show('loading'); }
         return fetch('/api/subjects', { headers: { 'Accept': 'application/json' } })
             .then(function (response) {
                 if (!response.ok) { throw new Error('http ' + response.status); }
                 return response.json();
             })
             .then(function (data) {
-                clearTimeout(timer);
                 items = data;
                 render();
             })
             .catch(function () {
-                clearTimeout(timer);
                 show('error');
             });
     }
