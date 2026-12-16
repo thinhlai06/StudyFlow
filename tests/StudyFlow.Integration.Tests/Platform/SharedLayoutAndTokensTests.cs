@@ -1,9 +1,16 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace StudyFlow.Integration.Tests.Platform;
 
-public sealed class SharedLayoutAndTokensTests(StudyFlowWebFactory factory) : IClassFixture<StudyFlowWebFactory>
+public sealed class SharedLayoutAndTokensTests(PostgresDatabaseFixture db) : IClassFixture<PostgresDatabaseFixture>, IDisposable
 {
+    private readonly StudyFlowWebFactory factory = new(db.ConnectionString);
+
+    public void Dispose() => factory.Dispose();
+
     [Fact]
     public async Task Task1_TokensAndSiteCss_IncludeGlobalHardeningRules()
     {
@@ -28,5 +35,27 @@ public sealed class SharedLayoutAndTokensTests(StudyFlowWebFactory factory) : IC
         Assert.Contains(".sf-bare .sf-review-card", site, StringComparison.Ordinal);
         Assert.Contains("appearance: none;", site, StringComparison.Ordinal);
         Assert.Contains("prefers-reduced-motion: reduce", site, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Task2_SharedLayouts_RenderDeferredScriptsShortcutsModalWelcomeCloseAndBareThemeToggle()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
+        var homeHtml = await client.GetStringAsync("/");
+
+        Assert.Contains("bootstrap.bundle.min.js", homeHtml, StringComparison.Ordinal);
+        Assert.Contains("defer", homeHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-shortcuts-open\"", homeHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-shortcuts-modal\"", homeHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-welcome-close\"", homeHtml, StringComparison.Ordinal);
+
+        using var deckRes = await client.PostAsJsonAsync("/api/decks", new { name = "Test Bare Theme" });
+        deckRes.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await deckRes.Content.ReadAsStringAsync());
+        var deckId = doc.RootElement.GetProperty("id").GetGuid();
+
+        var reviewHtml = await client.GetStringAsync($"/the/{deckId}/on");
+        Assert.Contains("id=\"sf-theme-toggle\"", reviewHtml, StringComparison.Ordinal);
+        Assert.Contains("theme-toggle.js", reviewHtml, StringComparison.Ordinal);
     }
 }

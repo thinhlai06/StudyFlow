@@ -624,6 +624,97 @@ html:not([data-bs-theme="dark"]) .sf-theme-icon-light {
   width: 100%;
 }
 
+.sf-bare-theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1030;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--sf-radius-pill);
+  box-shadow: var(--sf-shadow-card);
+}
+
+.sf-sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sf-shortcuts-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--sf-radius-sm);
+  background: transparent;
+  color: var(--sf-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sf-shortcuts-btn:hover {
+  background: var(--sf-surface-alt);
+  border-color: var(--sf-border);
+  color: var(--sf-text);
+}
+
+.sf-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 2px 6px;
+  border: 1px solid var(--sf-border-strong);
+  border-radius: 6px;
+  background: var(--sf-surface-alt);
+  color: var(--sf-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sf-shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sf-shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--sf-border);
+}
+
+.sf-shortcut-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.sf-shortcut-row dt {
+  margin: 0;
+  font-weight: 500;
+  color: var(--sf-text);
+}
+
+.sf-shortcut-row dd {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 /* ---------- Thẻ chỉ số (StatCard) ---------- */
 .sf-stat-card {
   display: flex;
