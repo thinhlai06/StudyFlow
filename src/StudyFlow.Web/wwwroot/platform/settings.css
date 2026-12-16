@@ -1,0 +1,117 @@
+.sf-settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 780px;
+}
+
+.sf-settings-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.sf-settings-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--sf-radius);
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary-text);
+}
+
+.sf-settings-icon-danger {
+  background: var(--sf-danger-tint);
+  color: var(--sf-danger-text);
+}
+
+.sf-settings-desc {
+  margin: 0;
+  color: var(--sf-muted);
+  font-size: 0.9375rem;
+}
+
+.sf-settings-card-danger {
+  border-color: var(--sf-danger);
+}
+
+.sf-settings-title-danger {
+  color: var(--sf-danger-text);
+}
+
+.sf-settings-control {
+  min-height: 44px;
+}
+
+.sf-settings-tz-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.sf-settings-tz-select {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.sf-settings-tz-feedback {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--sf-primary-text);
+}
+
+.sf-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sf-settings-file-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.sf-settings-file-wrap .sf-settings-file-input:focus-visible + .sf-settings-file-label {
+  outline: 2px solid var(--sf-primary);
+  outline-offset: 2px;
+}
+
+.sf-settings-file-label {
+  cursor: pointer;
+}
+
+.sf-settings-erase-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.sf-settings-erase-input {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.sf-backup-preview-meta {
+  color: var(--sf-muted);
+  font-size: 0.875rem;
+}
+
+.sf-backup-empty-note {
+  margin-top: 0.5rem;
+  color: var(--sf-muted);
+  font-size: 0.8125rem;
+}
+
+.sf-settings-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}

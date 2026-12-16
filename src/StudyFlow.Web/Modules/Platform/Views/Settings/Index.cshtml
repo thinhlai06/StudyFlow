@@ -2,38 +2,47 @@
     ViewData["Title"] = "Cài đặt";
     ViewData["Subtitle"] = "Hồ sơ học tập ẩn danh, mục tiêu ngày và dữ liệu của bạn.";
 }
+@section Head {
+    <link rel="stylesheet" href="~/platform/settings.css" asp-append-version="true" />
+}
 
-<div class="d-flex flex-column gap-4" style="max-width: 780px;">
+<div class="sf-settings-stack">
     <section class="sf-card" aria-labelledby="sf-settings-profile-heading">
-        <div class="d-flex align-items-start gap-3">
-            <div class="sf-empty-icon m-0" style="width: 44px; height: 44px; font-size: 20px; border-radius: var(--sf-radius);">
+        <div class="sf-settings-card-head">
+            <div class="sf-settings-icon" aria-hidden="true">
                 <icon name="gear" size="20" />
             </div>
             <div>
                 <h2 id="sf-settings-profile-heading" class="sf-card-title mb-1">Hồ sơ &amp; Mục tiêu</h2>
-                <p class="mb-0" style="color: var(--sf-muted); font-size: 0.9375rem;">
+                <p class="sf-settings-desc">
                     Chỉnh tên hiển thị, mục tiêu phút học mỗi ngày, ngưỡng giữ chuỗi streak và múi giờ của bạn.
                 </p>
             </div>
         </div>
 
+        <div class="sf-settings-skeleton placeholder-glow" id="sf-settings-loading" role="status" aria-label="Đang tải cài đặt">
+            <span class="visually-hidden">Đang tải cài đặt hiện tại...</span>
+            <span class="placeholder col-6 rounded"></span>
+            <span class="placeholder col-10 rounded"></span>
+            <span class="placeholder col-8 rounded"></span>
+        </div>
+
         <div class="alert alert-danger mt-4 mb-0" id="sf-settings-load-error" role="alert" hidden>
             <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
                 <span id="sf-settings-load-error-text">Không tải được cài đặt hiện tại. Hãy kiểm tra kết nối và thử lại.</span>
-                <button type="button" class="btn btn-outline-danger flex-shrink-0" id="sf-settings-retry" style="min-height: 44px;">
+                <button type="button" class="btn btn-outline-danger flex-shrink-0 sf-settings-control" id="sf-settings-retry">
                     <icon name="arrow-repeat" size="16" />
                     <span>Thử lại</span>
                 </button>
             </div>
         </div>
 
-        <form class="mt-4" id="sf-settings-form" novalidate>
+        <form class="mt-4" id="sf-settings-form" novalidate hidden>
             <fieldset id="sf-settings-fieldset" disabled>
                 <div class="mb-3">
                     <label class="form-label" for="sf-settings-display-name">Tên hiển thị</label>
-                    <input class="form-control" id="sf-settings-display-name" name="displayName" type="text"
-                           maxlength="50" autocomplete="name" placeholder="Ví dụ: Minh (có thể để trống)"
-                           style="min-height: 44px;" />
+                    <input class="form-control sf-settings-control" id="sf-settings-display-name" name="displayName" type="text"
+                           maxlength="50" autocomplete="name" placeholder="Ví dụ: Minh (có thể để trống)" />
                     <div class="form-text">Tối đa 50 ký tự. Xóa trống nếu muốn hiển thị lời chào chung.</div>
                     <div class="invalid-feedback" id="sf-settings-display-name-error"></div>
                 </div>
@@ -41,15 +50,15 @@
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
                         <label class="form-label" for="sf-settings-daily-goal">Mục tiêu mỗi ngày (phút)</label>
-                        <input class="form-control" id="sf-settings-daily-goal" name="dailyGoalMin" type="number"
-                               min="10" max="720" step="1" required style="min-height: 44px;" />
+                        <input class="form-control sf-settings-control" id="sf-settings-daily-goal" name="dailyGoalMin" type="number"
+                               min="10" max="720" step="1" required />
                         <div class="form-text">10 đến 720 phút mỗi ngày (mặc định 60).</div>
                         <div class="invalid-feedback" id="sf-settings-daily-goal-error"></div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="sf-settings-streak-threshold">Ngưỡng giữ chuỗi streak (phút)</label>
-                        <input class="form-control" id="sf-settings-streak-threshold" name="streakThresholdMin" type="number"
-                               min="1" max="120" step="1" required style="min-height: 44px;" />
+                        <input class="form-control sf-settings-control" id="sf-settings-streak-threshold" name="streakThresholdMin" type="number"
+                               min="1" max="120" step="1" required />
                         <div class="form-text">1 đến 120 phút mỗi ngày (mặc định 10).</div>
                         <div class="invalid-feedback" id="sf-settings-streak-threshold-error"></div>
                     </div>
@@ -57,9 +66,9 @@
 
                 <div class="mb-3">
                     <label class="form-label" for="sf-settings-timezone">Múi giờ</label>
-                    <div class="d-flex flex-wrap gap-2 align-items-start">
-                        <div class="flex-grow-1" style="min-width: 240px;">
-                            <select class="form-select" id="sf-settings-timezone" name="timeZone" style="min-height: 44px;">
+                    <div class="sf-settings-tz-row">
+                        <div class="sf-settings-tz-select">
+                            <select class="form-select sf-settings-control" id="sf-settings-timezone" name="timeZone">
                                 <option value="Asia/Ho_Chi_Minh">Asia/Ho_Chi_Minh (Việt Nam, GMT+7)</option>
                                 <option value="Asia/Bangkok">Asia/Bangkok (Thái Lan, GMT+7)</option>
                                 <option value="Asia/Singapore">Asia/Singapore (Singapore, GMT+8)</option>
@@ -73,20 +82,21 @@
                             </select>
                             <div class="invalid-feedback" id="sf-settings-timezone-error"></div>
                         </div>
-                        <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
-                                id="sf-settings-detect-tz" style="min-height: 44px;">
+                        <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 sf-settings-control"
+                                id="sf-settings-detect-tz">
                             <icon name="clock" size="16" />
                             <span>Tự nhận theo trình duyệt</span>
                         </button>
                     </div>
+                    <p class="sf-settings-tz-feedback mb-0" id="sf-settings-tz-feedback" role="status" aria-live="polite" hidden></p>
                     <div class="form-text">Dùng để xác định ranh giới ngày học cho mục tiêu, streak và lịch ôn thẻ.</div>
                 </div>
 
                 <div class="alert mb-3" id="sf-settings-status" role="status" aria-live="polite" hidden></div>
 
                 <div class="d-flex align-items-center justify-content-end">
-                    <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-2"
-                            id="sf-settings-save" style="min-height: 44px;">
+                    <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-2 sf-settings-control"
+                            id="sf-settings-save">
                         <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
                         <icon name="check-lg" size="18" />
                         <span id="sf-settings-save-label">Lưu cài đặt</span>
@@ -97,31 +107,32 @@
     </section>
 
     <section class="sf-card" aria-labelledby="sf-settings-backup-heading">
-        <div class="d-flex align-items-start gap-3">
-            <div class="sf-empty-icon m-0" style="width: 44px; height: 44px; font-size: 20px; border-radius: var(--sf-radius); background: var(--sf-primary-tint); color: var(--sf-primary-text);">
+        <div class="sf-settings-card-head">
+            <div class="sf-settings-icon" aria-hidden="true">
                 <icon name="download" size="20" />
             </div>
             <div>
                 <h2 id="sf-settings-backup-heading" class="sf-card-title mb-1">Sao lưu &amp; Khôi phục</h2>
-                <p class="mb-0" style="color: var(--sf-muted); font-size: 0.9375rem;">
+                <p class="sf-settings-desc">
                     Xuất toàn bộ dữ liệu sang tệp JSON để mang sang trình duyệt khác hoặc khôi phục ghi đè khi cần.
                 </p>
             </div>
         </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
-            <a href="~/api/backup" id="sf-backup-download" class="btn btn-primary d-inline-flex align-items-center gap-2"
-               style="min-height: 44px;">
+        <div class="sf-settings-actions mt-4">
+            <a href="~/api/backup" id="sf-backup-download" class="btn btn-primary d-inline-flex align-items-center gap-2 sf-settings-control">
                 <icon name="download" size="18" />
                 <span>Tải bản sao lưu</span>
             </a>
 
-            <label for="sf-backup-file" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 mb-0"
-                   style="min-height: 44px; cursor: pointer;">
-                <icon name="upload" size="18" />
-                <span>Chọn tệp khôi phục (.json)</span>
-            </label>
-            <input type="file" id="sf-backup-file" accept=".json,application/json" class="visually-hidden" />
+            <span class="sf-settings-file-wrap">
+                <input type="file" id="sf-backup-file" accept=".json,application/json" class="visually-hidden sf-settings-file-input" />
+                <label for="sf-backup-file" id="sf-backup-file-label" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 mb-0 sf-settings-control sf-settings-file-label">
+                    <span class="spinner-border spinner-border-sm" id="sf-backup-preview-spinner" aria-hidden="true" hidden></span>
+                    <icon name="upload" size="18" />
+                    <span id="sf-backup-file-text">Chọn tệp khôi phục (.json)</span>
+                </label>
+            </span>
         </div>
         <div class="form-text mt-2">
             Tệp JSON tối đa 5 MB. Hệ thống sẽ hiển thị số bản ghi xem trước trước khi ghi đè dữ liệu hiện tại.
@@ -130,14 +141,14 @@
         <div class="alert mt-3 mb-0" id="sf-backup-status" role="status" aria-live="polite" hidden></div>
     </section>
 
-    <section class="sf-card" aria-labelledby="sf-settings-danger-heading" style="border-color: var(--sf-danger);">
-        <div class="d-flex align-items-start gap-3">
-            <div class="sf-empty-icon m-0" style="width: 44px; height: 44px; font-size: 20px; border-radius: var(--sf-radius); background: var(--sf-danger-tint); color: var(--sf-danger-text);">
+    <section class="sf-card sf-settings-card-danger" aria-labelledby="sf-settings-danger-heading">
+        <div class="sf-settings-card-head">
+            <div class="sf-settings-icon sf-settings-icon-danger" aria-hidden="true">
                 <icon name="exclamation-triangle" size="20" />
             </div>
             <div>
-                <h2 id="sf-settings-danger-heading" class="sf-card-title mb-1" style="color: var(--sf-danger-text);">Xóa toàn bộ dữ liệu của tôi</h2>
-                <p class="mb-0" style="color: var(--sf-muted); font-size: 0.9375rem;">
+                <h2 id="sf-settings-danger-heading" class="sf-card-title sf-settings-title-danger mb-1">Xóa toàn bộ dữ liệu của tôi</h2>
+                <p class="sf-settings-desc">
                     Xóa sạch toàn bộ môn học, lịch, kế hoạch, việc, bộ thẻ, lịch sử ôn, nhật ký học và thư viện nhạc của không gian này, đồng thời đặt lại cài đặt về mặc định. Không thể hoàn tác.
                 </p>
             </div>
@@ -147,15 +158,15 @@
             <label class="form-label" for="sf-erase-input">
                 Nhập chính xác <strong>XÓA TOÀN BỘ</strong> để xác nhận
             </label>
-            <div class="d-flex flex-wrap gap-2 align-items-start">
-                <div class="flex-grow-1" style="min-width: 240px;">
-                    <input class="form-control" id="sf-erase-input" name="confirmText" type="text"
-                           autocomplete="off" placeholder="XÓA TOÀN BỘ" style="min-height: 44px;" />
+            <div class="sf-settings-erase-row">
+                <div class="sf-settings-erase-input">
+                    <input class="form-control sf-settings-control" id="sf-erase-input" name="confirmText" type="text"
+                           autocomplete="off" placeholder="XÓA TOÀN BỘ" />
                 </div>
-                <button type="submit" id="sf-erase-submit" class="btn btn-danger d-inline-flex align-items-center gap-2"
-                        style="min-height: 44px;" disabled>
+                <button type="submit" id="sf-erase-submit" class="btn btn-danger d-inline-flex align-items-center gap-2 sf-settings-control" disabled>
+                    <span class="spinner-border spinner-border-sm" id="sf-erase-spinner" aria-hidden="true" hidden></span>
                     <icon name="trash3" size="18" />
-                    <span>Xóa toàn bộ dữ liệu</span>
+                    <span id="sf-erase-label">Xóa toàn bộ dữ liệu</span>
                 </button>
             </div>
             <div class="alert mt-3 mb-0" id="sf-erase-status" role="status" aria-live="polite" hidden></div>
@@ -168,22 +179,23 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="modal-title fs-5" id="sf-backup-preview-title">Xem trước khôi phục dữ liệu</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng" style="width: 44px; height: 44px;"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
             <div class="modal-body">
                 <p class="alert alert-warning mb-3" role="alert">
                     Thao tác này sẽ <strong>ghi đè toàn bộ dữ liệu hiện có</strong> trong không gian này bằng nội dung tệp sao lưu.
                 </p>
-                <p class="small mb-2" style="color: var(--sf-muted);" id="sf-backup-preview-meta"></p>
+                <p class="sf-backup-preview-meta mb-2" id="sf-backup-preview-meta"></p>
                 <ul class="list-group list-group-flush" id="sf-backup-preview-counts"></ul>
+                <p class="sf-backup-empty-note mb-0" id="sf-backup-preview-zeros" hidden></p>
                 <div class="alert alert-danger mt-3 mb-0" id="sf-backup-modal-error" role="alert" hidden></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="min-height: 44px;">Hủy</button>
-                <button type="button" class="btn btn-danger d-inline-flex align-items-center gap-2"
-                        id="sf-backup-restore-confirm" style="min-height: 44px;">
+                <button type="button" class="btn btn-outline-secondary sf-settings-control" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger d-inline-flex align-items-center gap-2 sf-settings-control" id="sf-backup-restore-confirm">
+                    <span class="spinner-border spinner-border-sm" id="sf-backup-restore-spinner" aria-hidden="true" hidden></span>
                     <icon name="arrow-counterclockwise" size="18" />
-                    <span>Khôi phục và ghi đè</span>
+                    <span id="sf-backup-restore-label">Khôi phục và ghi đè</span>
                 </button>
             </div>
         </div>
