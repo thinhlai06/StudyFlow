@@ -19,7 +19,15 @@ public sealed partial class SettingsPageMarkupTests(StudyFlowWebFactory factory)
         Assert.Contains("Hồ sơ &amp; Mục tiêu", html, StringComparison.Ordinal);
         Assert.Contains("Sao lưu &amp; Khôi phục", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Sắp có ở US-05", html, StringComparison.Ordinal);
-        Assert.Contains("Sắp có ở US-06", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Sắp có ở US-06", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-backup-download\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-backup-file\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-backup-preview-modal\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-backup-restore-confirm\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-erase-input\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-erase-submit\"", html, StringComparison.Ordinal);
+        Assert.Contains("XÓA TOÀN BỘ", html, StringComparison.Ordinal);
+        Assert.Matches(BackupJsVersionRegex(), html);
         Assert.DoesNotContain("<svg", html, StringComparison.OrdinalIgnoreCase);
 
         Assert.Contains("id=\"sf-settings-form\"", html, StringComparison.Ordinal);
@@ -59,6 +67,29 @@ public sealed partial class SettingsPageMarkupTests(StudyFlowWebFactory factory)
         Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task BackupScript_IsServed_UsesSafeDomOnly_AndTargetsBackupAndEraseApis()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/platform/backup.js");
+        var js = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("/api/backup/preview", js, StringComparison.Ordinal);
+        Assert.Contains("/api/backup/restore", js, StringComparison.Ordinal);
+        Assert.Contains("/api/data/erase", js, StringComparison.Ordinal);
+        Assert.Contains("XÓA TOÀN BỘ", js, StringComparison.Ordinal);
+        Assert.Contains("textContent", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("outerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("insertAdjacentHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
+    }
+
     [GeneratedRegex(@"/platform/settings\.js\?v=[A-Za-z0-9_-]+")]
     private static partial Regex SettingsJsVersionRegex();
+
+    [GeneratedRegex(@"/platform/backup\.js\?v=[A-Za-z0-9_-]+")]
+    private static partial Regex BackupJsVersionRegex();
 }

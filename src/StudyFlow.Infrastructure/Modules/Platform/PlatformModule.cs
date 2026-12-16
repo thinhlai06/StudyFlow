@@ -35,6 +35,7 @@ public static class PlatformModule
         });
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IOwnerRepository, OwnerRepository>();
+        services.AddScoped<IBackupStore, BackupStore>();
         services.AddHostedService<MigrationHostedService>();
 
         return services;
