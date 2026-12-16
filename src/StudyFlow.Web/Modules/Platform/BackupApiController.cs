@@ -54,9 +54,30 @@ public sealed class BackupApiController(BackupService backup, IClock clock) : Co
 
     private async Task<BackupDocument?> ReadDocumentAsync(CancellationToken ct)
     {
+        if (Request.ContentLength > MaxBackupBytes)
+        {
+            throw new LimitExceededException("Tệp sao lưu vượt quá giới hạn tối đa 5 MB.");
+        }
+
         try
         {
-            return await JsonSerializer.DeserializeAsync<BackupDocument>(Request.Body, JsonOptions, ct);
+            using var buffer = new MemoryStream();
+            var chunk = new byte[16 * 1024];
+            long total = 0;
+            int read;
+            while ((read = await Request.Body.ReadAsync(chunk, ct)) > 0)
+            {
+                total += read;
+                if (total > MaxBackupBytes)
+                {
+                    throw new LimitExceededException("Tệp sao lưu vượt quá giới hạn tối đa 5 MB.");
+                }
+
+                buffer.Write(chunk, 0, read);
+            }
+
+            buffer.Position = 0;
+            return await JsonSerializer.DeserializeAsync<BackupDocument>(buffer, JsonOptions, ct);
         }
         catch (JsonException)
         {

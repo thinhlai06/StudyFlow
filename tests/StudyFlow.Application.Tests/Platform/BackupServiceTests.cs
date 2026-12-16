@@ -18,6 +18,46 @@ public sealed class BackupServiceTests
     }
 
     [Fact]
+    public void Preview_RejectsMissingExportedAt_NonExistentCardState_InvalidMusicId_AndDuplicateSubjectName()
+    {
+        var missingExportedAt = CreateEmptyDocument() with { ExportedAt = default };
+        Assert.True(Assert.Throws<ValidationFailedException>(() => BackupService.Preview(missingExportedAt)).Errors.ContainsKey("exportedAt"));
+
+        var deckId = Guid.CreateVersion7();
+        var badCardState = CreateEmptyDocument() with
+        {
+            Data = CreateEmptyData() with
+            {
+                Decks = [new BackupDeckRecord(deckId, "Deck", null, null, 20, 200)],
+                Cards = [new BackupCardRecord(Guid.CreateVersion7(), deckId, "Q", "A", "Relearning", 2.5m, 0, 0, 0, FixedNow)],
+            },
+        };
+        Assert.True(Assert.Throws<ValidationFailedException>(() => BackupService.Preview(badCardState)).Errors.ContainsKey("data.cards"));
+
+        var badMusic = CreateEmptyDocument() with
+        {
+            Data = CreateEmptyData() with
+            {
+                MusicItems = [new BackupMusicItemRecord(Guid.CreateVersion7(), "not-valid", "", "Song", null, 0)],
+            },
+        };
+        Assert.True(Assert.Throws<ValidationFailedException>(() => BackupService.Preview(badMusic)).Errors.ContainsKey("data.musicItems"));
+
+        var dupSubjectName = CreateEmptyDocument() with
+        {
+            Data = CreateEmptyData() with
+            {
+                Subjects =
+                [
+                    new BackupSubjectRecord(Guid.CreateVersion7(), "Toán", "#2563EB"),
+                    new BackupSubjectRecord(Guid.CreateVersion7(), "Toán", "#DC2626"),
+                ],
+            },
+        };
+        Assert.True(Assert.Throws<ValidationFailedException>(() => BackupService.Preview(dupSubjectName)).Errors.ContainsKey("data.subjects"));
+    }
+
+    [Fact]
     public void Preview_RejectsBrokenForeignKey()
     {
         var service = CreateService(out _);

@@ -1,9 +1,10 @@
+using System.Text.RegularExpressions;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Domain.Modules.Platform;
 
 namespace StudyFlow.Application.Modules.Platform;
 
-public static class BackupValidator
+public static partial class BackupValidator
 {
     public const int SupportedFormatVersion = 1;
     public const int MaxCards = 5000;
@@ -12,7 +13,7 @@ public static class BackupValidator
     public const int MaxMusicItems = 50;
 
     private static readonly HashSet<string> ValidPriorities = new(StringComparer.Ordinal) { "Low", "Normal", "High" };
-    private static readonly HashSet<string> ValidCardStates = new(StringComparer.Ordinal) { "New", "Learning", "Review", "Relearning" };
+    private static readonly HashSet<string> ValidCardStates = new(StringComparer.Ordinal) { "New", "Learning", "Review" };
     private static readonly HashSet<string> ValidReviewGrades = new(StringComparer.Ordinal) { "Again", "Hard", "Good", "Easy" };
     private static readonly HashSet<string> ValidStudyLogTypes = new(StringComparer.Ordinal) { "Focus", "Review" };
 
@@ -29,9 +30,19 @@ public static class BackupValidator
             errors["formatVersion"] = [$"Chỉ hỗ trợ phiên bản định dạng {SupportedFormatVersion}."];
         }
 
+        if (doc.ExportedAt == default)
+        {
+            errors["exportedAt"] = ["Thiếu thời điểm xuất tệp sao lưu (exportedAt)."];
+        }
+
         if (doc.Data is null)
         {
             errors["data"] = ["Thiếu trường data trong tệp sao lưu."];
+            throw new ValidationFailedException(errors);
+        }
+
+        if (errors.Count > 0)
+        {
             throw new ValidationFailedException(errors);
         }
 
@@ -83,24 +94,33 @@ public static class BackupValidator
         _ = CollectUniqueIds(studyLogs.Select(x => x.Id), "data.studyLogs", errors);
         _ = CollectUniqueIds(musicItems.Select(x => x.Id), "data.musicItems", errors);
 
-        if (subjects.Any(s => string.IsNullOrWhiteSpace(s.Name) || string.IsNullOrWhiteSpace(s.ColorHex)))
+        var subjectNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var s in subjects)
         {
-            AddError(errors, "data.subjects", "Môn học thiếu tên hoặc mã màu hợp lệ.");
+            var trimmed = s.Name?.Trim();
+            if (!IsValidText(trimmed, 1, 100) || !IsHexColor(s.ColorHex) || !subjectNames.Add(trimmed!))
+            {
+                AddError(errors, "data.subjects", "Môn học có tên trùng lặp/không hợp lệ hoặc mã màu không hợp lệ.");
+                break;
+            }
         }
 
-        if (plans.Any(p => string.IsNullOrWhiteSpace(p.Name) || string.IsNullOrWhiteSpace(p.ColorHex)
+        if (plans.Any(p => !IsValidText(p.Name?.Trim(), 1, 100)
+            || (p.Goal is { Length: > 500 } || p.Goal?.Contains('\0') == true)
+            || !IsHexColor(p.ColorHex)
             || p.EndDate < p.StartDate
             || (p.SubjectId is { } sid && !subjectIds.Contains(sid))))
         {
             AddError(errors, "data.plans", "Kế hoạch có dữ liệu hoặc khóa ngoại subjectId không hợp lệ.");
         }
 
-        if (taskLists.Any(l => string.IsNullOrWhiteSpace(l.Name) || string.IsNullOrWhiteSpace(l.ColorHex)))
+        if (taskLists.Any(l => !IsValidText(l.Name?.Trim(), 1, 100) || !IsHexColor(l.ColorHex)))
         {
             AddError(errors, "data.taskLists", "Danh sách việc thiếu tên hoặc mã màu hợp lệ.");
         }
 
-        if (studyTasks.Any(t => string.IsNullOrWhiteSpace(t.Title)
+        if (studyTasks.Any(t => !IsValidText(t.Title?.Trim(), 1, 200)
+            || (t.Note is { Length: > 2000 } || t.Note?.Contains('\0') == true)
             || !taskListIds.Contains(t.ListId)
             || !ValidPriorities.Contains(t.Priority ?? string.Empty)
             || (t.EstimateMin is < 1 or > 1440)
@@ -110,7 +130,9 @@ public static class BackupValidator
             AddError(errors, "data.studyTasks", "Việc cần làm có dữ liệu hoặc khóa ngoại không hợp lệ.");
         }
 
-        if (calendarEvents.Any(e => string.IsNullOrWhiteSpace(e.Title)
+        if (calendarEvents.Any(e => !IsValidText(e.Title?.Trim(), 1, 200)
+            || (e.Note is { Length: > 2000 } || e.Note?.Contains('\0') == true)
+            || (e.Rrule is { Length: > 200 } || e.Rrule?.Contains('\0') == true)
             || e.EndUtc <= e.StartUtc
             || (e.SubjectId is { } sid && !subjectIds.Contains(sid))
             || (e.PlanId is { } pid && !planIds.Contains(pid))))
@@ -118,7 +140,8 @@ public static class BackupValidator
             AddError(errors, "data.calendarEvents", "Sự kiện lịch có dữ liệu hoặc khóa ngoại không hợp lệ.");
         }
 
-        if (decks.Any(d => string.IsNullOrWhiteSpace(d.Name)
+        if (decks.Any(d => !IsValidText(d.Name?.Trim(), 1, 100)
+            || (d.Description is { Length: > 500 } || d.Description?.Contains('\0') == true)
             || d.NewPerDay is < 0 or > 1000
             || d.ReviewPerDay is < 0 or > 10000
             || (d.SubjectId is { } sid && !subjectIds.Contains(sid))))
@@ -127,10 +150,10 @@ public static class BackupValidator
         }
 
         if (cards.Any(c => !deckIds.Contains(c.DeckId)
-            || string.IsNullOrWhiteSpace(c.Front)
-            || string.IsNullOrWhiteSpace(c.Back)
+            || string.IsNullOrWhiteSpace(c.Front) || c.Front.Length > 2000 || c.Front.Contains('\0')
+            || string.IsNullOrWhiteSpace(c.Back) || c.Back.Length > 2000 || c.Back.Contains('\0')
             || !ValidCardStates.Contains(c.State ?? string.Empty)
-            || c.Ease < 1.30m
+            || c.Ease < 1.30m || c.Ease > 99.99m
             || c.IntervalDays < 0 || c.Reps < 0 || c.Lapses < 0))
         {
             AddError(errors, "data.cards", "Thẻ ghi nhớ có dữ liệu hoặc khóa ngoại deckId không hợp lệ.");
@@ -159,8 +182,8 @@ public static class BackupValidator
             }
         }
 
-        if (musicItems.Any(m => string.IsNullOrWhiteSpace(m.Title)
-            || (string.IsNullOrWhiteSpace(m.VideoId) == string.IsNullOrWhiteSpace(m.PlaylistId))))
+        if (musicItems.Any(m => !IsValidText(m.Title?.Trim(), 1, 200)
+            || !IsValidYouTubeSource(m.VideoId, m.PlaylistId)))
         {
             AddError(errors, "data.musicItems", "Mục nhạc có dữ liệu hoặc nguồn YouTube không hợp lệ.");
         }
@@ -170,6 +193,17 @@ public static class BackupValidator
             throw new ValidationFailedException(errors);
         }
     }
+
+    private static bool IsValidText(string? value, int minLen, int maxLen) =>
+        value is not null && value.Length >= minLen && value.Length <= maxLen && !value.Any(char.IsControl);
+
+    private static bool IsHexColor(string? value) =>
+        value is not null && HexColorRegex().IsMatch(value);
+
+    private static bool IsValidYouTubeSource(string? videoId, string? playlistId) =>
+        playlistId is null
+            ? videoId is not null && VideoIdRegex().IsMatch(videoId)
+            : videoId is null && PlaylistIdRegex().IsMatch(playlistId);
 
     private static void ValidateSettings(BackupSettings settings, Dictionary<string, string[]> errors)
     {
@@ -220,4 +254,13 @@ public static class BackupValidator
             errors[key] = [message];
         }
     }
+
+    [GeneratedRegex(@"\A#[0-9A-Fa-f]{6}\z")]
+    private static partial Regex HexColorRegex();
+
+    [GeneratedRegex(@"\A[A-Za-z0-9_-]{11}\z")]
+    private static partial Regex VideoIdRegex();
+
+    [GeneratedRegex(@"\A[A-Za-z0-9_-]{10,64}\z")]
+    private static partial Regex PlaylistIdRegex();
 }

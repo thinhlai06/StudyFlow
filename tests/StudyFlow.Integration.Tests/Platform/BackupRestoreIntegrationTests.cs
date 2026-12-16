@@ -174,6 +174,17 @@ public sealed class BackupRestoreIntegrationTests(PostgresDatabaseFixture db) : 
     }
 
     [Fact]
+    public async Task Ac05_PayloadOver5Mb_Returns422()
+    {
+        using var client = CreateSpaceClient();
+        var oversized = new string('a', (5 * 1024 * 1024) + 128);
+        using var content = new StringContent(oversized, Encoding.UTF8, "application/json");
+        using var response = await client.PostAsync("/api/backup/preview", content);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Ac07_Ac08_EraseData_RejectsWrongTextAndErasesOnlyCurrentOwnerResettingSettings()
     {
         using var ownerA = CreateSpaceClient();
