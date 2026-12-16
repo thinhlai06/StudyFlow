@@ -223,7 +223,7 @@ Không lưu cột "ngày học" riêng, vì múi giờ của chủ sở hữu c�
 | `VideoId` | `varchar(11)` | có | | ID video YouTube, trích bằng regex (R10). |
 | `PlaylistId` | `varchar(64)` | có | | ID playlist YouTube, trích bằng regex (R10). |
 | `Title` | `varchar(200)` | không | | |
-| `ThumbUrl` | `varchar(300)` | có | | Dạng suy ra từ `VideoId`, không do người dùng cung cấp. |
+| `ThumbUrl` | `varchar(300)` | có | | URL ảnh video do máy chủ dựng từ ID hoặc ảnh playlist HTTPS từ oEmbed (chỉ i.ytimg.com và i9.ytimg.com). |
 | `SortOrder` | `integer` | không | `0` | |
 
 Ràng buộc: `CHECK ((VideoId IS NULL) <> (PlaylistId IS NULL))` (đúng một trong hai). Chỉ lưu ID, **không lưu URL do người dùng nhập** và không bao giờ tải URL đó về (R10).

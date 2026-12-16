@@ -18,7 +18,7 @@ MusicItem:
       maxLength: 200
     thumbUrl:
       type: [string, "null"]
-      description: Do server dựng từ videoId, không do người dùng cung cấp.
+      description: Máy chủ dựng ảnh video từ videoId. Ảnh playlist có thể lấy từ oEmbed nếu dùng HTTPS trên i.ytimg.com hoặc i9.ytimg.com. Có thể rỗng nếu không có ảnh hợp lệ.
     sortOrder:
       type: integer
 AddMusicRequest:

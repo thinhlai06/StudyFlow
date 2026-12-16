@@ -33,6 +33,10 @@
             description: Đường dẫn của mục vừa thêm.
             schema:
               type: string
+          X-StudyFlow-Title-Fallback:
+            description: Có giá trị true nếu dùng tên dự phòng vì không lấy được tiêu đề qua oEmbed.
+            schema:
+              type: boolean
         content:
           application/json:
             schema:

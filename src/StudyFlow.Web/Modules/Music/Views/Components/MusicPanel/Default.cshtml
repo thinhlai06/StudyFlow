@@ -1,0 +1,86 @@
+<section class="sf-card sf-music-panel" data-music-panel data-api="@Url.Content("~/api/music")" aria-labelledby="music-library-heading">
+    <h2 class="h5" id="music-library-heading">Thư viện nhạc</h2>
+    <form id="music-add-form" class="d-grid gap-2" novalidate>
+        <div>
+            <label for="music-url" class="form-label">Liên kết YouTube (bắt buộc)</label>
+            <input id="music-url" name="url" type="url" class="form-control" placeholder="https://www.youtube.com/..."
+                   required aria-describedby="music-url-error" autocomplete="off" />
+            <div id="music-url-error" class="invalid-feedback"></div>
+        </div>
+        <div>
+            <label for="music-title" class="form-label">Tên (tùy chọn)</label>
+            <input id="music-title" name="title" class="form-control" aria-describedby="music-title-error" />
+            <div id="music-title-error" class="invalid-feedback"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" disabled><icon name="plus-lg" size="18" /> Thêm</button>
+    </form>
+
+    <p id="music-notice" class="text-body-secondary small mt-2 mb-0" role="status" hidden></p>
+    <div id="music-error" class="alert alert-danger mt-3 mb-0" role="alert" hidden>
+        <span id="music-error-message"></span>
+        <button id="music-retry" type="button" class="btn btn-outline-secondary btn-sm mt-2">
+            <icon name="arrow-repeat" size="16" /> Thử lại
+        </button>
+    </div>
+    <div id="music-loading" class="placeholder-glow mt-3" role="status" hidden>
+        <span class="visually-hidden">Đang tải thư viện nhạc…</span>
+        <span class="placeholder col-9 rounded" aria-hidden="true"></span>
+        <span class="placeholder col-7 rounded" aria-hidden="true"></span>
+    </div>
+    <p id="music-empty" class="text-body-secondary mt-3 mb-0" hidden>Chưa có bài nhạc nào. Dán link YouTube để thêm.</p>
+    <ul id="music-items" class="list-unstyled mb-0 mt-3" aria-label="Các mục trong thư viện"></ul>
+
+    <template id="music-row-template">
+        <li class="sf-music-item">
+            <div class="sf-music-thumbnail">
+                <span data-music-fallback aria-hidden="true"><icon name="music-note-list" size="20" /></span>
+                <img data-music-thumb alt="" loading="lazy" referrerpolicy="no-referrer" hidden />
+            </div>
+            <p data-music-title class="fw-semibold mb-0 text-break"></p>
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-music-rename>Đổi tên</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" data-music-delete>Xóa</button>
+            </div>
+        </li>
+    </template>
+
+    <div id="music-rename-dialog" class="modal fade" tabindex="-1" aria-labelledby="music-rename-heading" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form id="music-rename-form" class="modal-content" novalidate>
+                <div class="modal-header">
+                    <h3 class="modal-title fs-5" id="music-rename-heading">Đổi tên mục nhạc</h3>
+                    <button type="button" class="btn-close" aria-label="Đóng" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label" for="music-rename-title">Tên (bắt buộc)</label>
+                    <input class="form-control" id="music-rename-title" name="title" required aria-describedby="music-rename-title-error" />
+                    <div class="invalid-feedback" id="music-rename-title-error"></div>
+                    <p id="music-rename-error" class="alert alert-danger mt-2 mb-0" role="alert" hidden></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="music-delete-dialog" class="modal fade" tabindex="-1" aria-labelledby="music-delete-heading"
+         aria-describedby="music-delete-description" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title fs-5" id="music-delete-heading">Xóa mục nhạc?</h3>
+                    <button type="button" class="btn-close" aria-label="Đóng" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="music-delete-description" class="mb-0"></p>
+                    <p id="music-delete-error" class="alert alert-danger mt-2 mb-0" role="alert" hidden></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="music-delete-cancel" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" id="music-delete-confirm" class="btn btn-danger">Xóa mục nhạc</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
