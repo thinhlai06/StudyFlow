@@ -218,7 +218,7 @@
 }
 
 .sf-skeleton-card {
-  height: 144px;
+  height: 196px;
   background: var(--sf-surface-alt);
   animation: sf-skeleton-pulse 1.4s ease-in-out infinite;
 }

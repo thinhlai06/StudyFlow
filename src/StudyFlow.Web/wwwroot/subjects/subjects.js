@@ -1,6 +1,6 @@
 /*
   Trang /mon-hoc (US-04): danh sach mon, them, sua, xoa co xac nhan neu ro he qua.
-  - Ba trang thai: dang tai (khung xuong, chi hien neu cho tren 300 ms), trong, loi tai (kem "Thu lai").
+  - Ba trang thai: dang tai (khung xuong hien ngay lap tuc), trong, loi tai (kem "Thu lai").
   - Du lieu nguoi dung (ten mon) chi duoc ghi vao DOM bang textContent hoac setAttribute, khong chen chuoi HTML.
   - Loi tu API (ProblemDetails.errors, khoa camelCase) gan vao dung o; 409 la "Mon nay da co.".
 */

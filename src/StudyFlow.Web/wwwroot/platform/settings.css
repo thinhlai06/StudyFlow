@@ -109,6 +109,13 @@
   font-size: 0.8125rem;
 }
 
+.sf-backup-count-badge {
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .sf-settings-skeleton {
   display: flex;
   flex-direction: column;

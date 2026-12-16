@@ -102,6 +102,7 @@
         loadErrorEl.hidden = true;
         clearFieldErrors();
         clearStatus();
+        clearTzFeedback();
 
         fetch('/api/settings', { headers: { 'Accept': 'application/json' } })
             .then(function (response) {
@@ -180,7 +181,19 @@
         }
     });
 
-    retryBtn.addEventListener('click', loadSettings);
+    function clearTzFeedback() {
+        if (tzFeedbackEl) {
+            tzFeedbackEl.textContent = '';
+            tzFeedbackEl.hidden = true;
+        }
+    }
+
+    retryBtn.addEventListener('click', function () {
+        clearTzFeedback();
+        loadSettings();
+    });
+
+    timeZoneEl.addEventListener('change', clearTzFeedback);
 
     var inputs = [displayNameEl, dailyGoalEl, streakEl, timeZoneEl];
     for (var i = 0; i < inputs.length; i++) {
@@ -199,6 +212,7 @@
 
         clearFieldErrors();
         clearStatus();
+        clearTzFeedback();
 
         var rawGoal = dailyGoalEl.value.trim();
         var rawStreak = streakEl.value.trim();

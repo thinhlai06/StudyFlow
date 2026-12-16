@@ -105,7 +105,11 @@
         if (restoreLabel) { restoreLabel.textContent = busy ? "Đang khôi phục..." : "Khôi phục và ghi đè"; }
     }
 
+    var erasing = false;
+
     function setEraseBusy(busy) {
+        erasing = busy;
+        eraseInput.disabled = busy;
         eraseSubmitBtn.disabled = busy || eraseInput.value.trim() !== ERASE_PHRASE;
         if (eraseSpinner) { eraseSpinner.hidden = !busy; }
         if (eraseLabel) { eraseLabel.textContent = busy ? "Đang xóa..." : "Xóa toàn bộ dữ liệu"; }
@@ -130,7 +134,7 @@
             nameSpan.textContent = label;
 
             var countBadge = document.createElement("span");
-            countBadge.className = "badge rounded-pill text-bg-primary";
+            countBadge.className = "badge rounded-pill sf-backup-count-badge";
             countBadge.textContent = String(value);
 
             li.appendChild(nameSpan);
@@ -251,13 +255,14 @@
     });
 
     eraseInput.addEventListener("input", function () {
+        if (erasing) { return; }
         eraseSubmitBtn.disabled = eraseInput.value.trim() !== ERASE_PHRASE;
         hideStatus(eraseStatus);
     });
 
     eraseForm.addEventListener("submit", async function (event) {
         event.preventDefault();
-        if (eraseSubmitBtn.disabled) {
+        if (erasing || eraseSubmitBtn.disabled) {
             return;
         }
 
