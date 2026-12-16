@@ -1,45 +1,51 @@
-<section class="mt-3" aria-label="Việc trong danh sách" data-study-tasks data-api="@Url.Content("~/api/tasks")">
-    <form id="task-quick-form" class="d-flex gap-2 align-items-start" novalidate>
-        <div class="flex-grow-1">
+<section class="sf-study-tasks" aria-label="Việc trong danh sách" data-study-tasks data-api="@Url.Content("~/api/tasks")">
+    <form id="task-quick-form" class="sf-task-quick-form" novalidate>
+        <div class="flex-grow-1 min-w-0">
             <label class="visually-hidden" for="task-quick-title">Tiêu đề việc (bắt buộc)</label>
             <input id="task-quick-title" name="title" class="form-control" placeholder="Nhập việc rồi nhấn Enter"
                    aria-describedby="task-quick-error" required />
             <div id="task-quick-error" class="invalid-feedback"></div>
         </div>
-        <button class="btn btn-outline-secondary" type="button" id="task-expand" aria-label="Thêm việc với chi tiết">
+        <button class="btn btn-outline-secondary sf-task-expand-btn" type="button" id="task-expand" aria-label="Thêm việc với chi tiết">
             <icon name="plus-lg" size="18" /> Thêm chi tiết
         </button>
     </form>
-    <p id="task-results-status" class="my-3" role="status" hidden></p>
-    <ul id="task-open-list" class="list-group list-group-flush mt-2"></ul>
-    <details id="task-completed" class="mt-3" hidden>
-        <summary id="task-completed-label"></summary>
-        <ul id="task-completed-list" class="list-group list-group-flush"></ul>
+    <p id="task-results-status" class="sf-task-status" role="status" hidden></p>
+    <ul id="task-open-list" class="sf-task-list list-unstyled mb-0"></ul>
+    <details id="task-completed" class="sf-task-completed" hidden>
+        <summary id="task-completed-label" class="sf-task-completed-summary"></summary>
+        <ul id="task-completed-list" class="sf-task-list list-unstyled mb-0 mt-2"></ul>
     </details>
-    <nav id="task-pages" class="d-flex align-items-center gap-2 mt-3" aria-label="Trang việc" hidden>
+    <nav id="task-pages" class="sf-task-pages mt-3" aria-label="Trang việc" hidden>
         <button id="task-previous" type="button" class="btn btn-outline-secondary">Trang trước</button>
-        <span id="task-page-label" aria-live="polite"></span>
+        <span id="task-page-label" class="sf-task-page-label" aria-live="polite"></span>
         <button id="task-next" type="button" class="btn btn-outline-secondary">Trang sau</button>
     </nav>
 </section>
 
 <template id="task-row-template">
-    <li class="list-group-item d-flex gap-2 align-items-start py-2 px-0">
+    <li class="sf-task-row">
+        <span class="sf-task-accent" data-task-accent aria-hidden="true"></span>
         <label class="task-check d-grid align-items-center justify-content-center">
             <input class="form-check-input" type="checkbox" />
         </label>
-        <div class="flex-grow-1 min-w-0 text-break">
-            <span data-task-title class="fw-semibold"></span>
-            <span data-task-deadline class="badge rounded-pill ms-1" hidden></span>
-            <p data-task-meta class="text-body-secondary small mb-0"></p>
-            <p data-task-note class="small mb-0" hidden></p>
+        <div class="sf-task-body flex-grow-1 min-w-0 text-break">
+            <div class="sf-task-headline">
+                <span data-task-title class="sf-task-title"></span>
+                <span data-task-deadline class="sf-task-badge badge rounded-pill" hidden></span>
+                <span data-task-priority class="sf-task-badge badge rounded-pill"></span>
+            </div>
+            <p data-task-meta class="sf-task-meta mb-0"></p>
+            <p data-task-note class="sf-task-note mb-0" hidden></p>
         </div>
-        <button data-task-edit type="button" class="btn btn-outline-secondary">
-            <icon name="pencil" size="16" /> Sửa
-        </button>
-        <button data-task-delete type="button" class="btn btn-outline-danger">
-            <icon name="trash3" size="16" /> Xóa
-        </button>
+        <div class="sf-task-row-actions flex-shrink-0">
+            <button data-task-edit type="button" class="btn btn-outline-secondary btn-sm">
+                <icon name="pencil" size="16" /> Sửa
+            </button>
+            <button data-task-delete type="button" class="btn btn-outline-danger btn-sm">
+                <icon name="trash3" size="16" /> Xóa
+            </button>
+        </div>
     </li>
 </template>
 

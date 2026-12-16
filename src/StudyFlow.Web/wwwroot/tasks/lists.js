@@ -37,7 +37,7 @@ function render(id, moveFocus = false, reloadTasks = false) {
         const button = document.createElement("button");
         button.type = "button";
         button.id = `task-list-${list.id}`;
-        button.className = active ? "nav-link active" : "nav-link";
+        button.className = "sf-task-list-pill";
         button.setAttribute("role", "tab");
         button.setAttribute("aria-controls", panel.id);
         button.setAttribute("aria-selected", String(active));
@@ -46,7 +46,13 @@ function render(id, moveFocus = false, reloadTasks = false) {
         dot.className = "task-list-color";
         setColorSwatch(dot, list.colorHex);
         dot.setAttribute("aria-hidden", "true");
-        button.append(dot, `${list.name} · còn ${list.remaining} việc`);
+        const name = document.createElement("span");
+        name.className = "sf-task-list-name";
+        name.textContent = list.name;
+        const count = document.createElement("span");
+        count.className = "sf-task-list-count";
+        count.textContent = `còn ${list.remaining} việc`;
+        button.append(dot, name, count);
         button.addEventListener("click", () => render(list.id, true));
         return button;
     }));

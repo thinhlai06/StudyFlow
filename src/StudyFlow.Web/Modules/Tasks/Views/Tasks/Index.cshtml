@@ -28,17 +28,23 @@
             <icon name="arrow-repeat" size="16" /> Thử lại
         </button>
     </div>
-    <section id="task-lists-content" class="sf-card p-3" hidden>
-        <div id="task-list-tabs" class="nav nav-tabs gap-1" role="tablist" aria-label="Danh sách việc"></div>
-        <div id="task-list-panel" class="py-3" role="tabpanel" tabindex="0">
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                <div>
-                    <label for="task-list-progress" id="task-list-progress-label"></label>
-                    <progress id="task-list-progress" class="d-block" max="1" value="0"></progress>
+    <section id="task-lists-content" class="sf-card sf-tasks-shell" hidden>
+        <div class="sf-task-lists-header">
+            <div id="task-list-tabs" class="sf-task-list-pills" role="tablist" aria-label="Danh sách việc"></div>
+        </div>
+        <div id="task-list-panel" class="sf-task-panel" role="tabpanel" tabindex="0">
+            <div class="sf-task-toolbar">
+                <div class="sf-task-progress-group">
+                    <label for="task-list-progress" id="task-list-progress-label" class="sf-task-progress-label"></label>
+                    <progress id="task-list-progress" class="sf-task-progress" max="1" value="0"></progress>
                 </div>
-                <div class="d-flex gap-2">
-                    <button id="task-list-edit" type="button" class="btn btn-outline-secondary">Sửa danh sách</button>
-                    <button id="task-list-delete" type="button" class="btn btn-outline-danger">Xóa danh sách</button>
+                <div class="sf-task-list-actions">
+                    <button id="task-list-edit" type="button" class="btn btn-outline-secondary btn-sm">
+                        <icon name="pencil" size="15" /> Sửa danh sách
+                    </button>
+                    <button id="task-list-delete" type="button" class="btn btn-outline-danger btn-sm">
+                        <icon name="trash3" size="15" /> Xóa danh sách
+                    </button>
                 </div>
             </div>
             <partial name="_StudyTasks" />
