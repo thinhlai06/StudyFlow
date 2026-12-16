@@ -36,7 +36,7 @@ function render(id, moveFocus = false) {
         const button = document.createElement("button");
         button.type = "button";
         button.id = `task-list-${list.id}`;
-        button.className = active ? "nav-link active" : "nav-link";
+        button.className = "sf-task-list-pill";
         button.setAttribute("role", "tab");
         button.setAttribute("aria-controls", panel.id);
         button.setAttribute("aria-selected", String(active));

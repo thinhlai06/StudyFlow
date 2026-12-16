@@ -1,5 +1,44 @@
-#task-lists .btn, #task-list-add, #task-list-tabs .nav-link {
+#task-lists .btn, #task-list-add, .sf-task-list-pill {
     min-height: 44px;
+}
+
+.sf-task-list-toolbar,
+.sf-task-list-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.sf-task-list-toolbar {
+    justify-content: space-between;
+    padding-bottom: .875rem;
+    border-bottom: 1px solid var(--sf-border);
+}
+
+.sf-task-list-pill {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: .5rem .75rem;
+    border: 1px solid var(--sf-border);
+    border-radius: 12px;
+    background: var(--sf-surface-alt);
+    color: var(--sf-text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.sf-task-list-pill[aria-selected="true"] {
+    background: var(--sf-primary-tint);
+    border-color: var(--sf-primary-muted);
+    color: var(--sf-primary-text);
+}
+
+.sf-task-list-pill:focus-visible {
+    outline: 2px solid var(--sf-primary);
+    outline-offset: 2px;
 }
 
 #task-lists .btn-close {
@@ -18,6 +57,7 @@
 }
 
 #task-list-tabs .task-list-color {
+    flex-shrink: 0;
     margin-inline-end: .5rem;
 }
 
@@ -36,6 +76,7 @@
 
 #task-list-progress {
     appearance: none;
+    width: min(100%, 20rem);
     height: 8px;
     overflow: hidden;
     border: 0;

@@ -18,10 +18,12 @@ const phase = root.querySelector("[data-sf-phase]");
 const ring = root.querySelector("[data-sf-ring]");
 const progress = root.querySelector("[data-sf-progress]");
 const cycle = root.querySelector("[data-sf-cycle]");
+const cycleDots = root.querySelector("[data-sf-cycle-dots]");
 const notice = root.querySelector("[data-sf-timer-notice]");
 const subject = root.querySelector("input[name='subjectId']");
 const todayLoading = root.querySelector("[data-sf-today-loading]");
 const todayTotal = root.querySelector("[data-sf-today-total]");
+const todayProgress = root.querySelector("[data-sf-today-progress]");
 const saveError = root.querySelector("[data-sf-save-error]");
 const saveMessage = root.querySelector("[data-sf-save-message]");
 const saveToast = bootstrap.Toast.getOrCreateInstance(saveError, { autohide: false });
@@ -46,6 +48,7 @@ async function refreshToday(showLoading = false) {
     if (showLoading) {
         todayLoading.hidden = false;
         todayTotal.hidden = true;
+        todayProgress.hidden = true;
     }
     try {
         const summary = await loadTodaySummary(Date.now());
@@ -53,11 +56,15 @@ async function refreshToday(showLoading = false) {
             today = summary;
             todayTotal.textContent = `${today.minutes} / ${today.goal} phút`;
             todayTotal.hidden = false;
+            todayProgress.max = today.goal;
+            todayProgress.value = Math.min(today.minutes, today.goal);
+            todayProgress.hidden = false;
         }
     } catch {
         if (request === todayRequest && (!today || today.day !== learningDate(Date.now(), today.timeZone))) {
             todayTotal.textContent = "— / — phút";
             todayTotal.hidden = false;
+            todayProgress.hidden = true;
         }
     } finally {
         if (request === todayRequest) {
@@ -184,6 +191,11 @@ function setState(next, now) {
     primaryIcon.classList.toggle("bi-play-fill", state.status !== "running");
     primaryIcon.classList.toggle("bi-pause-fill", state.status === "running");
     cycle.textContent = `Phiên ${state.cycle} / ${state.cyclesBeforeLongBreak} trước khi nghỉ dài`;
+    cycleDots.replaceChildren(...Array.from({ length: state.cyclesBeforeLongBreak }, (_, index) => {
+        const dot = document.createElement("span");
+        dot.className = index < state.cycle ? "sf-pomodoro-dot is-reached" : "sf-pomodoro-dot";
+        return dot;
+    }));
     for (const mode of modes) {
         mode.setAttribute("aria-pressed", String(mode.dataset.sfMode === state.mode));
     }

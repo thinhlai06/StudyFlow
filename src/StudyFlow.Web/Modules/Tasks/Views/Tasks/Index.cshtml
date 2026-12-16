@@ -29,18 +29,20 @@
         </button>
     </div>
     <section id="task-lists-content" class="sf-card p-3" hidden>
-        <div id="task-list-tabs" class="nav nav-tabs gap-1" role="tablist" aria-label="Danh sách việc"></div>
-        <div id="task-list-panel" class="py-3" role="tabpanel" tabindex="0">
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                <div>
-                    <label for="task-list-progress" id="task-list-progress-label"></label>
-                    <progress id="task-list-progress" class="d-block" max="1" value="0"></progress>
-                </div>
-                <div class="d-flex gap-2">
-                    <button id="task-list-edit" type="button" class="btn btn-outline-secondary">Sửa danh sách</button>
-                    <button id="task-list-delete" type="button" class="btn btn-outline-danger">Xóa danh sách</button>
-                </div>
+        <header class="sf-task-list-toolbar">
+            <div id="task-list-tabs" class="sf-task-list-pills" role="tablist" aria-label="Danh sách việc"></div>
+            <div class="d-flex gap-2 flex-wrap">
+                <button id="task-list-edit" type="button" class="btn btn-outline-secondary">
+                    <icon name="pencil" size="16" /> Sửa danh sách
+                </button>
+                <button id="task-list-delete" type="button" class="btn btn-outline-danger">
+                    <icon name="trash3" size="16" /> Xóa danh sách
+                </button>
             </div>
+        </header>
+        <div id="task-list-panel" class="py-3" role="tabpanel" tabindex="0">
+            <label for="task-list-progress" id="task-list-progress-label" class="small fw-semibold"></label>
+            <progress id="task-list-progress" class="d-block mt-2" max="1" value="0"></progress>
             <p id="task-list-empty" class="mt-3 mb-0">Chưa có việc nào</p>
         </div>
     </section>
