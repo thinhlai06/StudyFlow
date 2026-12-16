@@ -39,6 +39,7 @@ public static class PlatformModule
         services.AddScoped<GetSettings>();
         services.AddScoped<UpdateSettings>();
         services.AddScoped<IOwnerSettings, OwnerSettings>();
+        services.AddScoped<BackupService>();
         services.Configure<MvcOptions>(options =>
         {
             options.Filters.Add<OwnerResourceFilter>();
