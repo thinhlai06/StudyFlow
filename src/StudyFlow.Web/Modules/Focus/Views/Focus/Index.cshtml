@@ -22,11 +22,21 @@
 
 <div class="sf-pomodoro-layout" data-sf-pomodoro>
     <section class="sf-card sf-pomodoro-card" aria-label="Đồng hồ Pomodoro">
-        <fieldset class="sf-pomodoro-modes" data-sf-mode-controls aria-label="Chế độ Pomodoro" disabled>
+        <fieldset class="sf-segmented sf-pomodoro-modes" data-sf-mode-controls aria-label="Chế độ Pomodoro" disabled>
             <button class="btn" type="button" data-sf-mode="focus" aria-pressed="true">Học</button>
             <button class="btn" type="button" data-sf-mode="short-break" aria-pressed="false">Nghỉ ngắn</button>
             <button class="btn" type="button" data-sf-mode="long-break" aria-pressed="false">Nghỉ dài</button>
         </fieldset>
+
+        <div class="sf-pomodoro-cycle-row">
+            <div class="sf-pomodoro-dots" data-sf-cycle-dots aria-hidden="true">
+                <span class="sf-pomodoro-dot is-reached"></span>
+                <span class="sf-pomodoro-dot"></span>
+                <span class="sf-pomodoro-dot"></span>
+                <span class="sf-pomodoro-dot"></span>
+            </div>
+            <p class="sf-pomodoro-cycle" data-sf-cycle>Phiên 1 / 4 trước khi nghỉ dài</p>
+        </div>
 
         <div class="sf-pomodoro-ring">
             <svg viewBox="0 0 260 260" role="img" aria-label="Còn 25 phút" data-sf-ring>
@@ -55,40 +65,50 @@
 
         <p class="alert alert-info mt-3 mb-0" role="status" data-sf-timer-notice hidden></p>
 
-        <div class="sf-pomodoro-session">
-            <vc:subject-picker name="subjectId" />
-            <p class="sf-pomodoro-cycle" data-sf-cycle>Phiên 1 / 4 trước khi nghỉ dài</p>
-        </div>
-
-        <details class="sf-pomodoro-options">
-            <summary>Tùy chỉnh</summary>
-            <div class="sf-pomodoro-fields">
-                @foreach (var (name, label, maximum, initial) in settings)
-                {
-                    var id = $"sf-pomodoro-{name}";
-                    var errorId = $"{id}-error";
-                    <div>
-                        <label class="form-label" for="@id">@label</label>
-                        <input class="form-control" id="@id" name="@name" type="number" min="1" max="@maximum"
-                               step="1" value="@initial" required aria-describedby="@errorId" data-sf-setting />
-                        <div class="invalid-feedback" id="@errorId">Nhập số nguyên từ 1 đến @maximum.</div>
-                    </div>
-                }
+        <div class="sf-pomodoro-footer">
+            <div class="sf-pomodoro-session">
+                <vc:subject-picker name="subjectId" />
             </div>
-            <label class="form-check form-switch sf-pomodoro-mute" for="sf-pomodoro-mute">
-                <input class="form-check-input" type="checkbox" role="switch" id="sf-pomodoro-mute" data-sf-mute disabled />
-                <span class="form-check-label">Tắt tiếng</span>
-            </label>
-        </details>
+
+            <details class="sf-pomodoro-options">
+                <summary>
+                    <icon name="sliders" size="16" />
+                    <span>Tùy chỉnh</span>
+                </summary>
+                <div class="sf-pomodoro-fields">
+                    @foreach (var (name, label, maximum, initial) in settings)
+                    {
+                        var id = $"sf-pomodoro-{name}";
+                        var errorId = $"{id}-error";
+                        <div>
+                            <label class="form-label" for="@id">@label</label>
+                            <input class="form-control" id="@id" name="@name" type="number" min="1" max="@maximum"
+                                   step="1" value="@initial" required aria-describedby="@errorId" data-sf-setting />
+                            <div class="invalid-feedback" id="@errorId">Nhập số nguyên từ 1 đến @maximum.</div>
+                        </div>
+                    }
+                </div>
+                <label class="form-check form-switch sf-pomodoro-mute" for="sf-pomodoro-mute">
+                    <input class="form-check-input" type="checkbox" role="switch" id="sf-pomodoro-mute" data-sf-mute disabled />
+                    <span class="form-check-label">Tắt tiếng</span>
+                </label>
+            </details>
+        </div>
     </section>
 
-    <div class="d-grid gap-3">
+    <div class="sf-focus-side">
         <section class="sf-card sf-pomodoro-summary" aria-labelledby="sf-pomodoro-today">
-            <h2 id="sf-pomodoro-today" class="h5">Hôm nay</h2>
-            <div class="placeholder-glow" aria-label="Đang tải tổng phút học" data-sf-today-loading hidden>
+            <div class="sf-pomodoro-summary-head">
+                <h2 id="sf-pomodoro-today" class="sf-card-title mb-0">Phiên hôm nay</h2>
+                <span class="sf-pomodoro-summary-icon" aria-hidden="true">
+                    <icon name="clock" size="18" />
+                </span>
+            </div>
+            <div class="placeholder-glow mt-3" aria-label="Đang tải tổng phút học" data-sf-today-loading hidden>
                 <span class="placeholder col-6" aria-hidden="true"></span>
             </div>
             <p class="sf-pomodoro-today-total" data-sf-today-total>— / — phút</p>
+            <progress class="sf-today-progress" data-sf-today-progress max="60" value="0" hidden></progress>
         </section>
         @await Component.InvokeAsync("MusicPanel")
     </div>

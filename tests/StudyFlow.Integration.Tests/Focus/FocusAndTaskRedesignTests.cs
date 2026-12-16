@@ -17,4 +17,19 @@ public sealed class FocusAndTaskRedesignTests(StudyFlowWebFactory factory) : ICl
         Assert.Contains("data-task-priority", html);
         Assert.DoesNotContain("nav-tabs", html);
     }
+
+    [Fact]
+    public async Task Ac02_Ac03_FocusPageRendersAmbientCardCycleDotsTodayProgressAndMusicPanel()
+    {
+        using var client = TestSupport.NewClient(factory);
+        var html = await client.GetStringAsync("/tap-trung");
+
+        Assert.Contains("class=\"sf-segmented sf-pomodoro-modes\"", html);
+        Assert.Contains("data-sf-cycle-dots", html);
+        Assert.Contains("data-sf-today-progress", html);
+        Assert.Contains("Phiên hôm nay", html);
+        Assert.Contains("data-music-panel", html);
+        Assert.Contains("data-sf-discard-modal", html);
+        Assert.Contains("data-sf-setting", html);
+    }
 }
