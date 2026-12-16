@@ -28,8 +28,9 @@ function updateColorPreview() {
     setColorSwatch(element("task-list-color-preview"), colorField.value);
 }
 
-function render(id, moveFocus = false) {
+function render(id, moveFocus = false, reloadTasks = false) {
     const selected = lists.find(list => list.id === id) ?? lists[0];
+    const changed = selected.id !== selectedId;
     selectedId = selected.id;
     tabs.replaceChildren(...lists.map(list => {
         const active = list.id === selectedId;
@@ -56,7 +57,10 @@ function render(id, moveFocus = false) {
     progress.max = selected.total || 1;
     progress.value = done;
     element("task-list-progress-label").textContent = `Đã xong ${done}/${selected.total} việc`;
-    element("task-list-empty").hidden = selected.total !== 0;
+    if (changed || reloadTasks) {
+        panel.dispatchEvent(new CustomEvent("sf:task-list-selected", { detail: selected.id }));
+    }
+    panel.dispatchEvent(new CustomEvent("sf:task-list-counts", { detail: selected.total - selected.remaining }));
     if (moveFocus) activeTab.focus();
 }
 
@@ -78,7 +82,7 @@ async function loadLists() {
         const response = await fetch(api, { cache: "no-store" });
         if (!response.ok) throw new Error();
         lists = await response.json();
-        render(selectedId);
+        render(selectedId, false, true);
         add.disabled = false;
         element("task-lists-content").hidden = false;
     } catch {
@@ -191,4 +195,19 @@ confirm.addEventListener("click", async () => {
 });
 
 element("task-lists-retry").addEventListener("click", loadLists);
+panel.addEventListener("sf:tasks-changed", async () => {
+    try {
+        const response = await fetch(api, { cache: "no-store" });
+        if (response.ok) {
+            const updated = await response.json();
+            if (updated.some(list => list.id === selectedId)) {
+                const focusWasOnTab = tabs.contains(document.activeElement);
+                lists = updated;
+                render(selectedId, focusWasOnTab);
+            }
+        }
+    } catch {
+        // The task save succeeded. Counts will reload on the next request.
+    }
+});
 void loadLists();

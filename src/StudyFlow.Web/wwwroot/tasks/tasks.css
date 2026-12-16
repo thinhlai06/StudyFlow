@@ -55,3 +55,18 @@
 #task-list-progress::-moz-progress-bar {
     background-color: var(--sf-primary);
 }
+
+.task-check {
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+[data-study-tasks] .list-group-item {
+    background: transparent;
+}
+
+.task-due-soon {
+    color: var(--sf-warning-text);
+    background: var(--sf-warning-tint);
+}

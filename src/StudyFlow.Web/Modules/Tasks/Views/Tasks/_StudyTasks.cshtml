@@ -1,0 +1,111 @@
+<section class="mt-3" aria-label="Việc trong danh sách" data-study-tasks data-api="@Url.Content("~/api/tasks")">
+    <form id="task-quick-form" class="d-flex gap-2 align-items-start" novalidate>
+        <div class="flex-grow-1">
+            <label class="visually-hidden" for="task-quick-title">Tiêu đề việc (bắt buộc)</label>
+            <input id="task-quick-title" name="title" class="form-control" placeholder="Nhập việc rồi nhấn Enter"
+                   aria-describedby="task-quick-error" required />
+            <div id="task-quick-error" class="invalid-feedback"></div>
+        </div>
+        <button class="btn btn-outline-secondary" type="button" id="task-expand" aria-label="Thêm việc với chi tiết">
+            <icon name="plus-lg" size="18" /> Thêm chi tiết
+        </button>
+    </form>
+    <p id="task-results-status" class="my-3" role="status" hidden></p>
+    <ul id="task-open-list" class="list-group list-group-flush mt-2"></ul>
+    <details id="task-completed" class="mt-3" hidden>
+        <summary id="task-completed-label"></summary>
+        <ul id="task-completed-list" class="list-group list-group-flush"></ul>
+    </details>
+    <nav id="task-pages" class="d-flex align-items-center gap-2 mt-3" aria-label="Trang việc" hidden>
+        <button id="task-previous" type="button" class="btn btn-outline-secondary">Trang trước</button>
+        <span id="task-page-label" aria-live="polite"></span>
+        <button id="task-next" type="button" class="btn btn-outline-secondary">Trang sau</button>
+    </nav>
+</section>
+
+<template id="task-row-template">
+    <li class="list-group-item d-flex gap-2 align-items-start py-2 px-0">
+        <label class="task-check d-grid align-items-center justify-content-center">
+            <input class="form-check-input" type="checkbox" />
+        </label>
+        <div class="flex-grow-1 min-w-0 text-break">
+            <span data-task-title class="fw-semibold"></span>
+            <span data-task-deadline class="badge rounded-pill ms-1" hidden></span>
+            <p data-task-meta class="text-body-secondary small mb-0"></p>
+            <p data-task-note class="small mb-0" hidden></p>
+        </div>
+        <button data-task-edit type="button" class="btn btn-outline-secondary">
+            <icon name="pencil" size="16" /> Sửa
+        </button>
+        <button data-task-delete type="button" class="btn btn-outline-danger">
+            <icon name="trash3" size="16" /> Xóa
+        </button>
+    </li>
+</template>
+
+<div id="task-editor" class="modal fade" tabindex="-1" aria-labelledby="task-editor-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form id="task-editor-form" class="modal-content" novalidate>
+            <div class="modal-header">
+                <h2 id="task-editor-title" class="modal-title fs-5"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="task-title">Tiêu đề việc (bắt buộc)</label>
+                <input class="form-control" id="task-title" name="title" aria-describedby="task-title-error" required />
+                <div id="task-title-error" class="invalid-feedback"></div>
+                <label class="form-label mt-3" for="task-note">Ghi chú</label>
+                <textarea class="form-control" id="task-note" name="note" rows="2" aria-describedby="task-note-error"></textarea>
+                <div id="task-note-error" class="invalid-feedback"></div>
+                <label class="form-label mt-3" for="task-dueAt">Hạn hoàn thành</label>
+                <input class="form-control" id="task-dueAt" name="dueAt" type="datetime-local" aria-describedby="task-dueAt-error" />
+                <div id="task-dueAt-error" class="invalid-feedback"></div>
+                <label class="form-label mt-3" for="task-priority">Độ ưu tiên</label>
+                <select class="form-select" id="task-priority" name="priority" aria-describedby="task-priority-error">
+                    <option value="Low">Thấp</option>
+                    <option value="Normal" selected>Vừa</option>
+                    <option value="High">Cao</option>
+                </select>
+                <div id="task-priority-error" class="invalid-feedback"></div>
+                <label class="form-label mt-3" for="task-estimateMin">Thời lượng dự kiến (phút)</label>
+                <input class="form-control" type="number" id="task-estimateMin" name="estimateMin" min="1" max="1440"
+                       aria-describedby="task-estimateMin-error" />
+                <div id="task-estimateMin-error" class="invalid-feedback"></div>
+                <div class="mt-3">
+                    <vc:subject-picker name="subjectId" label="Môn học" />
+                    <div class="text-danger small" id="task-subjectId-error" role="alert"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="task-delete-modal" class="modal fade" tabindex="-1" aria-labelledby="task-delete-heading"
+     aria-describedby="task-delete-description" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="task-delete-heading" class="modal-title fs-5">Xóa việc?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <p id="task-delete-description" class="modal-body mb-0"></p>
+            <div class="modal-footer">
+                <button id="task-delete-cancel" type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button id="task-delete-accept" type="button" class="btn btn-danger">Xóa việc</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="task-error-toast" class="toast text-bg-danger" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="task-error-message"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button>
+        </div>
+    </div>
+</div>

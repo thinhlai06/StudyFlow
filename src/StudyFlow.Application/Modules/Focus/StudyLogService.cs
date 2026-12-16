@@ -2,13 +2,14 @@ using System.Globalization;
 using StudyFlow.Application.Modules.Focus.Ports;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Application.Modules.Subjects.Ports;
+using StudyFlow.Application.Modules.Tasks.Ports;
 using StudyFlow.Domain.Modules.Focus;
 using StudyFlow.Domain.SharedKernel;
 
 namespace StudyFlow.Application.Modules.Focus;
 
 public sealed class StudyLogService(
-    IStudyLogRepository repository, ISubjectLookup subjects, IOwnerSettings settings, IClock clock) : IStudyLogService
+    IStudyLogRepository repository, ISubjectLookup subjects, IOwnerSettings settings, IClock clock, ITaskLookup tasks) : IStudyLogService
 {
     public async Task<RecordStudyLogResult> RecordAsync(RecordStudyLogRequest request, CancellationToken ct)
     {
@@ -30,9 +31,9 @@ public sealed class StudyLogService(
         {
             errors["endedAtUtc"] = ["Thời điểm kết thúc phải là UTC và không được sau hiện tại quá 5 phút."];
         }
-        if (request.TaskId.HasValue)
+        if (request.TaskId is { } taskId && !await tasks.ExistsAsync(taskId, ct))
         {
-            errors["taskId"] = ["Chưa hỗ trợ gắn phiên học với việc cần làm."];
+            errors["taskId"] = ["Việc cần làm không hợp lệ."];
         }
         if (request.SubjectId is { } subjectId && !await subjects.ExistsAsync(subjectId, ct))
         {
@@ -44,7 +45,7 @@ public sealed class StudyLogService(
         }
 
         var type = request.Kind == StudyLogKind.Focus ? StudyLogType.Focus : StudyLogType.Review;
-        var entry = new StudyLog(type, (short)request.Minutes, request.EndedAtUtc, request.SessionKey!, request.SubjectId);
+        var entry = new StudyLog(type, (short)request.Minutes, request.EndedAtUtc, request.SessionKey!, request.SubjectId, request.TaskId);
         var (saved, created) = await repository.AddOnceAsync(entry, ct);
         var kind = saved.Type == StudyLogType.Focus ? StudyLogKind.Focus : StudyLogKind.Review;
         return new RecordStudyLogResult(

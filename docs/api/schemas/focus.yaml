@@ -44,6 +44,7 @@ StudyLogInput:
     taskId:
       type: [string, "null"]
       format: uuid
+      description: Việc thuộc không gian hiện tại. US-18 trả 400 nếu ID không tồn tại hoặc thuộc không gian khác.
     endedAtUtc:
       type: string
       format: date-time

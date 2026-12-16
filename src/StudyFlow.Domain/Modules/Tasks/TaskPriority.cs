@@ -4,6 +4,6 @@ namespace StudyFlow.Domain.Modules.Tasks;
 public enum TaskPriority : short
 {
     Low = 0,
-    Medium = 1,
+    Normal = 1,
     High = 2,
 }

@@ -63,7 +63,7 @@ public sealed class GetSummaryTests
     }
 
     private static StudyLogService CreateService(FakeStudyLogRepository repository, FakeStudyLogOwnerSettings settings) =>
-        new(repository, new FakeStudyLogSubjectLookup(), settings, new FakeStudyLogClock(Utc(9, 12)));
+        new(repository, new FakeStudyLogSubjectLookup(), settings, new FakeStudyLogClock(Utc(9, 12)), new FakeStudyLogTaskLookup());
 
     private static DateTime Utc(int day, int hour) => new(2026, 3, day, hour, 0, 0, DateTimeKind.Utc);
 }

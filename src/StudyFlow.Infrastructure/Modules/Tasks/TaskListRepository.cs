@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Application.Modules.Tasks;
+using StudyFlow.Application.Modules.Tasks.Ports;
+using StudyFlow.Application.Modules.Subjects.Ports;
 using StudyFlow.Domain.Modules.Tasks;
 using StudyFlow.Infrastructure.Persistence;
 
@@ -11,7 +13,10 @@ namespace StudyFlow.Infrastructure.Modules.Tasks;
 public static class TasksModule
 {
     public static IServiceCollection AddTasksModule(this IServiceCollection services) =>
-        services.AddScoped<ITaskListRepository, TaskListRepository>();
+        services.AddScoped<ITaskListRepository, TaskListRepository>()
+            .AddScoped<IStudyTaskRepository, StudyTaskRepository>()
+            .AddScoped<ITaskLookup, StudyTaskRepository>()
+            .AddScoped<ISubjectUsageSource, StudyTaskRepository>();
 }
 
 internal sealed class TaskListRepository(AppDbContext db) : ITaskListRepository

@@ -1,11 +1,17 @@
 using StudyFlow.Application.Modules.Focus;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Application.Modules.Subjects.Ports;
+using StudyFlow.Application.Modules.Tasks.Ports;
 using StudyFlow.Domain.Modules.Focus;
 
 namespace StudyFlow.Application.Tests.Focus;
 
 internal sealed record FakeStudyLogClock(DateTime UtcNow) : IClock;
+
+internal sealed class FakeStudyLogTaskLookup(params Guid[] ids) : ITaskLookup
+{
+    public Task<bool> ExistsAsync(Guid taskId, CancellationToken ct) => Task.FromResult(ids.Contains(taskId));
+}
 
 internal sealed class FakeStudyLogOwnerSettings(string timeZone) : IOwnerSettings
 {

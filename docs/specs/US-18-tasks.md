@@ -25,7 +25,7 @@ Là học sinh, tôi muốn thêm, sửa, xóa và tick hoàn thành các việc
 | Ưu tiên | Hợp đồng dùng `Low`, `Normal`, `High`; Domain đang đặt tên `Medium`. Đổi tên enum Domain thành `Normal` (giá trị lưu vẫn là 1, **không có migration**). Chữ trên giao diện: "Thấp", "Vừa", "Cao". |
 | Nhãn hạn | Hàm thuần ở Domain, chỉ cho việc chưa xong: `DueAt` trước hiện tại là "Quá hạn"; còn dưới 48 giờ là "Sắp đến"; còn lại không có nhãn. |
 | Sắp xếp | Chưa xong trước; trong đó hạn gần trước, không có hạn xếp cuối, rồi ưu tiên cao trước, rồi `Id`. Đã xong sắp theo `CompletedAt` mới nhất trước. |
-| `planId` | Chưa có Plan (US-13): gửi khác `null` trả `400`. |
+| `planId` | Trước US-13, GET trả `400` ở trường `planId` nếu gửi tham số này. POST và PUT trả `400` nếu gửi `planId` khác `null`. |
 | Kiểm chủ sở hữu | `listId` và `subjectId` phải thuộc không gian hiện tại, sai thì `400` ở đúng trường, không tiết lộ có tồn tại hay không (R1). |
 | Trần | 1.000 việc mỗi không gian (R9): `422`. |
 | Tick | `PATCH /api/tasks/{id}/toggle` đặt hoặc xóa `CompletedAt` theo `IClock`. |

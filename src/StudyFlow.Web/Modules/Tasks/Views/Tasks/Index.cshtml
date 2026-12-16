@@ -41,7 +41,7 @@
                     <button id="task-list-delete" type="button" class="btn btn-outline-danger">Xóa danh sách</button>
                 </div>
             </div>
-            <p id="task-list-empty" class="mt-3 mb-0">Chưa có việc nào</p>
+            <partial name="_StudyTasks" />
         </div>
     </section>
 
@@ -97,5 +97,7 @@
 </div>
 
 @section Scripts {
+    <partial name="_SubjectPickerAssets" />
+    <script type="module" src="~/tasks/tasks.js" asp-append-version="true"></script>
     <script type="module" src="~/tasks/lists.js" asp-append-version="true"></script>
 }

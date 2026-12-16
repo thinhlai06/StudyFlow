@@ -19,7 +19,7 @@ public sealed class StudyLog : BaseEntity
     {
     }
 
-    public StudyLog(StudyLogType type, short minutes, DateTime endedAtUtc, string sessionKey, Guid? subjectId)
+    public StudyLog(StudyLogType type, short minutes, DateTime endedAtUtc, string sessionKey, Guid? subjectId, Guid? taskId = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(minutes, MinMinutes);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(minutes, MaxMinutes);
@@ -34,6 +34,7 @@ public sealed class StudyLog : BaseEntity
         EndedAtUtc = endedAtUtc;
         SessionKey = sessionKey;
         SubjectId = subjectId;
+        TaskId = taskId;
     }
 
     public StudyLogType Type { get; private set; }

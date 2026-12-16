@@ -13,8 +13,10 @@ using StudyFlow.Application.Modules.Cards.Ports;
 using StudyFlow.Application.Modules.Focus.Ports;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Application.Modules.Subjects.Ports;
+using StudyFlow.Application.Modules.Tasks;
 using StudyFlow.Domain.Modules.Calendar;
 using StudyFlow.Domain.Modules.Cards;
+using StudyFlow.Domain.Modules.Tasks;
 using StudyFlow.Web.Modules.Today;
 
 namespace StudyFlow.Integration.Tests.Today;
@@ -69,16 +71,14 @@ public sealed partial class TodayPageIntegrationTests
         using var factory = CreateFactory(
             Utc(2026, 12, 7, 2, 0),
             new OwnerSettingsDto("Minh", "Asia/Ho_Chi_Minh", 60, 10),
-            [],
-            configureExtraServices: services =>
-                services.AddControllersWithViews().AddApplicationPart(typeof(TodayTasksViewComponent).Assembly));
+            []);
         using var client = factory.CreateClient();
 
         var html = await client.GetStringAsync("/");
 
         var iGoal = html.IndexOf("Học hôm nay", StringComparison.Ordinal);
         var iStreak = html.IndexOf("Chuỗi học", StringComparison.Ordinal);
-        var iTasks = html.IndexOf("WIDGET-TODAY-TASKS", StringComparison.Ordinal);
+        var iTasks = html.IndexOf("Việc hôm nay", StringComparison.Ordinal);
         var iEvents = html.IndexOf("Lịch hôm nay", StringComparison.Ordinal);
         var iCards = html.IndexOf("Thẻ cần ôn", StringComparison.Ordinal);
 
@@ -104,7 +104,7 @@ public sealed partial class TodayPageIntegrationTests
             builder.ConfigureLogging(logging => logging.AddProvider(logs));
             builder.ConfigureServices(services =>
             {
-                services.AddControllersWithViews().AddApplicationPart(typeof(TodayTasksViewComponent).Assembly);
+                services.AddScoped<IStudyTaskRepository, EmptyStudyTaskRepository>();
                 services.RemoveAll<IClock>();
                 services.RemoveAll<IOwnerSettings>();
                 services.RemoveAll<ICalendarEventRepository>();
@@ -123,6 +123,7 @@ public sealed partial class TodayPageIntegrationTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.DoesNotContain("secret-calendar-failure", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Lịch hôm nay", html, StringComparison.Ordinal);
+        Assert.Contains("Việc hôm nay", html, StringComparison.Ordinal);
         Assert.Contains("Học hôm nay", html, StringComparison.Ordinal);
         Assert.Contains(logs.Entries, e => e.Level == LogLevel.Warning && e.Message.Contains("TodayEvents", StringComparison.Ordinal));
     }
@@ -217,6 +218,7 @@ public sealed partial class TodayPageIntegrationTests
             services.AddSingleton<IStudyLogService>(new EmptyStudyLogService());
             services.AddScoped<IDeckRepository, EmptyDeckRepo>();
             services.AddScoped<IReviewLogRepository, EmptyReviewLogRepo>();
+            services.AddScoped<IStudyTaskRepository, EmptyStudyTaskRepository>();
             configureExtraServices?.Invoke(services);
         }));
 
@@ -320,9 +322,17 @@ public sealed partial class TodayPageIntegrationTests
     }
 }
 
-public sealed class TodayTasksViewComponent : ViewComponent
+internal sealed class EmptyStudyTaskRepository : IStudyTaskRepository
 {
-    public IViewComponentResult Invoke() => Content("WIDGET-TODAY-TASKS");
+    public Task<IReadOnlyList<StudyTask>> DueBeforeAsync(DateTime exclusiveEndUtc, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<StudyTask>>([]);
+
+    public Task<StudyTaskPage> ListAsync(Guid? id, bool includeCompleted, int page, int size, CancellationToken ct) =>
+        throw new NotSupportedException();
+    public Task<StudyTask?> FindAsync(Guid id, CancellationToken ct) => throw new NotSupportedException();
+    public Task<bool> AddWithinLimitAsync(StudyTask task, int limit, CancellationToken ct) => throw new NotSupportedException();
+    public Task SaveAsync(CancellationToken ct) => throw new NotSupportedException();
+    public Task DeleteAsync(StudyTask task, CancellationToken ct) => throw new NotSupportedException();
 }
 
 internal sealed class EmptyDeckRepo : IDeckRepository

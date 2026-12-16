@@ -90,14 +90,14 @@ public sealed class RecordStudyLogTests
     }
 
     [Fact]
-    public async Task Ac04_RejectsANonNullTaskIdBeforeWriting()
+    public async Task Ac04_RejectsAnUnknownTaskIdBeforeWriting()
     {
         await AssertRejectedAsync(Session with { TaskId = SubjectId }, "taskId");
     }
 
     private StudyLogService CreateService() =>
         new(repository, new FakeStudyLogSubjectLookup(SubjectId), new FakeStudyLogOwnerSettings("Asia/Ho_Chi_Minh"),
-            new FakeStudyLogClock(Now));
+            new FakeStudyLogClock(Now), new FakeStudyLogTaskLookup());
 
     private async Task AssertRejectedAsync(RecordStudyLogRequest request, string field)
     {
