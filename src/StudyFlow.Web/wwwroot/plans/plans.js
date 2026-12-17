@@ -33,9 +33,23 @@
     }
 
     for (var i = 0; i < filterButtons.length; i++) {
-        filterButtons[i].addEventListener('click', function () {
-            applyFilter(this.getAttribute('data-sf-plan-filter') || 'all');
-        });
+        (function (index) {
+            filterButtons[index].addEventListener('click', function () {
+                applyFilter(this.getAttribute('data-sf-plan-filter') || 'all');
+            });
+            filterButtons[index].addEventListener('keydown', function (e) {
+                var next = -1;
+                if (e.key === 'ArrowRight') { next = (index + 1) % filterButtons.length; }
+                else if (e.key === 'ArrowLeft') { next = (index - 1 + filterButtons.length) % filterButtons.length; }
+                else if (e.key === 'Home') { next = 0; }
+                else if (e.key === 'End') { next = filterButtons.length - 1; }
+                if (next !== -1) {
+                    e.preventDefault();
+                    applyFilter(filterButtons[next].getAttribute('data-sf-plan-filter') || 'all');
+                    filterButtons[next].focus();
+                }
+            });
+        })(i);
     }
 
     applyFilter('all');

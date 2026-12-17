@@ -23,6 +23,8 @@ public sealed class PlansPageMarkupTests
         using var jsResponse = await client.GetAsync("/plans/plans.js");
         var js = await jsResponse.Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.OK, jsResponse.StatusCode);
+        Assert.Contains("ArrowRight", js, StringComparison.Ordinal);
+        Assert.Contains("ArrowLeft", js, StringComparison.Ordinal);
         Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
 
