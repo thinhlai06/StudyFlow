@@ -38,7 +38,6 @@
         <span class="sf-stat-number">@Model.Current</span>
         <span class="sf-stat-unit">ngày</span>
     </p>
-    <p class="sf-stat-meta">Dài nhất: @Model.Longest ngày</p>
     <div class="sf-streak-strip" role="img" aria-label="@stripLabel">
         @foreach (var day in Model.Last7Days)
         {
@@ -47,6 +46,9 @@
             <span class="@dayClass" title="@($"{day.Date.ToString("dd/MM", CultureInfo.InvariantCulture)}: {dayState}")"></span>
         }
     </div>
-    <p class="sf-stat-meta">@stripLabel</p>
+    <div class="sf-streak-meta-row">
+        <span class="sf-stat-meta">Dài nhất: @Model.Longest ngày</span>
+        <span class="sf-stat-meta">@stripLabel</span>
+    </div>
     <p class="@statusClass">@statusText</p>
 </section>

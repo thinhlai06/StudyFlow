@@ -113,6 +113,8 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
     [Theory]
     [InlineData("/css/tokens.css")]
     [InlineData("/css/site.css")]
+    [InlineData("/fonts/be-vietnam-pro-400-vietnamese.woff2")]
+    [InlineData("/fonts/be-vietnam-pro-700-latin.woff2")]
     [InlineData("/lib/bootstrap/dist/css/bootstrap.min.css")]
     [InlineData("/lib/bootstrap/dist/js/bootstrap.bundle.min.js")]
     [InlineData("/lib/bootstrap-icons/font/bootstrap-icons.min.css")]

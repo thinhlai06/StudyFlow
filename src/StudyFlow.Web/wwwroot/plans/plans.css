@@ -115,9 +115,15 @@
 
 .sf-plan-section-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.sf-plan-section-title-group {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
@@ -128,9 +134,32 @@
   color: var(--sf-text);
 }
 
-.sf-plan-section-note {
-  font-size: 0.8125rem;
+.sf-plan-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-surface-alt);
   color: var(--sf-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-plan-filters {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.sf-plan-filter-empty {
+  margin: 0;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--sf-muted);
+  font-size: 0.875rem;
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-lg);
 }
 
 .sf-plan-grid {
