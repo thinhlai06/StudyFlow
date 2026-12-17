@@ -327,7 +327,7 @@ internal sealed class EmptyStudyTaskRepository : IStudyTaskRepository
     public Task<IReadOnlyList<StudyTask>> DueBeforeAsync(DateTime exclusiveEndUtc, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<StudyTask>>([]);
 
-    public Task<StudyTaskPage> ListAsync(Guid? id, bool includeCompleted, int page, int size, CancellationToken ct) =>
+    public Task<StudyTaskPage> ListAsync(Guid? id, bool includeCompleted, int page, int size, CancellationToken ct, Guid? planId = null) =>
         throw new NotSupportedException();
     public Task<StudyTask?> FindAsync(Guid id, CancellationToken ct) => throw new NotSupportedException();
     public Task<bool> AddWithinLimitAsync(StudyTask task, int limit, CancellationToken ct) => throw new NotSupportedException();

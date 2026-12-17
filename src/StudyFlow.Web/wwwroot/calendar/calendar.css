@@ -1106,3 +1106,33 @@
   color: var(--sf-warning-text);
   border: 1px solid var(--sf-warning);
 }
+
+/* Dai ke hoach ca ngay (chi doc, bam mo /plan) */
+#sf-cal-root .fc-event.sf-cal-plan-band {
+  border: 1px solid color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 36%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 12%, var(--sf-surface));
+  color: var(--sf-text);
+  padding: 2px 7px;
+  margin-bottom: 2px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+[data-bs-theme="dark"] #sf-cal-root .fc-event.sf-cal-plan-band {
+  background: color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 20%, var(--sf-surface));
+  border-color: color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 44%, transparent);
+}
+
+#sf-cal-root .fc-event.sf-cal-plan-band:hover {
+  background: color-mix(in srgb, var(--sf-cal-accent, var(--sf-primary)) 20%, var(--sf-surface));
+  border-color: var(--sf-cal-accent, var(--sf-primary));
+}
+
+#sf-cal-root .fc-event.sf-cal-plan-band:focus-visible {
+  outline: 2px solid var(--sf-primary);
+  outline-offset: 1px;
+}

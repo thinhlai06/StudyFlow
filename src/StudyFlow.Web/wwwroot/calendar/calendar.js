@@ -8,6 +8,7 @@
 
   const eventsUrl = app.dataset.eventsUrl || '/api/calendar/events';
   const subjectsUrl = app.dataset.subjectsUrl || '/api/subjects';
+  const plansUrl = app.dataset.plansUrl || '/api/plans';
   const layoutEl = document.getElementById('sf-cal-layout');
   const rootEl = document.getElementById('sf-cal-root');
   const titleEl = document.querySelector('.sf-page-title');
@@ -754,84 +755,125 @@
         noEventsText: 'Tuần này chưa có lịch học'
       }
     },
-    events(fetchInfo, successCallback, failureCallback) {
-      const rangeKey = `${fetchInfo.start.toISOString()}|${fetchInfo.end.toISOString()}`;
-      if (useCachedEvents && cachedRangeKey === rangeKey) {
-        useCachedEvents = false;
-        successCallback(getVisibleOccurrences().map(toFullCalendarEvent));
-        renderDayDots();
-        updateSelectedDayHighlight();
-        renderMiniMonth();
-        renderDayPanel();
-        return;
-      }
-      useCachedEvents = false;
-
-      if (activeFetchController) {
-        activeFetchController.abort();
-      }
-      activeFetchController = new AbortController();
-      const { signal } = activeFetchController;
-
-      hideError();
-      showLoadingDelayed();
-
-      const query = new URLSearchParams({
-        start: fetchInfo.start.toISOString(),
-        end: fetchInfo.end.toISOString()
-      });
-
-      fetch(`${eventsUrl}?${query.toString()}`, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        signal
-      })
-        .then(async (response) => {
-          if (!response.ok) {
-            const serverError = new Error('http');
-            serverError.userMessage = response.status >= 500
-              ? 'Máy chủ đang gặp sự cố, chưa tải được lịch. Hãy thử lại.'
-              : `Không tải được dữ liệu lịch (máy chủ trả mã ${response.status}). Hãy thử lại.`;
-            throw serverError;
-          }
-          return response.json();
-        })
-        .then((items) => {
-          hideLoading();
-          cachedRangeKey = rangeKey;
-          allOccurrences = Array.isArray(items) ? items : [];
-          renderSubjectFilters();
-          successCallback(getVisibleOccurrences().map(toFullCalendarEvent));
-          renderDayDots();
-          updateSelectedDayHighlight();
-          renderMiniMonth();
-          renderDayPanel();
-          syncActiveQuickViewAfterFetch();
-          resolvePendingFetch(allOccurrences);
-        })
-        .catch((err) => {
-          if (err && err.name === 'AbortError') {
+    eventSources: [
+      {
+        events(fetchInfo, successCallback, failureCallback) {
+          const rangeKey = `${fetchInfo.start.toISOString()}|${fetchInfo.end.toISOString()}`;
+          if (useCachedEvents && cachedRangeKey === rangeKey) {
+            useCachedEvents = false;
+            successCallback(getVisibleOccurrences().map(toFullCalendarEvent));
+            renderDayDots();
+            updateSelectedDayHighlight();
+            renderMiniMonth();
+            renderDayPanel();
             return;
           }
-          hideLoading();
-          cachedRangeKey = null;
-          allOccurrences = [];
-          let message;
-          if (err && typeof err.userMessage === 'string') {
-            message = err.userMessage;
-          } else if (navigator.onLine === false) {
-            message = 'Không có kết nối mạng. Hãy kiểm tra kết nối rồi thử lại.';
-          } else {
-            message = 'Không kết nối được tới máy chủ. Hãy kiểm tra kết nối rồi thử lại.';
+          useCachedEvents = false;
+
+          if (activeFetchController) {
+            activeFetchController.abort();
           }
-          showError(message);
-          failureCallback(err);
-          renderDayDots();
-          renderMiniMonth();
-          renderDayPanel();
-          resolvePendingFetch([]);
-        });
-    },
+          activeFetchController = new AbortController();
+          const { signal } = activeFetchController;
+
+          hideError();
+          showLoadingDelayed();
+
+          const query = new URLSearchParams({
+            start: fetchInfo.start.toISOString(),
+            end: fetchInfo.end.toISOString()
+          });
+
+          fetch(`${eventsUrl}?${query.toString()}`, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            signal
+          })
+            .then(async (response) => {
+              if (!response.ok) {
+                const serverError = new Error('http');
+                serverError.userMessage = response.status >= 500
+                  ? 'Máy chủ đang gặp sự cố, chưa tải được lịch. Hãy thử lại.'
+                  : `Không tải được dữ liệu lịch (máy chủ trả mã ${response.status}). Hãy thử lại.`;
+                throw serverError;
+              }
+              return response.json();
+            })
+            .then((items) => {
+              hideLoading();
+              cachedRangeKey = rangeKey;
+              allOccurrences = Array.isArray(items) ? items : [];
+              renderSubjectFilters();
+              successCallback(getVisibleOccurrences().map(toFullCalendarEvent));
+              renderDayDots();
+              updateSelectedDayHighlight();
+              renderMiniMonth();
+              renderDayPanel();
+              syncActiveQuickViewAfterFetch();
+              resolvePendingFetch(allOccurrences);
+            })
+            .catch((err) => {
+              if (err && err.name === 'AbortError') {
+                return;
+              }
+              hideLoading();
+              cachedRangeKey = null;
+              allOccurrences = [];
+              let message;
+              if (err && typeof err.userMessage === 'string') {
+                message = err.userMessage;
+              } else if (navigator.onLine === false) {
+                message = 'Không có kết nối mạng. Hãy kiểm tra kết nối rồi thử lại.';
+              } else {
+                message = 'Không kết nối được tới máy chủ. Hãy kiểm tra kết nối rồi thử lại.';
+              }
+              showError(message);
+              failureCallback(err);
+              renderDayDots();
+              renderMiniMonth();
+              renderDayPanel();
+              resolvePendingFetch([]);
+            });
+        }
+      },
+      {
+        events(fetchInfo, successCallback) {
+          const rangeStartKey = toLocalDateKey(fetchInfo.start);
+          const rangeEndKey = toLocalDateKey(fetchInfo.end);
+
+          fetch(plansUrl, {
+            method: 'GET',
+            headers: { Accept: 'application/json' }
+          })
+            .then((response) => (response.ok ? response.json() : []))
+            .then((plans) => {
+              if (!Array.isArray(plans)) {
+                successCallback([]);
+                return;
+              }
+              const bands = plans
+                .filter((plan) => plan && plan.id && plan.startDate && plan.endDate
+                  && plan.startDate < rangeEndKey && plan.endDate >= rangeStartKey)
+                .map((plan) => ({
+                  id: `plan:${plan.id}`,
+                  title: plan.name || 'Kế hoạch',
+                  start: plan.startDate,
+                  end: addDaysToKey(plan.endDate, 1),
+                  allDay: true,
+                  editable: false,
+                  startEditable: false,
+                  durationEditable: false,
+                  classNames: ['sf-cal-plan-band'],
+                  extendedProps: { isPlan: true, plan }
+                }));
+              successCallback(bands);
+            })
+            .catch(() => {
+              successCallback([]);
+            });
+        }
+      }
+    ],
     datesSet(info) {
       syncToolbar(info.view);
       applyViewHeight(info.view.type);
@@ -883,6 +925,10 @@
     },
     eventClick(info) {
       info.jsEvent.preventDefault();
+      if (info.event.extendedProps.isPlan) {
+        window.location.assign('/plan');
+        return;
+      }
       openQuickView(info.event.extendedProps.occurrence, info.el);
     },
     eventDrop(info) {
@@ -892,6 +938,45 @@
       app.dispatchEvent(new CustomEvent('sf:calendar-eventresize', { detail: info }));
     },
     eventContent(arg) {
+      if (arg.event.extendedProps.isPlan) {
+        const plan = arg.event.extendedProps.plan;
+        const planTitle = plan && plan.name ? plan.name : arg.event.title;
+
+        if (arg.view.type === 'listWeek') {
+          const row = document.createElement('div');
+          row.className = 'sf-cal-list-row';
+
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'sf-cal-list-title';
+          titleSpan.textContent = planTitle;
+          row.appendChild(titleSpan);
+
+          const meta = document.createElement('span');
+          meta.className = 'sf-cal-list-meta';
+          const tag = document.createElement('span');
+          tag.textContent = 'Kế hoạch';
+          meta.appendChild(tag);
+          row.appendChild(meta);
+
+          return { domNodes: [row] };
+        }
+
+        const wrap = document.createElement('div');
+        wrap.className = 'sf-cal-event-inner';
+
+        const dot = document.createElement('span');
+        dot.className = 'sf-cal-event-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        wrap.appendChild(dot);
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'sf-cal-event-title';
+        titleSpan.textContent = planTitle;
+        wrap.appendChild(titleSpan);
+
+        return { domNodes: [wrap] };
+      }
+
       const occ = arg.event.extendedProps.occurrence;
 
       if (arg.view.type === 'listWeek') {
@@ -970,6 +1055,22 @@
       return { domNodes: [wrap] };
     },
     eventDidMount(info) {
+      if (info.event.extendedProps.isPlan) {
+        const plan = info.event.extendedProps.plan;
+        const planTitle = plan && plan.name ? plan.name : info.event.title;
+        applyColorAttr(info.el, plan ? plan.colorHex : null);
+        info.el.setAttribute('title', `Kế hoạch: ${planTitle}`);
+        info.el.setAttribute('tabindex', '0');
+        info.el.setAttribute('role', 'link');
+        info.el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            window.location.assign('/plan');
+          }
+        });
+        return;
+      }
+
       const occ = info.event.extendedProps.occurrence;
       applyColorAttr(info.el, occ ? occ.colorHex : null);
       info.el.setAttribute('tabindex', '0');

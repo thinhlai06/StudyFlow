@@ -1,3 +1,4 @@
+using StudyFlow.Application.Modules.Plans.Ports;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Application.Modules.Subjects.Ports;
 using StudyFlow.Domain.Modules.Tasks;
@@ -18,7 +19,7 @@ public sealed record StudyTaskPage(IReadOnlyList<StudyTaskDto> Items, int Page, 
 
 public interface IStudyTaskRepository
 {
-    Task<StudyTaskPage> ListAsync(Guid? listId, bool includeCompleted, int page, int pageSize, CancellationToken ct);
+    Task<StudyTaskPage> ListAsync(Guid? listId, bool includeCompleted, int page, int pageSize, CancellationToken ct, Guid? planId = null);
     Task<StudyTask?> FindAsync(Guid id, CancellationToken ct);
     Task<bool> AddWithinLimitAsync(StudyTask task, int limit, CancellationToken ct);
     Task SaveAsync(CancellationToken ct);
@@ -26,17 +27,23 @@ public interface IStudyTaskRepository
     Task<IReadOnlyList<StudyTask>> DueBeforeAsync(DateTime exclusiveEndUtc, CancellationToken ct);
 }
 
-public sealed class StudyTasks(IStudyTaskRepository tasks, ITaskListRepository lists, ISubjectLookup subjects, IClock clock)
+public sealed class StudyTasks(
+    IStudyTaskRepository tasks,
+    ITaskListRepository lists,
+    ISubjectLookup subjects,
+    IPlanLookup plans,
+    IClock clock)
 {
     public const int Limit = 1000;
 
-    public Task<StudyTaskPage> ListAsync(Guid? listId, Guid? planId, bool includeCompleted, int page, int pageSize,
+    public async Task<StudyTaskPage> ListAsync(Guid? listId, Guid? planId, bool includeCompleted, int page, int pageSize,
         CancellationToken ct)
     {
-        if (planId.HasValue) throw new ValidationFailedException("planId", "Chưa hỗ trợ kế hoạch.");
+        if (planId is { } id && !await plans.ExistsAsync(id, ct))
+            throw new ValidationFailedException("planId", "Kế hoạch không hợp lệ.");
         if (page < 1) throw new ValidationFailedException("page", "Số trang phải từ 1.");
         if (pageSize is < 1 or > 200) throw new ValidationFailedException("pageSize", "Số phần tử phải từ 1 đến 200.");
-        return tasks.ListAsync(listId, includeCompleted, page, pageSize, ct);
+        return await tasks.ListAsync(listId, includeCompleted, page, pageSize, ct, planId);
     }
 
     public async Task<StudyTaskDto> GetAsync(Guid id, CancellationToken ct) => StudyTaskDto.From(await FindAsync(id, ct));
@@ -75,7 +82,7 @@ public sealed class StudyTasks(IStudyTaskRepository tasks, ITaskListRepository l
 
     private static void Apply(StudyTask task, StudyTaskInput input, TaskPriority priority) =>
         task.Edit(input.ListId, input.Title!, input.Note, input.DueAt, priority,
-            (short?)input.EstimateMin, input.SubjectId, input.SortOrder ?? task.SortOrder);
+            (short?)input.EstimateMin, input.SubjectId, input.SortOrder ?? task.SortOrder, input.PlanId);
 
     private async Task<TaskPriority> ValidateAsync(StudyTaskInput input, CancellationToken ct)
     {
@@ -92,7 +99,8 @@ public sealed class StudyTasks(IStudyTaskRepository tasks, ITaskListRepository l
         var priority = TaskPriority.Normal;
         if (input.Priority is { } value && (!Enum.TryParse(value, out priority) || priority.ToString() != value))
             errors["priority"] = ["Chọn độ ưu tiên Thấp, Vừa hoặc Cao."];
-        if (input.PlanId.HasValue) errors["planId"] = ["Chưa hỗ trợ kế hoạch."];
+        if (input.PlanId is { } planId && !await plans.ExistsAsync(planId, ct))
+            errors["planId"] = ["Kế hoạch không hợp lệ."];
         if (input.ListId == Guid.Empty || await lists.FindAsync(input.ListId, ct) is null)
             errors["listId"] = ["Danh sách việc không hợp lệ."];
         if (input.SubjectId is { } subjectId && !await subjects.ExistsAsync(subjectId, ct))

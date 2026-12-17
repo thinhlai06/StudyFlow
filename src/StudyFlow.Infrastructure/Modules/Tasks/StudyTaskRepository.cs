@@ -10,14 +10,16 @@ using StudyFlow.Infrastructure.Persistence;
 
 namespace StudyFlow.Infrastructure.Modules.Tasks;
 
-internal sealed class StudyTaskRepository(AppDbContext db) : IStudyTaskRepository, ITaskLookup, ISubjectUsageSource
+internal sealed class StudyTaskRepository(AppDbContext db) : IStudyTaskRepository, ITaskLookup, IPlanTaskPort, ISubjectUsageSource
 {
     public SubjectUsageKind Kind => SubjectUsageKind.Tasks;
 
-    public async Task<StudyTaskPage> ListAsync(Guid? listId, bool includeCompleted, int page, int pageSize, CancellationToken ct)
+    public async Task<StudyTaskPage> ListAsync(Guid? listId, bool includeCompleted, int page, int pageSize, CancellationToken ct, Guid? planId = null)
     {
         var query = db.Set<StudyTask>().AsNoTracking().Where(task =>
-            (listId == null || task.ListId == listId) && (includeCompleted || task.CompletedAt == null));
+            (listId == null || task.ListId == listId)
+            && (planId == null || task.PlanId == planId)
+            && (includeCompleted || task.CompletedAt == null));
         var count = await query.CountAsync(ct);
         var offset = (long)(page - 1) * pageSize;
         var items = offset >= count ? [] : await StudyTask.Order(query).Skip((int)offset).Take(pageSize).ToListAsync(ct);
@@ -81,6 +83,44 @@ internal sealed class StudyTaskRepository(AppDbContext db) : IStudyTaskRepositor
                { SqlState: PostgresErrorCodes.ForeignKeyViolation, ConstraintName: "FK_StudyTasks_Subjects_SubjectId" })
         {
             throw new ValidationFailedException("subjectId", "Môn học không hợp lệ.");
+        }
+        catch (DbUpdateException error) when (error.InnerException is PostgresException
+               { SqlState: PostgresErrorCodes.ForeignKeyViolation, ConstraintName: "FK_StudyTasks_Plans_PlanId" })
+        {
+            throw new ValidationFailedException("planId", "Kế hoạch không hợp lệ.");
+        }
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, PlanTaskProgress>> GetProgressByPlanIdsAsync(IEnumerable<Guid> planIds, CancellationToken ct)
+    {
+        var ids = planIds.Distinct().ToArray();
+        if (ids.Length == 0)
+        {
+            return new Dictionary<Guid, PlanTaskProgress>();
+        }
+
+        var rows = await db.Set<StudyTask>()
+            .AsNoTracking()
+            .Where(task => task.PlanId != null && ids.Contains(task.PlanId.Value))
+            .GroupBy(task => task.PlanId!.Value)
+            .Select(group => new
+            {
+                PlanId = group.Key,
+                Total = group.Count(),
+                Done = group.Count(task => task.CompletedAt != null),
+            })
+            .ToListAsync(ct);
+
+        return rows.ToDictionary(row => row.PlanId, row => new PlanTaskProgress(row.Done, row.Total));
+    }
+
+    public async Task DeleteByPlanAsync(Guid planId, CancellationToken ct)
+    {
+        var items = await db.Set<StudyTask>().Where(task => task.PlanId == planId).ToListAsync(ct);
+        if (items.Count > 0)
+        {
+            db.RemoveRange(items);
+            await SaveAsync(ct);
         }
     }
 

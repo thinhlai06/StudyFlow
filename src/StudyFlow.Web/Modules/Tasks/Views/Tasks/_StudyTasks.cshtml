@@ -112,6 +112,13 @@
                     <vc:subject-picker name="subjectId" label="Môn học" />
                     <div class="text-danger small" id="task-subjectId-error" role="alert"></div>
                 </div>
+                <div class="mt-3">
+                    <label class="form-label" for="task-planId">Kế hoạch</label>
+                    <select class="form-select" id="task-planId" name="planId" aria-describedby="task-planId-error">
+                        <option value="">Không gắn kế hoạch</option>
+                    </select>
+                    <div id="task-planId-error" class="invalid-feedback"></div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>

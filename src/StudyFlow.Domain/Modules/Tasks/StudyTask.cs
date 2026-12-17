@@ -40,7 +40,7 @@ public sealed class StudyTask : BaseEntity
     public int SortOrder { get; private set; }
 
     public void Edit(Guid listId, string title, string? note, DateTime? dueAt, TaskPriority priority,
-        short? estimateMin, Guid? subjectId, int sortOrder)
+        short? estimateMin, Guid? subjectId, int sortOrder, Guid? planId = null)
     {
         ArgumentNullException.ThrowIfNull(title);
         var trimmed = title.Trim();
@@ -62,6 +62,7 @@ public sealed class StudyTask : BaseEntity
         Priority = priority;
         EstimateMin = estimateMin;
         SubjectId = subjectId;
+        PlanId = planId;
         SortOrder = sortOrder;
     }
 

@@ -15,7 +15,7 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
     {
         { "/", "Hôm nay" },
         { "/lich", "Lịch" },
-        { "/plan", "Plan" },
+        { "/plan", "Kế hoạch" },
         { "/viec", "Việc" },
         { "/the", "Thẻ" },
         { "/tap-trung", "Tập trung" },
@@ -53,7 +53,7 @@ public sealed partial class LayoutTests(StudyFlowWebFactory factory) : IClassFix
 
         var html = await client.GetStringAsync("/");
 
-        var labels = new[] { "Hôm nay", "Lịch", "Plan", "Việc", "Thẻ", "Tập trung", "Môn học", "Cài đặt" };
+        var labels = new[] { "Hôm nay", "Lịch", "Kế hoạch", "Việc", "Thẻ", "Tập trung", "Môn học", "Cài đặt" };
         var icons = new[] { "bi-house", "bi-calendar3", "bi-flag", "bi-check2-square", "bi-card-text", "bi-stopwatch", "bi-journal-text", "bi-gear" };
         var navStart = html.IndexOf("aria-label=\"Điều hướng chính\"", StringComparison.Ordinal);
         var cursor = navStart;
