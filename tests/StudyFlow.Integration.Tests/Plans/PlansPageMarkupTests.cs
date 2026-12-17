@@ -27,4 +27,24 @@ public sealed class PlansPageMarkupTests
         Assert.Contains(".sf-plan-card", css, StringComparison.Ordinal);
         Assert.Contains(".sf-plan-progress", css, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Ui03_PlansPage_IsFullyVietnameseWithoutPlanOrUs13Strings()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = TestSupport.NewClient(factory);
+
+        using var response = await client.GetAsync("/plan");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("<h1 class=\"sf-page-title\">Kế hoạch</h1>", html, StringComparison.Ordinal);
+        Assert.Contains("bi-flag", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/lich\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/viec\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("US-13", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(">Plan<", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Mỗi Plan", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("thẻ Plan", html, StringComparison.Ordinal);
+    }
 }

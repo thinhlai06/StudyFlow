@@ -23,8 +23,26 @@
     var studyChartWidget = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, "StudyChart7Days");
     var dueCardsWidget = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, "DueCards");
 
-    var hasWorkRow = todayTasksWidget is not null || todayEventsWidget is not null;
-    var hasReviewRow = studyChartWidget is not null || dueCardsWidget is not null;
+    var hasChart = studyChartWidget is not null;
+    var workWidgets = new List<(string Key, IHtmlContent Content)>();
+    if (!hasChart)
+    {
+        if (todayEventsWidget is not null)
+        {
+            workWidgets.Add(("events", todayEventsWidget));
+        }
+        if (todayTasksWidget is not null)
+        {
+            workWidgets.Add(("tasks", todayTasksWidget));
+        }
+        if (dueCardsWidget is not null)
+        {
+            workWidgets.Add(("cards", dueCardsWidget));
+        }
+    }
+
+    var hasWorkRow = hasChart ? (todayTasksWidget is not null || todayEventsWidget is not null) : workWidgets.Count > 0;
+    var hasReviewRow = hasChart && (studyChartWidget is not null || dueCardsWidget is not null);
     var hasAnyWidget = metricWidgets.Count > 0 || hasWorkRow || hasReviewRow;
 
     var metricsGridClass = metricWidgets.Count switch
@@ -67,13 +85,29 @@
     @if (hasWorkRow)
     {
         <div class="row g-4 sf-today-row sf-today-bento" data-sf-today-row="work">
-            @if (todayTasksWidget is not null)
+            @if (hasChart)
             {
-                <div class="@tasksColClass">@todayTasksWidget</div>
+                @if (todayTasksWidget is not null)
+                {
+                    <div class="@tasksColClass">@todayTasksWidget</div>
+                }
+                @if (todayEventsWidget is not null)
+                {
+                    <div class="@eventsColClass">@todayEventsWidget</div>
+                }
             }
-            @if (todayEventsWidget is not null)
+            else
             {
-                <div class="@eventsColClass">@todayEventsWidget</div>
+                for (var i = 0; i < workWidgets.Count; i++)
+                {
+                    var colClass = workWidgets.Count switch
+                    {
+                        3 => i < 2 ? "col-12 col-lg-6 col-xl-4" : "col-12 col-xl-4",
+                        2 => "col-12 col-lg-6",
+                        _ => "col-12"
+                    };
+                    <div class="@colClass">@workWidgets[i].Content</div>
+                }
             }
         </div>
     }

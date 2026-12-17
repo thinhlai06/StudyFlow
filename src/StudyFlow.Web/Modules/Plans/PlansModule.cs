@@ -9,6 +9,6 @@ public static class PlansModule
     public static IServiceCollection AddPlansModule(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        return services.AddSingleton(new NavItem("plans", "Plan", "flag", "/plan", 30));
+        return services.AddSingleton(new NavItem("plans", "Kế hoạch", "flag", "/plan", 30));
     }
 }

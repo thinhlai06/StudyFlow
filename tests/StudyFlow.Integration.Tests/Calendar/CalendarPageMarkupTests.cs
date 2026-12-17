@@ -24,12 +24,21 @@ public sealed class CalendarPageMarkupTests
         Assert.Contains("id=\"sf-cal-today\"", html);
         Assert.Contains("id=\"sf-cal-drawer-toggle\"", html);
         Assert.Contains("aria-pressed=\"true\"", html);
+        Assert.Contains("aria-pressed=\"false\"", html);
+        Assert.Contains("data-drawer-open=\"false\"", html);
+        Assert.Contains("class=\"sf-segmented sf-cal-views\" role=\"group\"", html);
+        Assert.DoesNotContain("role=\"tablist\"", html);
+        Assert.DoesNotContain("role=\"tab\"", html);
+        Assert.DoesNotContain("aria-selected=", html);
+        Assert.Contains("class=\"sf-cal-filter-bar\" id=\"sf-cal-filter-bar\">", html);
         Assert.Contains("id=\"sf-cal-subject-filters\"", html);
-        Assert.Contains("id=\"sf-cal-mini-grid\"", html);
+        Assert.Contains("id=\"sf-cal-mini-grid\" role=\"group\"", html);
+        Assert.DoesNotContain("role=\"grid\"", html);
         Assert.Contains("id=\"sf-cal-day-panel\"", html);
         Assert.Contains("Ngày này chưa có lịch", html);
-        Assert.Contains("id=\"sf-cal-quickview\"", html);
-        Assert.Contains("id=\"sf-cal-qv-back\"", html);
+        Assert.Contains("id=\"sf-cal-quickview\" role=\"dialog\"", html);
+        Assert.Contains("id=\"sf-cal-qv-close\"", html);
+        Assert.Contains("id=\"sf-event-overlap-warning\"", html);
         Assert.Contains("id=\"sf-cal-error\"", html);
         Assert.Contains("Thử lại", html);
         Assert.DoesNotContain("sf-page-subtitle", html);
@@ -210,5 +219,51 @@ public sealed class CalendarPageMarkupTests
         Assert.DoesNotContain("document.write", dragJs, StringComparison.Ordinal);
         Assert.DoesNotContain("confirm(", dragJs, StringComparison.Ordinal);
         Assert.DoesNotContain("err.message", dragJs, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Ui03_CalendarStylesAndScripts_EnforceSingleRowToolbarDrawerBreakpointNoSideTabShortcutsAndSmartForm()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        using var cssResponse = await client.GetAsync("/calendar/calendar.css");
+        using var calResponse = await client.GetAsync("/calendar/calendar.js");
+        using var formResponse = await client.GetAsync("/calendar/event-form.js");
+        var css = await cssResponse.Content.ReadAsStringAsync();
+        var calJs = await calResponse.Content.ReadAsStringAsync();
+        var formJs = await formResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, cssResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, calResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, formResponse.StatusCode);
+
+        Assert.Contains("min-width: 1024px", css, StringComparison.Ordinal);
+        Assert.Contains("flex-wrap: nowrap", css, StringComparison.Ordinal);
+        Assert.Contains("min-width: 1200px", css, StringComparison.Ordinal);
+        Assert.Contains("max-width: 1199.98px", css, StringComparison.Ordinal);
+        Assert.Contains(".fc-timegrid-event", css, StringComparison.Ordinal);
+        Assert.Contains("overflow: hidden", css, StringComparison.Ordinal);
+        Assert.Contains("text-overflow: ellipsis", css, StringComparison.Ordinal);
+        Assert.Contains("white-space: nowrap", css, StringComparison.Ordinal);
+        Assert.Contains(".fc-scroller", css, StringComparison.Ordinal);
+        Assert.Contains(".sf-cal-mini-nav-btn", css, StringComparison.Ordinal);
+        Assert.Contains("width: 40px", css, StringComparison.Ordinal);
+        Assert.Contains("height: 40px", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("border-left:", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("inset ", css, StringComparison.Ordinal);
+
+        Assert.Contains("slotEventOverlap: false", calJs, StringComparison.Ordinal);
+        Assert.Contains("ArrowLeft", calJs, StringComparison.Ordinal);
+        Assert.Contains("ArrowRight", calJs, StringComparison.Ordinal);
+        Assert.Contains("aria-pressed", calJs, StringComparison.Ordinal);
+        Assert.Contains("window.innerWidth >= 1200", calJs, StringComparison.Ordinal);
+        Assert.Contains("getLoadedOccurrences", calJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("aria-selected", calJs, StringComparison.Ordinal);
+
+        Assert.Contains("URLSearchParams", formJs, StringComparison.Ordinal);
+        Assert.Contains("replaceState", formJs, StringComparison.Ordinal);
+        Assert.Contains("sf-event-overlap-warning", formJs, StringComparison.Ordinal);
+        Assert.Contains("lastTimedDurationMs", formJs, StringComparison.Ordinal);
     }
 }

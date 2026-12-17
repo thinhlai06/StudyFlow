@@ -16,16 +16,16 @@
     </div>
 
     <div class="sf-cal-actions-right">
-        <div class="sf-segmented sf-cal-views" role="tablist" aria-label="Chế độ xem lịch">
-            <button type="button" role="tab" class="sf-cal-view-btn" data-sf-view="timeGridWeek" aria-selected="false" tabindex="-1">Tuần</button>
-            <button type="button" role="tab" class="sf-cal-view-btn" data-sf-view="dayGridMonth" aria-selected="true" tabindex="0">Tháng</button>
-            <button type="button" role="tab" class="sf-cal-view-btn" data-sf-view="timeGridDay" aria-selected="false" tabindex="-1">Ngày</button>
-            <button type="button" role="tab" class="sf-cal-view-btn" data-sf-view="listWeek" aria-selected="false" tabindex="-1">Danh sách</button>
+        <div class="sf-segmented sf-cal-views" role="group" aria-label="Chế độ xem lịch">
+            <button type="button" class="sf-cal-view-btn" data-sf-view="timeGridWeek" aria-pressed="false">Tuần</button>
+            <button type="button" class="sf-cal-view-btn" data-sf-view="dayGridMonth" aria-pressed="true">Tháng</button>
+            <button type="button" class="sf-cal-view-btn" data-sf-view="timeGridDay" aria-pressed="false">Ngày</button>
+            <button type="button" class="sf-cal-view-btn" data-sf-view="listWeek" aria-pressed="false">Danh sách</button>
         </div>
 
-        <button type="button" class="btn btn-outline-secondary sf-cal-drawer-toggle" id="sf-cal-drawer-toggle" aria-pressed="true" aria-controls="sf-cal-day-panel">
+        <button type="button" class="btn btn-outline-secondary sf-cal-drawer-toggle" id="sf-cal-drawer-toggle" aria-pressed="false" aria-controls="sf-cal-day-panel" aria-label="Chi tiết lịch" title="Chi tiết lịch">
             <icon name="layout-sidebar-reverse" size="16" />
-            <span>Chi tiết</span>
+            <span class="sf-cal-drawer-toggle-label">Chi tiết</span>
         </button>
 
         <button type="button" class="btn btn-primary sf-cal-add-btn" id="sf-cal-add-btn">
@@ -47,12 +47,12 @@
         </div>
     </div>
 
-    <div class="sf-cal-filter-bar" id="sf-cal-filter-bar" hidden>
-        <div class="sf-cal-filter-chips" id="sf-cal-subject-filters" role="group" aria-label="Lọc sự kiện theo môn học"></div>
+    <div class="sf-cal-filter-bar" id="sf-cal-filter-bar">
+        <div class="sf-cal-filter-chips" id="sf-cal-subject-filters" role="group" aria-label="Lọc sự kiện theo môn học" hidden></div>
         <span class="sf-cal-filter-hint">Bấm sự kiện để xem nhanh · Kéo thả để đổi giờ</span>
     </div>
 
-    <div class="sf-cal-layout" id="sf-cal-layout" data-view="dayGridMonth" data-drawer-open="true">
+    <div class="sf-cal-layout" id="sf-cal-layout" data-view="dayGridMonth" data-drawer-open="false">
         <section class="sf-card sf-cal-main" aria-label="Lịch học">
             <div class="sf-cal-stage">
                 <div class="sf-cal-skeleton" id="sf-cal-skeleton" aria-busy="true" aria-label="Đang tải dữ liệu lịch" hidden>
@@ -81,7 +81,7 @@
                 <div class="sf-cal-mini-weekdays" aria-hidden="true">
                     <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
                 </div>
-                <div class="sf-cal-mini-grid" id="sf-cal-mini-grid" role="grid" aria-label="Chọn ngày nhanh"></div>
+                <div class="sf-cal-mini-grid" id="sf-cal-mini-grid" role="group" aria-label="Chọn ngày nhanh"></div>
             </section>
 
             <section class="sf-card sf-cal-inspector" aria-label="Chi tiết ngày và xem nhanh sự kiện">
@@ -104,64 +104,64 @@
                         <span id="sf-cal-day-add-label">Thêm lịch</span>
                     </button>
                 </div>
-
-                <div class="sf-cal-quickview" id="sf-cal-quickview" hidden>
-                    <div class="sf-cal-qv-top">
-                        <button type="button" class="sf-cal-qv-back" id="sf-cal-qv-back">
-                            <icon name="chevron-left" size="14" />
-                            <span>Danh sách ngày</span>
-                        </button>
-                        <span class="sf-cal-qv-dot" id="sf-cal-qv-dot" aria-hidden="true"></span>
-                    </div>
-
-                    <h2 class="sf-cal-qv-title" id="sf-cal-qv-title"></h2>
-
-                    <div class="sf-cal-qv-overlap" id="sf-cal-qv-overlap" hidden>
-                        <icon name="exclamation-triangle" size="16" />
-                        <span>Trùng giờ</span>
-                    </div>
-
-                    <dl class="sf-cal-qv-meta">
-                        <div class="sf-cal-qv-row">
-                            <dt>
-                                <icon name="clock" size="15" />
-                                <span>Thời gian</span>
-                            </dt>
-                            <dd id="sf-cal-qv-time"></dd>
-                        </div>
-                        <div class="sf-cal-qv-row" id="sf-cal-qv-subject-row">
-                            <dt>
-                                <icon name="journal-text" size="15" />
-                                <span>Môn học</span>
-                            </dt>
-                            <dd class="sf-cal-qv-subject">
-                                <span class="sf-cal-qv-subject-dot" id="sf-cal-qv-subject-dot" aria-hidden="true"></span>
-                                <span id="sf-cal-qv-subject"></span>
-                            </dd>
-                        </div>
-                        <div class="sf-cal-qv-row" id="sf-cal-qv-note-row" hidden>
-                            <dt>
-                                <icon name="card-text" size="15" />
-                                <span>Ghi chú</span>
-                            </dt>
-                            <dd class="sf-cal-qv-note" id="sf-cal-qv-note"></dd>
-                        </div>
-                    </dl>
-
-                    <div class="sf-cal-qv-actions" id="sf-cal-qv-actions" data-sf-quickview-actions>
-                        <button type="button" class="btn btn-outline-secondary sf-cal-qv-btn" id="sf-cal-qv-edit">
-                            <icon name="pencil" size="15" />
-                            <span>Sửa</span>
-                        </button>
-                        <button type="button" class="btn sf-cal-qv-btn sf-cal-qv-delete-btn" id="sf-cal-qv-delete">
-                            <icon name="trash3" size="15" />
-                            <span>Xóa</span>
-                        </button>
-                    </div>
-                </div>
             </section>
         </aside>
     </div>
+
+    <section class="sf-card sf-cal-quickview" id="sf-cal-quickview" role="dialog" aria-labelledby="sf-cal-qv-title" hidden>
+        <div class="sf-cal-qv-top">
+            <div class="sf-cal-qv-heading">
+                <span class="sf-cal-qv-dot" id="sf-cal-qv-dot" aria-hidden="true"></span>
+                <h2 class="sf-cal-qv-title" id="sf-cal-qv-title"></h2>
+            </div>
+            <button type="button" class="sf-cal-qv-close" id="sf-cal-qv-close" aria-label="Đóng xem nhanh">
+                <icon name="x-lg" size="14" />
+            </button>
+        </div>
+
+        <div class="sf-cal-qv-overlap" id="sf-cal-qv-overlap" hidden>
+            <icon name="exclamation-triangle" size="16" />
+            <span>Trùng giờ</span>
+        </div>
+
+        <dl class="sf-cal-qv-meta">
+            <div class="sf-cal-qv-row">
+                <dt>
+                    <icon name="clock" size="15" />
+                    <span>Thời gian</span>
+                </dt>
+                <dd id="sf-cal-qv-time"></dd>
+            </div>
+            <div class="sf-cal-qv-row" id="sf-cal-qv-subject-row">
+                <dt>
+                    <icon name="journal-text" size="15" />
+                    <span>Môn học</span>
+                </dt>
+                <dd class="sf-cal-qv-subject">
+                    <span class="sf-cal-qv-subject-dot" id="sf-cal-qv-subject-dot" aria-hidden="true"></span>
+                    <span id="sf-cal-qv-subject"></span>
+                </dd>
+            </div>
+            <div class="sf-cal-qv-row" id="sf-cal-qv-note-row" hidden>
+                <dt>
+                    <icon name="card-text" size="15" />
+                    <span>Ghi chú</span>
+                </dt>
+                <dd class="sf-cal-qv-note" id="sf-cal-qv-note"></dd>
+            </div>
+        </dl>
+
+        <div class="sf-cal-qv-actions" id="sf-cal-qv-actions" data-sf-quickview-actions>
+            <button type="button" class="btn btn-outline-secondary sf-cal-qv-btn" id="sf-cal-qv-edit">
+                <icon name="pencil" size="15" />
+                <span>Sửa</span>
+            </button>
+            <button type="button" class="btn sf-cal-qv-btn sf-cal-qv-delete-btn" id="sf-cal-qv-delete">
+                <icon name="trash3" size="15" />
+                <span>Xóa</span>
+            </button>
+        </div>
+    </section>
 </div>
 
 <div class="modal fade" id="sf-event-modal" tabindex="-1" aria-labelledby="sf-event-modal-title" aria-hidden="true">
@@ -214,6 +214,11 @@
                                aria-describedby="sf-event-end-date-error" />
                         <div class="invalid-feedback" id="sf-event-end-date-error"></div>
                     </div>
+                </div>
+
+                <div class="alert sf-cal-form-overlap-warning" role="status" aria-live="polite" id="sf-event-overlap-warning" hidden>
+                    <icon name="exclamation-triangle" size="16" />
+                    <span id="sf-event-overlap-warning-text"></span>
                 </div>
 
                 <div class="mb-3" id="sf-event-subject-wrap">
