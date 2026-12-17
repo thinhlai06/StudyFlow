@@ -16,7 +16,7 @@
     </a>
 }
 
-<div class="sf-plans-page">
+<div class="sf-plans-page" data-sf-plans>
     <section class="sf-plan-banner" aria-label="Trạng thái tính năng kế hoạch">
         <div class="sf-plan-banner-copy">
             <div class="sf-plan-banner-head">
@@ -46,12 +46,22 @@
 
     <section class="sf-plan-section" aria-label="Các kế hoạch mẫu minh họa">
         <div class="sf-plan-section-head">
-            <h2 class="sf-plan-section-title">Mẫu lộ trình sinh viên</h2>
-            <span class="sf-plan-section-note">Minh họa cấu trúc thẻ Plan khi có dữ liệu thực</span>
+            <div class="sf-plan-section-title-group">
+                <h2 class="sf-plan-section-title">Mẫu lộ trình sinh viên</h2>
+                <span class="sf-plan-count-pill" id="sf-plan-visible-count">4 lộ trình</span>
+            </div>
+            <div class="sf-segmented sf-plan-filters" role="tablist" aria-label="Lọc lộ trình theo trạng thái">
+                <button type="button" role="tab" data-sf-plan-filter="all" aria-selected="true" tabindex="0">Tất cả</button>
+                <button type="button" role="tab" data-sf-plan-filter="soon" aria-selected="false" tabindex="-1">Sắp đến hạn</button>
+                <button type="button" role="tab" data-sf-plan-filter="upcoming" aria-selected="false" tabindex="-1">Đang tiến hành</button>
+                <button type="button" role="tab" data-sf-plan-filter="overdue" aria-selected="false" tabindex="-1">Cần tăng tốc</button>
+            </div>
         </div>
 
+        <p class="sf-plan-filter-empty" id="sf-plan-filter-empty" hidden>Không có lộ trình nào thuộc bộ lọc này.</p>
+
         <div class="sf-plan-grid">
-            <article class="sf-plan-card" data-subject-color="#2563EB">
+            <article class="sf-plan-card" data-subject-color="#2563EB" data-sf-plan-status="soon">
                 <div class="sf-plan-head">
                     <div class="sf-plan-title-wrap">
                         <span class="sf-plan-dot" aria-hidden="true"></span>
@@ -79,7 +89,7 @@
                 </div>
             </article>
 
-            <article class="sf-plan-card" data-subject-color="#059669">
+            <article class="sf-plan-card" data-subject-color="#059669" data-sf-plan-status="upcoming">
                 <div class="sf-plan-head">
                     <div class="sf-plan-title-wrap">
                         <span class="sf-plan-dot" aria-hidden="true"></span>
@@ -107,7 +117,7 @@
                 </div>
             </article>
 
-            <article class="sf-plan-card" data-subject-color="#7C3AED">
+            <article class="sf-plan-card" data-subject-color="#7C3AED" data-sf-plan-status="upcoming">
                 <div class="sf-plan-head">
                     <div class="sf-plan-title-wrap">
                         <span class="sf-plan-dot" aria-hidden="true"></span>
@@ -135,7 +145,7 @@
                 </div>
             </article>
 
-            <article class="sf-plan-card" data-subject-color="#D97706">
+            <article class="sf-plan-card" data-subject-color="#D97706" data-sf-plan-status="overdue">
                 <div class="sf-plan-head">
                     <div class="sf-plan-title-wrap">
                         <span class="sf-plan-dot" aria-hidden="true"></span>
@@ -165,3 +175,7 @@
         </div>
     </section>
 </div>
+
+@section Scripts {
+    <script src="~/plans/plans.js" asp-append-version="true" defer></script>
+}

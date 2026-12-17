@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow — Design System Preview (Paper &amp; Cobalt Studio)</title>
+  <style>
+    :root {
+      --bg: #F7F8FA; --sidebar: #F1F3F6; --surface: #FFFFFF; --border: #E4E7EC;
+      --text: #111827; --muted: #4B5563; --primary: #1967D2; --tint: #E8F0FE;
+      --success: #188038; --warning: #B06000; --danger: #D93025;
+    }
+    body { margin: 0; font-family: "Be Vietnam Pro", system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 32px; line-height: 1.5; }
+    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; letter-spacing: -0.025em; }
+    h2 { margin: 0 0 12px; font-size: 0.9375rem; font-weight: 600; }
+    p { margin: 0; color: var(--muted); font-size: 0.875rem; }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .swatch { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: 0.75rem; }
+    .swatch-box { height: 48px; }
+    .swatch-meta { padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+    .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; font-weight: 600; font-size: 0.875rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>StudyFlow — Paper &amp; Cobalt Studio</h1>
+      <p>Three-layer Design System reference (Primitive -&gt; Semantic -&gt; Component) · Self-hosted Be Vietnam Pro.</p>
+    </header>
+    <section class="card">
+      <h2>Core Semantic Palette</h2>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch-box" style="background:#1967D2"></div><div class="swatch-meta"><strong>Primary Cobalt</strong><span>#1967D2</span></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#F7F8FA"></div><div class="swatch-meta"><strong>Page Canvas</strong><span>#F7F8FA</span></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#F1F3F6"></div><div class="swatch-meta"><strong>Sidebar Rail</strong><span>#F1F3F6</span></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#111827"></div><div class="swatch-meta"><strong>Editorial Ink</strong><span>#111827</span></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#0D1117"></div><div class="swatch-meta"><strong>Dark Obsidian</strong><span>#0D1117</span></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#58A6FF"></div><div class="swatch-meta"><strong>Dark Cobalt</strong><span>#58A6FF</span></div></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Controls (44px Minimum Target)</h2>
+      <div class="row">
+        <button type="button" class="btn btn-primary">Bắt đầu Pomodoro</button>
+        <button type="button" class="btn">Tạo lịch</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
