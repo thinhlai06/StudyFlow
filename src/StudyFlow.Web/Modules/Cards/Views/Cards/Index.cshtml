@@ -47,6 +47,29 @@
         </button>
     </section>
 
+    <div class="sf-deck-toolbar" id="sf-deck-toolbar" hidden>
+        <div class="sf-card-search-box sf-deck-search-box">
+            <span class="sf-card-search-icon" aria-hidden="true"><icon name="search" size="16" /></span>
+            <label class="visually-hidden" for="sf-deck-search">Tìm bộ thẻ</label>
+            <input class="form-control" id="sf-deck-search" type="search" maxlength="100" autocomplete="off"
+                   placeholder="Tìm bộ thẻ hoặc môn học..." />
+        </div>
+        <button type="button" class="btn btn-outline-secondary sf-deck-due-toggle" id="sf-deck-due-only" aria-pressed="false">
+            <icon name="clock" size="15" />
+            <span>Chỉ bộ đến hạn</span>
+        </button>
+        <span class="sf-deck-count" id="sf-deck-count"></span>
+    </div>
+
+    <section class="sf-card sf-empty" data-sf-state="empty-filter" aria-label="Không có bộ thẻ khớp" hidden>
+        <div class="sf-empty-icon"><icon name="search" /></div>
+        <h2 class="sf-empty-title">Không có bộ thẻ khớp</h2>
+        <p class="sf-empty-text">Thử từ khóa khác hoặc tắt bộ lọc để xem toàn bộ bộ thẻ của bạn.</p>
+        <button type="button" class="btn btn-outline-secondary" id="sf-deck-clear-filter">
+            <span>Xóa bộ lọc</span>
+        </button>
+    </section>
+
     <section class="sf-deck-grid" id="sf-deck-grid" data-sf-state="list" aria-label="Danh sách bộ thẻ" hidden></section>
 </div>
 
@@ -85,6 +108,7 @@
         <div class="sf-deck-footer">
             <span class="sf-deck-due" data-sf-due></span>
             <a class="btn btn-primary sf-deck-review-btn" data-sf-review hidden>Ôn ngay</a>
+            <a class="btn btn-outline-secondary sf-deck-open-btn" data-sf-open hidden>Mở bộ thẻ</a>
         </div>
     </article>
 </template>

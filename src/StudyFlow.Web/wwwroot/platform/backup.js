@@ -92,9 +92,15 @@
         return fallback;
     }
 
+    function toggleButtonIcon(container, busy) {
+        var icon = container ? container.querySelector("[data-sf-btn-icon]") : null;
+        if (icon) { icon.hidden = busy; }
+    }
+
     function setPreviewBusy(busy) {
         fileInput.disabled = busy;
         if (previewSpinner) { previewSpinner.hidden = !busy; }
+        toggleButtonIcon(document.getElementById("sf-backup-file-label"), busy);
         if (fileText) { fileText.textContent = busy ? "Đang kiểm tra tệp..." : "Chọn tệp khôi phục (.json)"; }
     }
 
@@ -102,6 +108,7 @@
         restoring = busy;
         restoreConfirmBtn.disabled = busy;
         if (restoreSpinner) { restoreSpinner.hidden = !busy; }
+        toggleButtonIcon(restoreConfirmBtn, busy);
         if (restoreLabel) { restoreLabel.textContent = busy ? "Đang khôi phục..." : "Khôi phục và ghi đè"; }
     }
 
@@ -112,6 +119,7 @@
         eraseInput.disabled = busy;
         eraseSubmitBtn.disabled = busy || eraseInput.value.trim() !== ERASE_PHRASE;
         if (eraseSpinner) { eraseSpinner.hidden = !busy; }
+        toggleButtonIcon(eraseSubmitBtn, busy);
         if (eraseLabel) { eraseLabel.textContent = busy ? "Đang xóa..." : "Xóa toàn bộ dữ liệu"; }
     }
 

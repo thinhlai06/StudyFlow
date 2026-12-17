@@ -1,19 +1,28 @@
 <section class="sf-card sf-music-panel" data-music-panel data-api="@Url.Content("~/api/music")" aria-labelledby="music-library-heading">
-    <h2 class="h5" id="music-library-heading">Thư viện nhạc</h2>
-    <form id="music-add-form" class="d-grid gap-2" novalidate>
-        <div>
-            <label for="music-url" class="form-label">Liên kết YouTube (bắt buộc)</label>
-            <input id="music-url" name="url" type="url" class="form-control" placeholder="https://www.youtube.com/..."
-                   required aria-describedby="music-url-error" autocomplete="off" />
-            <div id="music-url-error" class="invalid-feedback"></div>
-        </div>
-        <div>
-            <label for="music-title" class="form-label">Tên (tùy chọn)</label>
-            <input id="music-title" name="title" class="form-control" aria-describedby="music-title-error" />
-            <div id="music-title-error" class="invalid-feedback"></div>
-        </div>
-        <button type="submit" class="btn btn-primary" disabled><icon name="plus-lg" size="18" /> Thêm</button>
-    </form>
+    <div class="sf-music-head">
+        <h2 class="h5 mb-0" id="music-library-heading">Thư viện nhạc</h2>
+        <span class="sf-music-count" id="music-count" hidden></span>
+    </div>
+    <details id="music-add-details" class="sf-music-add-details" open>
+        <summary class="sf-music-add-toggle">
+            <icon name="plus-lg" size="16" />
+            <span>Thêm liên kết YouTube</span>
+        </summary>
+        <form id="music-add-form" class="sf-music-add-form d-grid gap-2" novalidate>
+            <div>
+                <label for="music-url" class="form-label">Liên kết YouTube (bắt buộc)</label>
+                <input id="music-url" name="url" type="url" class="form-control" placeholder="https://www.youtube.com/..."
+                       required aria-describedby="music-url-error" autocomplete="off" />
+                <div id="music-url-error" class="invalid-feedback"></div>
+            </div>
+            <div>
+                <label for="music-title" class="form-label">Tên (tùy chọn)</label>
+                <input id="music-title" name="title" class="form-control" aria-describedby="music-title-error" />
+                <div id="music-title-error" class="invalid-feedback"></div>
+            </div>
+            <button type="submit" class="btn btn-primary" disabled><icon name="plus-lg" size="18" /> Thêm</button>
+        </form>
+    </details>
 
     <p id="music-notice" class="text-body-secondary small mt-2 mb-0" role="status" hidden></p>
     <div id="music-error" class="alert alert-danger mt-3 mb-0" role="alert" hidden>

@@ -4,6 +4,47 @@
 */
 
 /* ---------- Danh sach bo the (/the) ---------- */
+.sf-deck-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.sf-deck-toolbar[hidden] {
+  display: none;
+}
+
+.sf-deck-search-box {
+  flex: 1 1 260px;
+  max-width: 380px;
+}
+
+.sf-deck-due-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sf-deck-due-toggle[aria-pressed="true"] {
+  background: var(--sf-primary-tint);
+  border-color: var(--sf-primary);
+  color: var(--sf-primary-text);
+}
+
+.sf-deck-count {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .sf-deck-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -17,8 +58,8 @@
 .sf-deck-card {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px;
+  gap: 14px;
+  padding: 18px 20px;
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
@@ -34,10 +75,10 @@
 }
 
 .sf-deck-icon {
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   flex: none;
-  border-radius: var(--sf-radius);
+  border-radius: var(--sf-radius-sm);
   background: var(--sf-primary-tint);
   color: var(--sf-primary);
   display: inline-flex;
@@ -193,7 +234,8 @@
   color: var(--sf-success-text);
 }
 
-.sf-deck-review-btn {
+.sf-deck-review-btn,
+.sf-deck-open-btn {
   min-height: 44px;
   padding: 0 16px;
   font-size: 0.875rem;
@@ -202,6 +244,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.sf-deck-review-btn[hidden],
+.sf-deck-open-btn[hidden] {
+  display: none;
 }
 
 .sf-deck-alert {
@@ -297,7 +344,7 @@
 .sf-deck-summary {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
 }

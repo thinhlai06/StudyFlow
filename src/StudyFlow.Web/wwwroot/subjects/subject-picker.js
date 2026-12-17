@@ -107,6 +107,8 @@
         if (this.input) { this.input.setAttribute('spellcheck', 'false'); }
         this.list = root.querySelector('[data-sf-subject-list]');
         this.dot = root.querySelector('[data-sf-subject-dot]');
+        this.clearBtn = root.querySelector('[data-sf-subject-clear]');
+        this.chevron = root.querySelector('[data-sf-subject-chevron]');
         this.message = root.querySelector('[data-sf-subject-message]');
         this.selectedId = this.hidden.value || '';
         this.options = []; // { kind: 'none' | 'subject' | 'create', subject, name }
@@ -124,6 +126,10 @@
         this.input.addEventListener('blur', function () { self.close(true); });
         this.list.addEventListener('mousedown', function (e) { e.preventDefault(); });
         this.list.addEventListener('click', function (e) { self.onListClick(e); });
+        if (this.clearBtn) {
+            this.clearBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+            this.clearBtn.addEventListener('click', function () { self.apply('', null); });
+        }
         store.load(false);
         this.paintSelection();
     }
@@ -153,6 +159,8 @@
             this.dot.hidden = true;
             this.dot.removeAttribute('data-subject-color');
         }
+        if (this.clearBtn) { this.clearBtn.hidden = !subject; }
+        if (this.chevron) { this.chevron.hidden = Boolean(subject); }
         this.input.placeholder = store.state === 'loading' && this.selectedId ? 'Đang tải...' : NONE_LABEL;
     };
 

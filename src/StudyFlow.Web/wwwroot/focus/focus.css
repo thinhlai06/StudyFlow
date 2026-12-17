@@ -134,7 +134,7 @@
   display: block;
   width: 100%;
   fill: none;
-  stroke-width: 10px;
+  stroke-width: 8px;
 }
 
 .sf-pomodoro-track {
@@ -159,10 +159,10 @@
 }
 
 .sf-pomodoro-time {
-  font-size: 56px;
+  font-size: 60px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -238,6 +238,12 @@
   font-weight: 600;
   list-style: none;
   cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.sf-pomodoro-options > summary:hover {
+  border-color: var(--sf-border-strong);
+  background: var(--sf-surface-hover);
 }
 
 .sf-pomodoro-options > summary::-webkit-details-marker {

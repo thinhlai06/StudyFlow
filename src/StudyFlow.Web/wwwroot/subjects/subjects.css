@@ -40,7 +40,39 @@
 
 .sf-subject-control { position: relative; }
 
-.sf-subject-control > .form-control { min-height: 44px; padding-right: 36px; }
+.sf-subject-control > .form-control { min-height: 44px; padding-right: 44px; }
+
+.sf-subject-clear {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sf-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sf-radius-sm);
+  cursor: pointer;
+}
+
+.sf-subject-clear:hover {
+  color: var(--sf-text);
+}
+
+.sf-subject-clear:focus-visible {
+  outline: 2px solid var(--sf-primary);
+  outline-offset: -2px;
+}
+
+.sf-subject-clear[hidden],
+.sf-subject-chevron[hidden] {
+  display: none;
+}
 
 .sf-subject-chevron {
   position: absolute;
@@ -116,6 +148,10 @@
 .sf-subject-message[hidden] { display: none; }
 
 /* ---------- Trang /mon-hoc (luoi the 3 cot, #96) ---------- */
+#sf-subjects {
+  max-width: 1200px;
+}
+
 .sf-subject-rows {
   list-style: none;
   margin: 0;
@@ -136,13 +172,14 @@
   --sf-subject-accent: var(--sf-primary);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  transition: border-color 0.14s ease;
+  gap: 12px;
+  padding: 18px 20px;
+  transition: border-color 0.14s ease, transform 0.14s ease;
 }
 
 .sf-subject-card:hover {
   border-color: var(--sf-border-strong);
+  transform: translateY(-1px);
 }
 
 .sf-subject-card:has([data-subject-color="#2563EB"]) { --sf-subject-accent: #2563EB; }
@@ -217,9 +254,11 @@
 }
 
 .sf-subject-footer {
+  margin-top: auto;
   display: flex;
   justify-content: flex-end;
-  padding-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sf-border);
 }
 
 .sf-subject-focus-link {
@@ -232,14 +271,28 @@
 }
 
 .sf-skeleton-card {
-  height: 196px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+}
+
+.sf-skeleton-line {
+  border-radius: var(--sf-radius-sm);
   background: var(--sf-surface-alt);
   animation: sf-skeleton-pulse 1.4s ease-in-out infinite;
 }
 
+.sf-skeleton-line-title { height: 24px; width: 65%; }
+.sf-skeleton-line-stats { height: 40px; width: 100%; }
+.sf-skeleton-line-foot { height: 34px; width: 112px; align-self: flex-end; }
+
 @keyframes sf-skeleton-pulse { 50% { opacity: 0.5; } }
 
-@media (prefers-reduced-motion: reduce) { .sf-skeleton-card { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sf-skeleton-line { animation: none; }
+  .sf-subject-card { transition: none; }
+}
 
 /* Luoi 8 mau: nut radio co nhan truy cap ten mau */
 .sf-color-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }

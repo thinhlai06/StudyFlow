@@ -15,6 +15,11 @@
     var DEFAULT_REVIEW_PER_DAY = 200;
 
     var stateEls = root.querySelectorAll('[data-sf-state]');
+    var toolbarEl = document.getElementById('sf-deck-toolbar');
+    var searchInput = document.getElementById('sf-deck-search');
+    var dueOnlyBtn = document.getElementById('sf-deck-due-only');
+    var countEl = document.getElementById('sf-deck-count');
+    var clearFilterBtn = document.getElementById('sf-deck-clear-filter');
     var gridEl = document.getElementById('sf-deck-grid');
     var cardTemplate = document.getElementById('sf-deck-card');
     var toastsEl = document.getElementById('sf-deck-toasts');
@@ -47,6 +52,8 @@
 
     var items = [];
     var subjectMap = {};
+    var searchTerm = '';
+    var dueOnly = false;
     var editingId = null;
     var deletingId = null;
     var saving = false;
@@ -55,6 +62,9 @@
     function show(state) {
         for (var i = 0; i < stateEls.length; i++) {
             stateEls[i].hidden = stateEls[i].getAttribute('data-sf-state') !== state;
+        }
+        if (toolbarEl) {
+            toolbarEl.hidden = items.length === 0 || state === 'loading' || state === 'error';
         }
     }
 
@@ -76,9 +86,31 @@
         return total + ' thẻ';
     }
 
+    function matchesFilter(deck) {
+        var counts = deck.counts || { new: 0, learning: 0, mature: 0, due: 0 };
+        if (dueOnly && counts.due === 0 && counts.new === 0) {
+            return false;
+        }
+        if (!searchTerm) {
+            return true;
+        }
+        var needle = searchTerm.toLocaleLowerCase('vi');
+        var subject = deck.subjectId ? subjectMap[deck.subjectId] : null;
+        var haystack = [deck.name || '', deck.description || '', subject && subject.name ? subject.name : '']
+            .join(' ')
+            .toLocaleLowerCase('vi');
+        return haystack.indexOf(needle) !== -1;
+    }
+
     function render() {
         while (gridEl.firstChild) { gridEl.removeChild(gridEl.firstChild); }
-        items.forEach(function (deck) {
+        var visible = items.filter(matchesFilter);
+        if (countEl) {
+            countEl.textContent = (searchTerm || dueOnly)
+                ? visible.length + ' / ' + items.length + ' bộ'
+                : items.length + ' bộ thẻ';
+        }
+        visible.forEach(function (deck) {
             var counts = deck.counts || { new: 0, learning: 0, mature: 0, due: 0 };
             var total = counts.new + counts.learning + counts.mature;
 
@@ -117,21 +149,35 @@
 
             var dueEl = card.querySelector('[data-sf-due]');
             var reviewEl = card.querySelector('[data-sf-review]');
+            var openEl = card.querySelector('[data-sf-open]');
+            var hasReviewWork = counts.due > 0 || counts.new > 0;
             if (counts.due > 0) {
                 dueEl.textContent = counts.due + ' thẻ đến hạn';
                 dueEl.classList.remove('is-clear');
+            } else if (counts.new > 0) {
+                dueEl.textContent = counts.new + ' thẻ mới sẵn sàng';
+                dueEl.classList.remove('is-clear');
             } else {
-                dueEl.textContent = 'Không còn thẻ đến hạn hôm nay';
+                dueEl.textContent = 'Đã ôn xong hôm nay';
                 dueEl.classList.add('is-clear');
             }
 
             if (reviewEl) {
-                if (counts.due > 0 || counts.new > 0) {
+                if (hasReviewWork) {
                     reviewEl.setAttribute('href', '/the/' + encodeURIComponent(deck.id) + '/on');
                     reviewEl.hidden = false;
                 } else {
                     reviewEl.hidden = true;
                     reviewEl.removeAttribute('href');
+                }
+            }
+            if (openEl) {
+                if (!hasReviewWork) {
+                    openEl.setAttribute('href', '/the/' + encodeURIComponent(deck.id));
+                    openEl.hidden = false;
+                } else {
+                    openEl.hidden = true;
+                    openEl.removeAttribute('href');
                 }
             }
 
@@ -147,7 +193,13 @@
 
             gridEl.appendChild(card);
         });
-        show(items.length ? 'list' : 'empty');
+        if (!items.length) {
+            show('empty');
+        } else if (!visible.length) {
+            show('empty-filter');
+        } else {
+            show('list');
+        }
     }
 
     function fetchJson(url) {
@@ -429,6 +481,29 @@
     });
 
     // ---------- Khoi dong ----------
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            searchTerm = searchInput.value.trim();
+            render();
+        });
+    }
+    if (dueOnlyBtn) {
+        dueOnlyBtn.addEventListener('click', function () {
+            dueOnly = !dueOnly;
+            dueOnlyBtn.setAttribute('aria-pressed', String(dueOnly));
+            render();
+        });
+    }
+    if (clearFilterBtn) {
+        clearFilterBtn.addEventListener('click', function () {
+            searchTerm = '';
+            dueOnly = false;
+            if (searchInput) { searchInput.value = ''; }
+            if (dueOnlyBtn) { dueOnlyBtn.setAttribute('aria-pressed', 'false'); }
+            render();
+            if (searchInput) { searchInput.focus(); }
+        });
+    }
     document.getElementById('sf-deck-add').addEventListener('click', openCreate);
     document.getElementById('sf-deck-add-empty').addEventListener('click', openCreate);
     document.getElementById('sf-deck-retry').addEventListener('click', function () { load(true); });
