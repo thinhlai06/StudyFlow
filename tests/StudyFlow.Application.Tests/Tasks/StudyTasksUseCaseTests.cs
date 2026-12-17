@@ -1,3 +1,4 @@
+using StudyFlow.Application.Modules.Plans.Ports;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Application.Modules.Subjects.Ports;
 using StudyFlow.Application.Modules.Tasks;
@@ -42,15 +43,30 @@ public sealed class StudyTasksUseCaseTests
         Assert.Null(repository.Stored);
     }
 
-    private StudyTasks CreateUseCase() => new(repository, repository, repository, new FixedClock(Now));
+    [Fact]
+    public async Task Us13_CreateAndUpdate_AcceptKnownPlanId_AndPersistOnTask()
+    {
+        var planId = Guid.NewGuid();
+        repository.KnownPlanId = planId;
+        var useCase = CreateUseCase();
+
+        var created = await useCase.CreateAsync(Input(repository.List.Id) with { PlanId = planId }, Ct);
+        Assert.Equal(planId, created.PlanId);
+
+        var cleared = await useCase.UpdateAsync(created.Id, Input(repository.List.Id) with { PlanId = null }, Ct);
+        Assert.Null(cleared.PlanId);
+    }
+
+    private StudyTasks CreateUseCase() => new(repository, repository, repository, repository, new FixedClock(Now));
     private static StudyTaskInput Input(Guid listId) => new(listId, "Ôn Toán", null, null, null, null, null, null, null);
 
     private sealed record FixedClock(DateTime UtcNow) : IClock;
 
-    private sealed class FakeTasks : IStudyTaskRepository, ITaskListRepository, ISubjectLookup
+    private sealed class FakeTasks : IStudyTaskRepository, ITaskListRepository, ISubjectLookup, IPlanLookup
     {
         public TaskList List { get; } = new("Việc của tôi", "#2563EB");
         public StudyTask? Stored { get; private set; }
+        public Guid? KnownPlanId { get; set; }
         public bool AtLimit { get; set; }
         public int RequestedLimit { get; private set; }
 
@@ -65,8 +81,9 @@ public sealed class StudyTasksUseCaseTests
         public Task<StudyTask?> FindAsync(Guid id, CancellationToken ct) => Task.FromResult(Stored?.Id == id ? Stored : null);
         Task<TaskList?> ITaskListRepository.FindAsync(Guid id, CancellationToken ct) => Task.FromResult(List.Id == id ? List : null);
         public Task<bool> ExistsAsync(Guid subjectId, CancellationToken ct) => Task.FromResult(false);
+        Task<bool> IPlanLookup.ExistsAsync(Guid planId, CancellationToken ct) => Task.FromResult(KnownPlanId == planId);
         public Task SaveAsync(CancellationToken ct) => Task.CompletedTask;
-        public Task<StudyTaskPage> ListAsync(Guid? id, bool includeCompleted, int page, int size, CancellationToken ct) =>
+        public Task<StudyTaskPage> ListAsync(Guid? id, bool includeCompleted, int page, int size, CancellationToken ct, Guid? planId = null) =>
             throw new NotSupportedException();
         public Task DeleteAsync(StudyTask task, CancellationToken ct) => throw new NotSupportedException();
         public Task<IReadOnlyList<StudyTask>> DueBeforeAsync(DateTime end, CancellationToken ct) => throw new NotSupportedException();

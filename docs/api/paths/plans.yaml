@@ -92,5 +92,7 @@
     responses:
       "204":
         $ref: ../common/responses.yaml#/NoContent
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
       "404":
         $ref: ../common/responses.yaml#/NotFound

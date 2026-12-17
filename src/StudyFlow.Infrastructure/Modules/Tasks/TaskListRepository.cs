@@ -16,6 +16,7 @@ public static class TasksModule
         services.AddScoped<ITaskListRepository, TaskListRepository>()
             .AddScoped<IStudyTaskRepository, StudyTaskRepository>()
             .AddScoped<ITaskLookup, StudyTaskRepository>()
+            .AddScoped<IPlanTaskPort, StudyTaskRepository>()
             .AddScoped<ISubjectUsageSource, StudyTaskRepository>();
 }
 

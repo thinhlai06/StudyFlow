@@ -1,119 +1,21 @@
 /*
-  CSS cua module Plans (/plan). Chi dung token var(--sf-...) cua Platform.
-  Luoi 2 cot .sf-plan-card voi cham mau mon, badge dem nguoc, danh sach moc va thanh tien do.
+  CSS cua module Plans (/plan) — US-13. Chi dung token var(--sf-...) cua Platform.
+  Khong dung vien 1 canh (side-tab) tren hop bo goc; tat ca nut tuong tac chuan >= 44px.
 */
 
+.sf-page-header,
 .sf-plans-page {
   max-width: 1140px;
+  width: 100%;
+}
+
+.sf-plans-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
-.sf-plan-banner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 20px;
-  padding: 20px 24px;
-  background: var(--sf-surface);
-  border: 1px solid var(--sf-border);
-  border-radius: var(--sf-radius-lg);
-  box-shadow: var(--sf-shadow-card);
-}
-
-@media (max-width: 1080px) {
-  .sf-plan-banner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.sf-plan-banner-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.sf-plan-banner-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-}
-
-.sf-plan-preview-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 10px;
-  border-radius: var(--sf-radius-pill);
-  background: var(--sf-primary-tint);
-  color: var(--sf-primary-text);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.sf-plan-banner-title {
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--sf-text);
-}
-
-.sf-plan-banner-text {
-  margin: 0;
-  max-width: 66ch;
-  font-size: 0.875rem;
-  line-height: 1.55;
-  color: var(--sf-muted);
-}
-
-.sf-plan-summary {
-  display: flex;
-  align-items: stretch;
-  gap: 0;
-  border: 1px solid var(--sf-border);
-  border-radius: var(--sf-radius);
-  background: var(--sf-surface-alt);
-  overflow: hidden;
-}
-
-.sf-plan-metric {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  padding: 12px 18px;
-  min-width: 108px;
-  border-right: 1px solid var(--sf-border);
-}
-
-.sf-plan-metric:last-child {
-  border-right: 0;
-}
-
-.sf-plan-metric-value {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--sf-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.sf-plan-metric-label {
-  font-size: 0.75rem;
-  color: var(--sf-muted);
-  white-space: nowrap;
-}
-
-.sf-plan-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.sf-plan-section-head {
+.sf-plan-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -127,17 +29,10 @@
   gap: 8px;
 }
 
-.sf-plan-section-title {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--sf-text);
-}
-
 .sf-plan-count-pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 4px 10px;
   border-radius: var(--sf-radius-pill);
   background: var(--sf-surface-alt);
   color: var(--sf-muted);
@@ -151,9 +46,51 @@
   flex-wrap: wrap;
 }
 
+.sf-plan-alert-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sf-plan-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 48px 24px;
+}
+
+.sf-plan-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sf-plan-empty-title {
+  margin: 4px 0 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--sf-text);
+}
+
+.sf-plan-empty-text {
+  margin: 0 0 8px;
+  max-width: 54ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--sf-muted);
+}
+
 .sf-plan-filter-empty {
   margin: 0;
-  padding: 24px 16px;
+  padding: 32px 16px;
   text-align: center;
   color: var(--sf-muted);
   font-size: 0.875rem;
@@ -174,40 +111,44 @@
   }
 }
 
+.sf-plan-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 156px;
+}
+
+.sf-plan-skeleton-line {
+  height: 14px;
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-surface-alt);
+  animation: sf-plan-pulse 1.2s ease-in-out infinite;
+}
+
+.sf-plan-skeleton-line-lg { width: 62%; height: 18px; }
+.sf-plan-skeleton-line-md { width: 88%; }
+.sf-plan-skeleton-line-sm { width: 100%; height: 8px; margin-top: auto; }
+
+@keyframes sf-plan-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-plan-skeleton-line { animation: none; }
+}
+
 .sf-plan-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  background: var(--sf-surface);
-  border: 1px solid var(--sf-border);
-  border-radius: var(--sf-radius-lg);
-  padding: 20px;
-  box-shadow: var(--sf-shadow-card);
+  gap: 12px;
+  height: 100%;
   transition: border-color 0.15s ease;
 }
 
 .sf-plan-card:hover {
   border-color: var(--sf-border-strong);
 }
-
-.sf-plan-card[data-subject-color] { --sf-plan-accent: var(--sf-primary); }
-.sf-plan-card[data-subject-color="#2563EB"] { --sf-plan-accent: #2563EB; }
-.sf-plan-card[data-subject-color="#DB2777"] { --sf-plan-accent: #DB2777; }
-.sf-plan-card[data-subject-color="#059669"] { --sf-plan-accent: #059669; }
-.sf-plan-card[data-subject-color="#D97706"] { --sf-plan-accent: #D97706; }
-.sf-plan-card[data-subject-color="#7C3AED"] { --sf-plan-accent: #7C3AED; }
-.sf-plan-card[data-subject-color="#DC2626"] { --sf-plan-accent: #DC2626; }
-.sf-plan-card[data-subject-color="#0891B2"] { --sf-plan-accent: #0891B2; }
-.sf-plan-card[data-subject-color="#65A30D"] { --sf-plan-accent: #65A30D; }
-
-[data-bs-theme="dark"] .sf-plan-card[data-subject-color="#2563EB"] { --sf-plan-accent: #60A5FA; }
-[data-bs-theme="dark"] .sf-plan-card[data-subject-color="#DB2777"] { --sf-plan-accent: #F472B6; }
-[data-bs-theme="dark"] .sf-plan-card[data-subject-color="#059669"] { --sf-plan-accent: #34D399; }
-[data-bs-theme="dark"] .sf-plan-card[data-subject-color="#D97706"] { --sf-plan-accent: #FBBF24; }
-[data-bs-theme="dark"] .sf-plan-card[data-subject-color="#7C3AED"] { --sf-plan-accent: #A78BFA; }
-[data-bs-theme="dark"] .sf-plan-card[data-subject-color="#DC2626"] { --sf-plan-accent: #F87171; }
-[data-bs-theme="dark"] .sf-plan-card[data-subject-color="#0891B2"] { --sf-plan-accent: #22D3EE; }
-[data-bs-theme="dark"] .sf-plan-card[data-subject-color="#65A30D"] { --sf-plan-accent: #A3E635; }
 
 .sf-plan-head {
   display: flex;
@@ -221,6 +162,20 @@
   align-items: flex-start;
   gap: 10px;
   min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sf-plan-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.sf-plan-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .sf-plan-dot {
@@ -229,7 +184,7 @@
   margin-top: 6px;
   border-radius: 50%;
   flex: none;
-  background: var(--sf-plan-accent, var(--sf-primary));
+  background: var(--sf-swatch, var(--sf-primary));
 }
 
 .sf-plan-title {
@@ -276,38 +231,18 @@
   color: var(--sf-danger-text);
 }
 
+.sf-plan-badge--done {
+  background: var(--sf-success-tint);
+  color: var(--sf-success-text);
+}
+
 .sf-plan-goal {
   margin: 0;
   font-size: 0.875rem;
   color: var(--sf-muted);
   line-height: 1.5;
-}
-
-.sf-plan-milestones {
-  list-style: none;
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--sf-radius-sm);
-  background: var(--sf-surface-alt);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.sf-plan-milestones li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8125rem;
-  color: var(--sf-muted);
-}
-
-.sf-plan-milestones li.is-done {
-  color: var(--sf-text);
-}
-
-.sf-plan-milestones li.is-done .bi {
-  color: var(--sf-success);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .sf-plan-progress {
@@ -322,22 +257,114 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--sf-text);
   font-variant-numeric: tabular-nums;
 }
 
 .sf-plan-progress-track {
-  height: 6px;
+  height: 8px;
   border-radius: var(--sf-radius-pill);
   background: var(--sf-surface-alt);
   overflow: hidden;
 }
 
 .sf-plan-progress-fill {
-  height: 100%;
+  background-color: var(--sf-swatch, var(--sf-primary));
   border-radius: var(--sf-radius-pill);
-  background: var(--sf-plan-accent, var(--sf-primary));
   transition: width 0.2s ease;
+}
+
+.sf-plan-color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sf-plan-color-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-surface);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  color: var(--sf-text);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.sf-plan-color-option:hover {
+  border-color: var(--sf-border-strong);
+  background: var(--sf-surface-alt);
+}
+
+.sf-plan-color-option:has(.sf-plan-color-input:checked) {
+  border-color: var(--sf-swatch, var(--sf-primary));
+  background: var(--sf-surface-alt);
+  box-shadow: 0 0 0 1px var(--sf-swatch, var(--sf-primary));
+  font-weight: 600;
+}
+
+.sf-plan-color-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.sf-plan-color-chip {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--sf-swatch, var(--sf-primary));
+}
+
+.sf-plan-color-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sf-plan-delete-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sf-plan-delete-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-surface-alt);
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--sf-text);
+}
+
+.sf-plan-delete-choice .form-check-input {
+  margin-top: 0;
+  flex: none;
+}
+
+#sf-plan-modal .btn,
+#sf-plan-modal .form-control,
+#sf-plan-delete-modal .btn,
+#sf-plan-add-btn,
+#sf-plan-add-empty,
+#sf-plan-retry {
+  min-height: 44px;
 }

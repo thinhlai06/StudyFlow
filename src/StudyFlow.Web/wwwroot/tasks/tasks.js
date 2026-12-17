@@ -27,6 +27,7 @@ const picker = form.querySelector("[data-sf-subject-picker]");
 const template = element("task-row-template");
 let subjectNames = new Map();
 let subjectColors = new Map();
+let planNames = new Map();
 let listId;
 let page = 1;
 let version = 0;
@@ -79,8 +80,27 @@ function fieldError(input, message, hint = input.getAttribute("aria-describedby"
     element(hint).textContent = message ?? "";
 }
 
+function populatePlanSelect(plans) {
+    const select = form.elements.planId;
+    if (!select) return;
+    const current = select.value;
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = "Không gắn kế hoạch";
+    const options = [defaultOption];
+    for (const plan of plans) {
+        if (!plan || !plan.id) continue;
+        const opt = document.createElement("option");
+        opt.value = plan.id;
+        opt.textContent = plan.name ?? "Kế hoạch";
+        options.push(opt);
+    }
+    select.replaceChildren(...options);
+    select.value = current;
+}
+
 function editorErrors(errors = {}) {
-    for (const name of ["title", "note", "dueAt", "priority", "estimateMin"]) {
+    for (const name of ["title", "note", "dueAt", "priority", "estimateMin", "planId"]) {
         fieldError(form.elements[name], errors[name]?.[0]);
     }
     const subjectInput = picker.querySelector("[data-sf-subject-input]");
@@ -103,6 +123,7 @@ function openEditor(task, trigger) {
     form.elements.dueAt.value = localInputValue(task?.dueAt);
     form.elements.priority.value = task?.priority ?? "Normal";
     form.elements.estimateMin.value = task?.estimateMin ?? "";
+    form.elements.planId.value = task?.planId ?? "";
     const id = task?.subjectId ?? "";
     picker.querySelector("[data-sf-subject-value]").value = id;
     if (picker.__sfPicker) {
@@ -167,6 +188,7 @@ function row(task) {
     }
     item.querySelector("[data-task-meta]").textContent = [
         subjectNames.get(task.subjectId),
+        planNames.get(task.planId),
         task.dueAt && "Hạn " + localDate.format(new Date(task.dueAt)),
         task.estimateMin && task.estimateMin + " phút",
     ].filter(Boolean).join(" · ");
@@ -383,6 +405,7 @@ form.addEventListener("submit", async event => {
             dueAt: dueAt ? new Date(dueAt).toISOString() : null, priority: data.get("priority"),
             estimateMin: data.get("estimateMin") ? Number(data.get("estimateMin")) : null,
             subjectId: data.get("subjectId") || null,
+            planId: data.get("planId") || null,
         });
         editorOpener = quickTitle;
         save.disabled = false;
@@ -420,4 +443,11 @@ void request("/api/subjects", "GET").then(subjects => {
     subjectNames = new Map(subjects.map(subject => [subject.id, subject.name]));
     subjectColors = new Map(subjects.map(subject => [subject.id, subject.colorHex]));
     if (listId) void loadTasks();
+}).catch(() => {});
+
+void request("/api/plans", "GET").then(plans => {
+    const list = Array.isArray(plans) ? plans : [];
+    planNames = new Map(list.map(plan => [plan.id, plan.name]));
+    populatePlanSelect(list);
+    if (listId) renderLoadedTasks();
 }).catch(() => {});
