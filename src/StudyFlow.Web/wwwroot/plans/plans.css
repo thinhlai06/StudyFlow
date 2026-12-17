@@ -3,11 +3,69 @@
   Luoi 2 cot .sf-plan-card voi cham mau mon, badge dem nguoc, danh sach moc va thanh tien do.
 */
 
+.sf-page-header,
 .sf-plans-page {
   max-width: 1140px;
+  width: 100%;
+}
+
+.sf-plans-page {
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.sf-plan-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 48px 24px;
+}
+
+.sf-plan-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sf-plan-empty-title {
+  margin: 4px 0 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--sf-text);
+}
+
+.sf-plan-empty-text {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--sf-muted);
+}
+
+.sf-plan-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.sf-plan-empty-actions .btn {
+  min-height: 44px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .sf-plan-banner {

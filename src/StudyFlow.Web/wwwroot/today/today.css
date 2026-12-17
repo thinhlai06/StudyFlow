@@ -3,11 +3,16 @@
   Chi dung token var(--sf-...) cua Platform.
 */
 
+.sf-page-header,
+.sf-today-grid {
+  max-width: 1220px;
+  width: 100%;
+}
+
 .sf-today-grid {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 1200px;
 }
 
 .sf-today-grid .sf-today-bento {
@@ -159,7 +164,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 10px;
 }
 

@@ -37,7 +37,7 @@
   const dayAddLabelEl = document.getElementById('sf-cal-day-add-label');
 
   const qvEl = document.getElementById('sf-cal-quickview');
-  const qvBackBtn = document.getElementById('sf-cal-qv-back');
+  const qvCloseBtn = document.getElementById('sf-cal-qv-close');
   const qvDotEl = document.getElementById('sf-cal-qv-dot');
   const qvTitleEl = document.getElementById('sf-cal-qv-title');
   const qvTimeEl = document.getElementById('sf-cal-qv-time');
@@ -60,11 +60,12 @@
   let subjectsCatalog = [];
   const hiddenSubjectKeys = new Set();
   let cachedRangeKey = null;
+  let cachedRangeBounds = null;
   let useCachedEvents = false;
 
   let selectedDateKey = toLocalDateKey(new Date());
   let miniMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-  let drawerOpen = window.innerWidth >= 1280;
+  let drawerOpen = window.innerWidth >= 1200;
   let loadingTimer = null;
   let activeFetchController = null;
   let activeQuickViewOccurrence = null;
@@ -344,13 +345,14 @@
     }
     const items = buildFilterItems();
     filterChipsEl.textContent = '';
+    filterBarEl.hidden = false;
 
     if (items.length === 0) {
-      filterBarEl.hidden = true;
+      filterChipsEl.hidden = true;
       return;
     }
 
-    filterBarEl.hidden = false;
+    filterChipsEl.hidden = false;
     if (hiddenSubjectKeys.size > 0) {
       const resetBtn = document.createElement('button');
       resetBtn.type = 'button';
@@ -533,28 +535,61 @@
     }
   }
 
+  function positionQuickView(triggerEl) {
+    if (!qvEl) {
+      return;
+    }
+
+    const margin = 12;
+    const gap = 10;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const qvRect = qvEl.getBoundingClientRect();
+    const width = qvRect.width || 320;
+    const height = qvRect.height || 240;
+
+    let left = Math.round((vw - width) / 2);
+    let top = Math.round((vh - height) / 2);
+
+    if (triggerEl && typeof triggerEl.getBoundingClientRect === 'function') {
+      const rect = triggerEl.getBoundingClientRect();
+      if (rect.width > 0 || rect.height > 0) {
+        if (rect.right + gap + width <= vw - margin) {
+          left = Math.round(rect.right + gap);
+        } else if (rect.left - gap - width >= margin) {
+          left = Math.round(rect.left - gap - width);
+        } else {
+          left = Math.round(rect.left + (rect.width - width) / 2);
+        }
+        top = Math.round(rect.top);
+      }
+    }
+
+    left = Math.max(margin, Math.min(left, vw - width - margin));
+    top = Math.max(margin, Math.min(top, vh - height - margin));
+
+    qvEl.style.left = `${left}px`;
+    qvEl.style.top = `${top}px`;
+  }
+
   function openQuickView(occ, triggerEl) {
-    if (!occ || !qvEl || !dayAgendaEl) {
+    if (!occ || !qvEl) {
       return;
     }
 
     activeQuickViewOccurrence = occ;
     quickViewTriggerEl = triggerEl || document.activeElement;
 
-    if (!drawerOpen) {
-      setDrawerOpen(true);
-    }
-
     populateQuickView(occ);
-    dayAgendaEl.hidden = true;
     qvEl.hidden = false;
+    positionQuickView(quickViewTriggerEl);
 
     app.dispatchEvent(new CustomEvent('sf:calendar-quickview', {
       detail: { occurrence: occ, triggerEl: quickViewTriggerEl }
     }));
 
-    if (qvBackBtn) {
-      qvBackBtn.focus();
+    if (qvCloseBtn) {
+      qvCloseBtn.focus();
     }
   }
 
@@ -563,9 +598,6 @@
     activeQuickViewOccurrence = null;
     if (qvEl) {
       qvEl.hidden = true;
-    }
-    if (dayAgendaEl) {
-      dayAgendaEl.hidden = false;
     }
     if (restoreFocus && hadQuickView && quickViewTriggerEl && typeof quickViewTriggerEl.focus === 'function' && document.contains(quickViewTriggerEl)) {
       quickViewTriggerEl.focus();
@@ -705,8 +737,7 @@
 
     viewButtons.forEach((btn) => {
       const selected = btn.dataset.sfView === view.type;
-      btn.setAttribute('aria-selected', selected ? 'true' : 'false');
-      btn.setAttribute('tabindex', selected ? '0' : '-1');
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
   }
 
@@ -741,6 +772,8 @@
     selectable: true,
     selectMirror: true,
     unselectAuto: true,
+    slotEventOverlap: false,
+    eventMinHeight: 24,
     dayMaxEvents: 3,
     moreLinkContent(arg) {
       return `+${arg.num} khác`;
@@ -799,6 +832,10 @@
         .then((items) => {
           hideLoading();
           cachedRangeKey = rangeKey;
+          cachedRangeBounds = {
+            startMs: fetchInfo.start.getTime(),
+            endMs: fetchInfo.end.getTime()
+          };
           allOccurrences = Array.isArray(items) ? items : [];
           renderSubjectFilters();
           successCallback(getVisibleOccurrences().map(toFullCalendarEvent));
@@ -815,6 +852,7 @@
           }
           hideLoading();
           cachedRangeKey = null;
+          cachedRangeBounds = null;
           allOccurrences = [];
           let message;
           if (err && typeof err.userMessage === 'string') {
@@ -833,6 +871,7 @@
         });
     },
     datesSet(info) {
+      closeQuickView(false);
       syncToolbar(info.view);
       applyViewHeight(info.view.type);
       const anchor = info.view.currentStart;
@@ -1022,8 +1061,8 @@
     });
   }
 
-  if (qvBackBtn) {
-    qvBackBtn.addEventListener('click', () => closeQuickView(true));
+  if (qvCloseBtn) {
+    qvCloseBtn.addEventListener('click', () => closeQuickView(true));
   }
 
   if (qvEl) {
@@ -1035,34 +1074,26 @@
     });
   }
 
-  viewButtons.forEach((btn, index) => {
+  document.addEventListener('pointerdown', (e) => {
+    if (!activeQuickViewOccurrence || !qvEl || qvEl.hidden) {
+      return;
+    }
+    const target = e.target;
+    if (qvEl.contains(target) || (target && target.closest && (target.closest('.fc-event') || target.closest('.sf-cal-day-item')))) {
+      return;
+    }
+    closeQuickView(false);
+  });
+
+  window.addEventListener('resize', () => {
+    if (activeQuickViewOccurrence && qvEl && !qvEl.hidden) {
+      positionQuickView(quickViewTriggerEl);
+    }
+  });
+
+  viewButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const viewName = btn.dataset.sfView;
-      if (viewName) {
-        calendar.changeView(viewName);
-      }
-    });
-
-    btn.addEventListener('keydown', (e) => {
-      let nextIndex = null;
-      if (e.key === 'ArrowRight') {
-        nextIndex = (index + 1) % viewButtons.length;
-      } else if (e.key === 'ArrowLeft') {
-        nextIndex = (index - 1 + viewButtons.length) % viewButtons.length;
-      } else if (e.key === 'Home') {
-        nextIndex = 0;
-      } else if (e.key === 'End') {
-        nextIndex = viewButtons.length - 1;
-      }
-
-      if (nextIndex === null) {
-        return;
-      }
-
-      e.preventDefault();
-      const targetBtn = viewButtons[nextIndex];
-      targetBtn.focus();
-      const viewName = targetBtn.dataset.sfView;
       if (viewName) {
         calendar.changeView(viewName);
       }
@@ -1154,10 +1185,25 @@
     getDefaultCreateDateKey,
     getActiveQuickViewOccurrence: () => activeQuickViewOccurrence,
     getQuickViewTriggerEl: () => quickViewTriggerEl,
+    getLoadedOccurrences: () => allOccurrences.slice(),
+    getLoadedRange: () => cachedRangeBounds,
     closeQuickView: () => closeQuickView(false)
   };
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (activeQuickViewOccurrence) {
+        e.preventDefault();
+        closeQuickView(true);
+        return;
+      }
+      if (drawerOpen && window.innerWidth < 1200) {
+        e.preventDefault();
+        setDrawerOpen(false);
+        if (drawerToggleBtn) { drawerToggleBtn.focus(); }
+        return;
+      }
+    }
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) {
       return;
     }
@@ -1176,12 +1222,16 @@
       e.preventDefault();
       const addBtn = document.getElementById('sf-cal-add-btn');
       if (addBtn) { addBtn.click(); }
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      calendar.prev();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      calendar.next();
     }
   });
 
-  if (!drawerOpen) {
-    setDrawerOpen(false);
-  }
+  setDrawerOpen(drawerOpen);
   refreshSubjects();
   calendar.render();
 })();

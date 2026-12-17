@@ -139,6 +139,82 @@
   box-shadow: 0 1px 3px rgb(17 24 39 / 0.14);
 }
 
+@media (min-width: 1024px) {
+  .sf-page-header,
+  .sf-page-actions,
+  .sf-cal-actions-right {
+    flex-wrap: nowrap;
+  }
+
+  .sf-page-header > div:first-child {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1359.98px) {
+  .sf-page-header {
+    gap: 8px;
+  }
+
+  .sf-page-title {
+    min-width: 0;
+    max-width: 185px;
+    font-size: 1.0625rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sf-page-actions,
+  .sf-cal-actions-right {
+    gap: 6px;
+  }
+
+  .sf-cal-today-btn {
+    min-height: 40px;
+    padding: 0 11px;
+    font-size: 0.8125rem;
+    margin-right: 0;
+  }
+
+  .sf-cal-nav-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .sf-cal-views > .sf-cal-view-btn {
+    min-height: 40px;
+    padding: 0 9px;
+    font-size: 0.78rem;
+  }
+
+  .sf-cal-drawer-toggle {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .sf-cal-drawer-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .sf-cal-add-btn {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 0.8125rem;
+  }
+}
+
 /* ---------- Trang Lich & Dai loc mon ---------- */
 .sf-cal-page {
   display: flex;
@@ -207,6 +283,10 @@
   gap: 6px;
 }
 
+.sf-cal-filter-chips[hidden] {
+  display: none;
+}
+
 .sf-cal-filter-chips .sf-chip {
   min-height: 44px;
   padding: 0 14px;
@@ -232,9 +312,10 @@
 }
 
 .sf-cal-filter-hint {
+  margin-left: auto;
   font-size: 0.75rem;
   color: var(--sf-subtle, var(--sf-muted));
-  white-space: nowrap;
+  white-space: normal;
 }
 
 /* ---------- Bo cuc 2 vung kieu Google Calendar (1fr + ngan chi tiet 280px) ---------- */
@@ -245,18 +326,27 @@
   align-items: start;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1200px) {
   .sf-cal-layout[data-drawer-open="true"] {
     grid-template-columns: minmax(0, 1fr) 280px;
   }
 }
 
-@media (min-width: 768px) and (max-width: 1279.98px) {
+@media (max-width: 1199.98px) {
   .sf-cal-layout[data-drawer-open="true"] .sf-cal-drawer {
-    display: grid;
-    grid-template-columns: 272px minmax(0, 1fr);
-    gap: 16px;
-    align-items: start;
+    position: fixed;
+    top: 76px;
+    right: 16px;
+    bottom: 16px;
+    width: 296px;
+    max-width: calc(100vw - 32px);
+    z-index: 1040;
+    overflow-y: auto;
+    padding: 12px;
+    background: var(--sf-bg);
+    border: 1px solid var(--sf-border-strong);
+    border-radius: var(--sf-radius-lg);
+    box-shadow: var(--sf-shadow-overlay);
   }
 }
 
@@ -330,6 +420,26 @@
 
 #sf-cal-root .fc-scrollgrid {
   border: 0;
+}
+
+#sf-cal-root .fc-scrollgrid-section-header .fc-scroller {
+  overflow: hidden !important;
+}
+
+.sf-cal-layout[data-view="dayGridMonth"] #sf-cal-root .fc-scroller,
+.sf-cal-layout[data-view="listWeek"] #sf-cal-root .fc-scroller {
+  overflow: visible !important;
+}
+
+.sf-cal-layout[data-view="timeGridWeek"] #sf-cal-root .fc-scrollgrid-section-body:not(.fc-scrollgrid-section-liquid) .fc-scroller,
+.sf-cal-layout[data-view="timeGridDay"] #sf-cal-root .fc-scrollgrid-section-body:not(.fc-scrollgrid-section-liquid) .fc-scroller {
+  overflow: hidden !important;
+}
+
+.sf-cal-layout[data-view="timeGridWeek"] #sf-cal-root .fc-scrollgrid-section-liquid .fc-scroller,
+.sf-cal-layout[data-view="timeGridDay"] #sf-cal-root .fc-scrollgrid-section-liquid .fc-scroller {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
 }
 
 #sf-cal-root .fc-scrollgrid > thead > tr > th,
@@ -506,7 +616,10 @@
   align-items: center;
   gap: 4px;
   flex: none;
+  min-width: 0;
   max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .sf-cal-event-dot {
@@ -518,7 +631,11 @@
 }
 
 .sf-cal-event-time {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--sf-muted);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -534,6 +651,12 @@
 }
 
 /* Pill 1 dong gon trong che do Thang */
+#sf-cal-root .fc-daygrid-event-harness,
+#sf-cal-root .fc-timegrid-event-harness {
+  max-width: 100%;
+  overflow: hidden;
+}
+
 #sf-cal-root .fc-daygrid-event.sf-cal-event {
   border-radius: 6px;
   padding: 2px 6px;
@@ -553,13 +676,29 @@
 }
 
 #sf-cal-root .fc-timegrid-event.sf-cal-event {
-  padding: 4px 7px;
+  padding: 2px 5px;
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#sf-cal-root .fc-timegrid-event .fc-event-main {
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
 }
 
 #sf-cal-root .fc-timegrid-event .sf-cal-event-inner {
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#sf-cal-root .fc-timegrid-event .sf-cal-event-meta {
+  width: 100%;
 }
 
 #sf-cal-root .fc-timegrid-event .sf-cal-event-title {
@@ -707,12 +846,12 @@
 
 .sf-cal-mini-nav {
   display: inline-flex;
-  gap: 2px;
+  gap: 4px;
 }
 
 .sf-cal-mini-nav-btn {
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -963,31 +1102,59 @@
   display: none;
 }
 
-/* Quick Inspector ben trong ngan phai */
+/* Quick Inspector dang popover noi tai cho */
+.sf-cal-quickview {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 1045;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border-strong);
+  border-radius: var(--sf-radius-lg);
+  box-shadow: var(--sf-shadow-overlay);
+}
+
 .sf-cal-qv-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 10px;
 }
 
-.sf-cal-qv-back {
-  min-height: 44px;
-  border: 0;
-  padding: 4px 6px 4px 0;
-  background: transparent;
-  color: var(--sf-primary-text);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
+.sf-cal-qv-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
 }
 
-.sf-cal-qv-back:hover {
-  text-decoration: underline;
+.sf-cal-qv-close {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  margin: -6px -6px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sf-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.sf-cal-qv-close:hover,
+.sf-cal-qv-close:focus-visible {
+  background: var(--sf-surface-hover);
+  color: var(--sf-text);
 }
 
 .sf-cal-qv-dot,
@@ -999,8 +1166,12 @@
   background: var(--sf-cal-accent, var(--sf-primary));
 }
 
+.sf-cal-qv-dot {
+  margin-top: 5px;
+}
+
 .sf-cal-qv-title {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.35;
@@ -1105,4 +1276,22 @@
   background: color-mix(in srgb, var(--sf-warning) 16%, var(--sf-surface));
   color: var(--sf-warning-text);
   border: 1px solid var(--sf-warning);
+}
+
+.sf-cal-form-overlap-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 1rem;
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+  border: 1px solid var(--sf-warning);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.sf-cal-form-overlap-warning[hidden] {
+  display: none;
 }
