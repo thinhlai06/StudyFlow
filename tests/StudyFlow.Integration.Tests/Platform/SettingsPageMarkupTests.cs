@@ -46,6 +46,8 @@ public sealed partial class SettingsPageMarkupTests(StudyFlowWebFactory factory)
         Assert.Contains("id=\"sf-settings-timezone\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"sf-settings-detect-tz\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"sf-settings-save\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-settings-dirty\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-btn-icon", html, StringComparison.Ordinal);
         Assert.Contains("Tự nhận theo trình duyệt", html, StringComparison.Ordinal);
         Assert.Contains("Lưu cài đặt", html, StringComparison.Ordinal);
         Assert.Contains("10 đến 720 phút", html, StringComparison.Ordinal);

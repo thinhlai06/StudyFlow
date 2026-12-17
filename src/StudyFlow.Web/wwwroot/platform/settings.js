@@ -24,10 +24,31 @@
     var tzFeedbackEl = document.getElementById('sf-settings-tz-feedback');
 
     var statusEl = document.getElementById('sf-settings-status');
+    var dirtyEl = document.getElementById('sf-settings-dirty');
     var saveBtn = document.getElementById('sf-settings-save');
     var saveLabelEl = document.getElementById('sf-settings-save-label');
 
     var saving = false;
+    var savedSnapshot = null;
+
+    function currentSnapshot() {
+        return [
+            displayNameEl.value.trim(),
+            dailyGoalEl.value.trim(),
+            streakEl.value.trim(),
+            timeZoneEl.value
+        ].join('|');
+    }
+
+    function isDirty() {
+        return savedSnapshot !== null && currentSnapshot() !== savedSnapshot;
+    }
+
+    function updateDirty() {
+        if (dirtyEl) {
+            dirtyEl.hidden = !isDirty();
+        }
+    }
 
     function setSaving(isSaving) {
         saving = isSaving;
@@ -40,7 +61,9 @@
             saveLabelEl.textContent = 'Lưu cài đặt';
         }
         var spinner = saveBtn.querySelector('.spinner-border');
+        var icon = saveBtn.querySelector('[data-sf-btn-icon]');
         if (spinner) { spinner.hidden = !isSaving; }
+        if (icon) { icon.hidden = isSaving; }
     }
 
     function showStatus(message, kind) {
@@ -93,6 +116,8 @@
         dailyGoalEl.value = data && data.dailyGoalMin != null ? String(data.dailyGoalMin) : '60';
         streakEl.value = data && data.streakThresholdMin != null ? String(data.streakThresholdMin) : '10';
         ensureTimeZoneOption(data && data.timeZone ? data.timeZone : 'Asia/Ho_Chi_Minh');
+        savedSnapshot = currentSnapshot();
+        updateDirty();
     }
 
     function loadSettings() {
@@ -175,6 +200,7 @@
         }
 
         ensureTimeZoneOption(detected);
+        updateDirty();
         if (tzFeedbackEl) {
             tzFeedbackEl.textContent = 'Đã chọn múi giờ trình duyệt (' + detected + '). Bấm Lưu cài đặt để áp dụng.';
             tzFeedbackEl.hidden = false;
@@ -200,11 +226,20 @@
         inputs[i].addEventListener('input', function () {
             this.classList.remove('is-invalid');
             clearStatus();
+            updateDirty();
         });
         inputs[i].addEventListener('change', function () {
             this.classList.remove('is-invalid');
+            updateDirty();
         });
     }
+
+    window.addEventListener('beforeunload', function (e) {
+        if (isDirty() && !saving) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
 
     form.addEventListener('submit', function (e) {
         e.preventDefault();

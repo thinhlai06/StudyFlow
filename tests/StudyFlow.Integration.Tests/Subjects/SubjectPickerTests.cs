@@ -40,6 +40,7 @@ public sealed class SubjectPickerTests
         Assert.Contains("id=\"sf-subject-subjectId\"", html, StringComparison.Ordinal);
         Assert.Contains("Môn học", html, StringComparison.Ordinal);
         Assert.Contains("placeholder=\"Không gắn môn\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-subject-clear", html, StringComparison.Ordinal);
     }
 
     [Fact]
