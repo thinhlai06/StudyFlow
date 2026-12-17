@@ -29,11 +29,7 @@ internal sealed class PlanRepository(AppDbContext db) : IPlanRepository, IPlanLo
         return SaveAsync(ct);
     }
 
-    public Task UpdateAsync(Plan plan, CancellationToken ct)
-    {
-        db.Set<Plan>().Update(plan);
-        return SaveAsync(ct);
-    }
+    public Task UpdateAsync(Plan plan, CancellationToken ct) => SaveAsync(ct);
 
     public Task DeleteAsync(Plan plan, CancellationToken ct)
     {
