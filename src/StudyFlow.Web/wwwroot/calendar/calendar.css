@@ -212,12 +212,23 @@
   padding: 0 14px;
 }
 
+.sf-cal-filter-chips .sf-chip[aria-pressed="false"] {
+  opacity: 0.72;
+  background: var(--sf-surface-alt);
+}
+
+.sf-cal-filter-chips .sf-chip[aria-pressed="false"] .sf-cal-chip-dot {
+  background: transparent;
+  border: 2px solid var(--sf-cal-accent, var(--sf-primary));
+}
+
 .sf-cal-chip-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
   flex: none;
   background: var(--sf-cal-accent, var(--sf-primary));
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .sf-cal-filter-hint {
@@ -354,11 +365,13 @@
 #sf-cal-root .fc-timegrid-axis-cushion {
   color: var(--sf-subtle, var(--sf-muted));
   font-size: 0.6875rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
+  padding-right: 8px;
 }
 
 #sf-cal-root .fc-timegrid-slot {
-  height: 2.75rem;
+  height: 2.85rem;
 }
 
 #sf-cal-root .fc-timegrid-now-indicator-line {
