@@ -10,6 +10,25 @@
             <icon name="plus-lg" size="18" /> Thêm chi tiết
         </button>
     </form>
+    <div class="sf-task-filter-bar" id="task-filter-bar" hidden>
+        <div class="sf-segmented sf-task-filters" role="group" aria-label="Lọc nhanh công việc">
+            <button type="button" data-task-filter="all" aria-pressed="true">Tất cả</button>
+            <button type="button" data-task-filter="today" aria-pressed="false">Hôm nay</button>
+            <button type="button" data-task-filter="overdue" aria-pressed="false">Quá hạn</button>
+            <button type="button" data-task-filter="high" aria-pressed="false">Ưu tiên cao</button>
+        </div>
+        <span class="sf-task-filter-count" id="task-filter-count"></span>
+    </div>
+    <div id="task-loading-skeleton" class="sf-task-skeleton" aria-busy="true" aria-label="Đang tải việc" hidden>
+        <div class="sf-task-skeleton-row"></div>
+        <div class="sf-task-skeleton-row"></div>
+        <div class="sf-task-skeleton-row"></div>
+    </div>
+    <div id="task-empty-state" class="sf-empty sf-task-empty" hidden>
+        <div class="sf-empty-icon"><icon name="check2-square" size="24" /></div>
+        <p class="sf-empty-title" id="task-empty-title">Chưa có việc nào</p>
+        <p class="sf-empty-text" id="task-empty-text">Nhập tên việc ở ô trên rồi nhấn Enter để thêm nhanh.</p>
+    </div>
     <p id="task-results-status" class="sf-task-status" role="status" hidden></p>
     <ul id="task-open-list" class="sf-task-list list-unstyled mb-0"></ul>
     <details id="task-completed" class="sf-task-completed" hidden>
@@ -120,7 +139,13 @@
 </div>
 
 <div class="toast-container position-fixed bottom-0 end-0 p-3">
-    <div id="task-error-toast" class="toast text-bg-danger" role="alert" aria-live="assertive" aria-atomic="true">
+    <div id="task-success-toast" class="toast text-bg-success border-0" role="status" aria-live="polite" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="task-success-message"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button>
+        </div>
+    </div>
+    <div id="task-error-toast" class="toast text-bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
         <div class="d-flex">
             <div class="toast-body" id="task-error-message"></div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button>

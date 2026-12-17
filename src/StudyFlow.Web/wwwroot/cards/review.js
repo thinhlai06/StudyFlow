@@ -123,7 +123,12 @@
         lastFailedGrade = null;
         cardShownAtMs = Date.now();
 
-        counterEl.textContent = Math.min(completedCount + 1, initialTotal) + ' / ' + initialTotal + ' thẻ';
+        var requeuedCount = 0;
+        for (var r = 0; r < queue.length; r++) {
+            if (queue[r].isRequeued) { requeuedCount += 1; }
+        }
+        var progressText = Math.min(completedCount + 1, initialTotal) + ' / ' + initialTotal + ' thẻ';
+        counterEl.textContent = requeuedCount > 0 ? progressText + ' · ' + requeuedCount + ' ôn lại' : progressText;
         setProgress(completedCount, initialTotal);
 
         cardStateEl.textContent = formatCardState(card.state);
@@ -234,7 +239,8 @@
                         front: finishedCard.front,
                         back: finishedCard.back,
                         state: result.card ? result.card.state : finishedCard.state,
-                        intervals: result.intervals || finishedCard.intervals
+                        intervals: result.intervals || finishedCard.intervals,
+                        isRequeued: true
                     });
                 } else {
                     completedCount += 1;

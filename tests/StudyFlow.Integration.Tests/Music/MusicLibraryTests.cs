@@ -36,6 +36,8 @@ public sealed class MusicLibraryTests(PostgresDatabaseFixture db) : IClassFixtur
         using var client = TestSupport.NewClient(factory);
         var html = await client.GetStringAsync("/tap-trung");
         Assert.Contains("data-music-panel", html);
+        Assert.Contains("id=\"music-add-details\"", html);
+        Assert.Contains("id=\"music-count\"", html);
         Assert.Contains("id=\"music-delete-dialog\"", html);
     }
 

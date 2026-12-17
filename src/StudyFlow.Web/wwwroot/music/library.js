@@ -1,6 +1,9 @@
 const panel = document.querySelector("[data-music-panel]");
 const get = id => document.getElementById(id);
 const api = panel.dataset.api;
+const addDetails = get("music-add-details");
+const addSummary = addDetails?.querySelector("summary");
+const musicCount = get("music-count");
 const addForm = get("music-add-form");
 const addButton = addForm.querySelector('[type="submit"]');
 const url = get("music-url");
@@ -99,6 +102,10 @@ function render() {
         return row;
     }));
     get("music-empty").hidden = items.length !== 0;
+    if (musicCount) {
+        musicCount.textContent = items.length > 0 ? `${items.length} mục` : "";
+        musicCount.hidden = items.length === 0;
+    }
 }
 
 function showPanelError(error, canRetry) {
@@ -115,6 +122,7 @@ async function load() {
     try {
         ({ data: items } = await request("GET"));
         render();
+        if (addDetails) addDetails.open = items.length === 0;
         addButton.disabled = false;
     } catch (error) {
         showPanelError(error, true);
@@ -141,7 +149,8 @@ addForm.addEventListener("submit", async event => {
             notice.textContent = "Chưa lấy được tên từ YouTube. Bạn có thể đổi tên mục vừa thêm.";
             notice.hidden = false;
         }
-        url.focus();
+        if (addDetails) addDetails.open = false;
+        (addSummary ?? url).focus();
     } catch (error) {
         const errors = error.errors ?? {};
         fieldError(url, errors.url?.[0]);
@@ -160,7 +169,10 @@ for (const [dialog, action, initial] of [
 ]) {
     dialog.addEventListener("shown.bs.modal", () => initial.focus());
     dialog.addEventListener("hide.bs.modal", event => { if (action.disabled) event.preventDefault(); });
-    dialog.addEventListener("hidden.bs.modal", () => (opener?.isConnected ? opener : url).focus());
+    dialog.addEventListener("hidden.bs.modal", () => {
+        const fallbackFocus = addDetails && !addDetails.open && addSummary ? addSummary : url;
+        (opener?.isConnected ? opener : fallbackFocus).focus();
+    });
 }
 
 renameForm.addEventListener("submit", async event => {
@@ -199,6 +211,7 @@ deleteButton.addEventListener("click", async () => {
         await request("DELETE", `${api}/${deleting.id}`);
         items = items.filter(item => item.id !== deleting.id);
         render();
+        if (addDetails && items.length === 0) addDetails.open = true;
         deleteButton.disabled = false;
         deleteModal.hide();
     } catch (error) {

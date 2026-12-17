@@ -18,6 +18,14 @@ public sealed class PlansPageMarkupTests
         Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
         Assert.Matches(new Regex(@"/plans/plans\.css\?v=[A-Za-z0-9_-]+"), html);
 
+        using var jsResponse = await client.GetAsync("/plans/plans.js");
+        var js = await jsResponse.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, jsResponse.StatusCode);
+        Assert.Contains("ArrowRight", js, StringComparison.Ordinal);
+        Assert.Contains("ArrowLeft", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
+
         using var cssResponse = await client.GetAsync("/plans/plans.css");
         var css = await cssResponse.Content.ReadAsStringAsync();
 

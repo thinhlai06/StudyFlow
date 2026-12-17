@@ -3,10 +3,18 @@
 body {
   background: var(--sf-bg);
   color: var(--sf-text);
-  font-size: 1rem;
-  line-height: 1.5;
+  font-family: var(--sf-font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
   caret-color: var(--sf-primary);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
 }
 
 ::selection {
@@ -282,6 +290,7 @@ html:not([data-bs-theme="dark"]) .sf-theme-icon-light {
   line-height: 1.25;
   font-weight: 700;
   letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 .sf-page-subtitle {
@@ -847,6 +856,14 @@ html:not([data-bs-theme="dark"]) .sf-theme-icon-light {
 
 .sf-stat-bar-success {
   background-color: var(--sf-success);
+}
+
+.sf-streak-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 
 .sf-streak-strip {

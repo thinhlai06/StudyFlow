@@ -33,6 +33,10 @@ public sealed partial class CardsPageMarkupTests
         Assert.DoesNotContain("Nhập hàng loạt", html, StringComparison.Ordinal);
         Assert.Contains("data-sf-review", html, StringComparison.Ordinal);
         Assert.Contains("Ôn ngay", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-deck-toolbar\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-deck-search\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-deck-due-only\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-open", html, StringComparison.Ordinal);
     }
 
     [Fact]
