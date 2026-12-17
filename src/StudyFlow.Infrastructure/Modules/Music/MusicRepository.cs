@@ -22,7 +22,8 @@ internal sealed class MusicRepository(AppDbContext db) : IMusicRepository
     public async Task<bool> AppendWithinLimitAsync(MusicItem item, int limit, CancellationToken ct)
     {
         // Serialize the count and append so simultaneous requests cannot exceed the limit.
-        for (;;)
+        const int maxAttempts = 10;
+        for (var attempt = 1; ; attempt++)
         {
             await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
             try
@@ -35,12 +36,47 @@ internal sealed class MusicRepository(AppDbContext db) : IMusicRepository
                 await transaction.CommitAsync(ct);
                 return true;
             }
-            catch (Exception error) when (error is PostgresException { SqlState: PostgresErrorCodes.SerializationFailure }
-                || error.InnerException is PostgresException { SqlState: PostgresErrorCodes.SerializationFailure })
+            catch (Exception error) when (attempt < maxAttempts && IsRetryableConcurrencyFailure(error))
             {
                 db.Entry(item).State = EntityState.Detached;
+                try
+                {
+                    await transaction.RollbackAsync(ct);
+                }
+                catch (InvalidOperationException)
+                {
+                    // Transaction already completed/aborted by PostgreSQL.
+                }
+                catch (NpgsqlException)
+                {
+                    // Transaction already aborted by PostgreSQL.
+                }
+
+                await Task.Delay(attempt * 20, ct);
             }
         }
+    }
+
+    private static bool IsRetryableConcurrencyFailure(Exception error)
+    {
+        for (var current = error; current is not null; current = current.InnerException)
+        {
+            if (current is PostgresException
+                {
+                    SqlState: PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.DeadlockDetected
+                })
+            {
+                return true;
+            }
+
+            if (current is AggregateException aggregate
+                && aggregate.InnerExceptions.Any(IsRetryableConcurrencyFailure))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public async Task SaveAsync(CancellationToken ct)
