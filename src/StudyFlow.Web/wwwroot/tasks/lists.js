@@ -10,6 +10,7 @@ const confirmation = element("task-list-confirm");
 const form = element("task-list-form");
 const nameField = element("task-list-name");
 const colorField = element("task-list-color");
+const swatches = Array.from(document.querySelectorAll("[data-task-list-swatch]"));
 const save = form.querySelector('[type="submit"]');
 const confirm = element("task-list-delete-confirm");
 const editorModal = bootstrap.Modal.getOrCreateInstance(editor);
@@ -25,7 +26,20 @@ function setColorSwatch(swatch, color) {
 }
 
 function updateColorPreview() {
-    setColorSwatch(element("task-list-color-preview"), colorField.value);
+    const active = colorField.value.toUpperCase();
+    setColorSwatch(element("task-list-color-preview"), active);
+    for (const btn of swatches) {
+        const match = btn.dataset.taskListSwatch.toUpperCase() === active;
+        btn.setAttribute("aria-checked", String(match));
+        btn.classList.toggle("is-selected", match);
+    }
+}
+
+for (const btn of swatches) {
+    btn.addEventListener("click", () => {
+        colorField.value = btn.dataset.taskListSwatch;
+        updateColorPreview();
+    });
 }
 
 function render(id, moveFocus = false, reloadTasks = false) {

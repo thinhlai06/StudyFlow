@@ -24,6 +24,11 @@ public sealed class TaskListsTests(PostgresDatabaseFixture db) : IClassFixture<P
         Assert.Contains("id=\"task-lists-loading\" class=\"sf-card p-3\" role=\"status\" hidden", html);
         Assert.Contains("Tên danh sách (bắt buộc)", html);
         Assert.Contains("id=\"task-list-color-preview\"", html);
+        Assert.Contains("id=\"task-list-swatches\"", html);
+        Assert.Contains("id=\"task-filter-bar\"", html);
+        Assert.Contains("id=\"task-loading-skeleton\"", html);
+        Assert.Contains("id=\"task-empty-state\"", html);
+        Assert.Contains("id=\"task-success-toast\"", html);
         Assert.Equal(2, html.Split("aria-label=\"Đóng\" data-task-list-close").Length - 1);
         Assert.Contains("data-task-list-cancel", html);
         using var script = await client.GetAsync("/tasks/lists.js");

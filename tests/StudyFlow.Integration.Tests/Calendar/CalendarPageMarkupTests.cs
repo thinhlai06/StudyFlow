@@ -34,6 +34,7 @@ public sealed class CalendarPageMarkupTests
         Assert.Contains("Thử lại", html);
         Assert.DoesNotContain("sf-page-subtitle", html);
         Assert.DoesNotContain("sf-cal-toolbar\"", html);
+        Assert.DoesNotContain("sf-cal-filter-hint", html);
         Assert.Contains("/lib/fullcalendar/index.global.min.js", html);
         Assert.Contains("/lib/fullcalendar/locales/vi.global.min.js", html);
         Assert.Contains("/calendar/calendar.js", html);

@@ -9,7 +9,16 @@ const form = element("task-editor-form");
 const confirm = element("task-delete-modal");
 const editorModal = bootstrap.Modal.getOrCreateInstance(editor);
 const deleteModal = bootstrap.Modal.getOrCreateInstance(confirm);
-const toast = bootstrap.Toast.getOrCreateInstance(element("task-error-toast"), { autohide: false });
+const errorToast = bootstrap.Toast.getOrCreateInstance(element("task-error-toast"), { autohide: false });
+const successToastEl = element("task-success-toast");
+const successToast = successToastEl ? bootstrap.Toast.getOrCreateInstance(successToastEl, { autohide: true, delay: 3200 }) : null;
+const filterBar = element("task-filter-bar");
+const filterButtons = Array.from(root.querySelectorAll("[data-task-filter]"));
+const filterCountEl = element("task-filter-count");
+const skeletonEl = element("task-loading-skeleton");
+const emptyEl = element("task-empty-state");
+const emptyTitleEl = element("task-empty-title");
+const emptyTextEl = element("task-empty-text");
 const save = form.querySelector('[type="submit"]');
 const deleteButton = element("task-delete-accept");
 const priorities = { Low: "Thấp", Normal: "Vừa", High: "Cao" };
@@ -27,6 +36,9 @@ let quickSaving = false;
 let editorOpener;
 let deleteOpener;
 let completedCount = 0;
+let activeFilter = "all";
+let lastLoadedResult = null;
+let suppressSubjectEnter = false;
 
 async function request(url, method, input) {
     const response = await fetch(url, {
@@ -52,7 +64,13 @@ class TaskRequestError extends Error {
 function showError(error) {
     element("task-error-message").textContent = error instanceof TaskRequestError
         ? error.message : "Không thực hiện được thao tác. Hãy thử lại.";
-    toast.show();
+    errorToast.show();
+}
+
+function showSuccess(message) {
+    if (!successToast) return;
+    element("task-success-message").textContent = message;
+    successToast.show();
 }
 
 function fieldError(input, message, hint = input.getAttribute("aria-describedby")) {
@@ -88,11 +106,31 @@ function openEditor(task, trigger) {
     const id = task?.subjectId ?? "";
     picker.querySelector("[data-sf-subject-value]").value = id;
     if (picker.__sfPicker) {
-        picker.__sfPicker.selectedId = id;
-        picker.__sfPicker.close(true);
+        if (typeof picker.__sfPicker.setValue === "function") {
+            picker.__sfPicker.setValue(id);
+        } else {
+            picker.__sfPicker.selectedId = id;
+            picker.__sfPicker.close(true);
+        }
     }
     editorErrors();
     editorModal.show();
+}
+
+function isSameLocalDay(dateA, dateB) {
+    return dateA.getFullYear() === dateB.getFullYear()
+        && dateA.getMonth() === dateB.getMonth()
+        && dateA.getDate() === dateB.getDate();
+}
+
+function matchesFilter(task) {
+    if (activeFilter === "all") return true;
+    const now = new Date();
+    const due = task.dueAt ? new Date(task.dueAt) : null;
+    if (activeFilter === "overdue") return Boolean(due && due.getTime() < now.getTime());
+    if (activeFilter === "today") return Boolean(due && isSameLocalDay(due, now));
+    if (activeFilter === "high") return task.priority === "High";
+    return true;
 }
 
 function row(task) {
@@ -102,7 +140,8 @@ function row(task) {
     const accent = item.querySelector("[data-task-accent]");
     const subjectColor = subjectColors.get(task.subjectId);
     if (subjectColor) {
-        accent.style.setProperty("--sf-task-subject-color", subjectColor);
+        accent.setAttribute("data-sf-color", subjectColor);
+        accent.style.setProperty("--sf-task-subject-color", "var(--sf-swatch, " + subjectColor + ")");
         accent.classList.add("has-subject");
     }
     const checkbox = item.querySelector('input[type="checkbox"]');
@@ -140,6 +179,7 @@ function row(task) {
             const opened = element("task-completed");
             const saved = await request(`${api}/${task.id}/toggle`, "PATCH");
             if (saved.completedAt && listId === task.listId) opened.open = true;
+            showSuccess(saved.completedAt ? "Đã đánh dấu hoàn thành." : "Đã chuyển lại sang chưa xong.");
             await refreshAfterChange();
             (root.querySelector(`[data-task-id="${CSS.escape(task.id)}"] input`) ?? quickTitle).focus();
         } catch (error) {
@@ -159,6 +199,49 @@ function row(task) {
     return item;
 }
 
+function renderLoadedTasks() {
+    if (!lastLoadedResult) return;
+    const active = element("task-open-list");
+    const completed = element("task-completed-list");
+    const status = element("task-results-status");
+    const allOpen = lastLoadedResult.items.filter(task => !task.completedAt);
+    const done = lastLoadedResult.items.filter(task => task.completedAt);
+    const filteredOpen = allOpen.filter(matchesFilter);
+
+    active.replaceChildren(...filteredOpen.map(row));
+    completed.replaceChildren(...done.map(row));
+    element("task-completed").hidden = done.length === 0;
+    showCompletedCount();
+
+    if (filterBar) {
+        filterBar.hidden = allOpen.length === 0;
+    }
+    if (filterCountEl) {
+        filterCountEl.textContent = activeFilter === "all"
+            ? `${allOpen.length} việc đang mở`
+            : `${filteredOpen.length} / ${allOpen.length} việc`;
+    }
+
+    const pages = Math.max(1, Math.ceil(lastLoadedResult.totalItems / lastLoadedResult.pageSize));
+    element("task-pages").hidden = pages <= 1;
+    element("task-page-label").textContent = `Trang ${page} / ${pages}`;
+    element("task-previous").disabled = page <= 1;
+    element("task-next").disabled = page >= pages;
+
+    status.hidden = true;
+    if (lastLoadedResult.totalItems === 0) {
+        if (emptyTitleEl) emptyTitleEl.textContent = "Chưa có việc nào";
+        if (emptyTextEl) emptyTextEl.textContent = "Nhập tên việc ở ô trên rồi nhấn Enter để thêm nhanh.";
+        if (emptyEl) emptyEl.hidden = false;
+    } else if (filteredOpen.length === 0 && activeFilter !== "all") {
+        if (emptyTitleEl) emptyTitleEl.textContent = "Không có việc khớp bộ lọc";
+        if (emptyTextEl) emptyTextEl.textContent = "Thử chuyển về Tất cả để xem đầy đủ danh sách việc.";
+        if (emptyEl) emptyEl.hidden = false;
+    } else if (emptyEl) {
+        emptyEl.hidden = true;
+    }
+}
+
 async function loadTasks({ clear = false } = {}) {
     const requestVersion = ++version;
     const status = element("task-results-status");
@@ -169,9 +252,11 @@ async function loadTasks({ clear = false } = {}) {
         completed.replaceChildren();
         element("task-completed").hidden = true;
         element("task-pages").hidden = true;
+        if (emptyEl) emptyEl.hidden = true;
+        if (filterBar) filterBar.hidden = true;
     }
-    status.textContent = "Đang tải việc…";
-    status.hidden = !clear;
+    status.hidden = true;
+    const showSkeleton = clear && skeletonEl ? setTimeout(() => { skeletonEl.hidden = false; }, 300) : null;
     try {
         const query = new URLSearchParams({ listId, page });
         const result = await request(`${api}?${query}`, "GET");
@@ -182,17 +267,8 @@ async function loadTasks({ clear = false } = {}) {
             await loadTasks({ clear });
             return;
         }
-        const done = result.items.filter(task => task.completedAt);
-        active.replaceChildren(...result.items.filter(task => !task.completedAt).map(row));
-        completed.replaceChildren(...done.map(row));
-        element("task-completed").hidden = done.length === 0;
-        showCompletedCount();
-        element("task-pages").hidden = pages <= 1;
-        element("task-page-label").textContent = `Trang ${page} / ${pages}`;
-        element("task-previous").disabled = page <= 1;
-        element("task-next").disabled = page >= pages;
-        status.textContent = "Chưa có việc nào";
-        status.hidden = result.totalItems !== 0;
+        lastLoadedResult = result;
+        renderLoadedTasks();
     } catch {
         if (requestVersion !== version) return;
         const retry = document.createElement("button");
@@ -202,6 +278,9 @@ async function loadTasks({ clear = false } = {}) {
         retry.addEventListener("click", () => void loadTasks({ clear }));
         status.replaceChildren("Không tải được việc.", retry);
         status.hidden = false;
+    } finally {
+        if (showSkeleton) clearTimeout(showSkeleton);
+        if (skeletonEl) skeletonEl.hidden = true;
     }
 }
 
@@ -214,12 +293,28 @@ function showCompletedCount() {
     element("task-completed-label").textContent = `Đã xong (${completedCount})`;
 }
 
+for (const btn of filterButtons) {
+    btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.taskFilter || "all";
+        for (const other of filterButtons) {
+            other.setAttribute("aria-pressed", String(other === btn));
+        }
+        renderLoadedTasks();
+    });
+}
+
 panel.addEventListener("sf:task-list-counts", event => {
     completedCount = event.detail;
     showCompletedCount();
 });
 panel.addEventListener("sf:task-list-selected", event => {
-    if (listId !== event.detail) element("task-completed").open = false;
+    if (listId !== event.detail) {
+        element("task-completed").open = false;
+        activeFilter = "all";
+        for (const btn of filterButtons) {
+            btn.setAttribute("aria-pressed", String(btn.dataset.taskFilter === "all"));
+        }
+    }
     listId = event.detail;
     page = 1;
     fieldError(quickTitle);
@@ -236,18 +331,36 @@ confirm.addEventListener("hidden.bs.modal", () => (deleteOpener?.isConnected ? d
 editor.addEventListener("hide.bs.modal", event => { if (save.disabled) event.preventDefault(); });
 confirm.addEventListener("hide.bs.modal", event => { if (deleteButton.disabled) event.preventDefault(); });
 
+if (picker) {
+    const pickerInput = picker.querySelector("[data-sf-subject-input]");
+    if (pickerInput) {
+        pickerInput.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.isComposing) {
+                suppressSubjectEnter = true;
+                setTimeout(() => { suppressSubjectEnter = false; }, 0);
+            }
+        });
+    }
+}
+
 quick.addEventListener("submit", async event => {
     event.preventDefault();
     if (!listId || quickSaving) return;
+    if (!quickTitle.value.trim()) {
+        fieldError(quickTitle, "Hãy nhập tiêu đề việc cần làm.");
+        quickTitle.focus();
+        return;
+    }
     quickSaving = true;
     fieldError(quickTitle);
     try {
         await request(api, "POST", { listId, title: quickTitle.value });
         quickTitle.value = "";
+        showSuccess("Đã thêm việc mới.");
         await refreshAfterChange();
     } catch (error) {
         fieldError(quickTitle, error.errors?.title?.[0]);
-        showError(error);
+        if (!error.errors) showError(error);
     } finally {
         quickSaving = false;
         quickTitle.focus();
@@ -256,13 +369,16 @@ quick.addEventListener("submit", async event => {
 
 form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (save.disabled) return;
+    if (suppressSubjectEnter || save.disabled) return;
+    const pickerInput = picker?.querySelector("[data-sf-subject-input]");
+    if (pickerInput && pickerInput.getAttribute("aria-busy") === "true") return;
     save.disabled = true;
     editorErrors();
     const data = new FormData(form);
     const dueAt = data.get("dueAt");
+    const isEdit = Boolean(editing);
     try {
-        await request(editing ? `${api}/${editing.id}` : api, editing ? "PUT" : "POST", {
+        await request(isEdit ? `${api}/${editing.id}` : api, isEdit ? "PUT" : "POST", {
             listId, title: data.get("title"), note: data.get("note") || null,
             dueAt: dueAt ? new Date(dueAt).toISOString() : null, priority: data.get("priority"),
             estimateMin: data.get("estimateMin") ? Number(data.get("estimateMin")) : null,
@@ -271,12 +387,13 @@ form.addEventListener("submit", async event => {
         editorOpener = quickTitle;
         save.disabled = false;
         editorModal.hide();
-        if (!editing) quickTitle.value = "";
+        if (!isEdit) quickTitle.value = "";
+        showSuccess(isEdit ? "Đã lưu thay đổi việc." : "Đã thêm việc mới.");
         await refreshAfterChange();
     } catch (error) {
         editorErrors(error.errors);
         form.querySelector(".is-invalid")?.focus();
-        showError(error);
+        if (!error.errors) showError(error);
     } finally {
         save.disabled = false;
     }
@@ -290,6 +407,7 @@ deleteButton.addEventListener("click", async () => {
         deleteOpener = quickTitle;
         deleteButton.disabled = false;
         deleteModal.hide();
+        showSuccess("Đã xóa việc.");
         await refreshAfterChange();
     } catch (error) {
         showError(error);

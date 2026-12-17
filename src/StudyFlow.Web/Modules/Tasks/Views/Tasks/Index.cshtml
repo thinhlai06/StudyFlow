@@ -63,15 +63,27 @@
                     <label for="task-list-name" class="form-label">Tên danh sách (bắt buộc)</label>
                     <input id="task-list-name" name="name" class="form-control" required aria-describedby="task-list-name-error" />
                     <div id="task-list-name-error" class="invalid-feedback"></div>
-                    <label for="task-list-color" class="form-label mt-3">Màu</label>
-                    <span id="task-list-color-preview" class="task-list-color ms-2" aria-hidden="true"></span>
-                    <select id="task-list-color" name="colorHex" class="form-select" required aria-describedby="task-list-color-error">
+                    <div class="d-flex align-items-center gap-2 mt-3 mb-2">
+                        <label for="task-list-color" class="form-label mb-0">Màu danh sách</label>
+                        <span id="task-list-color-preview" class="task-list-color" aria-hidden="true"></span>
+                    </div>
+                    <div class="sf-task-color-swatches" id="task-list-swatches" role="radiogroup" aria-label="Chọn màu danh sách">
+                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="true" data-task-list-swatch="#2563EB" data-sf-color="#2563EB" aria-label="Xanh dương"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh dương</span></button>
+                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#DB2777" data-sf-color="#DB2777" aria-label="Hồng"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Hồng</span></button>
+                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#059669" data-sf-color="#059669" aria-label="Xanh lá"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh lá</span></button>
+                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#D97706" data-sf-color="#D97706" aria-label="Cam"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Cam</span></button>
+                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#7C3AED" data-sf-color="#7C3AED" aria-label="Tím"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Tím</span></button>
+                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#DC2626" data-sf-color="#DC2626" aria-label="Đỏ"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Đỏ</span></button>
+                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#0891B2" data-sf-color="#0891B2" aria-label="Xanh ngọc"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh ngọc</span></button>
+                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#65A30D" data-sf-color="#65A30D" aria-label="Xanh lục"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh lục</span></button>
+                    </div>
+                    <select id="task-list-color" name="colorHex" class="form-select visually-hidden" required aria-describedby="task-list-color-error" tabindex="-1">
                         <option value="#2563EB">Xanh dương</option><option value="#DB2777">Hồng</option>
                         <option value="#059669">Xanh lá</option><option value="#D97706">Cam</option>
                         <option value="#7C3AED">Tím</option><option value="#DC2626">Đỏ</option>
                         <option value="#0891B2">Xanh ngọc</option><option value="#65A30D">Xanh lục</option>
                     </select>
-                    <div id="task-list-color-error" class="invalid-feedback"></div>
+                    <div id="task-list-color-error" class="invalid-feedback d-block"></div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
