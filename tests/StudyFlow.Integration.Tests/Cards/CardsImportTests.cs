@@ -29,7 +29,7 @@ public sealed class CardsImportTests(PostgresDatabaseFixture db) : IClassFixture
         Assert.Contains("id=\"sf-import-open\"", html, StringComparison.Ordinal);
         Assert.Contains("Nhập hàng loạt", html, StringComparison.Ordinal);
         Assert.Contains("id=\"sf-import-modal\"", html, StringComparison.Ordinal);
-        Assert.Contains("Xuất từ Anki: chọn Notes in Plain Text, bỏ chọn kèm HTML.", html, StringComparison.Ordinal);
+        Assert.Contains("Nhập từng dòng theo dạng: Mặt trước [Tab, dấu phẩy hoặc \" - \"] Mặt sau (hỗ trợ tệp văn bản thuần xuất từ Anki, bỏ chọn kèm HTML).", html, StringComparison.Ordinal);
         Assert.Contains("/cards/import.js", html, StringComparison.Ordinal);
     }
 

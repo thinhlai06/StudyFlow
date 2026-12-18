@@ -4,10 +4,12 @@
     Layout = "_LayoutBare";
     ViewData["Title"] = $"Ôn thẻ: {Model.Name}";
 }
-
-<link rel="stylesheet" href="~/cards/cards.css" asp-append-version="true" />
+@section Head {
+    <link rel="stylesheet" href="~/cards/cards.css" asp-append-version="true" />
+}
 
 <div class="sf-review-shell" id="sf-review" data-deck-id="@Model.Id">
+    <div class="visually-hidden" id="sf-review-live" aria-live="polite" aria-atomic="true"></div>
     <header class="sf-review-topbar">
         <a class="btn btn-outline-secondary sf-review-exit" id="sf-review-exit" href="/the/@Model.Id">
             <icon name="chevron-left" size="18" />
@@ -46,7 +48,8 @@
     </section>
 
     <section class="sf-review-stage" data-sf-state="active" hidden>
-        <article class="sf-card sf-review-card" data-sf-card-surface aria-live="polite">
+        <article class="sf-card sf-review-card" data-sf-card-surface>
+            <span class="badge rounded-pill sf-review-requeue-badge" id="sf-review-requeue-badge" hidden>Ôn lại trong phiên</span>
             <div class="sf-review-face">
                 <div class="sf-review-face-label" id="sf-review-front-label">Mặt trước · Bấm thẻ hoặc nhấn Space</div>
                 <div class="sf-review-face-body" id="sf-review-front"></div>
@@ -57,7 +60,7 @@
             </div>
         </article>
 
-        <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 sf-review-inline-error"
+        <div class="alert alert-danger sf-review-inline-error"
              id="sf-review-action-error" role="alert" hidden>
             <span id="sf-review-action-error-text">Không lưu được lượt chấm. Thử lại.</span>
             <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" id="sf-review-action-retry">
@@ -75,22 +78,34 @@
 
         <div class="sf-review-grades" id="sf-review-grades" hidden>
             <button type="button" class="btn sf-grade-btn sf-grade-again" data-sf-grade="1">
-                <span class="sf-grade-name">Quên <small class="sf-grade-en">Again</small></span>
-                <span class="sf-grade-interval" data-sf-interval>Ôn lại ngay</span>
+                <span class="sf-grade-name">
+                    <span class="spinner-border spinner-border-sm sf-grade-spinner" aria-hidden="true" hidden></span>
+                    <span>Học lại</span>
+                </span>
+                <span class="sf-grade-interval" data-sf-interval>Ôn lại trong phiên</span>
                 <span class="sf-grade-key">Phím 1</span>
             </button>
             <button type="button" class="btn sf-grade-btn sf-grade-hard" data-sf-grade="2">
-                <span class="sf-grade-name">Khó <small class="sf-grade-en">Hard</small></span>
+                <span class="sf-grade-name">
+                    <span class="spinner-border spinner-border-sm sf-grade-spinner" aria-hidden="true" hidden></span>
+                    <span>Khó</span>
+                </span>
                 <span class="sf-grade-interval" data-sf-interval>1 ngày</span>
                 <span class="sf-grade-key">Phím 2</span>
             </button>
             <button type="button" class="btn sf-grade-btn sf-grade-good" data-sf-grade="3">
-                <span class="sf-grade-name">Nhớ <small class="sf-grade-en">Good</small></span>
+                <span class="sf-grade-name">
+                    <span class="spinner-border spinner-border-sm sf-grade-spinner" aria-hidden="true" hidden></span>
+                    <span>Tốt</span>
+                </span>
                 <span class="sf-grade-interval" data-sf-interval>1 ngày</span>
                 <span class="sf-grade-key">Phím 3 / Space</span>
             </button>
             <button type="button" class="btn sf-grade-btn sf-grade-easy" data-sf-grade="4">
-                <span class="sf-grade-name">Dễ <small class="sf-grade-en">Easy</small></span>
+                <span class="sf-grade-name">
+                    <span class="spinner-border spinner-border-sm sf-grade-spinner" aria-hidden="true" hidden></span>
+                    <span>Dễ</span>
+                </span>
                 <span class="sf-grade-interval" data-sf-interval>4 ngày</span>
                 <span class="sf-grade-key">Phím 4</span>
             </button>
@@ -104,7 +119,22 @@
         <h2 class="h4 mb-2">Xong hôm nay</h2>
         <p class="text-secondary mb-3" id="sf-review-done-summary"></p>
 
-        <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 text-start sf-review-inline-error mb-3"
+        <div class="sf-review-done-stats" id="sf-review-done-stats" hidden>
+            <div class="sf-review-stat">
+                <span class="sf-review-stat-value" id="sf-review-stat-cards">0</span>
+                <span class="sf-review-stat-label">Số thẻ đã ôn</span>
+            </div>
+            <div class="sf-review-stat">
+                <span class="sf-review-stat-value" id="sf-review-stat-retention">0%</span>
+                <span class="sf-review-stat-label">Tỷ lệ nhớ</span>
+            </div>
+            <div class="sf-review-stat">
+                <span class="sf-review-stat-value" id="sf-review-stat-minutes">0 phút</span>
+                <span class="sf-review-stat-label">Thời gian ôn</span>
+            </div>
+        </div>
+
+        <div class="alert alert-danger text-start sf-review-inline-error mb-3"
              id="sf-review-session-error" role="alert" hidden>
             <span>Không ghi được phiên học vào nhật ký. Bấm thử lại để không mất thời gian ôn.</span>
             <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" id="sf-review-session-retry">
@@ -114,11 +144,26 @@
         </div>
 
         <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <a class="btn btn-primary" id="sf-review-next-deck" href="/the" hidden>
+                <span id="sf-review-next-deck-label">Ôn bộ thẻ tiếp theo</span>
+                <icon name="arrow-right" size="16" />
+            </a>
             <a class="btn btn-primary" href="/" id="sf-review-home">Về Hôm nay</a>
-            <a class="btn btn-outline-secondary" href="/the/@Model.Id">Về bộ thẻ</a>
+            <a class="btn btn-outline-secondary" href="/the" id="sf-review-decks-link">Quay về Bộ thẻ</a>
+            <a class="btn btn-outline-secondary" href="/the/@Model.Id" id="sf-review-back-deck">Về bộ thẻ</a>
         </div>
     </section>
+
+    <div class="sf-review-undo" id="sf-review-undo" role="status" hidden>
+        <span class="sf-review-undo-text" id="sf-review-undo-text"></span>
+        <button type="button" class="btn btn-sm btn-outline-secondary sf-review-undo-btn" id="sf-review-undo-btn">
+            <icon name="arrow-counterclockwise" size="16" />
+            <span>Hoàn tác (Z)</span>
+        </button>
+    </div>
 </div>
 
-<script src="~/cards/card-text.js" asp-append-version="true" defer></script>
-<script src="~/cards/review.js" asp-append-version="true" defer></script>
+@section Scripts {
+    <script src="~/cards/card-text.js" asp-append-version="true" defer></script>
+    <script src="~/cards/review.js" asp-append-version="true" defer></script>
+}

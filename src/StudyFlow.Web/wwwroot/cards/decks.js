@@ -78,12 +78,25 @@
         }
     }
 
-    function metaText(deck, total) {
+    function renderDeckMeta(metaEl, deck, total) {
+        metaEl.replaceChildren();
         var subject = deck.subjectId ? subjectMap[deck.subjectId] : null;
         if (subject && subject.name) {
-            return subject.name + ' · ' + total + ' thẻ';
+            var wrap = document.createElement('span');
+            wrap.className = 'sf-deck-subject';
+            var dot = document.createElement('span');
+            dot.className = 'sf-deck-subject-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            if (subject.colorHex && /^#[0-9a-fA-F]{6}$/.test(subject.colorHex)) {
+                dot.style.backgroundColor = subject.colorHex;
+            }
+            wrap.appendChild(dot);
+            wrap.appendChild(document.createTextNode(subject.name));
+            metaEl.appendChild(wrap);
+            metaEl.appendChild(document.createTextNode(' · ' + total + ' thẻ'));
+            return;
         }
-        return total + ' thẻ';
+        metaEl.textContent = total + ' thẻ';
     }
 
     function matchesFilter(deck) {
@@ -119,7 +132,7 @@
             link.textContent = deck.name;
             link.setAttribute('href', '/the/' + encodeURIComponent(deck.id));
 
-            card.querySelector('[data-sf-meta]').textContent = metaText(deck, total);
+            renderDeckMeta(card.querySelector('[data-sf-meta]'), deck, total);
 
             var descEl = card.querySelector('[data-sf-desc]');
             if (deck.description) {

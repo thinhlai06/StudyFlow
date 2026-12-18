@@ -22,6 +22,7 @@
     var rowTemplate = document.getElementById('sf-card-row');
     var totalEl = document.getElementById('sf-card-total');
     var searchInput = document.getElementById('sf-card-search');
+    var searchClearBtn = document.getElementById('sf-card-search-clear');
     var paginationEl = document.getElementById('sf-card-pagination');
     var pageInfoEl = document.getElementById('sf-card-page-info');
     var prevBtn = document.getElementById('sf-card-prev');
@@ -469,7 +470,14 @@
     });
 
     // ---------- Tim kiem va phan trang ----------
+    function syncSearchClearButton() {
+        if (searchClearBtn) {
+            searchClearBtn.hidden = searchInput.value.length === 0;
+        }
+    }
+
     searchInput.addEventListener('input', function () {
+        syncSearchClearButton();
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
             currentQuery = searchInput.value.trim();
@@ -478,10 +486,24 @@
         }, SEARCH_DEBOUNCE_MS);
     });
 
+    if (searchClearBtn) {
+        searchClearBtn.addEventListener('click', function () {
+            clearTimeout(searchTimer);
+            searchInput.value = '';
+            currentQuery = '';
+            currentPage = 1;
+            syncSearchClearButton();
+            load(false);
+            searchInput.focus();
+        });
+    }
+
     document.getElementById('sf-card-clear-search').addEventListener('click', function () {
+        clearTimeout(searchTimer);
         searchInput.value = '';
         currentQuery = '';
         currentPage = 1;
+        syncSearchClearButton();
         load(false);
         searchInput.focus();
     });

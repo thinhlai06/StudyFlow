@@ -1,6 +1,6 @@
 @{
     ViewData["Title"] = "Thẻ ghi nhớ";
-    ViewData["Subtitle"] = "Ôn theo lịch SM-2: thẻ khó quay lại sớm, thẻ dễ giãn dần.";
+    ViewData["Subtitle"] = "Ôn theo lặp lại ngắt quãng (SM-2): thẻ khó quay lại sớm, thẻ nhớ lâu tự giãn ngày ôn.";
 }
 @section Head {
     <link rel="stylesheet" href="~/cards/cards.css" asp-append-version="true" />
@@ -60,6 +60,18 @@
         </button>
         <span class="sf-deck-count" id="sf-deck-count"></span>
     </div>
+
+    <details class="sf-cards-guide" id="sf-cards-guide">
+        <summary class="sf-cards-guide-toggle">
+            <icon name="question-circle" size="16" />
+            <span>Cách học hiệu quả với Thẻ ghi nhớ</span>
+        </summary>
+        <ul class="sf-cards-guide-list">
+            <li>Tạo bộ thẻ theo từng môn hoặc chủ đề, rồi mở bộ thẻ để thêm từng thẻ hoặc dán danh sách nhiều thẻ cùng lúc.</li>
+            <li>Thuật toán lặp lại ngắt quãng (SM-2) tự hẹn lại thẻ bạn thấy khó sau vài phút/ngày và giãn dần thẻ đã nhớ lâu.</li>
+            <li>Khi đang ôn: nhấn Space để lật đáp án, phím 1–4 để chấm mức nhớ và phím Z nếu lỡ bấm nhầm.</li>
+        </ul>
+    </details>
 
     <section class="sf-card sf-empty" data-sf-state="empty-filter" aria-label="Không có bộ thẻ khớp" hidden>
         <div class="sf-empty-icon"><icon name="search" /></div>

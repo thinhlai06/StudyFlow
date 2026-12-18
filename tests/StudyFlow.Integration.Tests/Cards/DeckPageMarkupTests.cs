@@ -39,6 +39,7 @@ public sealed class DeckPageMarkupTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("renderCardText", js, StringComparison.Ordinal);
         Assert.Contains("300", js, StringComparison.Ordinal);
+        Assert.Contains("sf-card-search-clear", js, StringComparison.Ordinal);
         Assert.Contains("/api/decks/", js, StringComparison.Ordinal);
         Assert.Contains("/api/cards/", js, StringComparison.Ordinal);
         Assert.Contains("textContent", js, StringComparison.Ordinal);
@@ -62,6 +63,8 @@ public sealed class DeckPageMarkupTests
         Assert.Contains("/import/preview", js, StringComparison.Ordinal);
         Assert.Contains("/cards/import", js, StringComparison.Ordinal);
         Assert.Contains("FileReader", js, StringComparison.Ordinal);
+        Assert.Contains("sf-import-error-link", js, StringComparison.Ordinal);
+        Assert.Contains("setSelectionRange", js, StringComparison.Ordinal);
         Assert.Contains("textContent", js, StringComparison.Ordinal);
         Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("outerHTML", js, StringComparison.Ordinal);
