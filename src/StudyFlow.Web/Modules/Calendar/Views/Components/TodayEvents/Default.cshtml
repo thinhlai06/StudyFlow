@@ -44,7 +44,15 @@
                     <span class="sf-timeline-time">@item.StartTimeLabel</span>
                     <span class="sf-timeline-bar" aria-hidden="true"></span>
                     <div class="sf-timeline-body">
-                        <span class="sf-timeline-title">@item.Title</span>
+                        <span class="sf-timeline-title-row">
+                            <span class="sf-timeline-title">@item.Title</span>
+                            @if (item.Recurring)
+                            {
+                                <span class="sf-timeline-recurring" title="Lặp hàng tuần">
+                                    <icon name="arrow-repeat" size="14" label="Lặp hàng tuần" />
+                                </span>
+                            }
+                        </span>
                         <span class="sf-timeline-meta">@metaText</span>
                     </div>
                 </li>

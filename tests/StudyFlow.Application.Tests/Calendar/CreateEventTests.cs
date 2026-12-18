@@ -12,7 +12,7 @@ public sealed class CreateEventTests
         var subjectId = Guid.NewGuid();
         var repo = new FakeCalendarEventRepo();
         var lookup = new FakeCalendarSubjectLookup(subjectId);
-        var useCase = new CreateEvent(repo, lookup);
+        var useCase = new CreateEvent(repo, lookup, new FakeCalendarOwnerSettings());
 
         var startPlus7 = new DateTimeOffset(2026, 12, 7, 8, 0, 0, TimeSpan.FromHours(7));
         var endPlus7 = new DateTimeOffset(2026, 12, 7, 9, 30, 0, TimeSpan.FromHours(7));
@@ -35,7 +35,7 @@ public sealed class CreateEventTests
     public async Task HandleAsync_UnknownSubjectId_ThrowsValidationFailedOnSubjectId()
     {
         var repo = new FakeCalendarEventRepo();
-        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup());
+        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup(), new FakeCalendarOwnerSettings());
         var input = new EventInput(
             "Ôn Toán",
             new DateTimeOffset(2026, 12, 7, 1, 0, 0, TimeSpan.Zero),
@@ -52,7 +52,7 @@ public sealed class CreateEventTests
     public async Task HandleAsync_AtLimit2000_ThrowsLimitExceeded()
     {
         var repo = new FakeCalendarEventRepo { CountOverride = 2000 };
-        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup());
+        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup(), new FakeCalendarOwnerSettings());
         var input = new EventInput(
             "Quá trần",
             new DateTimeOffset(2026, 12, 7, 1, 0, 0, TimeSpan.Zero),
@@ -68,13 +68,13 @@ public sealed class CreateEventTests
     public async Task HandleAsync_NonNullPlanIdOrRrule_ThrowsValidationFailedOnThoseFields()
     {
         var repo = new FakeCalendarEventRepo();
-        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup());
+        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup(), new FakeCalendarOwnerSettings());
         var input = new EventInput(
             "Ôn Toán",
             new DateTimeOffset(2026, 12, 7, 1, 0, 0, TimeSpan.Zero),
             new DateTimeOffset(2026, 12, 7, 2, 0, 0, TimeSpan.Zero),
             PlanId: Guid.NewGuid(),
-            Rrule: "FREQ=WEEKLY;BYDAY=MO;COUNT=3");
+            Rrule: "FREQ=DAILY;BYDAY=MO;COUNT=3");
 
         var ex = await Assert.ThrowsAsync<ValidationFailedException>(() => useCase.HandleAsync(input, CancellationToken.None));
 
@@ -87,7 +87,7 @@ public sealed class CreateEventTests
     public async Task HandleAsync_InvalidTitleAndTimeOrder_ThrowsValidationFailedWithCamelCaseKeys()
     {
         var repo = new FakeCalendarEventRepo();
-        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup());
+        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup(), new FakeCalendarOwnerSettings());
         var t = new DateTimeOffset(2026, 12, 7, 8, 0, 0, TimeSpan.Zero);
         var input = new EventInput("   ", t, t);
 
@@ -102,7 +102,7 @@ public sealed class CreateEventTests
     public async Task HandleAsync_AllDayNotAtMidnightUtc_ThrowsValidationFailed()
     {
         var repo = new FakeCalendarEventRepo();
-        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup());
+        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup(), new FakeCalendarOwnerSettings());
         var input = new EventInput(
             "Cả ngày sai",
             new DateTimeOffset(2026, 12, 7, 1, 0, 0, TimeSpan.Zero),
@@ -112,6 +112,43 @@ public sealed class CreateEventTests
         var ex = await Assert.ThrowsAsync<ValidationFailedException>(() => useCase.HandleAsync(input, CancellationToken.None));
 
         Assert.True(ex.Errors.ContainsKey("startUtc"));
+        Assert.Equal(0, repo.AddCalls);
+    }
+
+    [Fact]
+    public async Task Us14_Ac1_ValidRrule_StoresCanonicalRrule()
+    {
+        var repo = new FakeCalendarEventRepo();
+        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup(), new FakeCalendarOwnerSettings());
+        var input = new EventInput(
+            "Toán tuần",
+            new DateTimeOffset(2026, 12, 7, 8, 0, 0, TimeSpan.FromHours(7)),
+            new DateTimeOffset(2026, 12, 7, 9, 30, 0, TimeSpan.FromHours(7)),
+            Rrule: "BYDAY=WE,MO;FREQ=WEEKLY;COUNT=6");
+
+        var dto = await useCase.HandleAsync(input, CancellationToken.None);
+
+        Assert.Equal("FREQ=WEEKLY;BYDAY=MO,WE;COUNT=6", dto.Rrule);
+        Assert.Equal(1, repo.AddCalls);
+    }
+
+    [Theory]
+    [InlineData("FREQ=WEEKLY;BYDAY=MO;COUNT=201")]
+    [InlineData("FREQ=WEEKLY;BYDAY=MO;UNTIL=20261206T235959Z")]
+    [InlineData("FREQ=WEEKLY;BYDAY=MO;UNTIL=20290101T235959Z")]
+    public async Task Us14_Ac3_InvalidRrule_ThrowsValidationFailedOnRrule(string rrule)
+    {
+        var repo = new FakeCalendarEventRepo();
+        var useCase = new CreateEvent(repo, new FakeCalendarSubjectLookup(), new FakeCalendarOwnerSettings());
+        var input = new EventInput(
+            "Sai lặp",
+            new DateTimeOffset(2026, 12, 7, 1, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 12, 7, 2, 0, 0, TimeSpan.Zero),
+            Rrule: rrule);
+
+        var ex = await Assert.ThrowsAsync<ValidationFailedException>(() => useCase.HandleAsync(input, CancellationToken.None));
+
+        Assert.True(ex.Errors.ContainsKey("rrule"));
         Assert.Equal(0, repo.AddCalls);
     }
 }

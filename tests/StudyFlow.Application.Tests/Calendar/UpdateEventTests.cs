@@ -19,7 +19,7 @@ public sealed class UpdateEventTests
 
         var repo = new FakeCalendarEventRepo();
         repo.Items.Add(existing);
-        var useCase = new UpdateEvent(repo, new FakeCalendarSubjectLookup(subjectId));
+        var useCase = new UpdateEvent(repo, new FakeCalendarSubjectLookup(subjectId), new FakeCalendarOwnerSettings());
 
         var input = new EventInput(
             "  Mới  ",
@@ -44,7 +44,7 @@ public sealed class UpdateEventTests
     public async Task HandleAsync_MissingEvent_ThrowsNotFound()
     {
         var repo = new FakeCalendarEventRepo();
-        var useCase = new UpdateEvent(repo, new FakeCalendarSubjectLookup());
+        var useCase = new UpdateEvent(repo, new FakeCalendarSubjectLookup(), new FakeCalendarOwnerSettings());
         var input = new EventInput(
             "Mới",
             new DateTimeOffset(2026, 12, 8, 1, 0, 0, TimeSpan.Zero),
@@ -62,7 +62,7 @@ public sealed class UpdateEventTests
             new DateTime(2026, 12, 7, 2, 0, 0, DateTimeKind.Utc));
         var repo = new FakeCalendarEventRepo();
         repo.Items.Add(existing);
-        var useCase = new UpdateEvent(repo, new FakeCalendarSubjectLookup());
+        var useCase = new UpdateEvent(repo, new FakeCalendarSubjectLookup(), new FakeCalendarOwnerSettings());
 
         var input = new EventInput(
             "Mới",
@@ -85,19 +85,52 @@ public sealed class UpdateEventTests
             new DateTime(2026, 12, 7, 2, 0, 0, DateTimeKind.Utc));
         var repo = new FakeCalendarEventRepo();
         repo.Items.Add(existing);
-        var useCase = new UpdateEvent(repo, new FakeCalendarSubjectLookup());
+        var useCase = new UpdateEvent(repo, new FakeCalendarSubjectLookup(), new FakeCalendarOwnerSettings());
 
         var input = new EventInput(
             "Mới",
             new DateTimeOffset(2026, 12, 8, 1, 0, 0, TimeSpan.Zero),
             new DateTimeOffset(2026, 12, 8, 2, 0, 0, TimeSpan.Zero),
             PlanId: Guid.NewGuid(),
-            Rrule: "FREQ=WEEKLY;BYDAY=TU;COUNT=2");
+            Rrule: "FREQ=DAILY;BYDAY=TU;COUNT=2");
 
         var ex = await Assert.ThrowsAsync<ValidationFailedException>(() => useCase.HandleAsync(existing.Id, input, CancellationToken.None));
 
         Assert.True(ex.Errors.ContainsKey("planId"));
         Assert.True(ex.Errors.ContainsKey("rrule"));
         Assert.Equal(0, repo.UpdateCalls);
+    }
+
+    [Fact]
+    public async Task Us14_Ac5_UpdateEvent_UpdatesAndClearsRrule()
+    {
+        var existing = CalendarEvent.Create(
+            "Lặp cũ",
+            new DateTime(2026, 12, 7, 1, 0, 0, DateTimeKind.Utc),
+            new DateTime(2026, 12, 7, 2, 0, 0, DateTimeKind.Utc),
+            rrule: "FREQ=WEEKLY;BYDAY=MO;COUNT=4");
+        var repo = new FakeCalendarEventRepo();
+        repo.Items.Add(existing);
+        var useCase = new UpdateEvent(repo, new FakeCalendarSubjectLookup(), new FakeCalendarOwnerSettings());
+
+        var updated = await useCase.HandleAsync(
+            existing.Id,
+            new EventInput(
+                "Lặp mới",
+                new DateTimeOffset(2026, 12, 7, 1, 0, 0, TimeSpan.Zero),
+                new DateTimeOffset(2026, 12, 7, 2, 0, 0, TimeSpan.Zero),
+                Rrule: "FREQ=WEEKLY;BYDAY=MO,FR;UNTIL=20261231T235959Z"),
+            CancellationToken.None);
+        Assert.Equal("FREQ=WEEKLY;BYDAY=MO,FR;UNTIL=20261231T235959Z", updated.Rrule);
+
+        var cleared = await useCase.HandleAsync(
+            existing.Id,
+            new EventInput(
+                "Đơn lẻ",
+                new DateTimeOffset(2026, 12, 7, 1, 0, 0, TimeSpan.Zero),
+                new DateTimeOffset(2026, 12, 7, 2, 0, 0, TimeSpan.Zero),
+                Rrule: null),
+            CancellationToken.None);
+        Assert.Null(cleared.Rrule);
     }
 }

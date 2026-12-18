@@ -91,7 +91,7 @@ Index và ràng buộc:
 | `AllDay` | `boolean` | không | `false` | Sự kiện cả ngày. |
 | `SubjectId` | `uuid` | có | | FK `Subjects(Id)` `SET NULL`. |
 | `PlanId` | `uuid` | có | | FK `Plans(Id)` `SET NULL`. |
-| `Rrule` | `varchar(200)` | có | | Dạng rút gọn `FREQ=WEEKLY;BYDAY=...;UNTIL=...` (R8). `NULL` là không lặp. |
+| `Rrule` | `varchar(200)` | có | | Dạng rút gọn `FREQ=WEEKLY;BYDAY=...;UNTIL=...` hoặc `COUNT=...` (R8). `NULL` là không lặp. |
 | `Note` | `varchar(2000)` | có | | |
 
 Index:

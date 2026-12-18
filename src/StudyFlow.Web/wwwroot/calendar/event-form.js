@@ -25,6 +25,17 @@
   const modalTitleEl = document.getElementById('sf-event-modal-title');
   const form = document.getElementById('sf-event-form');
   const formErrorEl = document.getElementById('sf-event-form-error');
+  const seriesEditNoticeEl = document.getElementById('sf-event-series-edit-notice');
+
+  const repeatModeBtns = Array.from(document.querySelectorAll('[data-sf-repeat-mode]'));
+  const repeatOptionsEl = document.getElementById('sf-event-repeat-options');
+  const weekdayBtns = Array.from(document.querySelectorAll('[data-sf-byday]'));
+  const repeatEndBtns = Array.from(document.querySelectorAll('[data-sf-repeat-end]'));
+  const repeatUntilWrapEl = document.getElementById('sf-event-repeat-until-wrap');
+  const repeatUntilInput = document.getElementById('sf-event-repeat-until');
+  const repeatCountWrapEl = document.getElementById('sf-event-repeat-count-wrap');
+  const repeatCountInput = document.getElementById('sf-event-repeat-count');
+  const rruleErrorEl = document.getElementById('sf-event-rrule-error');
 
   const titleInput = document.getElementById('sf-event-title');
   const titleErrorEl = document.getElementById('sf-event-title-error');
@@ -58,15 +69,21 @@
   const deleteConfirmBtn = document.getElementById('sf-event-delete-confirm');
 
   let editingId = null;
+  let editingWasRecurring = false;
   let deletingEvent = null;
   let saving = false;
   let deleting = false;
   let returnFocusEl = null;
   let suppressSubjectSubmitUntil = 0;
+  let repeatMode = 'none';
+  let repeatEndMode = 'until';
   let lastTimedDurationMs = 60 * 60 * 1000;
   let lastAllDaySpanDays = 0;
   let overlapFetchTimer = null;
   let overlapAbortController = null;
+
+  const JS_DAY_TO_BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const BYDAY_ORDER = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 
   function pad2(n) {
     return String(n).padStart(2, '0');
@@ -89,6 +106,159 @@
     const d = parseDateKey(key);
     d.setDate(d.getDate() + deltaDays);
     return toDateInputValue(d);
+  }
+
+  function diffDaysBetweenKeys(startKey, endKey) {
+    const s = parseDateKey(startKey);
+    const e = parseDateKey(endKey);
+    const sUtc = Date.UTC(s.getFullYear(), s.getMonth(), s.getDate());
+    const eUtc = Date.UTC(e.getFullYear(), e.getMonth(), e.getDate());
+    return Math.round((eUtc - sUtc) / (24 * 60 * 60 * 1000));
+  }
+
+  function getCurrentStartDateKey() {
+    if (allDayInput.checked) {
+      return startDateInput.value || toDateInputValue(new Date());
+    }
+    return startInput.value ? startInput.value.slice(0, 10) : toDateInputValue(new Date());
+  }
+
+  function getSelectedByDays() {
+    const selected = new Set();
+    weekdayBtns.forEach((btn) => {
+      if (btn.getAttribute('aria-pressed') === 'true' && btn.dataset.sfByday) {
+        selected.add(btn.dataset.sfByday);
+      }
+    });
+    return BYDAY_ORDER.filter((code) => selected.has(code));
+  }
+
+  function setSelectedByDays(codes) {
+    const set = new Set(codes);
+    weekdayBtns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', set.has(btn.dataset.sfByday) ? 'true' : 'false');
+    });
+  }
+
+  function setRepeatEndMode(nextEnd) {
+    repeatEndMode = nextEnd === 'count' ? 'count' : 'until';
+    repeatEndBtns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.sfRepeatEnd === repeatEndMode ? 'true' : 'false');
+    });
+    if (repeatUntilWrapEl) {
+      repeatUntilWrapEl.hidden = repeatEndMode !== 'until';
+    }
+    if (repeatCountWrapEl) {
+      repeatCountWrapEl.hidden = repeatEndMode !== 'count';
+    }
+  }
+
+  function setRepeatMode(nextMode, autoInitDefaults) {
+    repeatMode = nextMode === 'weekly' ? 'weekly' : 'none';
+    repeatModeBtns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.sfRepeatMode === repeatMode ? 'true' : 'false');
+    });
+    if (repeatOptionsEl) {
+      repeatOptionsEl.hidden = repeatMode !== 'weekly';
+    }
+    if (repeatMode === 'weekly' && autoInitDefaults) {
+      const startKey = getCurrentStartDateKey();
+      if (getSelectedByDays().length === 0) {
+        const d = parseDateKey(startKey);
+        setSelectedByDays([JS_DAY_TO_BYDAY[d.getDay()]]);
+      }
+      if (repeatUntilInput && !repeatUntilInput.value) {
+        repeatUntilInput.value = addDaysToKey(startKey, 84);
+      }
+      if (repeatCountInput && !repeatCountInput.value) {
+        repeatCountInput.value = '12';
+      }
+    }
+  }
+
+  function resetRecurrenceForCreate(startKey) {
+    editingWasRecurring = false;
+    if (seriesEditNoticeEl) {
+      seriesEditNoticeEl.hidden = true;
+    }
+    setSelectedByDays([]);
+    if (repeatUntilInput) {
+      repeatUntilInput.value = addDaysToKey(startKey, 84);
+    }
+    if (repeatCountInput) {
+      repeatCountInput.value = '12';
+    }
+    setRepeatEndMode('until');
+    setRepeatMode('none', false);
+  }
+
+  function populateRecurrenceFromRrule(rrule, startKey) {
+    editingWasRecurring = Boolean(rrule);
+    if (seriesEditNoticeEl) {
+      seriesEditNoticeEl.hidden = !editingWasRecurring;
+    }
+    if (!rrule) {
+      setSelectedByDays([]);
+      if (repeatUntilInput) {
+        repeatUntilInput.value = addDaysToKey(startKey, 84);
+      }
+      if (repeatCountInput) {
+        repeatCountInput.value = '12';
+      }
+      setRepeatEndMode('until');
+      setRepeatMode('none', false);
+      return;
+    }
+
+    const parts = {};
+    String(rrule).split(';').forEach((seg) => {
+      const idx = seg.indexOf('=');
+      if (idx > 0) {
+        parts[seg.slice(0, idx)] = seg.slice(idx + 1);
+      }
+    });
+
+    const days = parts.BYDAY ? parts.BYDAY.split(',').filter(Boolean) : [];
+    setSelectedByDays(days);
+
+    if (parts.COUNT && /^\d+$/.test(parts.COUNT)) {
+      if (repeatCountInput) {
+        repeatCountInput.value = parts.COUNT;
+      }
+      if (repeatUntilInput) {
+        repeatUntilInput.value = addDaysToKey(startKey, 84);
+      }
+      setRepeatEndMode('count');
+    } else if (parts.UNTIL && /^\d{8}T\d{6}Z$/.test(parts.UNTIL)) {
+      const y = parts.UNTIL.slice(0, 4);
+      const m = parts.UNTIL.slice(4, 6);
+      const d = parts.UNTIL.slice(6, 8);
+      if (repeatUntilInput) {
+        repeatUntilInput.value = `${y}-${m}-${d}`;
+      }
+      if (repeatCountInput) {
+        repeatCountInput.value = '12';
+      }
+      setRepeatEndMode('until');
+    } else {
+      setRepeatEndMode('until');
+    }
+
+    setRepeatMode('weekly', false);
+  }
+
+  function setRruleError(message) {
+    if (!rruleErrorEl) {
+      return;
+    }
+    rruleErrorEl.textContent = message || '';
+    rruleErrorEl.hidden = !message;
+    if (repeatUntilInput) {
+      repeatUntilInput.classList.toggle('is-invalid', Boolean(message) && repeatEndMode === 'until');
+    }
+    if (repeatCountInput) {
+      repeatCountInput.classList.toggle('is-invalid', Boolean(message) && repeatEndMode === 'count');
+    }
   }
 
   function nextRoundedHour(baseDate) {
@@ -220,6 +390,7 @@
     setFieldError(startDateInput, startDateErrorEl, '');
     setFieldError(endDateInput, endDateErrorEl, '');
     setFieldError(noteInput, noteErrorEl, '');
+    setRruleError('');
     subjectErrorEl.textContent = '';
     subjectErrorEl.hidden = true;
     const subjectInput = subjectWrapEl.querySelector('[data-sf-subject-input]');
@@ -434,11 +605,14 @@
       startDateInput.value = options.startDate;
       endDateInput.value = options.endDate || options.startDate;
       syncAllDayVisibility(false);
+      resetRecurrenceForCreate(options.startDate);
     } else {
       allDayInput.checked = false;
       startInput.value = toDateTimeLocalValue(options.start);
       endInput.value = toDateTimeLocalValue(options.end);
+      lastTimedDurationMs = Math.max(15 * 60 * 1000, options.end.getTime() - options.start.getTime());
       syncAllDayVisibility(false);
+      resetRecurrenceForCreate(toDateInputValue(options.start));
     }
 
     modal.show();
@@ -482,11 +656,16 @@
         startDateInput.value = startKey;
         endDateInput.value = endKeyInclusive;
         syncAllDayVisibility(false);
+        populateRecurrenceFromRrule(ev.rrule || null, startKey);
       } else {
         allDayInput.checked = false;
-        startInput.value = toDateTimeLocalValue(new Date(ev.startUtc));
-        endInput.value = toDateTimeLocalValue(new Date(ev.endUtc));
+        const startDateObj = new Date(ev.startUtc);
+        const endDateObj = new Date(ev.endUtc);
+        startInput.value = toDateTimeLocalValue(startDateObj);
+        endInput.value = toDateTimeLocalValue(endDateObj);
+        lastTimedDurationMs = Math.max(15 * 60 * 1000, endDateObj.getTime() - startDateObj.getTime());
         syncAllDayVisibility(false);
+        populateRecurrenceFromRrule(ev.rrule || null, toDateInputValue(startDateObj));
       }
 
       modal.show();
@@ -500,8 +679,13 @@
   function openDeleteConfirm(occ, triggerEl) {
     deletingEvent = occ;
     returnFocusEl = triggerEl || document.activeElement;
-    deleteTitleEl.textContent = 'Xóa sự kiện?';
-    deleteMsgEl.textContent = `Bạn có chắc muốn xóa "${occ.title}"?`;
+    if (occ && occ.recurring) {
+      deleteTitleEl.textContent = 'Xóa cả chuỗi sự kiện lặp?';
+      deleteMsgEl.textContent = `Xóa toàn bộ chuỗi sự kiện lặp "${occ.title}"? Sửa hoặc xóa sẽ áp dụng cho toàn bộ chuỗi lặp.`;
+    } else {
+      deleteTitleEl.textContent = 'Xóa sự kiện?';
+      deleteMsgEl.textContent = `Bạn có chắc muốn xóa "${occ.title}"?`;
+    }
     setDeletingState(false);
     deleteModal.show();
   }
@@ -582,6 +766,39 @@
       }
     }
 
+    let rrule = null;
+    if (repeatMode === 'weekly') {
+      const days = getSelectedByDays();
+      const startKey = getCurrentStartDateKey();
+      if (days.length === 0) {
+        setRruleError('Chọn ít nhất một thứ trong tuần.');
+        markFirst(weekdayBtns[0] || repeatOptionsEl);
+      } else if (repeatEndMode === 'until') {
+        const untilVal = repeatUntilInput ? repeatUntilInput.value : '';
+        if (!untilVal) {
+          setRruleError('Chọn ngày kết thúc lặp.');
+          markFirst(repeatUntilInput);
+        } else if (untilVal < startKey) {
+          setRruleError('Ngày kết thúc lặp không được trước ngày bắt đầu sự kiện.');
+          markFirst(repeatUntilInput);
+        } else if (diffDaysBetweenKeys(startKey, untilVal) > 730) {
+          setRruleError('Chuỗi lặp tối đa 730 ngày (2 năm) kể từ ngày bắt đầu.');
+          markFirst(repeatUntilInput);
+        } else {
+          rrule = `FREQ=WEEKLY;BYDAY=${days.join(',')};UNTIL=${untilVal.replace(/-/g, '')}T235959Z`;
+        }
+      } else {
+        const rawCount = repeatCountInput ? repeatCountInput.value.trim() : '';
+        const count = Number(rawCount);
+        if (!/^\d+$/.test(rawCount) || !Number.isInteger(count) || count < 1 || count > 200) {
+          setRruleError('Số buổi lặp phải từ 1 đến 200.');
+          markFirst(repeatCountInput);
+        } else {
+          rrule = `FREQ=WEEKLY;BYDAY=${days.join(',')};COUNT=${count}`;
+        }
+      }
+    }
+
     if (firstInvalid) {
       firstInvalid.focus();
       return null;
@@ -593,6 +810,7 @@
       endUtc,
       allDay: isAllDay,
       subjectId: getSubjectId(),
+      rrule,
       note: trimmedNote || null
     };
   }
@@ -643,6 +861,10 @@
         subjectInput.setAttribute('aria-invalid', 'true');
         remember(subjectInput);
       }
+    }
+    if (errors.rrule && errors.rrule[0]) {
+      setRruleError(errors.rrule[0]);
+      remember(repeatEndMode === 'count' ? repeatCountInput : repeatUntilInput);
     }
     if (errors.note && errors.note[0]) {
       setFieldError(noteInput, noteErrorEl, errors.note[0]);
@@ -750,6 +972,7 @@
 
     setDeletingState(true);
     const id = deletingEvent.eventId;
+    const wasRecurring = Boolean(deletingEvent.recurring);
 
     try {
       const response = await fetch(`${crudUrl}/${encodeURIComponent(id)}`, {
@@ -766,7 +989,7 @@
           }
           window.sfCalendar.refetchEvents();
         }
-        showToast('Đã xóa', false);
+        showToast(wasRecurring ? 'Đã xóa cả chuỗi lặp' : 'Đã xóa', false);
         return;
       }
 
@@ -819,6 +1042,28 @@
 
   endDateInput.addEventListener('change', () => {
     captureCurrentDuration();
+  });
+
+  repeatModeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setRruleError('');
+      setRepeatMode(btn.dataset.sfRepeatMode, true);
+    });
+  });
+
+  weekdayBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setRruleError('');
+      const pressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+    });
+  });
+
+  repeatEndBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setRruleError('');
+      setRepeatEndMode(btn.dataset.sfRepeatEnd);
+    });
   });
 
   if (addTopBtn) {
