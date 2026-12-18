@@ -13,6 +13,7 @@
   }
 
   const crudUrl = app.dataset.crudUrl || '/api/events';
+  const eventsUrl = app.dataset.eventsUrl || '/api/calendar/events';
   const addTopBtn = document.getElementById('sf-cal-add-btn');
   const addDayBtn = document.getElementById('sf-cal-day-add');
   const qvEditBtn = document.getElementById('sf-cal-qv-edit');
@@ -51,6 +52,8 @@
   const startDateErrorEl = document.getElementById('sf-event-start-date-error');
   const endDateInput = document.getElementById('sf-event-end-date');
   const endDateErrorEl = document.getElementById('sf-event-end-date-error');
+  const overlapWarnEl = document.getElementById('sf-event-overlap-warning');
+  const overlapWarnTextEl = document.getElementById('sf-event-overlap-warning-text');
 
   const subjectWrapEl = document.getElementById('sf-event-subject-wrap');
   const subjectErrorEl = document.getElementById('sf-event-subject-error');
@@ -75,6 +78,9 @@
   let repeatMode = 'none';
   let repeatEndMode = 'until';
   let lastTimedDurationMs = 60 * 60 * 1000;
+  let lastAllDaySpanDays = 0;
+  let overlapFetchTimer = null;
+  let overlapAbortController = null;
 
   const JS_DAY_TO_BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
   const BYDAY_ORDER = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
@@ -439,6 +445,148 @@
     endInput.required = !isAllDay;
     startDateInput.required = isAllDay;
     endDateInput.required = isAllDay;
+    captureCurrentDuration();
+    scheduleOverlapCheck();
+  }
+
+  function formatTimeShort(date) {
+    return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+  }
+
+  function captureCurrentDuration() {
+    if (allDayInput.checked) {
+      if (startDateInput.value && endDateInput.value && endDateInput.value >= startDateInput.value) {
+        const sDate = parseDateKey(startDateInput.value);
+        const eDate = parseDateKey(endDateInput.value);
+        const days = Math.round((eDate.getTime() - sDate.getTime()) / (24 * 60 * 60 * 1000));
+        if (days >= 0) {
+          lastAllDaySpanDays = days;
+        }
+      }
+      return;
+    }
+
+    if (startInput.value && endInput.value) {
+      const s = new Date(startInput.value);
+      const e = new Date(endInput.value);
+      if (!Number.isNaN(s.getTime()) && !Number.isNaN(e.getTime()) && e.getTime() > s.getTime()) {
+        lastTimedDurationMs = e.getTime() - s.getTime();
+      }
+    }
+  }
+
+  function hideOverlapWarning() {
+    if (overlapFetchTimer) {
+      clearTimeout(overlapFetchTimer);
+      overlapFetchTimer = null;
+    }
+    if (overlapAbortController) {
+      overlapAbortController.abort();
+      overlapAbortController = null;
+    }
+    if (overlapWarnEl) {
+      overlapWarnEl.hidden = true;
+    }
+    if (overlapWarnTextEl) {
+      overlapWarnTextEl.textContent = '';
+    }
+  }
+
+  function findOverlapsInList(occurrences, startMs, endMs) {
+    if (!Array.isArray(occurrences)) {
+      return [];
+    }
+    return occurrences.filter((occ) => {
+      if (!occ || occ.allDay) {
+        return false;
+      }
+      if (editingId && String(occ.eventId) === String(editingId)) {
+        return false;
+      }
+      const occStart = Date.parse(occ.startUtc);
+      const occEnd = Date.parse(occ.endUtc);
+      if (Number.isNaN(occStart) || Number.isNaN(occEnd)) {
+        return false;
+      }
+      return startMs < occEnd && occStart < endMs;
+    });
+  }
+
+  function renderOverlapWarning(matches) {
+    if (!overlapWarnEl || !overlapWarnTextEl) {
+      return;
+    }
+    if (!matches || matches.length === 0) {
+      overlapWarnEl.hidden = true;
+      overlapWarnTextEl.textContent = '';
+      return;
+    }
+
+    const preview = matches.slice(0, 2).map((occ) => {
+      const s = new Date(occ.startUtc);
+      const e = new Date(occ.endUtc);
+      return `${occ.title} (${formatTimeShort(s)} – ${formatTimeShort(e)})`;
+    });
+    const extra = matches.length > 2 ? ` và ${matches.length - 2} sự kiện khác` : '';
+    overlapWarnTextEl.textContent = `Khung giờ này trùng với ${preview.join(', ')}${extra}. Bạn vẫn có thể lưu.`;
+    overlapWarnEl.hidden = false;
+  }
+
+  function scheduleOverlapCheck() {
+    if (overlapFetchTimer) {
+      clearTimeout(overlapFetchTimer);
+      overlapFetchTimer = null;
+    }
+    if (overlapAbortController) {
+      overlapAbortController.abort();
+      overlapAbortController = null;
+    }
+
+    if (allDayInput.checked || !startInput.value || !endInput.value) {
+      hideOverlapWarning();
+      return;
+    }
+
+    const s = new Date(startInput.value);
+    const e = new Date(endInput.value);
+    if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime()) || e.getTime() <= s.getTime()) {
+      hideOverlapWarning();
+      return;
+    }
+
+    const startMs = s.getTime();
+    const endMs = e.getTime();
+    const loadedRange = window.sfCalendar && typeof window.sfCalendar.getLoadedRange === 'function'
+      ? window.sfCalendar.getLoadedRange()
+      : null;
+
+    if (loadedRange && startMs >= loadedRange.startMs && endMs <= loadedRange.endMs && typeof window.sfCalendar.getLoadedOccurrences === 'function') {
+      renderOverlapWarning(findOverlapsInList(window.sfCalendar.getLoadedOccurrences(), startMs, endMs));
+      return;
+    }
+
+    overlapFetchTimer = window.setTimeout(async () => {
+      overlapFetchTimer = null;
+      overlapAbortController = new AbortController();
+      const { signal } = overlapAbortController;
+      const queryStart = new Date(startMs - 24 * 60 * 60 * 1000).toISOString();
+      const queryEnd = new Date(endMs + 24 * 60 * 60 * 1000).toISOString();
+      try {
+        const query = new URLSearchParams({ start: queryStart, end: queryEnd });
+        const response = await fetch(`${eventsUrl}?${query.toString()}`, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          signal
+        });
+        if (!response.ok) {
+          return;
+        }
+        const items = await response.json();
+        renderOverlapWarning(findOverlapsInList(items, startMs, endMs));
+      } catch {
+        // Bo qua loi mang/abort cho canh bao mem
+      }
+    }, 200);
   }
 
   // ---------- Open modals ----------
@@ -859,33 +1007,41 @@
     syncAllDayVisibility(true);
   });
 
-  startInput.addEventListener('change', () => {
-    if (!startInput.value) {
+  function handleStartTimeChanged() {
+    if (!startInput.value || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(startInput.value)) {
       return;
     }
-    const s = new Date(startInput.value);
-    if (Number.isNaN(s.getTime())) {
+    const newStart = new Date(startInput.value);
+    if (Number.isNaN(newStart.getTime())) {
       return;
     }
-    const e = new Date(s.getTime() + lastTimedDurationMs);
-    endInput.value = toDateTimeLocalValue(e);
-  });
+    if (lastTimedDurationMs > 0) {
+      endInput.value = toDateTimeLocalValue(new Date(newStart.getTime() + lastTimedDurationMs));
+    }
+    scheduleOverlapCheck();
+  }
+
+  startInput.addEventListener('change', handleStartTimeChanged);
+  startInput.addEventListener('input', handleStartTimeChanged);
 
   endInput.addEventListener('change', () => {
-    if (!startInput.value || !endInput.value) {
-      return;
-    }
-    const s = new Date(startInput.value);
-    const e = new Date(endInput.value);
-    if (!Number.isNaN(s.getTime()) && !Number.isNaN(e.getTime()) && e.getTime() > s.getTime()) {
-      lastTimedDurationMs = e.getTime() - s.getTime();
-    }
+    captureCurrentDuration();
+    scheduleOverlapCheck();
+  });
+  endInput.addEventListener('input', () => {
+    captureCurrentDuration();
+    scheduleOverlapCheck();
   });
 
   startDateInput.addEventListener('change', () => {
-    if (startDateInput.value && endDateInput.value && endDateInput.value < startDateInput.value) {
-      endDateInput.value = startDateInput.value;
+    if (!startDateInput.value) {
+      return;
     }
+    endDateInput.value = addDaysToKey(startDateInput.value, lastAllDaySpanDays);
+  });
+
+  endDateInput.addEventListener('change', () => {
+    captureCurrentDuration();
   });
 
   repeatModeBtns.forEach((btn) => {
@@ -1000,6 +1156,7 @@
   });
 
   modalEl.addEventListener('hidden.bs.modal', () => {
+    hideOverlapWarning();
     if (returnFocusEl && typeof returnFocusEl.focus === 'function' && document.contains(returnFocusEl)) {
       returnFocusEl.focus();
     }
@@ -1014,4 +1171,17 @@
       returnFocusEl.focus();
     }
   });
+
+  const initialParams = new URLSearchParams(window.location.search);
+  if (initialParams.get('add') === '1') {
+    initialParams.delete('add');
+    const nextSearch = initialParams.toString();
+    const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+    window.history.replaceState({}, '', cleanUrl);
+    const targetKey = window.sfCalendar && typeof window.sfCalendar.getDefaultCreateDateKey === 'function'
+      ? window.sfCalendar.getDefaultCreateDateKey()
+      : null;
+    const range = defaultTimedRangeForDateKey(targetKey);
+    openCreateModal({ allDay: false, start: range.start, end: range.end, triggerEl: addTopBtn });
+  }
 })();

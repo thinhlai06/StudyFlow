@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Plan";
+    ViewData["Title"] = "Kế hoạch";
     ViewData["Subtitle"] = "Lộ trình học tập theo mục tiêu, mốc thời hạn và tiến độ hoàn thành.";
 }
 @section Head {
@@ -16,166 +16,25 @@
     </a>
 }
 
-<div class="sf-plans-page" data-sf-plans>
-    <section class="sf-plan-banner" aria-label="Trạng thái tính năng kế hoạch">
-        <div class="sf-plan-banner-copy">
-            <div class="sf-plan-banner-head">
-                <h2 class="sf-plan-banner-title">Lộ trình học tập dài hạn</h2>
-                <span class="sf-plan-preview-tag">Bản xem trước · Dữ liệu mẫu</span>
-            </div>
-            <p class="sf-plan-banner-text">
-                Mỗi Plan gom môn học, mốc thời hạn và tỷ lệ hoàn thành công việc vào một khung theo dõi thống nhất.
-                Trong lúc tính năng lưu Plan đang hoàn thiện, bạn có thể tạo trước môn học và danh sách việc để sẵn sàng gắn vào Plan.
-            </p>
-        </div>
-        <div class="sf-plan-summary" aria-label="Thống kê mẫu">
-            <div class="sf-plan-metric">
-                <span class="sf-plan-metric-value">4</span>
-                <span class="sf-plan-metric-label">Lộ trình mẫu</span>
-            </div>
-            <div class="sf-plan-metric">
-                <span class="sf-plan-metric-value">64%</span>
-                <span class="sf-plan-metric-label">Tiến độ TB</span>
-            </div>
-            <div class="sf-plan-metric">
-                <span class="sf-plan-metric-value">6 ngày</span>
-                <span class="sf-plan-metric-label">Mốc gần nhất</span>
-            </div>
-        </div>
-    </section>
-
-    <section class="sf-plan-section" aria-label="Các kế hoạch mẫu minh họa">
-        <div class="sf-plan-section-head">
-            <div class="sf-plan-section-title-group">
-                <h2 class="sf-plan-section-title">Mẫu lộ trình sinh viên</h2>
-                <span class="sf-plan-count-pill" id="sf-plan-visible-count">4 lộ trình</span>
-            </div>
-            <div class="sf-segmented sf-plan-filters" role="tablist" aria-label="Lọc lộ trình theo trạng thái">
-                <button type="button" role="tab" data-sf-plan-filter="all" aria-selected="true" tabindex="0">Tất cả</button>
-                <button type="button" role="tab" data-sf-plan-filter="soon" aria-selected="false" tabindex="-1">Sắp đến hạn</button>
-                <button type="button" role="tab" data-sf-plan-filter="upcoming" aria-selected="false" tabindex="-1">Đang tiến hành</button>
-                <button type="button" role="tab" data-sf-plan-filter="overdue" aria-selected="false" tabindex="-1">Cần tăng tốc</button>
-            </div>
-        </div>
-
-        <p class="sf-plan-filter-empty" id="sf-plan-filter-empty" hidden>Không có lộ trình nào thuộc bộ lọc này.</p>
-
-        <div class="sf-plan-grid">
-            <article class="sf-plan-card" data-subject-color="#2563EB" data-sf-plan-status="soon">
-                <div class="sf-plan-head">
-                    <div class="sf-plan-title-wrap">
-                        <span class="sf-plan-dot" aria-hidden="true"></span>
-                        <div>
-                            <h3 class="sf-plan-title">Ôn thi cuối kỳ Cấu trúc dữ liệu</h3>
-                            <span class="sf-plan-subject">Cấu trúc dữ liệu &amp; Giải thuật · Hạn 22/12</span>
-                        </div>
-                    </div>
-                    <span class="sf-plan-badge sf-plan-badge--soon">Còn 6 ngày</span>
-                </div>
-                <p class="sf-plan-goal">Hoàn tất toàn bộ bài tập cây cân bằng, đồ thị và giải trọn 4 đề thi mẫu các năm trước.</p>
-                <ul class="sf-plan-milestones">
-                    <li class="is-done"><icon name="check-circle-fill" size="14" /><span>Cây nhị phân &amp; AVL</span></li>
-                    <li class="is-done"><icon name="check-circle-fill" size="14" /><span>Đồ thị BFS / DFS / Dijkstra</span></li>
-                    <li><icon name="circle" size="14" /><span>Giải 4 đề cuối kỳ mẫu</span></li>
-                </ul>
-                <div class="sf-plan-progress">
-                    <div class="sf-plan-progress-head">
-                        <span>9 / 12 đầu việc hoàn thành</span>
-                        <span>75%</span>
-                    </div>
-                    <div class="sf-plan-progress-track" role="progressbar" aria-label="Tiến độ kế hoạch 75 phần trăm" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
-                        <div class="sf-plan-progress-fill" style="width: 75%"></div>
-                    </div>
-                </div>
-            </article>
-
-            <article class="sf-plan-card" data-subject-color="#059669" data-sf-plan-status="upcoming">
-                <div class="sf-plan-head">
-                    <div class="sf-plan-title-wrap">
-                        <span class="sf-plan-dot" aria-hidden="true"></span>
-                        <div>
-                            <h3 class="sf-plan-title">Chinh phục IELTS Academic 7.0</h3>
-                            <span class="sf-plan-subject">Tiếng Anh học thuật · Hạn 10/01</span>
-                        </div>
-                    </div>
-                    <span class="sf-plan-badge sf-plan-badge--upcoming">Còn 24 ngày</span>
-                </div>
-                <p class="sf-plan-goal">Duy trì 45 phút luyện đề mỗi tối kết hợp ôn 30 thẻ từ vựng học thuật theo lịch SM-2.</p>
-                <ul class="sf-plan-milestones">
-                    <li class="is-done"><icon name="check-circle-fill" size="14" /><span>Listening Cambridge 17–18</span></li>
-                    <li><icon name="circle" size="14" /><span>Reading Passage 3 tốc độ cao</span></li>
-                    <li><icon name="circle" size="14" /><span>10 bài Writing Task 2 chấm chữa</span></li>
-                </ul>
-                <div class="sf-plan-progress">
-                    <div class="sf-plan-progress-head">
-                        <span>14 / 24 buổi học</span>
-                        <span>58%</span>
-                    </div>
-                    <div class="sf-plan-progress-track" role="progressbar" aria-label="Tiến độ kế hoạch 58 phần trăm" aria-valuenow="58" aria-valuemin="0" aria-valuemax="100">
-                        <div class="sf-plan-progress-fill" style="width: 58%"></div>
-                    </div>
-                </div>
-            </article>
-
-            <article class="sf-plan-card" data-subject-color="#7C3AED" data-sf-plan-status="upcoming">
-                <div class="sf-plan-head">
-                    <div class="sf-plan-title-wrap">
-                        <span class="sf-plan-dot" aria-hidden="true"></span>
-                        <div>
-                            <h3 class="sf-plan-title">Đồ án Công nghệ Phần mềm</h3>
-                            <span class="sf-plan-subject">Công nghệ Phần mềm · Hạn 27/12</span>
-                        </div>
-                    </div>
-                    <span class="sf-plan-badge sf-plan-badge--upcoming">Còn 11 ngày</span>
-                </div>
-                <p class="sf-plan-goal">Hoàn thiện giao diện, kiểm thử tích hợp xanh toàn bộ và chốt kịch bản demo trước hội đồng.</p>
-                <ul class="sf-plan-milestones">
-                    <li class="is-done"><icon name="check-circle-fill" size="14" /><span>Chuẩn hóa UI/UX toàn app</span></li>
-                    <li class="is-done"><icon name="check-circle-fill" size="14" /><span>Kiểm thử E2E &amp; Dark Mode</span></li>
-                    <li><icon name="circle" size="14" /><span>Slide thuyết trình &amp; video demo</span></li>
-                </ul>
-                <div class="sf-plan-progress">
-                    <div class="sf-plan-progress-head">
-                        <span>18 / 22 hạng mục</span>
-                        <span>82%</span>
-                    </div>
-                    <div class="sf-plan-progress-track" role="progressbar" aria-label="Tiến độ kế hoạch 82 phần trăm" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100">
-                        <div class="sf-plan-progress-fill" style="width: 82%"></div>
-                    </div>
-                </div>
-            </article>
-
-            <article class="sf-plan-card" data-subject-color="#D97706" data-sf-plan-status="overdue">
-                <div class="sf-plan-head">
-                    <div class="sf-plan-title-wrap">
-                        <span class="sf-plan-dot" aria-hidden="true"></span>
-                        <div>
-                            <h3 class="sf-plan-title">Tổng ôn Hệ điều hành &amp; Mạng</h3>
-                            <span class="sf-plan-subject">Hệ điều hành · Hạn 19/12</span>
-                        </div>
-                    </div>
-                    <span class="sf-plan-badge sf-plan-badge--overdue">Cần tăng tốc</span>
-                </div>
-                <p class="sf-plan-goal">Hệ thống hóa lý thuyết tiến trình, đồng bộ hóa, quản lý bộ nhớ ảo và mô hình TCP/IP.</p>
-                <ul class="sf-plan-milestones">
-                    <li class="is-done"><icon name="check-circle-fill" size="14" /><span>Lập lịch CPU &amp; Deadlock</span></li>
-                    <li><icon name="circle" size="14" /><span>Phân trang &amp; Bộ nhớ ảo</span></li>
-                    <li><icon name="circle" size="14" /><span>Định tuyến &amp; Tầng giao vận</span></li>
-                </ul>
-                <div class="sf-plan-progress">
-                    <div class="sf-plan-progress-head">
-                        <span>4 / 10 chương</span>
-                        <span>40%</span>
-                    </div>
-                    <div class="sf-plan-progress-track" role="progressbar" aria-label="Tiến độ kế hoạch 40 phần trăm" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100">
-                        <div class="sf-plan-progress-fill" style="width: 40%"></div>
-                    </div>
-                </div>
-            </article>
+<div class="sf-plans-page">
+    <section class="sf-card sf-plan-empty" aria-labelledby="sf-plan-empty-title">
+        <span class="sf-plan-empty-icon" aria-hidden="true">
+            <icon name="flag" size="28" />
+        </span>
+        <h2 class="sf-plan-empty-title" id="sf-plan-empty-title">Chưa có kế hoạch học tập nào</h2>
+        <p class="sf-plan-empty-text">
+            Kế hoạch học tập sẽ giúp bạn gom môn học, đặt mốc thời hạn và theo dõi tiến độ ôn thi trong một nơi duy nhất.
+            Trong lúc chờ hoàn thiện, bạn có thể sắp xếp buổi học trên Lịch hoặc chia nhỏ đầu việc ngay hôm nay.
+        </p>
+        <div class="sf-plan-empty-actions">
+            <a class="btn btn-primary" href="/lich">
+                <icon name="calendar3" size="16" />
+                <span>Lên lịch học</span>
+            </a>
+            <a class="btn btn-outline-secondary" href="/viec">
+                <icon name="check2-square" size="16" />
+                <span>Quản lý việc</span>
+            </a>
         </div>
     </section>
 </div>
-
-@section Scripts {
-    <script src="~/plans/plans.js" asp-append-version="true" defer></script>
-}

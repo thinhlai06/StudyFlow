@@ -84,14 +84,13 @@ public sealed partial class TodayPageIntegrationTests
 
         Assert.True(iGoal > 0, "Thieu widget GoalRing");
         Assert.True(iStreak > iGoal, "StreakBadge phai dung sau GoalRing");
-        Assert.True(iTasks > iStreak, "TodayTasks phai dung sau hang 1");
-        Assert.True(iEvents > iTasks, "TodayEvents phai dung sau TodayTasks trong Bento 7 + 5");
-        Assert.True(iCards > iEvents, "DueCards phai dung sau hang 2");
+        Assert.True(iEvents > iStreak, "TodayEvents phai dung sau hang 1");
+        Assert.True(iTasks > iEvents, "TodayTasks phai dung sau TodayEvents trong hang 2 3 cot");
+        Assert.True(iCards > iTasks, "DueCards phai dung sau TodayTasks trong hang 2 3 cot");
         Assert.Contains("data-sf-today-row=\"metrics\"", html, StringComparison.Ordinal);
         Assert.Contains("data-sf-today-row=\"work\"", html, StringComparison.Ordinal);
-        Assert.Contains("data-sf-today-row=\"review\"", html, StringComparison.Ordinal);
-        Assert.Contains("col-12 col-xl-7", html, StringComparison.Ordinal);
-        Assert.Contains("col-12 col-xl-5", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-sf-today-row=\"review\"", html, StringComparison.Ordinal);
+        Assert.Contains("col-xl-4", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -154,7 +153,7 @@ public sealed partial class TodayPageIntegrationTests
         Assert.Contains("Lịch hôm nay", html, StringComparison.Ordinal);
         Assert.Contains("Hôm nay chưa có lịch học", html, StringComparison.Ordinal);
         Assert.Contains("Thêm lịch", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/lich\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/lich?add=1\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -194,6 +193,24 @@ public sealed partial class TodayPageIntegrationTests
         Assert.Contains("và 1 sự kiện khác", html, StringComparison.Ordinal);
         Assert.Contains("sf-timeline-row--highlight", html, StringComparison.Ordinal);
         Assert.Contains("Đang diễn ra", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/lich?add=1\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Ui03_TodayStyles_AlignPageHeaderAndBentoGridAt1220px_AndKeep44pxAddDashedButton()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        using var cssResponse = await client.GetAsync("/today/today.css");
+        var css = await cssResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, cssResponse.StatusCode);
+        Assert.Contains(".sf-page-header", css, StringComparison.Ordinal);
+        Assert.Contains(".sf-today-grid", css, StringComparison.Ordinal);
+        Assert.Contains("max-width: 1220px", css, StringComparison.Ordinal);
+        Assert.Contains(".sf-today-add-dashed", css, StringComparison.Ordinal);
+        Assert.Contains("min-height: 44px", css, StringComparison.Ordinal);
     }
 
     private static WebApplicationFactory<Program> CreateFactory(
