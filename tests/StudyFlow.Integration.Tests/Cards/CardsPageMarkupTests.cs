@@ -107,15 +107,24 @@ public sealed partial class CardsPageMarkupTests
         Assert.Contains("var(--sf-surface-hover)", css, StringComparison.Ordinal);
         Assert.Contains("var(--sf-success-tint)", css, StringComparison.Ordinal);
         Assert.Contains("var(--sf-warning-tint)", css, StringComparison.Ordinal);
+        var cssNormalized = css.Replace("\r\n", "\n");
         Assert.Contains("var(--sf-danger-tint)", css, StringComparison.Ordinal);
         Assert.Contains("tabular-nums", css, StringComparison.Ordinal);
         Assert.Contains("min-height: 44px", css, StringComparison.Ordinal);
+        Assert.Contains(".sf-dist-mature {\n  background: var(--sf-success);\n}", cssNormalized, StringComparison.Ordinal);
+        Assert.Contains(".sf-dist-learning {\n  background: var(--sf-warning);\n}", cssNormalized, StringComparison.Ordinal);
+        Assert.Contains(".sf-dist-new {\n  background: var(--sf-primary);\n}", cssNormalized, StringComparison.Ordinal);
+        Assert.DoesNotContain("\n.btn-icon {", cssNormalized, StringComparison.Ordinal);
+        Assert.Contains("overflow-wrap: break-word;", cssNormalized, StringComparison.Ordinal);
+        Assert.Contains(".sf-review-inline-error[hidden]", cssNormalized, StringComparison.Ordinal);
         Assert.DoesNotMatch(HexColorRegex(), css);
         Assert.Contains("/api/decks", js, StringComparison.Ordinal);
         Assert.Contains("/api/subjects", js, StringComparison.Ordinal);
         Assert.Contains("aria-busy", js, StringComparison.Ordinal);
         Assert.Contains("keypress", js, StringComparison.Ordinal);
         Assert.Contains("data-sf-deck-icon", js, StringComparison.Ordinal);
+        Assert.Contains("sf-deck-subject-dot", js, StringComparison.Ordinal);
+        Assert.Contains("colorHex", js, StringComparison.Ordinal);
         Assert.Contains("textContent", js, StringComparison.Ordinal);
         Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
@@ -131,6 +140,8 @@ public sealed partial class CardsPageMarkupTests
         Assert.Contains("bi-card-text", html, StringComparison.Ordinal);
         Assert.Contains("sf-dist-dot", html, StringComparison.Ordinal);
         Assert.Contains("data-sf-deck-icon", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-cards-guide\"", html, StringComparison.Ordinal);
+        Assert.Contains("lặp lại ngắt quãng", html, StringComparison.Ordinal);
     }
 
     [Fact]

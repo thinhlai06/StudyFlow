@@ -8,20 +8,20 @@
     <link rel="stylesheet" href="~/cards/cards.css" asp-append-version="true" />
 }
 @section Actions {
-    <a class="btn btn-outline-secondary" href="/the">
+    <a class="btn btn-outline-secondary sf-deck-action-btn" href="/the">
         <icon name="chevron-left" size="18" />
         <span>Bộ thẻ</span>
     </a>
-    <a class="btn btn-outline-primary" id="sf-deck-review" href="/the/@Model.Id/on"
+    <a class="btn btn-outline-primary sf-deck-action-btn" id="sf-deck-review" href="/the/@Model.Id/on"
        hidden="@(Model.Counts.Due == 0 && Model.Counts.New == 0)">
         <icon name="play-fill" size="18" />
         <span>Ôn ngay</span>
     </a>
-    <button type="button" class="btn btn-outline-secondary" id="sf-import-open">
+    <button type="button" class="btn btn-outline-secondary sf-deck-action-btn" id="sf-import-open">
         <icon name="upload" size="18" />
         <span>Nhập hàng loạt</span>
     </button>
-    <button type="button" class="btn btn-primary" id="sf-card-add">
+    <button type="button" class="btn btn-primary sf-deck-action-btn" id="sf-card-add">
         <icon name="plus-lg" size="18" />
         <span>Thêm thẻ</span>
     </button>
@@ -36,11 +36,14 @@
             <span class="sf-card-total" id="sf-card-total"></span>
         </div>
         <div class="sf-card-search-wrap">
-            <label class="form-label mb-1" for="sf-card-search">Tìm thẻ</label>
+            <label class="visually-hidden" for="sf-card-search">Tìm thẻ</label>
             <div class="sf-card-search-box">
                 <span class="sf-card-search-icon" aria-hidden="true"><icon name="search" size="16" /></span>
                 <input class="form-control" id="sf-card-search" type="search" maxlength="200" autocomplete="off"
                        placeholder="Tìm mặt trước hoặc mặt sau..." />
+                <button type="button" class="sf-search-clear" id="sf-card-search-clear" aria-label="Xóa từ khóa tìm kiếm" hidden>
+                    <icon name="x" size="16" />
+                </button>
             </div>
         </div>
     </section>
@@ -84,6 +87,13 @@
     <section class="sf-card sf-card-table-card" data-sf-state="list" aria-label="Danh sách thẻ" hidden>
         <div class="table-responsive">
             <table class="table sf-card-table mb-0">
+                <colgroup>
+                    <col class="sf-col-front" />
+                    <col class="sf-col-back" />
+                    <col class="sf-col-state" />
+                    <col class="sf-col-due" />
+                    <col class="sf-col-actions" />
+                </colgroup>
                 <thead>
                     <tr>
                         <th scope="col">Mặt trước</th>
@@ -228,7 +238,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
             <div class="modal-body">
-                <p class="form-text mt-0 mb-3">Xuất từ Anki: chọn Notes in Plain Text, bỏ chọn kèm HTML.</p>
+                <p class="form-text mt-0 mb-3">Nhập từng dòng theo dạng: Mặt trước [Tab, dấu phẩy hoặc " - "] Mặt sau (hỗ trợ tệp văn bản thuần xuất từ Anki, bỏ chọn kèm HTML).</p>
 
                 <div class="sf-import-file-row mb-3">
                     <input type="file" id="sf-import-file" class="visually-hidden"
