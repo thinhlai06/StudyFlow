@@ -5,7 +5,7 @@ namespace StudyFlow.Application.Modules.Calendar.Ports;
 /// <summary>Kho doc va ghi su kien lich trong khong gian hien tai (Global Query Filter loc theo OwnerId).</summary>
 public interface ICalendarEventRepository
 {
-    /// <summary>Tra cac su kien thuoc khoang [rangeStartUtc, rangeEndUtc), sap theo StartUtc roi Id.</summary>
+    /// <summary>Tra cac su kien thuong thuoc khoang [rangeStartUtc, rangeEndUtc) cong them cac su kien lap (Rrule != null) co StartUtc &lt; rangeEndUtc, sap theo StartUtc roi Id.</summary>
     Task<IReadOnlyList<CalendarEvent>> ListInRangeAsync(
         DateTime rangeStartUtc,
         DateTime rangeEndUtc,

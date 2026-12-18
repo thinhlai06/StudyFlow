@@ -15,6 +15,7 @@ internal static class EventRules
     public static async Task<ValidatedEventInput> ValidateAsync(
         EventInput input,
         ISubjectLookup subjectLookup,
+        TimeZoneInfo ownerTimeZone,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -73,9 +74,25 @@ internal static class EventRules
             errors["planId"] = ["Chưa hỗ trợ."];
         }
 
+        string? normalizedRrule = null;
         if (input.Rrule is not null)
         {
-            errors["rrule"] = ["Chưa hỗ trợ."];
+            if (!WeeklyRrule.TryParse(input.Rrule, out var parsedRule, out var parseError))
+            {
+                errors["rrule"] = [parseError!];
+            }
+            else if (input.StartUtc is not null && !errors.ContainsKey("startUtc"))
+            {
+                var rangeError = parsedRule!.ValidateAgainstStart(startUtc, input.AllDay, ownerTimeZone);
+                if (rangeError is not null)
+                {
+                    errors["rrule"] = [rangeError];
+                }
+                else
+                {
+                    normalizedRrule = parsedRule.ToRruleString();
+                }
+            }
         }
 
         if (input.SubjectId is Guid subjectId && !await subjectLookup.ExistsAsync(subjectId, cancellationToken))
@@ -88,7 +105,7 @@ internal static class EventRules
             throw new ValidationFailedException(errors);
         }
 
-        return new ValidatedEventInput(title, startUtc, endUtc, input.AllDay, input.SubjectId, note);
+        return new ValidatedEventInput(title, startUtc, endUtc, input.AllDay, input.SubjectId, note, normalizedRrule);
     }
 
     public static EventDto ToDto(CalendarEvent ev) =>
@@ -109,5 +126,6 @@ internal static class EventRules
         DateTime EndUtc,
         bool AllDay,
         Guid? SubjectId,
-        string? Note);
+        string? Note,
+        string? Rrule);
 }

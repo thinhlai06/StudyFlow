@@ -17,7 +17,9 @@ internal sealed class CalendarEventRepository(AppDbContext db) : ICalendarEventR
         await db.Set<CalendarEvent>()
             .AsNoTracking()
             .Where(e => e.StartUtc < rangeEndUtc
-                && (e.EndUtc > rangeStartUtc || (e.StartUtc == e.EndUtc && e.StartUtc >= rangeStartUtc)))
+                && (e.Rrule != null
+                    || e.EndUtc > rangeStartUtc
+                    || (e.StartUtc == e.EndUtc && e.StartUtc >= rangeStartUtc)))
             .OrderBy(e => e.StartUtc)
             .ThenBy(e => e.Id)
             .Take(MaxOccurrences)

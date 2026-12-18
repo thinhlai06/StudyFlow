@@ -1,4 +1,5 @@
 using StudyFlow.Application.Modules.Calendar.Ports;
+using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Application.Modules.Subjects.Ports;
 using StudyFlow.Domain.Modules.Calendar;
 
@@ -21,7 +22,8 @@ internal sealed class FakeCalendarEventRepo : ICalendarEventRepository
         DateTime rangeEndUtc,
         CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CalendarEvent>>(
-            Items.Where(e => e.OverlapsRange(rangeStartUtc, rangeEndUtc)).ToList());
+            Items.Where(e => e.OverlapsRange(rangeStartUtc, rangeEndUtc)
+                || (e.Rrule is not null && e.StartUtc < rangeEndUtc)).ToList());
 
     public Task<CalendarEvent?> FindAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Items.FirstOrDefault(e => e.Id == id));
@@ -59,4 +61,13 @@ internal sealed class FakeCalendarSubjectLookup(params Guid[] existingIds) : ISu
 
     public Task<IReadOnlyDictionary<Guid, SubjectRef>> GetManyAsync(IEnumerable<Guid> requestedIds, CancellationToken ct) =>
         Task.FromResult<IReadOnlyDictionary<Guid, SubjectRef>>(new Dictionary<Guid, SubjectRef>());
+}
+
+internal sealed class FakeCalendarOwnerSettings(string timeZone = "Asia/Ho_Chi_Minh") : IOwnerSettings
+{
+    public Task<OwnerSettingsDto> GetAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(new OwnerSettingsDto("Minh", timeZone, 60, 10));
+
+    public Task<OwnerSettingsDto> UpdateAsync(UpdateOwnerSettingsRequest request, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
 }

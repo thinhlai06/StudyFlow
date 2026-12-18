@@ -212,4 +212,33 @@ public sealed class CalendarPageMarkupTests
         Assert.DoesNotContain("confirm(", dragJs, StringComparison.Ordinal);
         Assert.DoesNotContain("err.message", dragJs, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Us14_CalendarPage_IncludesRecurrenceControls_RepeatIconTemplate_AndSeriesNotice()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = TestSupport.NewClient(factory);
+
+        using var pageResponse = await client.GetAsync("/lich");
+        using var dragResponse = await client.GetAsync("/calendar/event-drag.js");
+        var html = await pageResponse.Content.ReadAsStringAsync();
+        var dragJs = await dragResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
+        Assert.Contains("data-sf-repeat-mode=\"none\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-repeat-mode=\"weekly\"", html, StringComparison.Ordinal);
+        foreach (var day in new[] { "MO", "TU", "WE", "TH", "FR", "SA", "SU" })
+        {
+            Assert.Contains($"data-sf-byday=\"{day}\"", html, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("id=\"sf-event-repeat-until\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-event-repeat-count\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-cal-repeat-icon-tpl\"", html, StringComparison.Ordinal);
+        Assert.Contains("bi-arrow-repeat", html, StringComparison.Ordinal);
+        Assert.Contains("Sửa hoặc xóa sẽ áp dụng cho toàn bộ chuỗi lặp", html, StringComparison.Ordinal);
+        var htmlWithoutIcons = Regex.Replace(html, @"<i\b[^>]*>", string.Empty);
+        Assert.DoesNotContain("style=\"", htmlWithoutIcons, StringComparison.Ordinal);
+        Assert.Contains("Đã cập nhật giờ cho cả chuỗi lặp", dragJs, StringComparison.Ordinal);
+    }
 }

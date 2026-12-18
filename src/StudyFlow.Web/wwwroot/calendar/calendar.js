@@ -41,12 +41,16 @@
   const qvDotEl = document.getElementById('sf-cal-qv-dot');
   const qvTitleEl = document.getElementById('sf-cal-qv-title');
   const qvTimeEl = document.getElementById('sf-cal-qv-time');
+  const qvRepeatRowEl = document.getElementById('sf-cal-qv-repeat-row');
+  const qvRepeatEl = document.getElementById('sf-cal-qv-repeat');
+  const qvSeriesNoteEl = document.getElementById('sf-cal-qv-series-note');
   const qvSubjectDotEl = document.getElementById('sf-cal-qv-subject-dot');
   const qvSubjectEl = document.getElementById('sf-cal-qv-subject');
   const qvNoteRowEl = document.getElementById('sf-cal-qv-note-row');
   const qvNoteEl = document.getElementById('sf-cal-qv-note');
   const qvOverlapEl = document.getElementById('sf-cal-qv-overlap');
   const overlapIconTpl = document.getElementById('sf-cal-overlap-icon-tpl');
+  const repeatIconTpl = document.getElementById('sf-cal-repeat-icon-tpl');
   const toastsEl = document.getElementById('sf-cal-toasts');
 
   if (titleEl) {
@@ -175,6 +179,59 @@
     return icon;
   }
 
+  function cloneRepeatIcon(decorative) {
+    if (!repeatIconTpl || !repeatIconTpl.content || !repeatIconTpl.content.firstElementChild) {
+      return null;
+    }
+    const icon = repeatIconTpl.content.firstElementChild.cloneNode(true);
+    icon.classList.add('sf-cal-event-repeat-icon');
+    if (decorative) {
+      icon.removeAttribute('role');
+      icon.removeAttribute('aria-label');
+      icon.setAttribute('aria-hidden', 'true');
+    } else {
+      icon.setAttribute('title', 'Lặp hàng tuần');
+    }
+    return icon;
+  }
+
+  const BYDAY_LABELS_VI = {
+    MO: 'T2',
+    TU: 'T3',
+    WE: 'T4',
+    TH: 'T5',
+    FR: 'T6',
+    SA: 'T7',
+    SU: 'CN'
+  };
+
+  function formatRruleVi(rrule) {
+    if (!rrule || typeof rrule !== 'string') {
+      return 'Lặp hàng tuần';
+    }
+    const parts = {};
+    rrule.split(';').forEach((seg) => {
+      const idx = seg.indexOf('=');
+      if (idx > 0) {
+        parts[seg.slice(0, idx)] = seg.slice(idx + 1);
+      }
+    });
+    const days = parts.BYDAY
+      ? parts.BYDAY.split(',').map((code) => BYDAY_LABELS_VI[code] || code).filter(Boolean)
+      : [];
+    const dayText = days.length > 0 ? ` vào ${days.join(', ')}` : '';
+    if (parts.UNTIL && /^\d{8}T\d{6}Z$/.test(parts.UNTIL)) {
+      const y = parts.UNTIL.slice(0, 4);
+      const m = parts.UNTIL.slice(4, 6);
+      const d = parts.UNTIL.slice(6, 8);
+      return `Hàng tuần${dayText} đến ${d}/${m}/${y}`;
+    }
+    if (parts.COUNT && /^\d+$/.test(parts.COUNT)) {
+      return `Hàng tuần${dayText} (${parts.COUNT} buổi)`;
+    }
+    return days.length > 0 ? `Lặp hàng tuần (${days.join(', ')})` : 'Lặp hàng tuần';
+  }
+
   function showToast(message, variant) {
     if (!toastsEl || typeof bootstrap === 'undefined') {
       return;
@@ -218,10 +275,11 @@
     const classNames = item.overlaps
       ? ['sf-cal-event', 'sf-cal-event--overlap']
       : ['sf-cal-event'];
+    const fcId = item.recurring ? `${item.eventId}::${item.startUtc}` : item.eventId;
 
     if (item.allDay) {
       return {
-        id: item.eventId,
+        id: fcId,
         title: item.title,
         start: String(item.startUtc).slice(0, 10),
         end: String(item.endUtc).slice(0, 10),
@@ -232,7 +290,7 @@
     }
 
     return {
-      id: item.eventId,
+      id: fcId,
       title: item.title,
       start: item.startUtc,
       end: item.endUtc,
@@ -524,6 +582,20 @@
       qvOverlapEl.hidden = !occ.overlaps;
     }
 
+    if (qvRepeatRowEl && qvRepeatEl) {
+      if (occ.recurring) {
+        qvRepeatEl.textContent = formatRruleVi(occ.rrule);
+        qvRepeatRowEl.hidden = false;
+      } else {
+        qvRepeatEl.textContent = '';
+        qvRepeatRowEl.hidden = true;
+      }
+    }
+
+    if (qvSeriesNoteEl) {
+      qvSeriesNoteEl.hidden = !occ.recurring;
+    }
+
     if (occ.note && occ.note.trim().length > 0) {
       qvNoteEl.textContent = occ.note;
       qvNoteRowEl.hidden = false;
@@ -576,7 +648,9 @@
     if (!activeQuickViewOccurrence) {
       return;
     }
-    const updated = getVisibleOccurrences().find((o) => o.eventId === activeQuickViewOccurrence.eventId);
+    const visible = getVisibleOccurrences();
+    const updated = visible.find((o) => o.eventId === activeQuickViewOccurrence.eventId && o.startUtc === activeQuickViewOccurrence.startUtc)
+      || visible.find((o) => o.eventId === activeQuickViewOccurrence.eventId);
     if (!updated) {
       closeQuickView(false);
       return;
@@ -662,10 +736,22 @@
       const head = document.createElement('div');
       head.className = 'sf-cal-day-ev-head';
 
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'sf-cal-day-ev-title-wrap';
+
       const title = document.createElement('div');
       title.className = 'sf-cal-day-ev-title';
       title.textContent = occ.title;
-      head.appendChild(title);
+      titleWrap.appendChild(title);
+
+      if (occ.recurring) {
+        const repIcon = cloneRepeatIcon(false);
+        if (repIcon) {
+          titleWrap.appendChild(repIcon);
+        }
+      }
+
+      head.appendChild(titleWrap);
 
       if (occ.overlaps) {
         const badge = document.createElement('span');
@@ -906,13 +992,27 @@
         const meta = document.createElement('span');
         meta.className = 'sf-cal-list-meta';
 
+        if (occ && occ.recurring) {
+          const repIcon = cloneRepeatIcon(false);
+          if (repIcon) {
+            meta.appendChild(repIcon);
+          }
+        }
+
         if (occ && occ.subjectName) {
           const subj = document.createElement('span');
           subj.textContent = occ.subjectName;
           meta.appendChild(subj);
         }
 
-        if (occ && occ.overlaps) {
+        if (occ && occ.recurring) {
+        const repIcon = cloneRepeatIcon(false);
+        if (repIcon) {
+          meta.appendChild(repIcon);
+        }
+      }
+
+      if (occ && occ.overlaps) {
           const badge = document.createElement('span');
           badge.className = 'sf-cal-overlap-badge';
           const icon = cloneOverlapIcon(true);
@@ -951,6 +1051,13 @@
         timeEl.className = 'sf-cal-event-time';
         timeEl.textContent = arg.timeText;
         meta.appendChild(timeEl);
+      }
+
+      if (occ && occ.recurring) {
+        const repIcon = cloneRepeatIcon(false);
+        if (repIcon) {
+          meta.appendChild(repIcon);
+        }
       }
 
       if (occ && occ.overlaps) {

@@ -128,6 +128,13 @@
                             </dt>
                             <dd id="sf-cal-qv-time"></dd>
                         </div>
+                        <div class="sf-cal-qv-row" id="sf-cal-qv-repeat-row" hidden>
+                            <dt>
+                                <icon name="arrow-repeat" size="15" />
+                                <span>Lặp lại</span>
+                            </dt>
+                            <dd id="sf-cal-qv-repeat"></dd>
+                        </div>
                         <div class="sf-cal-qv-row" id="sf-cal-qv-subject-row">
                             <dt>
                                 <icon name="journal-text" size="15" />
@@ -146,6 +153,10 @@
                             <dd class="sf-cal-qv-note" id="sf-cal-qv-note"></dd>
                         </div>
                     </dl>
+
+                    <p class="sf-cal-qv-series-note" id="sf-cal-qv-series-note" hidden>
+                        Sửa hoặc xóa sẽ áp dụng cho toàn bộ chuỗi lặp
+                    </p>
 
                     <div class="sf-cal-qv-actions" id="sf-cal-qv-actions" data-sf-quickview-actions>
                         <button type="button" class="btn btn-outline-secondary sf-cal-qv-btn" id="sf-cal-qv-edit">
@@ -172,6 +183,11 @@
             </div>
             <div class="modal-body">
                 <div class="alert alert-danger" role="alert" id="sf-event-form-error" hidden></div>
+
+                <p class="sf-cal-series-edit-notice" id="sf-event-series-edit-notice" hidden>
+                    <icon name="arrow-repeat" size="14" />
+                    <span>Sửa hoặc xóa sẽ áp dụng cho toàn bộ chuỗi lặp</span>
+                </p>
 
                 <div class="mb-3">
                     <label class="form-label" for="sf-event-title">Tiêu đề (bắt buộc)</label>
@@ -213,6 +229,49 @@
                                aria-describedby="sf-event-end-date-error" />
                         <div class="invalid-feedback" id="sf-event-end-date-error"></div>
                     </div>
+                </div>
+
+                <div class="mb-3 sf-cal-repeat-section" id="sf-event-repeat-section">
+                    <span class="form-label d-block">Lặp lại</span>
+                    <div class="sf-cal-repeat-modes" role="group" aria-label="Tần suất lặp">
+                        <button type="button" class="sf-chip sf-cal-repeat-chip" data-sf-repeat-mode="none" aria-pressed="true">Không lặp</button>
+                        <button type="button" class="sf-chip sf-cal-repeat-chip" data-sf-repeat-mode="weekly" aria-pressed="false">Hàng tuần</button>
+                    </div>
+
+                    <div class="sf-cal-repeat-options" id="sf-event-repeat-options" hidden>
+                        <div class="sf-cal-repeat-group">
+                            <span class="sf-cal-repeat-label">Lặp vào thứ</span>
+                            <div class="sf-cal-weekdays" role="group" aria-label="Chọn các thứ lặp trong tuần">
+                                <button type="button" class="sf-chip sf-cal-weekday-btn" data-sf-byday="MO" aria-pressed="false" aria-label="Thứ Hai">T2</button>
+                                <button type="button" class="sf-chip sf-cal-weekday-btn" data-sf-byday="TU" aria-pressed="false" aria-label="Thứ Ba">T3</button>
+                                <button type="button" class="sf-chip sf-cal-weekday-btn" data-sf-byday="WE" aria-pressed="false" aria-label="Thứ Tư">T4</button>
+                                <button type="button" class="sf-chip sf-cal-weekday-btn" data-sf-byday="TH" aria-pressed="false" aria-label="Thứ Năm">T5</button>
+                                <button type="button" class="sf-chip sf-cal-weekday-btn" data-sf-byday="FR" aria-pressed="false" aria-label="Thứ Sáu">T6</button>
+                                <button type="button" class="sf-chip sf-cal-weekday-btn" data-sf-byday="SA" aria-pressed="false" aria-label="Thứ Bảy">T7</button>
+                                <button type="button" class="sf-chip sf-cal-weekday-btn" data-sf-byday="SU" aria-pressed="false" aria-label="Chủ Nhật">CN</button>
+                            </div>
+                        </div>
+
+                        <div class="sf-cal-repeat-group">
+                            <span class="sf-cal-repeat-label">Kết thúc</span>
+                            <div class="sf-cal-repeat-modes" role="group" aria-label="Điều kiện kết thúc lặp">
+                                <button type="button" class="sf-chip sf-cal-repeat-chip" data-sf-repeat-end="until" aria-pressed="true">Đến ngày</button>
+                                <button type="button" class="sf-chip sf-cal-repeat-chip" data-sf-repeat-end="count" aria-pressed="false">Sau số buổi</button>
+                            </div>
+                        </div>
+
+                        <div class="sf-cal-repeat-end-row" id="sf-event-repeat-until-wrap">
+                            <label class="form-label" for="sf-event-repeat-until">Ngày kết thúc lặp</label>
+                            <input class="form-control" id="sf-event-repeat-until" type="date" aria-describedby="sf-event-rrule-error" />
+                        </div>
+
+                        <div class="sf-cal-repeat-end-row" id="sf-event-repeat-count-wrap" hidden>
+                            <label class="form-label" for="sf-event-repeat-count">Số buổi (1–200)</label>
+                            <input class="form-control" id="sf-event-repeat-count" type="number" min="1" max="200" step="1" value="12" aria-describedby="sf-event-rrule-error" />
+                        </div>
+                    </div>
+
+                    <div class="invalid-feedback d-block" id="sf-event-rrule-error" hidden></div>
                 </div>
 
                 <div class="mb-3" id="sf-event-subject-wrap">
@@ -263,6 +322,7 @@
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="sf-cal-toasts"></div>
 
 <template id="sf-cal-overlap-icon-tpl"><icon name="exclamation-triangle" size="13" label="Trùng giờ" /></template>
+<template id="sf-cal-repeat-icon-tpl"><icon name="arrow-repeat" size="14" label="Lặp hàng tuần" /></template>
 
 @section Scripts {
     <partial name="_SubjectPickerAssets" />

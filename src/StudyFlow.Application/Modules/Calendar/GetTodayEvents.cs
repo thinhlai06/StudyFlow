@@ -16,7 +16,8 @@ public sealed record TodayEventItemDto(
     string? SubjectName,
     string? ColorHex,
     bool IsUpcoming = false,
-    bool IsOngoing = false);
+    bool IsOngoing = false,
+    bool Recurring = false);
 
 public sealed record TodayEventsDto(
     DateOnly LearningDate,
@@ -48,7 +49,8 @@ public sealed class GetTodayEvents(
         var queryEndUtc = dayEndUtc > floatingEndUtc ? dayEndUtc : floatingEndUtc;
 
         var candidates = await repository.ListInRangeAsync(queryStartUtc, queryEndUtc, cancellationToken);
-        var matched = CalendarEvent.SelectForLearningDay(candidates, today, zone);
+        var expanded = candidates.SelectMany(e => WeeklyRrule.Expand(e, queryStartUtc, queryEndUtc, zone));
+        var matched = CalendarOccurrence.SelectForLearningDay(expanded, today, zone);
         if (matched.Count == 0)
         {
             return new TodayEventsDto(today.Date, [], 0, 0);
@@ -56,8 +58,8 @@ public sealed class GetTodayEvents(
 
         var visible = matched.Take(MaxVisibleItems).ToList();
         var subjectIds = visible
-            .Where(e => e.SubjectId.HasValue)
-            .Select(e => e.SubjectId!.Value)
+            .Where(o => o.Source.SubjectId.HasValue)
+            .Select(o => o.Source.SubjectId!.Value)
             .Distinct()
             .ToArray();
 
@@ -66,31 +68,33 @@ public sealed class GetTodayEvents(
             : new Dictionary<Guid, SubjectRef>();
 
         var nowUtc = clock.UtcNow;
-        var ongoingId = visible.FirstOrDefault(e => !e.AllDay && e.StartUtc <= nowUtc && e.EndUtc > nowUtc)?.Id;
-        var upcomingId = ongoingId is null
-            ? visible.FirstOrDefault(e => !e.AllDay && e.StartUtc > nowUtc)?.Id
-            : null;
+        var ongoingIndex = visible.FindIndex(o => !o.Source.AllDay && o.StartUtc <= nowUtc && o.EndUtc > nowUtc);
+        var upcomingIndex = ongoingIndex < 0
+            ? visible.FindIndex(o => !o.Source.AllDay && o.StartUtc > nowUtc)
+            : -1;
 
-        var items = visible
-            .Select(e =>
-            {
-                SubjectRef? subject = e.SubjectId.HasValue && subjects.TryGetValue(e.SubjectId.Value, out var found)
-                    ? found
-                    : null;
+        var items = new List<TodayEventItemDto>(visible.Count);
+        for (var i = 0; i < visible.Count; i++)
+        {
+            var occ = visible[i];
+            var ev = occ.Source;
+            SubjectRef? subject = ev.SubjectId.HasValue && subjects.TryGetValue(ev.SubjectId.Value, out var found)
+                ? found
+                : null;
 
-                var (startLabel, rangeLabel) = FormatTimeLabels(e, today.Date, zone);
-                return new TodayEventItemDto(
-                    e.Id,
-                    e.Title,
-                    e.AllDay,
-                    startLabel,
-                    rangeLabel,
-                    subject?.Name,
-                    subject?.ColorHex,
-                    IsUpcoming: upcomingId == e.Id,
-                    IsOngoing: ongoingId == e.Id);
-            })
-            .ToList();
+            var (startLabel, rangeLabel) = FormatTimeLabels(occ.StartUtc, occ.EndUtc, ev.AllDay, today.Date, zone);
+            items.Add(new TodayEventItemDto(
+                ev.Id,
+                ev.Title,
+                ev.AllDay,
+                startLabel,
+                rangeLabel,
+                subject?.Name,
+                subject?.ColorHex,
+                IsUpcoming: upcomingIndex == i,
+                IsOngoing: ongoingIndex == i,
+                Recurring: occ.Recurring));
+        }
 
         return new TodayEventsDto(
             today.Date,
@@ -100,17 +104,19 @@ public sealed class GetTodayEvents(
     }
 
     private static (string StartLabel, string RangeLabel) FormatTimeLabels(
-        CalendarEvent calendarEvent,
+        DateTime startUtc,
+        DateTime endUtc,
+        bool allDay,
         DateOnly todayDate,
         TimeZoneInfo zone)
     {
-        if (calendarEvent.AllDay)
+        if (allDay)
         {
             return ("Cả ngày", "Cả ngày");
         }
 
-        var startLocal = TimeZoneInfo.ConvertTimeFromUtc(calendarEvent.StartUtc, zone);
-        var endLocal = TimeZoneInfo.ConvertTimeFromUtc(calendarEvent.EndUtc, zone);
+        var startLocal = TimeZoneInfo.ConvertTimeFromUtc(startUtc, zone);
+        var endLocal = TimeZoneInfo.ConvertTimeFromUtc(endUtc, zone);
         var startTime = startLocal.ToString("HH:mm", CultureInfo.InvariantCulture);
         var endTime = endLocal.ToString("HH:mm", CultureInfo.InvariantCulture);
 

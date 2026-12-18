@@ -17,7 +17,7 @@ public sealed class ListCalendarOccurrencesTests
     [Fact]
     public async Task HandleAsync_MissingStartOrEnd_ThrowsValidationFailed()
     {
-        var useCase = new ListCalendarOccurrences(new FakeCalendarEventRepository(), new FakeSubjectLookup());
+        var useCase = new ListCalendarOccurrences(new FakeCalendarEventRepository(), new FakeSubjectLookup(), new FakeCalendarOwnerSettings());
 
         var exMissingStart = await Assert.ThrowsAsync<ValidationFailedException>(
             () => useCase.HandleAsync(null, RangeEnd, CancellationToken.None));
@@ -33,7 +33,7 @@ public sealed class ListCalendarOccurrencesTests
     [InlineData(DateTimeKind.Unspecified)]
     public async Task HandleAsync_NonUtcStartOrEnd_ThrowsValidationFailed(DateTimeKind kind)
     {
-        var useCase = new ListCalendarOccurrences(new FakeCalendarEventRepository(), new FakeSubjectLookup());
+        var useCase = new ListCalendarOccurrences(new FakeCalendarEventRepository(), new FakeSubjectLookup(), new FakeCalendarOwnerSettings());
         var nonUtc = new DateTime(2026, 12, 1, 0, 0, 0, kind);
 
         var exStart = await Assert.ThrowsAsync<ValidationFailedException>(
@@ -48,7 +48,7 @@ public sealed class ListCalendarOccurrencesTests
     [Fact]
     public async Task HandleAsync_StartEqualsOrAfterEnd_ThrowsValidationFailed()
     {
-        var useCase = new ListCalendarOccurrences(new FakeCalendarEventRepository(), new FakeSubjectLookup());
+        var useCase = new ListCalendarOccurrences(new FakeCalendarEventRepository(), new FakeSubjectLookup(), new FakeCalendarOwnerSettings());
 
         var exEqual = await Assert.ThrowsAsync<ValidationFailedException>(
             () => useCase.HandleAsync(RangeStart, RangeStart, CancellationToken.None));
@@ -62,7 +62,7 @@ public sealed class ListCalendarOccurrencesTests
     [Fact]
     public async Task HandleAsync_RangeLongerThan400Days_ThrowsValidationFailed()
     {
-        var useCase = new ListCalendarOccurrences(new FakeCalendarEventRepository(), new FakeSubjectLookup());
+        var useCase = new ListCalendarOccurrences(new FakeCalendarEventRepository(), new FakeSubjectLookup(), new FakeCalendarOwnerSettings());
         var tooLongEnd = RangeStart.AddDays(400).AddSeconds(1);
 
         var ex = await Assert.ThrowsAsync<ValidationFailedException>(
@@ -73,7 +73,7 @@ public sealed class ListCalendarOccurrencesTests
     [Fact]
     public async Task HandleAsync_RangeExactly400Days_Succeeds()
     {
-        var useCase = new ListCalendarOccurrences(new FakeCalendarEventRepository(), new FakeSubjectLookup());
+        var useCase = new ListCalendarOccurrences(new FakeCalendarEventRepository(), new FakeSubjectLookup(), new FakeCalendarOwnerSettings());
         var exactEnd = RangeStart.AddDays(400);
 
         var result = await useCase.HandleAsync(RangeStart, exactEnd, CancellationToken.None);
@@ -95,7 +95,7 @@ public sealed class ListCalendarOccurrencesTests
         {
             [mathId] = new(mathId, "Toán", "#2563EB"),
         });
-        var useCase = new ListCalendarOccurrences(repo, lookup);
+        var useCase = new ListCalendarOccurrences(repo, lookup, new FakeCalendarOwnerSettings());
 
         var result = await useCase.HandleAsync(RangeStart, RangeEnd, CancellationToken.None);
 
@@ -134,7 +134,7 @@ public sealed class ListCalendarOccurrencesTests
 
         var repo = new FakeCalendarEventRepository([later, second, first]);
         var lookup = new FakeSubjectLookup();
-        var useCase = new ListCalendarOccurrences(repo, lookup);
+        var useCase = new ListCalendarOccurrences(repo, lookup, new FakeCalendarOwnerSettings());
 
         var result = await useCase.HandleAsync(RangeStart, RangeEnd, CancellationToken.None);
 
@@ -154,7 +154,7 @@ public sealed class ListCalendarOccurrencesTests
         var allDay = CalendarEvent.Create("Ca ngay", Utc(2026, 12, 7, 0, 0), Utc(2026, 12, 8, 0, 0), allDay: true);
 
         var repo = new FakeCalendarEventRepository([ev1, ev2, touching, allDay]);
-        var useCase = new ListCalendarOccurrences(repo, new FakeSubjectLookup());
+        var useCase = new ListCalendarOccurrences(repo, new FakeSubjectLookup(), new FakeCalendarOwnerSettings());
 
         var result = await useCase.HandleAsync(RangeStart, RangeEnd, CancellationToken.None);
         var byId = result.ToDictionary(x => x.EventId);
@@ -174,13 +174,52 @@ public sealed class ListCalendarOccurrencesTests
         var inside = CalendarEvent.Create("Trong khoang", Utc(2026, 12, 7, 9, 0), Utc(2026, 12, 7, 10, 0));
 
         var repo = new FakeCalendarEventRepository([outside, inside]);
-        var useCase = new ListCalendarOccurrences(repo, new FakeSubjectLookup());
+        var useCase = new ListCalendarOccurrences(repo, new FakeSubjectLookup(), new FakeCalendarOwnerSettings());
 
         var result = await useCase.HandleAsync(windowStart, windowEnd, CancellationToken.None);
 
         var single = Assert.Single(result);
         Assert.Equal(inside.Id, single.EventId);
         Assert.False(single.Overlaps);
+    }
+
+    [Fact]
+    public async Task Us14_Ac1_Ac2_Ac4_ExpandsRecurringSeriesInOwnerTimeZone_AndMarksOverlapPerOccurrence()
+    {
+        var nyZone = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+        // Starts before window? No, starts Mon 2026-03-02 09:00 EST (14:00Z), spans DST on 2026-03-08.
+        var series = CalendarEvent.Create(
+            "Math",
+            Utc(2026, 3, 2, 14, 0),
+            Utc(2026, 3, 2, 15, 0),
+            rrule: "FREQ=WEEKLY;BYDAY=MO;COUNT=3",
+            timeZone: nyZone);
+        // Single event overlaps only Mon 2026-03-09 09:30-10:30 EDT (13:30-14:30Z).
+        var single = CalendarEvent.Create(
+            "Meeting",
+            Utc(2026, 3, 9, 13, 30),
+            Utc(2026, 3, 9, 14, 30));
+
+        var repo = new FakeCalendarEventRepository([series, single]);
+        var useCase = new ListCalendarOccurrences(repo, new FakeSubjectLookup(), new FakeCalendarOwnerSettings("America/New_York"));
+
+        var result = await useCase.HandleAsync(Utc(2026, 3, 1, 0, 0), Utc(2026, 4, 1, 0, 0), CancellationToken.None);
+
+        var seriesOccs = result.Where(o => o.EventId == series.Id).ToList();
+        Assert.Equal(3, seriesOccs.Count);
+        Assert.All(seriesOccs, o =>
+        {
+            Assert.True(o.Recurring);
+            Assert.Equal("FREQ=WEEKLY;BYDAY=MO;COUNT=3", o.Rrule);
+        });
+        Assert.Equal(Utc(2026, 3, 2, 14, 0), seriesOccs[0].StartUtc);
+        Assert.Equal(Utc(2026, 3, 9, 13, 0), seriesOccs[1].StartUtc);
+        Assert.Equal(Utc(2026, 3, 16, 13, 0), seriesOccs[2].StartUtc);
+
+        Assert.False(seriesOccs[0].Overlaps);
+        Assert.True(seriesOccs[1].Overlaps);
+        Assert.False(seriesOccs[2].Overlaps);
+        Assert.True(result.Single(o => o.EventId == single.Id).Overlaps);
     }
 
     private sealed class FakeCalendarEventRepository(IReadOnlyList<CalendarEvent>? events = null) : ICalendarEventRepository
@@ -192,7 +231,8 @@ public sealed class ListCalendarOccurrencesTests
             DateTime rangeEndUtc,
             CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<CalendarEvent>>(
-                events.Where(e => e.OverlapsRange(rangeStartUtc, rangeEndUtc)).ToList());
+                events.Where(e => e.OverlapsRange(rangeStartUtc, rangeEndUtc)
+                    || (e.Rrule is not null && e.StartUtc < rangeEndUtc)).ToList());
 
         public Task<CalendarEvent?> FindAsync(Guid id, CancellationToken cancellationToken) =>
             Task.FromResult(events.FirstOrDefault(e => e.Id == id));
