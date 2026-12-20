@@ -234,4 +234,5 @@ deleteButton.addEventListener("click", async () => {
 });
 
 retry.addEventListener("click", load);
+get("music-error-close").addEventListener("click", () => { get("music-error").hidden = true; });
 void load();

@@ -409,11 +409,11 @@ form.addEventListener("submit", async event => {
         showSuccess(isEdit ? "Đã lưu thay đổi việc." : "Đã thêm việc mới.");
         await refreshAfterChange();
     } catch (error) {
-        editorErrors(error.errors);
+        editorErrors(error.errors ?? {});
         form.querySelector(".is-invalid")?.focus();
         if (!error.errors) {
             const alert = element("task-editor-error");
-            alert.textContent = error.message || "Không lưu được việc. Hãy thử lại.";
+            alert.textContent = error instanceof TaskRequestError ? error.message : "Không lưu được việc. Hãy thử lại.";
             alert.hidden = false;
         }
     } finally {

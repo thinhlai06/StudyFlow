@@ -42,7 +42,7 @@ Là học sinh, tôi muốn có đồng hồ Pomodoro (mặc định 25 phút h�
 2. **Given** đồng hồ sẵn sàng **When** bấm Bắt đầu, Tạm dừng, Tiếp tục, Bỏ qua, Đặt lại **Then** mỗi nút hoạt động đúng như bảng quyết định; nút chính đổi chữ Bắt đầu, Tạm dừng, Tiếp tục.
 3. **Given** đồng hồ đang chạy **When** đổi sang tab khác 2 phút rồi quay lại, hoặc để tab nền bị trình duyệt làm chậm **Then** thời gian còn lại đúng theo giờ thật, sai lệch không quá 1 giây.
 4. **Given** đồng hồ đang chạy **When** tải lại trang (F5) hoặc mở lại trong cùng trình duyệt **Then** tiếp tục đúng thời gian còn lại, đúng chế độ, môn và số phiên; **Given** đã tạm dừng **Then** vẫn tạm dừng đúng phần còn lại.
-5. **Given** pha Học chạy hết giờ **When** về 0 **Then** phát chuông, tiêu đề tab đổi thành "Hết giờ", đồng hồ chuyển sang pha nghỉ (sẵn sàng), và một `StudyLog` được ghi (`type` Focus, phút đúng số đặt, `subjectId` là môn đang chọn, `endedAtUtc` là lúc hết giờ), tổng "Hôm nay" tăng đúng số phút.
+5. **Given** pha Học chạy hết giờ **When** về 0 **Then** phát chuông, tiêu đề tab đổi thành "Hết giờ", đồng hồ chuyển sang pha nghỉ (sẵn sàng), và một `StudyLog` được ghi (`type` Focus, phút đúng số đặt, `subjectId` là môn đang chọn, `endedAtUtc` là lúc hết giờ), tổng "Hôm nay" tăng đúng số phút, và hiện thông báo số phút đã ghi sau khi API xác nhận thành công.
 6. **Given** đã chọn môn (SubjectPicker, có thể tạo nhanh môn mới) **When** hết một phiên **Then** phiên ghi cho môn đó; không chọn môn thì ghi không gắn môn; lựa chọn môn được nhớ sau khi tải lại trang.
 7. **Given** Tùy chỉnh (phút học, nghỉ ngắn, nghỉ dài, số phiên trước nghỉ dài) **When** nhập giá trị hợp lệ **Then** áp dụng cho pha kế và được nhớ; giá trị ngoài khoảng bị chặn với thông báo ngay dưới ô.
 8. **Given** pha đang chạy hoặc tạm dừng **When** bấm Bỏ qua hoặc Đặt lại **Then** hiện hộp xác nhận; Hủy giữ nguyên phiên, xác nhận chuyển pha hoặc đặt lại mà không ghi StudyLog.
@@ -78,7 +78,7 @@ Không có bảng hay migration mới. Chỉ ghi vào `StudyLogs` qua API của 
 - Thẻ đồng hồ: SegmentedControl ba chế độ, vòng tiến độ SVG 260px, số đếm ngược 60px đậm `tabular-nums`, dòng pha ("Sẵn sàng", "Đang tập trung", "Đang nghỉ", "Tạm dừng"), nút Đặt lại (tròn 48px), nút chính (cao 56px), nút Bỏ qua (tròn 48px), chip môn (SubjectPicker), dòng "Phiên 3 / 4". Nút icon có `aria-label` ("Đặt lại", "Bỏ qua").
 - Mục "Tùy chỉnh" thu gọn: bốn ô số, nút tắt tiếng.
 - Chỉ đọc số cho trình đọc màn hình khi đổi pha (vùng `aria-live="polite"`), không đọc từng giây.
-- Trạng thái: đang tải tổng hôm nay (khung xương nhỏ, lỗi thì ẩn dòng tổng, đồng hồ vẫn dùng được), lỗi ghi (toast không tự tắt kèm ghi chú "sẽ tự gửi lại"), xác nhận bỏ phiên.
+- Trạng thái: đang tải tổng hôm nay (khung xương nhỏ, lỗi thì hiện thông báo và nút Thử lại, đồng hồ vẫn dùng được), lỗi ghi (toast không tự tắt kèm ghi chú "sẽ tự gửi lại"), xác nhận bỏ phiên.
 - File: `Modules/Focus/Views/Focus/Index.cshtml`, `wwwroot/focus/pomodoro-core.js` (hàm thuần: tính còn lại, chuyển pha, tích lũy phút), `pomodoro.js` (giao diện, `localStorage`, gửi API), `focus.css`. Không `innerHTML` với dữ liệu người dùng (tên môn).
 - Nút "Bắt đầu Pomodoro" ở trang Hôm nay (US-36) chỉ là liên kết tới `/tap-trung`; không làm ở US này.
 

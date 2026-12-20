@@ -144,8 +144,8 @@ const restored = readStored(timerKey);
 let state = isTimerState(restored) ? restored : createPhase(settings);
 // Honor ?subjectId=... deep-link from Subjects when timer is idle; otherwise restore saved subject.
 const urlSubjectId = new URLSearchParams(window.location.search).get("subjectId");
-if (urlSubjectId && state.status === "idle") {
-    state = { ...state, subjectId: urlSubjectId };
+if (urlSubjectId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(urlSubjectId) && state.status === "idle") {
+    state = { ...state, subjectId: urlSubjectId.toLowerCase() };
     store(timerKey, state);
 }
 // Restore the hidden value before the shared SubjectPicker initializes.
@@ -273,7 +273,8 @@ root.querySelector("[data-sf-toggle]").addEventListener("click", () => {
         void chime.prepare();
     }
     clearTimerNotice();
-    setState(state.status === "running" ? pauseTimer(state, now) : startTimer(state, now, key), now);
+    const selected = { ...state, subjectId: subject.value || null };
+    setState(state.status === "running" ? pauseTimer(selected, now) : startTimer(selected, now, key), now);
 });
 
 function requestDiscard(button, action, alwaysConfirm = false) {
@@ -426,7 +427,7 @@ document.addEventListener("keydown", event => {
         return;
     }
     if (event.code === "Space" || event.key === " ") {
-        if (target?.closest("button, a, summary, [role=button]")) return;
+        if (target?.closest?.("button, a, summary, [role=button]")) return;
         event.preventDefault();
         root.querySelector("[data-sf-toggle]")?.click();
     } else if (event.key.toLowerCase() === "r") {
