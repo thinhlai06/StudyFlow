@@ -83,7 +83,7 @@ export function createStudyLogQueue({ storage, request = fetch, onSaved = () => 
     }
 
     async function drain() {
-        let saved = false;
+        const saved = [];
         do {
             drainAgain = false;
             for (const entry of readPending()) {
@@ -95,15 +95,15 @@ export function createStudyLogQueue({ storage, request = fetch, onSaved = () => 
 
                 await changePending(entries => entries.filter(item => item.sessionKey !== entry.sessionKey));
                 if (status === "saved") {
-                    saved = true;
+                    saved.push(entry);
                 } else {
                     onFailure("rejected");
                 }
             }
         } while (drainAgain);
 
-        if (saved) {
-            onSaved(readPending().length > 0);
+        if (saved.length) {
+            onSaved(readPending().length > 0, saved);
         }
     }
 

@@ -84,6 +84,13 @@ export function finishPhase(state, settings, now) {
     return { state: createPhase(settings, "focus", cycle, state.subjectId), completion };
 }
 
+export function skipPhase(state, settings) {
+    if (state.mode === "focus") {
+        return { state: createPhase(settings, "short-break", Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId), completion: null };
+    }
+    return finishPhase(state, settings, 0);
+}
+
 export function restoreTimer(state, settings, now) {
     if (state.status !== "running" || state.endAt > now) {
         return { state, completion: null };

@@ -314,17 +314,7 @@
   display: none;
 }
 
-.sf-today-progress::-webkit-progress-bar {
-  background: var(--sf-border);
-  border-radius: 999px;
-}
-
-.sf-today-progress::-webkit-progress-value {
-  background: var(--sf-primary);
-  border-radius: 999px;
-}
-
-.sf-today-progress::-moz-progress-bar {
+.sf-today-progress .progress-bar {
   background: var(--sf-primary);
   border-radius: 999px;
 }

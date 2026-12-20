@@ -51,14 +51,14 @@
         </div>
 
         <fieldset class="sf-pomodoro-actions" data-sf-timer-controls aria-label="Điều khiển đồng hồ" disabled>
-            <button class="btn btn-outline-secondary sf-pomodoro-round" type="button" data-sf-reset aria-label="Đặt lại">
+            <button class="btn btn-outline-secondary sf-pomodoro-round" type="button" data-sf-reset aria-label="Đặt lại" title="Đặt lại (R)">
                 <icon name="arrow-counterclockwise" size="20" />
             </button>
             <button class="btn btn-primary sf-pomodoro-primary" type="button" data-sf-toggle>
                 <icon name="play-fill" size="20" />
                 <span data-sf-toggle-label>Bắt đầu</span>
             </button>
-            <button class="btn btn-outline-secondary sf-pomodoro-round" type="button" data-sf-skip aria-label="Bỏ qua">
+            <button class="btn btn-outline-secondary sf-pomodoro-round" type="button" data-sf-skip aria-label="Bỏ qua" title="Bỏ qua">
                 <icon name="skip-end-fill" size="20" />
             </button>
         </fieldset>
@@ -73,7 +73,7 @@
             <details class="sf-pomodoro-options">
                 <summary>
                     <icon name="sliders" size="16" />
-                    <span>Tùy chỉnh</span>
+                    <span data-sf-settings-label>Tùy chỉnh (25/5/15 phút)</span>
                 </summary>
                 <div class="sf-pomodoro-fields">
                     @foreach (var (name, label, maximum, initial) in settings)
@@ -108,7 +108,14 @@
                 <span class="placeholder col-6" aria-hidden="true"></span>
             </div>
             <p class="sf-pomodoro-today-total" data-sf-today-total>— / — phút</p>
-            <progress class="sf-today-progress" data-sf-today-progress max="60" value="0" hidden></progress>
+            <div class="progress sf-today-progress" data-sf-today-progress role="progressbar" aria-label="Tiến độ mục tiêu hôm nay" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" hidden>
+                <div class="progress-bar" style="width: 0%"></div>
+            </div>
+            <div data-sf-today-error class="alert alert-warning mt-2 mb-0" role="alert" hidden>
+                Không tải được tổng phút học.
+                <button type="button" class="btn btn-outline-secondary" data-sf-today-retry>Thử lại</button>
+            </div>
+            <p class="small mt-2 mb-0" role="status" data-sf-saved-notice></p>
         </section>
         @await Component.InvokeAsync("MusicPanel")
     </div>
