@@ -21,7 +21,15 @@ const emptyTitleEl = element("task-empty-title");
 const emptyTextEl = element("task-empty-text");
 const save = form.querySelector('[type="submit"]');
 const deleteButton = element("task-delete-accept");
-const priorities = { Low: "Thấp", Normal: "Vừa", High: "Cao" };
+const priorities = { Low: "Thấp", High: "Cao" };
+const undo = element("task-undo");
+let undoTask = null;
+let undoBusy = false;
+let initialRender = true;
+function setBusy(button, busy) {
+    button.disabled = busy;
+    button.querySelector(".spinner-border").hidden = !busy;
+}
 const localDate = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" });
 const picker = form.querySelector("[data-sf-subject-picker]");
 const template = element("task-row-template");
@@ -67,7 +75,9 @@ function showError(error) {
     errorToast.show();
 }
 
-function showSuccess(message) {
+function showSuccess(message, task = null) {
+    undoTask = task;
+    undo.hidden = !task;
     if (!successToast) return;
     element("task-success-message").textContent = message;
     successToast.show();
@@ -114,6 +124,7 @@ function openEditor(task, trigger) {
         }
     }
     editorErrors();
+    element("task-editor-error").hidden = true;
     editorModal.show();
 }
 
@@ -162,7 +173,8 @@ function row(task) {
         priorityBadge.textContent = "Xong";
         priorityBadge.classList.add("sf-task-badge-done");
     } else {
-        priorityBadge.textContent = priorities[task.priority] ?? "Vừa";
+        priorityBadge.textContent = priorities[task.priority] ?? "";
+        priorityBadge.hidden = !priorities[task.priority];
         priorityBadge.classList.add(`sf-task-priority-${(task.priority ?? "Normal").toLowerCase()}`);
     }
     item.querySelector("[data-task-meta]").textContent = [
@@ -176,12 +188,13 @@ function row(task) {
     checkbox.addEventListener("change", async () => {
         checkbox.disabled = true;
         try {
-            const opened = element("task-completed");
+            const nextId = item.nextElementSibling?.dataset.taskId;
+            const previousId = item.previousElementSibling?.dataset.taskId;
             const saved = await request(`${api}/${task.id}/toggle`, "PATCH");
-            if (saved.completedAt && listId === task.listId) opened.open = true;
-            showSuccess(saved.completedAt ? "Đã đánh dấu hoàn thành." : "Đã chuyển lại sang chưa xong.");
+            showSuccess(saved.completedAt ? "Đã đánh dấu hoàn thành." : "Đã chuyển lại sang chưa xong.", saved.completedAt ? task : null);
             await refreshAfterChange();
-            (root.querySelector(`[data-task-id="${CSS.escape(task.id)}"] input`) ?? quickTitle).focus();
+            const focusId = saved.completedAt ? nextId ?? previousId : task.id;
+            (focusId && element("task-open-list").querySelector(`[data-task-id="${CSS.escape(focusId)}"] input`) || quickTitle).focus();
         } catch (error) {
             checkbox.checked = Boolean(task.completedAt);
             showError(error);
@@ -269,6 +282,10 @@ async function loadTasks({ clear = false } = {}) {
         }
         lastLoadedResult = result;
         renderLoadedTasks();
+        if (initialRender) {
+            initialRender = false;
+            if (location.hash === "#task-quick-title") quickTitle.focus();
+        }
     } catch {
         if (requestVersion !== version) return;
         const retry = document.createElement("button");
@@ -308,13 +325,13 @@ panel.addEventListener("sf:task-list-counts", event => {
     showCompletedCount();
 });
 panel.addEventListener("sf:task-list-selected", event => {
-    if (listId !== event.detail) {
-        element("task-completed").open = false;
-        activeFilter = "all";
-        for (const btn of filterButtons) {
-            btn.setAttribute("aria-pressed", String(btn.dataset.taskFilter === "all"));
-        }
+    if (listId === event.detail) return;
+    element("task-completed").open = false;
+    activeFilter = "all";
+    for (const btn of filterButtons) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.taskFilter === "all"));
     }
+    lastLoadedResult = null;
     listId = event.detail;
     page = 1;
     fieldError(quickTitle);
@@ -372,8 +389,9 @@ form.addEventListener("submit", async event => {
     if (suppressSubjectEnter || save.disabled) return;
     const pickerInput = picker?.querySelector("[data-sf-subject-input]");
     if (pickerInput && pickerInput.getAttribute("aria-busy") === "true") return;
-    save.disabled = true;
+    setBusy(save, true);
     editorErrors();
+    element("task-editor-error").hidden = true;
     const data = new FormData(form);
     const dueAt = data.get("dueAt");
     const isEdit = Boolean(editing);
@@ -385,7 +403,7 @@ form.addEventListener("submit", async event => {
             subjectId: data.get("subjectId") || null,
         });
         editorOpener = quickTitle;
-        save.disabled = false;
+        setBusy(save, false);
         editorModal.hide();
         if (!isEdit) quickTitle.value = "";
         showSuccess(isEdit ? "Đã lưu thay đổi việc." : "Đã thêm việc mới.");
@@ -393,31 +411,64 @@ form.addEventListener("submit", async event => {
     } catch (error) {
         editorErrors(error.errors);
         form.querySelector(".is-invalid")?.focus();
-        if (!error.errors) showError(error);
+        if (!error.errors) {
+            const alert = element("task-editor-error");
+            alert.textContent = error.message || "Không lưu được việc. Hãy thử lại.";
+            alert.hidden = false;
+        }
     } finally {
-        save.disabled = false;
+        setBusy(save, false);
     }
 });
 
 deleteButton.addEventListener("click", async () => {
     if (deleteButton.disabled) return;
-    deleteButton.disabled = true;
+    setBusy(deleteButton, true);
     try {
         await request(`${api}/${deleting.id}`, "DELETE");
         deleteOpener = quickTitle;
-        deleteButton.disabled = false;
+        setBusy(deleteButton, false);
         deleteModal.hide();
         showSuccess("Đã xóa việc.");
         await refreshAfterChange();
     } catch (error) {
         showError(error);
     } finally {
-        deleteButton.disabled = false;
+        setBusy(deleteButton, false);
     }
 });
 
+picker.addEventListener("sf:subject-change", event => {
+    const { id, name, colorHex } = event.detail;
+    if (!id) return;
+    subjectNames.set(id, name);
+    subjectColors.set(id, colorHex);
+    renderLoadedTasks();
+});
+
+undo.addEventListener("click", async () => {
+    if (!undoTask || undoBusy) return;
+    const task = undoTask;
+    undoBusy = true;
+    undo.disabled = true;
+    try {
+        await request(`${api}/${task.id}/toggle`, "PATCH");
+        showSuccess("Đã hoàn tác.");
+        await refreshAfterChange();
+    } catch (error) {
+        showError(error);
+    } finally {
+        undoBusy = false;
+        undo.disabled = false;
+    }
+});
+
+panel.addEventListener("sf:list-success", event => showSuccess(event.detail));
+
 void request("/api/subjects", "GET").then(subjects => {
-    subjectNames = new Map(subjects.map(subject => [subject.id, subject.name]));
-    subjectColors = new Map(subjects.map(subject => [subject.id, subject.colorHex]));
-    if (listId) void loadTasks();
+    for (const subject of subjects) {
+        if (!subjectNames.has(subject.id)) subjectNames.set(subject.id, subject.name);
+        if (!subjectColors.has(subject.id)) subjectColors.set(subject.id, subject.colorHex);
+    }
+    renderLoadedTasks();
 }).catch(() => {});
