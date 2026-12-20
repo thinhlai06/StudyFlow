@@ -26,7 +26,7 @@ Là học sinh, tôi muốn có đồng hồ Pomodoro (mặc định 25 phút h�
 | Lưu trạng thái | `localStorage` khóa `studyflow.pomodoro.v1`: chế độ, trạng thái (`idle`, `running`, `paused`), `endAt` (mili giây), `remainingMs` khi tạm dừng, thời gian học đã tích lũy của phiên, `cycle`, `sessionKey`, `subjectId`. Tải lại trang dựng lại đúng trạng thái. |
 | Hết hạn lúc vắng mặt | Khi mở trang mà `endAt` đã qua: trễ **không quá 5 phút** thì hoàn tất phiên bình thường (ghi và chuyển pha); trễ hơn thì **hủy phiên, không ghi** và báo "Phiên trước đã hết hạn khi bạn không mở trang". Tránh ghi giờ học không có thật khi người dùng đóng tab rồi bỏ đi. |
 | Phút ghi vào StudyLog | `round(thời gian học thực tế / 60 giây)`, **không tính lúc tạm dừng**. Hết giờ trọn vẹn thì bằng đúng số phút đặt. Dưới 30 giây (làm tròn ra 0) thì không ghi. Tối đa 240. |
-| "Bỏ qua" và "Đặt lại" | **Bỏ qua** (trong pha Học): kết thúc sớm, ghi số phút học thực tế sau khi làm tròn nếu kết quả từ 1 phút, rồi chuyển sang pha kế. Dưới 30 giây học thực tế thì không ghi. Từ 30 giây đến dưới 60 giây thì ghi 1 phút. **Đặt lại**: hủy phiên hiện tại, **không ghi**, về đầu pha. Cả hai ở pha nghỉ không ghi gì. Đổi chế độ bằng SegmentedControl khi đang chạy cũng là Đặt lại, nên phải qua hộp xác nhận "Bỏ phiên đang chạy?" nếu đã học thực tế từ 60 giây. |
+| "Bỏ qua" và "Đặt lại" | Theo #123: khi đang chạy hoặc tạm dừng, cả hai nút đều yêu cầu xác nhận. **Bỏ qua** chuyển pha, **Đặt lại** về đầu pha; cả hai không ghi StudyLog. Chỉ phiên học hết giờ tự nhiên mới ghi và được tính vào chu kỳ. Đổi chế độ khi đã học từ 60 giây vẫn cần xác nhận. |
 | `sessionKey` | `pomodoro-<UUID>` sinh bằng `crypto.randomUUID()` lúc bắt đầu pha Học đầu tiên của phiên, giữ cho tới khi ghi xong hoặc hủy. Nhờ idempotent (R4), gửi lại nhiều lần an toàn. |
 | Ghi thất bại | Lỗi mạng hoặc `5xx` hoặc `429`: đẩy vào hàng đợi `studyflow.pomodoro.pending` trong `localStorage`, tự gửi lại khi tải trang và mỗi 30 giây khi trang còn mở. `400` ở `subjectId` (môn đã bị xóa): gửi lại **không kèm môn**. Các `400` khác: bỏ khỏi hàng đợi và hiện toast lỗi. |
 | Chuyển pha | Hết pha thì tự chuyển sang pha kế ở trạng thái **sẵn sàng (chưa chạy)**, người dùng bấm Bắt đầu. Sau mỗi `N` phiên học (mặc định 4) là nghỉ dài, rồi đếm lại từ 1. Chỉ cập nhật số phiên sau pha nghỉ nối tiếp một phiên học đủ thời lượng ghi StudyLog. Chọn thủ công pha nghỉ không đổi số phiên. |
@@ -45,7 +45,7 @@ Là học sinh, tôi muốn có đồng hồ Pomodoro (mặc định 25 phút h�
 5. **Given** pha Học chạy hết giờ **When** về 0 **Then** phát chuông, tiêu đề tab đổi thành "Hết giờ", đồng hồ chuyển sang pha nghỉ (sẵn sàng), và một `StudyLog` được ghi (`type` Focus, phút đúng số đặt, `subjectId` là môn đang chọn, `endedAtUtc` là lúc hết giờ), tổng "Hôm nay" tăng đúng số phút.
 6. **Given** đã chọn môn (SubjectPicker, có thể tạo nhanh môn mới) **When** hết một phiên **Then** phiên ghi cho môn đó; không chọn môn thì ghi không gắn môn; lựa chọn môn được nhớ sau khi tải lại trang.
 7. **Given** Tùy chỉnh (phút học, nghỉ ngắn, nghỉ dài, số phiên trước nghỉ dài) **When** nhập giá trị hợp lệ **Then** áp dụng cho pha kế và được nhớ; giá trị ngoài khoảng bị chặn với thông báo ngay dưới ô.
-8. **Given** pha Học đã chạy 10 phút **When** bấm Bỏ qua **Then** ghi 10 phút; **When** bấm Đặt lại **Then** không ghi gì. Khi bấm Bỏ qua, dưới 30 giây học thực tế thì không ghi, còn từ 30 giây đến dưới 60 giây thì ghi 1 phút.
+8. **Given** pha đang chạy hoặc tạm dừng **When** bấm Bỏ qua hoặc Đặt lại **Then** hiện hộp xác nhận; Hủy giữ nguyên phiên, xác nhận chuyển pha hoặc đặt lại mà không ghi StudyLog.
 9. **Given** gửi ghi lỗi do mất mạng **When** mạng có lại hoặc tải lại trang **Then** bản ghi được gửi lại tự động và chỉ có đúng **một** dòng StudyLog cho phiên đó (kể cả khi bấm hoàn tất nhiều lần hoặc hai tab).
 10. **Given** mở trang khi phiên đã hết hạn lúc vắng mặt **When** trễ không quá 5 phút **Then** phiên được ghi; trễ hơn thì không ghi và có thông báo.
 11. **Given** môn đang chọn bị xóa ở tab khác **When** hết phiên và ghi **Then** phiên vẫn được ghi, không kèm môn.
@@ -99,7 +99,7 @@ Viết trước, thấy đỏ rồi mới code. Phần lõi giờ là JavaScript
 | T4 | Tạm dừng 30 giây rồi Tiếp tục | Thời gian tạm dừng không bị trừ |
 | T5 | Ngắt mạng bằng DevTools, hết giờ, bật mạng, F5 | Có đúng một dòng, không trùng |
 | T6 | Chạy 1 phút rồi đóng tab, mở lại sau 2 phút; mở lại sau 10 phút | Trường hợp đầu ghi bình thường, trường hợp sau hủy kèm thông báo |
-| T7 | Bỏ qua lần lượt sau 29 giây, 30 giây, 59 giây và 10 phút học thực tế. Thử Đặt lại sau 10 phút. | Bỏ qua lần lượt không ghi, ghi 1 phút, ghi 1 phút và ghi 10 phút. Đặt lại không ghi. |
+| T7 | Bỏ qua hoặc Đặt lại ngay sau khi bắt đầu, sau 29 giây, 30 giây, 59 giây và 10 phút; thử khi tạm dừng. | Hộp xác nhận xuất hiện; Hủy giữ phiên; xác nhận không ghi StudyLog. |
 | T8 | Xóa môn đang chọn ở tab khác rồi hết giờ | Vẫn ghi, không kèm môn |
 | T9 | Tab nền tắt tiếng; trình duyệt chặn âm thanh | Vẫn đổi tiêu đề và có thông báo trong trang |
 | T10 | Cửa sổ ẩn danh | Không gian khác, tổng hôm nay bắt đầu từ 0 |
