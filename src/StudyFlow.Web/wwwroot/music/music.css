@@ -70,20 +70,17 @@
 
 .sf-music-item {
     display: grid;
-    grid-template-columns: 3.25rem minmax(0, 1fr);
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
     align-items: center;
     gap: .5rem;
     padding: .75rem 0;
     border-top: 1px solid var(--sf-border);
 }
 
-.sf-music-item > div:last-child,
 .sf-music-actions {
-    grid-column: 1 / -1;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+    gap: 0.125rem;
 }
 
 .sf-music-thumbnail {
@@ -100,3 +97,5 @@
     height: 100%;
     object-fit: cover;
 }
+
+.sf-music-actions .btn { min-width: 44px; min-height: 44px; }

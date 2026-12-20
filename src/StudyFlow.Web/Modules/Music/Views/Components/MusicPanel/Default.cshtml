@@ -20,7 +20,7 @@
                 <input id="music-title" name="title" class="form-control" aria-describedby="music-title-error" />
                 <div id="music-title-error" class="invalid-feedback"></div>
             </div>
-            <button type="submit" class="btn btn-primary" disabled><icon name="plus-lg" size="18" /> Thêm</button>
+            <button type="submit" class="btn btn-primary"><span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span><icon name="plus-lg" size="18" /> Thêm</button>
         </form>
     </details>
 
@@ -45,11 +45,11 @@
                 <span data-music-fallback aria-hidden="true"><icon name="music-note-list" size="20" /></span>
                 <img data-music-thumb alt="" loading="lazy" referrerpolicy="no-referrer" hidden />
             </div>
-            <p data-music-title class="fw-semibold mb-0 text-break"></p>
+            <div class="min-w-0"><p data-music-title class="fw-semibold mb-0 text-break"></p><span class="badge text-bg-secondary" data-music-kind></span></div>
             <div class="sf-music-actions">
-                <a class="btn btn-outline-primary btn-sm" data-music-open target="_blank" rel="noopener noreferrer" hidden>
+                <a class="btn btn-outline-primary btn-icon" data-music-open target="_blank" rel="noopener noreferrer" hidden>
                     <icon name="play-fill" size="15" />
-                    <span>Mở YouTube</span>
+                    <span class="visually-hidden">Mở YouTube</span>
                 </a>
                 <button type="button" class="btn btn-outline-secondary btn-icon" data-music-rename title="Đổi tên">
                     <icon name="pencil" size="15" />
