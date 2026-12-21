@@ -27,5 +27,7 @@ public interface IReviewLogRepository
         int take,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<DateTime>> ListReviewedAtUtcAsync(CancellationToken cancellationToken);
+
     Task SaveReviewAsync(Card card, ReviewLog log, CancellationToken cancellationToken);
 }

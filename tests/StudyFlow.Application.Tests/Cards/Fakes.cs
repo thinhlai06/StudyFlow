@@ -275,6 +275,9 @@ internal sealed class FakeReviewLogRepository(FakeCardRepository cards) : IRevie
         return Task.FromResult(result);
     }
 
+    public Task<IReadOnlyList<DateTime>> ListReviewedAtUtcAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<DateTime>>(logs.Select(l => l.ReviewedAt).ToList());
+
     public Task SaveReviewAsync(Card card, ReviewLog log, CancellationToken cancellationToken)
     {
         SaveReviewCount++;
