@@ -4,14 +4,17 @@ namespace StudyFlow.Domain.Modules.Cards;
 public readonly record struct CardCountSnapshot(CardState State, int IntervalDays, DateTime DueAt);
 
 /// <summary>
-/// So lieu bon chi so cua mot bo the (US-21): Moi, Dang hoc, Thuoc va Den han hom nay.
+/// So lieu bon chi so cua mot bo the (US-21): Moi, Dang hoc, Thuoc va Den han hom nay,
+/// kem phan tach LearningDue de tinh hang doi hom nay kieu Anki (US-41).
 /// Moi + Dang hoc + Thuoc luon bang tong so the cua bo; the Moi khong tinh vao Den han.
 /// </summary>
-public readonly record struct DeckCounts(int New, int Learning, int Mature, int Due)
+public readonly record struct DeckCounts(int New, int Learning, int Mature, int Due, int LearningDue = 0)
 {
-    public static DeckCounts Empty { get; } = new(0, 0, 0, 0);
+    public static DeckCounts Empty { get; } = new(0, 0, 0, 0, 0);
 
     public int Total => New + Learning + Mature;
+
+    public int ReviewDue => Math.Max(0, Due - LearningDue);
 
     /// <summary>
     /// Tinh so lieu tu danh sach the va moc 00:00 UTC cua ngay hoc ke tiep (<see cref="SharedKernel.LearningDay.StartUtc"/>).
@@ -29,6 +32,7 @@ public readonly record struct DeckCounts(int New, int Learning, int Mature, int 
         var learning = 0;
         var mature = 0;
         var due = 0;
+        var learningDue = 0;
 
         foreach (var card in cards)
         {
@@ -50,9 +54,13 @@ public readonly record struct DeckCounts(int New, int Learning, int Mature, int 
             if (card.DueAt < nextLearningDayStartUtc)
             {
                 due++;
+                if (card.State == CardState.Learning)
+                {
+                    learningDue++;
+                }
             }
         }
 
-        return new DeckCounts(@new, learning, mature, due);
+        return new DeckCounts(@new, learning, mature, due, learningDue);
     }
 }

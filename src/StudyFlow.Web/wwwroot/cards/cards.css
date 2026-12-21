@@ -204,6 +204,60 @@
   display: none;
 }
 
+/* Hang doi hom nay kieu Anki: Moi / Dang hoc / Den han */
+.sf-deck-queue {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-surface-alt);
+  padding: 8px 4px;
+}
+
+.sf-deck-queue-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+}
+
+.sf-deck-queue-item + .sf-deck-queue-item {
+  border-left: 1px solid var(--sf-border);
+}
+
+.sf-deck-queue-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--sf-muted);
+  white-space: nowrap;
+}
+
+.sf-deck-queue-num {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-deck-queue-num.is-new {
+  color: var(--sf-primary-text);
+}
+
+.sf-deck-queue-num.is-learn {
+  color: var(--sf-warning-text);
+}
+
+.sf-deck-queue-num.is-due {
+  color: var(--sf-success-text);
+}
+
+.sf-deck-queue-num.is-zero {
+  color: var(--sf-subtle);
+  font-weight: 500;
+}
+
 /* Thanh phan bo 8px ba doan */
 .sf-dist-bar {
   display: flex;
@@ -1128,4 +1182,290 @@
   min-height: 36px;
   display: inline-flex;
   align-items: center;
+}
+
+/* ---------- Ban do nhiet on the kieu Anki (/the, US-41) ---------- */
+.sf-heatmap-card {
+  margin-top: 0;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sf-heatmap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sf-heatmap-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sf-heatmap-today {
+  font-size: 0.875rem;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-heatmap-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sf-heatmap-year-btn {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-heatmap-body[hidden],
+.sf-heatmap-skeleton[hidden] {
+  display: none;
+}
+
+.sf-heatmap-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sf-heatmap-scroll {
+  overflow-x: auto;
+  padding: 4px 6px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sf-border-strong) transparent;
+}
+
+.sf-heatmap-matrix {
+  display: grid;
+  width: max-content;
+  margin-inline: auto;
+  grid-template-columns: 30px auto;
+  align-items: start;
+  gap: 6px;
+}
+
+.sf-heatmap-weekdays {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--sf-surface);
+  display: grid;
+  grid-template-rows: repeat(7, 13px);
+  gap: 3px;
+  padding-top: 22px;
+  padding-right: 4px;
+  font-size: 0.6875rem;
+  line-height: 13px;
+  color: var(--sf-subtle);
+  user-select: none;
+}
+
+.sf-heatmap-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-heatmap-months {
+  display: grid;
+  grid-template-columns: repeat(var(--sf-hm-weeks, 53), 13px);
+  gap: 3px;
+  height: 16px;
+  align-items: end;
+}
+
+.sf-heatmap-month {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--sf-muted);
+  white-space: nowrap;
+  grid-row: 1;
+  min-width: 0;
+  overflow: visible;
+}
+
+.sf-heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 13px);
+  grid-auto-flow: column;
+  grid-auto-columns: 13px;
+  gap: 3px;
+}
+
+.sf-heatmap-pad {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.sf-heatmap-cell {
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  background: var(--sf-surface-alt);
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.1s ease;
+}
+
+.sf-heatmap-cell[data-level="0"],
+.sf-heatmap-swatch[data-level="0"] {
+  background: var(--sf-surface-alt);
+  border-color: var(--sf-border);
+}
+
+.sf-heatmap-cell[data-level="1"],
+.sf-heatmap-swatch[data-level="1"] {
+  background: color-mix(in srgb, var(--sf-success) 30%, var(--sf-surface-alt));
+}
+
+.sf-heatmap-cell[data-level="2"],
+.sf-heatmap-swatch[data-level="2"] {
+  background: color-mix(in srgb, var(--sf-success) 54%, var(--sf-surface-alt));
+}
+
+.sf-heatmap-cell[data-level="3"],
+.sf-heatmap-swatch[data-level="3"] {
+  background: color-mix(in srgb, var(--sf-success) 78%, var(--sf-surface-alt));
+}
+
+.sf-heatmap-cell[data-level="4"],
+.sf-heatmap-swatch[data-level="4"] {
+  background: var(--sf-success);
+}
+
+.sf-heatmap-cell.is-today {
+  outline: 2px solid var(--sf-text);
+  outline-offset: 1px;
+}
+
+.sf-heatmap-cell:hover {
+  transform: scale(1.2);
+  border-color: var(--sf-text);
+  position: relative;
+  z-index: 2;
+}
+
+.sf-heatmap-cell:focus-visible {
+  transform: scale(1.2);
+  outline: 2px solid var(--sf-primary);
+  outline-offset: 1px;
+  position: relative;
+  z-index: 2;
+}
+
+.sf-heatmap-cell.is-today:hover,
+.sf-heatmap-cell.is-today:focus-visible {
+  outline: 2px solid var(--sf-primary);
+  outline-offset: 1px;
+}
+
+.sf-heatmap-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.sf-heatmap-tooltip {
+  font-size: 0.8125rem;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.25rem;
+}
+
+.sf-heatmap-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--sf-muted);
+}
+
+.sf-heatmap-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  display: inline-block;
+}
+
+.sf-heatmap-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sf-border);
+}
+
+.sf-heatmap-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sf-heatmap-stat-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--sf-muted);
+}
+
+.sf-heatmap-stat-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--sf-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-heatmap-stat-value.is-accent {
+  color: var(--sf-success-text);
+}
+
+.sf-heatmap-stat-value.is-muted {
+  color: var(--sf-subtle);
+}
+
+.sf-heatmap-skeleton-grid {
+  height: 132px;
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-surface-alt);
+  animation: sf-deck-pulse 1.4s ease-in-out infinite;
+}
+
+.sf-heatmap-skeleton-stats {
+  height: 40px;
+  margin-top: 12px;
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-surface-alt);
+  animation: sf-deck-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-heatmap-cell {
+    transition: none;
+  }
+
+  .sf-heatmap-cell:hover,
+  .sf-heatmap-cell:focus-visible {
+    transform: none;
+  }
+
+  .sf-heatmap-skeleton-grid,
+  .sf-heatmap-skeleton-stats {
+    animation: none;
+  }
 }

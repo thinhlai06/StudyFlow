@@ -22,9 +22,28 @@ DeckCounts:
       type: integer
       minimum: 0
       description: Số thẻ đã học (không tính thẻ Mới) có hạn ôn trước 00:00 của ngày học kế tiếp, theo múi giờ chủ sở hữu.
+DeckTodayQueue:
+  type: object
+  description: |
+    Hàng đợi cần học hôm nay theo phong cách Anki (US-41), đã áp hạn mức ngày (NewPerDay, ReviewPerDay, R7).
+    Tổng new + learn + due khớp số thẻ còn lại trong phiên ôn hôm nay của bộ.
+  required: [new, learn, due]
+  properties:
+    new:
+      type: integer
+      minimum: 0
+      description: Số thẻ Mới còn trong hạn mức hôm nay.
+    learn:
+      type: integer
+      minimum: 0
+      description: Số thẻ đang học (State Learning) đến hạn hôm nay trong hạn mức ôn.
+    due:
+      type: integer
+      minimum: 0
+      description: Số thẻ ôn tập (State Review) đến hạn hôm nay trong phần hạn mức ôn còn lại.
 Deck:
   type: object
-  required: [id, name, newPerDay, reviewPerDay, counts]
+  required: [id, name, newPerDay, reviewPerDay, counts, todayQueue]
   properties:
     id:
       type: string
@@ -51,6 +70,8 @@ Deck:
       default: 200
     counts:
       $ref: '#/DeckCounts'
+    todayQueue:
+      $ref: '#/DeckTodayQueue'
 DeckInput:
   type: object
   required: [name]

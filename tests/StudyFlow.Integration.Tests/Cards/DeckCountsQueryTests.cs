@@ -76,12 +76,70 @@ public sealed class DeckCountsQueryTests(PostgresDatabaseFixture db) : IClassFix
         var expectedAc6 = DeckCounts.From(ac6Snapshots, nextDayStartUtc);
         Assert.Equal((10, 5, 3, 3), (expectedAc6.New, expectedAc6.Learning, expectedAc6.Mature, expectedAc6.Due));
         AssertCountsMatch(expectedAc6, byId[ac6Id].GetProperty("counts"));
+        AssertTodayQueueMatch(new DeckTodayCounts(10, 1, 2), byId[ac6Id].GetProperty("todayQueue"));
 
         var expectedAc7 = DeckCounts.From(ac7Snapshots, nextDayStartUtc);
         Assert.Equal((0, 2, 2, 2), (expectedAc7.New, expectedAc7.Learning, expectedAc7.Mature, expectedAc7.Due));
         AssertCountsMatch(expectedAc7, byId[ac7Id].GetProperty("counts"));
+        AssertTodayQueueMatch(new DeckTodayCounts(0, 1, 1), byId[ac7Id].GetProperty("todayQueue"));
 
         AssertCountsMatch(DeckCounts.Empty, byId[emptyId].GetProperty("counts"));
+        AssertTodayQueueMatch(DeckTodayCounts.Empty, byId[emptyId].GetProperty("todayQueue"));
+    }
+
+    [Fact]
+    public async Task TodayQueue_RespectsDailyLimitsAfterTodayReviews()
+    {
+        var fixedNowUtc = new DateTime(2026, 12, 9, 10, 0, 0, DateTimeKind.Utc);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh");
+        var nextDayStartUtc = new LearningDay(LearningDay.From(fixedNowUtc, zone).Date.AddDays(1)).StartUtc(zone);
+
+        using var factory = new StudyFlowWebFactory(db.ConnectionString)
+            .WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            {
+                services.RemoveAll<IClock>();
+                services.AddSingleton<IClock>(new FixedClock(fixedNowUtc));
+            }));
+        using var client = TestSupport.NewClient(factory);
+        var cookie = await TestSupport.OpenNewSpaceAsync(client);
+        var owner = CardsTestSupport.OwnerIdOf(cookie);
+
+        var deckId = (await CardsTestSupport.CreateDeckAsync(client, cookie, "Han muc hom nay", newPerDay: 2, reviewPerDay: 2))
+            .GetProperty("id").GetGuid();
+
+        await using (var seed = db.CreateContext(owner, fixedNowUtc))
+        {
+            var studiedNew = new Card(deckId, "StudiedNew", "A", nextDayStartUtc.AddDays(1));
+            var newCard1 = new Card(deckId, "New1", "A", fixedNowUtc);
+            var newCard2 = new Card(deckId, "New2", "A", fixedNowUtc);
+            var learnDue = new Card(deckId, "LearnDue", "A", nextDayStartUtc.AddHours(-1));
+            var reviewDue1 = new Card(deckId, "RevDue1", "A", nextDayStartUtc.AddHours(-2));
+            var reviewDue2 = new Card(deckId, "RevDue2", "A", nextDayStartUtc.AddHours(-3));
+            seed.Set<Card>().AddRange(studiedNew, newCard1, newCard2, learnDue, reviewDue1, reviewDue2);
+
+            seed.Entry(studiedNew).Property(c => c.State).CurrentValue = CardState.Review;
+            seed.Entry(studiedNew).Property(c => c.IntervalDays).CurrentValue = 1;
+            seed.Entry(learnDue).Property(c => c.State).CurrentValue = CardState.Learning;
+            seed.Entry(learnDue).Property(c => c.IntervalDays).CurrentValue = 1;
+            seed.Entry(reviewDue1).Property(c => c.State).CurrentValue = CardState.Review;
+            seed.Entry(reviewDue1).Property(c => c.IntervalDays).CurrentValue = 6;
+            seed.Entry(reviewDue2).Property(c => c.State).CurrentValue = CardState.Review;
+            seed.Entry(reviewDue2).Property(c => c.IntervalDays).CurrentValue = 15;
+
+            // Da hoc 1 the moi hom nay -> con 1 New; 0 review hom nay -> con 2 review (1 Learn + 1 Due).
+            seed.Set<ReviewLog>().Add(new ReviewLog(studiedNew.Id, ReviewGrade.Good, fixedNowUtc.AddMinutes(-10), 0, 1));
+            await seed.SaveChangesAsync();
+        }
+
+        var list = await CardsTestSupport.ListDecksAsync(client, cookie);
+        var deck = Assert.Single(list.EnumerateArray());
+        AssertTodayQueueMatch(new DeckTodayCounts(New: 1, Learn: 1, Due: 1), deck.GetProperty("todayQueue"));
+
+        // Hang doi thuc te khi reviewPerDay bi cat van uu tien Learning truoc Review cu hon (khop todayQueue).
+        using var queueRes = await TestSupport.SendAsync(client, HttpMethod.Get, $"/api/review/queue?deckId={deckId}", cookie);
+        var queueJson = await TestSupport.ReadJsonAsync(queueRes);
+        var firstCard = queueJson.GetProperty("cards").EnumerateArray().First();
+        Assert.Equal("LearnDue", firstCard.GetProperty("front").GetString());
     }
 
     [Fact]
@@ -122,6 +180,13 @@ public sealed class DeckCountsQueryTests(PostgresDatabaseFixture db) : IClassFix
         Assert.Equal(expected.New, actual.GetProperty("new").GetInt32());
         Assert.Equal(expected.Learning, actual.GetProperty("learning").GetInt32());
         Assert.Equal(expected.Mature, actual.GetProperty("mature").GetInt32());
+        Assert.Equal(expected.Due, actual.GetProperty("due").GetInt32());
+    }
+
+    private static void AssertTodayQueueMatch(DeckTodayCounts expected, System.Text.Json.JsonElement actual)
+    {
+        Assert.Equal(expected.New, actual.GetProperty("new").GetInt32());
+        Assert.Equal(expected.Learn, actual.GetProperty("learn").GetInt32());
         Assert.Equal(expected.Due, actual.GetProperty("due").GetInt32());
     }
 

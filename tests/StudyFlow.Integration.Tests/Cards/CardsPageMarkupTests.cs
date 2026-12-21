@@ -52,6 +52,20 @@ public sealed partial class CardsPageMarkupTests
         Assert.Contains("Thử lại", html, StringComparison.Ordinal);
         Assert.Contains("id=\"sf-deck-card\"", html, StringComparison.Ordinal);
         Assert.Contains("data-sf-dist-bar", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-new", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-learn", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-due", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-review-heatmap\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-heatmap-grid\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-heatmap-prev\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-heatmap-today-year\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-heatmap-next\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-heatmap-stats\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("role=\"grid\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-heatmap-grid\" role=\"group\"", html, StringComparison.Ordinal);
+        var heatmapPos = html.IndexOf("id=\"sf-review-heatmap\"", StringComparison.Ordinal);
+        var decksPos = html.IndexOf("id=\"sf-decks\"", StringComparison.Ordinal);
+        Assert.True(heatmapPos > 0 && decksPos > heatmapPos, "Ban do nhiet phai nam phia tren danh sach bo the de khong bi troi xuong duoi khi co nhieu bo the");
         Assert.Contains("data-sf-edit", html, StringComparison.Ordinal);
         Assert.Contains("data-sf-delete", html, StringComparison.Ordinal);
     }
@@ -97,11 +111,14 @@ public sealed partial class CardsPageMarkupTests
 
         using var cssResponse = await client.GetAsync("/cards/cards.css");
         using var jsResponse = await client.GetAsync("/cards/decks.js");
+        using var heatmapJsResponse = await client.GetAsync("/cards/heatmap.js");
         var css = await cssResponse.Content.ReadAsStringAsync();
         var js = await jsResponse.Content.ReadAsStringAsync();
+        var heatmapJs = await heatmapJsResponse.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, cssResponse.StatusCode);
         Assert.Equal(HttpStatusCode.OK, jsResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, heatmapJsResponse.StatusCode);
         Assert.Contains("var(--sf-", css, StringComparison.Ordinal);
         Assert.Contains("var(--sf-radius-xl)", css, StringComparison.Ordinal);
         Assert.Contains("var(--sf-surface-hover)", css, StringComparison.Ordinal);
@@ -117,8 +134,23 @@ public sealed partial class CardsPageMarkupTests
         Assert.DoesNotContain("\n.btn-icon {", cssNormalized, StringComparison.Ordinal);
         Assert.Contains("overflow-wrap: break-word;", cssNormalized, StringComparison.Ordinal);
         Assert.Contains(".sf-review-inline-error[hidden]", cssNormalized, StringComparison.Ordinal);
+        Assert.Contains(".sf-deck-queue", cssNormalized, StringComparison.Ordinal);
+        Assert.Contains(".sf-heatmap-grid", cssNormalized, StringComparison.Ordinal);
+        Assert.Contains(".sf-heatmap-cell[data-level=\"4\"]", cssNormalized, StringComparison.Ordinal);
+        Assert.Contains("position: sticky;", cssNormalized, StringComparison.Ordinal);
         Assert.DoesNotMatch(HexColorRegex(), css);
         Assert.Contains("/api/decks", js, StringComparison.Ordinal);
+        Assert.Contains("todayQueue", js, StringComparison.Ordinal);
+        Assert.Contains("/api/review/heatmap", heatmapJs, StringComparison.Ordinal);
+        Assert.Contains("AbortController", heatmapJs, StringComparison.Ordinal);
+        Assert.Contains("ArrowRight", heatmapJs, StringComparison.Ordinal);
+        Assert.Contains("scrollLeft", heatmapJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("role', 'gridcell'", heatmapJs, StringComparison.Ordinal);
+        Assert.Contains("textContent", heatmapJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("innerHTML", heatmapJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("outerHTML", heatmapJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("insertAdjacentHTML", heatmapJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("document.write", heatmapJs, StringComparison.Ordinal);
         Assert.Contains("/api/subjects", js, StringComparison.Ordinal);
         Assert.Contains("aria-busy", js, StringComparison.Ordinal);
         Assert.Contains("keypress", js, StringComparison.Ordinal);
@@ -151,6 +183,7 @@ public sealed partial class CardsPageMarkupTests
 
         Assert.Matches(CardsCssVersionRegex(), html);
         Assert.Matches(DecksJsVersionRegex(), html);
+        Assert.Matches(HeatmapJsVersionRegex(), html);
     }
 
     [GeneratedRegex(@"#[0-9a-fA-F]{3,8}\b")]
@@ -161,4 +194,7 @@ public sealed partial class CardsPageMarkupTests
 
     [GeneratedRegex(@"/cards/decks\.js\?v=[A-Za-z0-9_-]+")]
     private static partial Regex DecksJsVersionRegex();
+
+    [GeneratedRegex(@"/cards/heatmap\.js\?v=[A-Za-z0-9_-]+")]
+    private static partial Regex HeatmapJsVersionRegex();
 }

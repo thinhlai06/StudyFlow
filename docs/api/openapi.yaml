@@ -117,6 +117,8 @@ paths:
     $ref: ./paths/review.yaml#/~1api~1review~1answers
   "/api/review/sessions":
     $ref: ./paths/review.yaml#/~1api~1review~1sessions
+  "/api/review/heatmap":
+    $ref: ./paths/review.yaml#/~1api~1review~1heatmap
   "/api/studylogs":
     $ref: ./paths/focus.yaml#/~1api~1studylogs
   "/api/studylogs/summary":

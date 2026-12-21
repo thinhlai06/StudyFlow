@@ -1,4 +1,4 @@
-# Ôn thẻ (US-24b, US-25). Module Cards.
+# Ôn thẻ (US-24b, US-25, US-41). Module Cards.
 /api/review/queue:
   get:
     operationId: getReviewQueue
@@ -62,5 +62,28 @@
     responses:
       "204":
         $ref: ../common/responses.yaml#/NoContent
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
+/api/review/heatmap:
+  get:
+    operationId: getReviewHeatmap
+    tags: [Review]
+    summary: Bản đồ nhiệt ôn thẻ theo năm
+    description: Tổng hợp số lượt ôn thẻ từ ReviewLogs theo ngày học của chủ sở hữu (US-41, R1–R3).
+    parameters:
+      - name: year
+        in: query
+        required: false
+        description: Năm cần xem (mặc định năm hiện tại theo múi giờ người dùng; từ 2000 đến năm hiện tại).
+        schema:
+          type: integer
+          minimum: 2000
+    responses:
+      "200":
+        description: Dữ liệu bản đồ nhiệt và chỉ số ôn thẻ.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/review.yaml#/ReviewHeatmap
       "400":
         $ref: ../common/responses.yaml#/BadRequest

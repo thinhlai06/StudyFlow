@@ -101,3 +101,67 @@ SessionRequest:
       type: [string, "null"]
       format: uuid
       description: Bộ đang ôn; null khi ôn tất cả đến hạn (US-25).
+ReviewHeatmapDay:
+  type: object
+  description: Một ngày có ít nhất một lượt ôn thẻ trong năm đang xem (US-41).
+  required: [date, count, level]
+  properties:
+    date:
+      type: string
+      format: date
+      description: Ngày học địa phương (YYYY-MM-DD, R2, R3).
+    count:
+      type: integer
+      minimum: 1
+      description: Tổng số lượt chấm thẻ trong ngày học đó.
+    level:
+      type: integer
+      minimum: 1
+      maximum: 4
+      description: Mức độ màu (1 đến 4) tỷ lệ theo ngày ôn nhiều nhất trong năm.
+ReviewHeatmap:
+  type: object
+  description: Bản đồ nhiệt ôn thẻ theo năm và các chỉ số chuỗi ôn thẻ (US-41).
+  required: [year, minYear, maxYear, today, todayReviewed, dailyAverage, daysLearnedPercent, longestStreak, currentStreak, days]
+  properties:
+    year:
+      type: integer
+      minimum: 2000
+      description: Năm đang xem.
+    minYear:
+      type: integer
+      minimum: 2000
+      description: Năm sớm nhất có dữ liệu ôn thẻ (hoặc năm hiện tại nếu chưa có dữ liệu).
+    maxYear:
+      type: integer
+      minimum: 2000
+      description: Năm hiện tại theo ngày học của chủ sở hữu.
+    today:
+      type: string
+      format: date
+      description: Ngày học hôm nay (YYYY-MM-DD).
+    todayReviewed:
+      type: integer
+      minimum: 0
+      description: Số lượt ôn thẻ trong ngày học hôm nay.
+    dailyAverage:
+      type: integer
+      minimum: 0
+      description: Trung bình lượt ôn mỗi ngày có học trong năm đang xem.
+    daysLearnedPercent:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: Phần trăm số ngày có ôn thẻ trên số ngày đã trôi qua của năm đang xem.
+    longestStreak:
+      type: integer
+      minimum: 0
+      description: Chuỗi ngày ôn thẻ liên tiếp dài nhất trên toàn bộ lịch sử.
+    currentStreak:
+      type: integer
+      minimum: 0
+      description: Chuỗi ngày ôn thẻ liên tiếp hiện tại (giữ đến hết ngày nếu hôm nay chưa ôn).
+    days:
+      type: array
+      items:
+        $ref: '#/ReviewHeatmapDay'

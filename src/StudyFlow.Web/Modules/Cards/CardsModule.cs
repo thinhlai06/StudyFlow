@@ -27,6 +27,7 @@ public static class CardsModule
         services.AddScoped<AnswerCard>();
         services.AddScoped<CompleteReviewSession>();
         services.AddScoped<GetDueCardsSummary>();
+        services.AddScoped<GetReviewHeatmapQuery>();
 
         return services.AddSingleton(new NavItem("cards", "Thẻ", "card-text", "/the", 50));
     }
