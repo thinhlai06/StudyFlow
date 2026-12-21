@@ -99,9 +99,22 @@
         metaEl.textContent = total + ' thẻ';
     }
 
+    function getTodayQueue(deck) {
+        if (deck && deck.todayQueue) {
+            return {
+                new: Number(deck.todayQueue.new) || 0,
+                learn: Number(deck.todayQueue.learn) || 0,
+                due: Number(deck.todayQueue.due) || 0
+            };
+        }
+        var counts = (deck && deck.counts) || { new: 0, learning: 0, mature: 0, due: 0 };
+        return { new: counts.new || 0, learn: 0, due: counts.due || 0 };
+    }
+
     function matchesFilter(deck) {
-        var counts = deck.counts || { new: 0, learning: 0, mature: 0, due: 0 };
-        if (dueOnly && counts.due === 0 && counts.new === 0) {
+        var queue = getTodayQueue(deck);
+        var todayTotal = queue.new + queue.learn + queue.due;
+        if (dueOnly && todayTotal === 0) {
             return false;
         }
         if (!searchTerm) {
@@ -125,6 +138,8 @@
         }
         visible.forEach(function (deck) {
             var counts = deck.counts || { new: 0, learning: 0, mature: 0, due: 0 };
+            var queue = getTodayQueue(deck);
+            var todayTotal = queue.new + queue.learn + queue.due;
             var total = counts.new + counts.learning + counts.mature;
 
             var card = cardTemplate.content.firstElementChild.cloneNode(true);
@@ -145,7 +160,29 @@
 
             var iconEl = card.querySelector('[data-sf-deck-icon]');
             if (iconEl) {
-                iconEl.classList.toggle('is-clear', total > 0 && counts.due === 0 && counts.new === 0);
+                iconEl.classList.toggle('is-clear', total > 0 && todayTotal === 0);
+            }
+
+            var queueEl = card.querySelector('[data-sf-queue]');
+            if (queueEl) {
+                queueEl.setAttribute(
+                    'aria-label',
+                    'Hàng đợi hôm nay: ' + queue.new + ' mới, ' + queue.learn + ' đang học, ' + queue.due + ' đến hạn');
+            }
+            var qNewEl = card.querySelector('[data-sf-today-new]');
+            var qLearnEl = card.querySelector('[data-sf-today-learn]');
+            var qDueEl = card.querySelector('[data-sf-today-due]');
+            if (qNewEl) {
+                qNewEl.textContent = String(queue.new);
+                qNewEl.classList.toggle('is-zero', queue.new === 0);
+            }
+            if (qLearnEl) {
+                qLearnEl.textContent = String(queue.learn);
+                qLearnEl.classList.toggle('is-zero', queue.learn === 0);
+            }
+            if (qDueEl) {
+                qDueEl.textContent = String(queue.due);
+                qDueEl.classList.toggle('is-zero', queue.due === 0);
             }
 
             var bar = card.querySelector('[data-sf-dist-bar]');
@@ -163,13 +200,13 @@
             var dueEl = card.querySelector('[data-sf-due]');
             var reviewEl = card.querySelector('[data-sf-review]');
             var openEl = card.querySelector('[data-sf-open]');
-            var hasReviewWork = counts.due > 0 || counts.new > 0;
-            if (counts.due > 0) {
-                dueEl.textContent = counts.due + ' thẻ đến hạn';
+            var hasReviewWork = todayTotal > 0;
+            if (hasReviewWork) {
+                dueEl.textContent = 'Còn ' + todayTotal + ' thẻ hôm nay';
                 dueEl.classList.remove('is-clear');
-            } else if (counts.new > 0) {
-                dueEl.textContent = counts.new + ' thẻ mới sẵn sàng';
-                dueEl.classList.remove('is-clear');
+            } else if (total === 0) {
+                dueEl.textContent = 'Chưa có thẻ nào';
+                dueEl.classList.add('is-clear');
             } else {
                 dueEl.textContent = 'Đã ôn xong hôm nay';
                 dueEl.classList.add('is-clear');
@@ -484,6 +521,7 @@
                 if (response.status === 204 || response.status === 404) {
                     deleteModal.hide();
                     toast('Đã xóa bộ thẻ', false);
+                    document.dispatchEvent(new CustomEvent('sf:decks-changed'));
                     return load(false);
                 }
                 toast('Không xóa được bộ thẻ. Hãy thử lại.', true);

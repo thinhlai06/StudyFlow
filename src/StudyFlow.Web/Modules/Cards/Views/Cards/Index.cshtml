@@ -85,6 +85,94 @@
     <section class="sf-deck-grid" id="sf-deck-grid" data-sf-state="list" aria-label="Danh sách bộ thẻ" hidden></section>
 </div>
 
+<section class="sf-card sf-heatmap-card" id="sf-review-heatmap" data-sf-heatmap aria-labelledby="sf-heatmap-title">
+    <div class="sf-heatmap-head">
+        <div class="sf-heatmap-title-group">
+            <h2 class="sf-card-title mb-0" id="sf-heatmap-title">Nhật ký ôn thẻ</h2>
+            <p class="sf-heatmap-today mb-0" id="sf-heatmap-today-summary">Đang tải dữ liệu ôn thẻ...</p>
+        </div>
+        <div class="sf-heatmap-nav" role="group" aria-label="Chọn năm xem bản đồ nhiệt">
+            <button type="button" class="btn btn-outline-secondary btn-icon sf-heatmap-nav-btn" id="sf-heatmap-prev" aria-label="Năm trước" title="Năm trước" disabled>
+                <icon name="chevron-left" size="16" />
+            </button>
+            <button type="button" class="btn btn-outline-secondary sf-heatmap-year-btn" id="sf-heatmap-today-year" title="Về năm hiện tại">
+                <span id="sf-heatmap-year-label">----</span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-icon sf-heatmap-nav-btn" id="sf-heatmap-next" aria-label="Năm sau" title="Năm sau" disabled>
+                <icon name="chevron-right" size="16" />
+            </button>
+        </div>
+    </div>
+
+    <div class="sf-heatmap-skeleton" data-sf-hm-state="loading" aria-busy="true" aria-label="Đang tải bản đồ nhiệt ôn thẻ" hidden>
+        <div class="sf-heatmap-skeleton-grid"></div>
+        <div class="sf-heatmap-skeleton-stats"></div>
+    </div>
+
+    <div class="alert alert-danger mb-0" role="alert" data-sf-hm-state="error" hidden>
+        <div class="sf-deck-alert">
+            <icon name="x-circle" size="20" />
+            <span class="flex-grow-1">Không tải được bản đồ nhiệt ôn thẻ. Hãy kiểm tra kết nối rồi thử lại.</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="sf-heatmap-retry">
+                <icon name="arrow-repeat" size="16" />
+                <span>Thử lại</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="sf-heatmap-body" data-sf-hm-state="ready" hidden>
+        <div class="sf-heatmap-scroll">
+            <div class="sf-heatmap-matrix">
+                <div class="sf-heatmap-weekdays" aria-hidden="true">
+                    <span>T2</span>
+                    <span></span>
+                    <span>T4</span>
+                    <span></span>
+                    <span>T6</span>
+                    <span></span>
+                    <span>CN</span>
+                </div>
+                <div class="sf-heatmap-calendar">
+                    <div class="sf-heatmap-months" id="sf-heatmap-months" aria-hidden="true"></div>
+                    <div class="sf-heatmap-grid" id="sf-heatmap-grid" role="grid" aria-label="Bản đồ nhiệt số lượt ôn thẻ theo ngày"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sf-heatmap-meta-row">
+            <p class="sf-heatmap-tooltip mb-0" id="sf-heatmap-tooltip" aria-live="polite">Di chuột hoặc chọn một ô để xem số lượt ôn trong ngày.</p>
+            <div class="sf-heatmap-legend" aria-label="Thang mức độ ôn tập">
+                <span>Ít</span>
+                <span class="sf-heatmap-swatch" data-level="0" aria-hidden="true"></span>
+                <span class="sf-heatmap-swatch" data-level="1" aria-hidden="true"></span>
+                <span class="sf-heatmap-swatch" data-level="2" aria-hidden="true"></span>
+                <span class="sf-heatmap-swatch" data-level="3" aria-hidden="true"></span>
+                <span class="sf-heatmap-swatch" data-level="4" aria-hidden="true"></span>
+                <span>Nhiều</span>
+            </div>
+        </div>
+
+        <div class="sf-heatmap-stats" id="sf-heatmap-stats">
+            <div class="sf-heatmap-stat">
+                <span class="sf-heatmap-stat-label">Trung bình ngày</span>
+                <strong class="sf-heatmap-stat-value" id="sf-hm-avg">0 thẻ</strong>
+            </div>
+            <div class="sf-heatmap-stat">
+                <span class="sf-heatmap-stat-label">Ngày đã học</span>
+                <strong class="sf-heatmap-stat-value" id="sf-hm-learned">0%</strong>
+            </div>
+            <div class="sf-heatmap-stat">
+                <span class="sf-heatmap-stat-label">Chuỗi dài nhất</span>
+                <strong class="sf-heatmap-stat-value" id="sf-hm-longest">0 ngày</strong>
+            </div>
+            <div class="sf-heatmap-stat">
+                <span class="sf-heatmap-stat-label">Chuỗi hiện tại</span>
+                <strong class="sf-heatmap-stat-value" id="sf-hm-current">0 ngày</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
 <template id="sf-deck-card">
     <article class="sf-card sf-deck-card">
         <div class="sf-deck-head">
@@ -107,6 +195,20 @@
             </div>
         </div>
         <p class="sf-deck-desc" data-sf-desc hidden></p>
+        <div class="sf-deck-queue" data-sf-queue aria-label="Hàng đợi hôm nay">
+            <div class="sf-deck-queue-item">
+                <span class="sf-deck-queue-label">Mới</span>
+                <strong class="sf-deck-queue-num is-new" data-sf-today-new>0</strong>
+            </div>
+            <div class="sf-deck-queue-item">
+                <span class="sf-deck-queue-label">Đang học</span>
+                <strong class="sf-deck-queue-num is-learn" data-sf-today-learn>0</strong>
+            </div>
+            <div class="sf-deck-queue-item">
+                <span class="sf-deck-queue-label">Đến hạn</span>
+                <strong class="sf-deck-queue-num is-due" data-sf-today-due>0</strong>
+            </div>
+        </div>
         <div class="sf-dist-bar" data-sf-dist-bar role="img">
             <span class="sf-dist-seg sf-dist-mature" data-sf-bar-mature></span>
             <span class="sf-dist-seg sf-dist-learning" data-sf-bar-learning></span>
@@ -206,4 +308,5 @@
 @section Scripts {
     <partial name="_SubjectPickerAssets" />
     <script src="~/cards/decks.js" asp-append-version="true" defer></script>
+    <script src="~/cards/heatmap.js" asp-append-version="true" defer></script>
 }
