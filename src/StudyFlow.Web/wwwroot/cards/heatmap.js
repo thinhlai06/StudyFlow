@@ -214,11 +214,7 @@
         setActiveCell(initialIndex, false);
         tooltipEl.textContent = DEFAULT_TOOLTIP;
 
-        if (todayIndex >= 0) {
-            scrollCellIntoHorizontalView(activeCells[todayIndex]);
-        } else if (scrollEl) {
-            scrollEl.scrollLeft = 0;
-        }
+        return todayIndex >= 0 ? activeCells[todayIndex] : null;
     }
 
     function load(year, showSkeleton) {
@@ -260,8 +256,13 @@
                 root.removeAttribute('aria-busy');
                 updateNav(data.year, data.minYear, data.maxYear);
                 updateSummaryAndStats(data);
-                renderGrid(data);
+                var todayCell = renderGrid(data);
                 showState('ready');
+                if (todayCell) {
+                    scrollCellIntoHorizontalView(todayCell);
+                } else if (scrollEl) {
+                    scrollEl.scrollLeft = 0;
+                }
             })
             .catch(function (err) {
                 clearTimeout(timer);
