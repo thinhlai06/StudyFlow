@@ -69,6 +69,12 @@ internal sealed class ReviewLogRepository(AppDbContext db) : IReviewLogRepositor
             .Take(take)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<DateTime>> ListReviewedAtUtcAsync(CancellationToken cancellationToken) =>
+        await db.Set<ReviewLog>()
+            .AsNoTracking()
+            .Select(l => l.ReviewedAt)
+            .ToListAsync(cancellationToken);
+
     public async Task SaveReviewAsync(Card card, ReviewLog log, CancellationToken cancellationToken)
     {
         db.Set<ReviewLog>().Add(log);

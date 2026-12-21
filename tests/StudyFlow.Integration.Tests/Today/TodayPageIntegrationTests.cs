@@ -376,6 +376,8 @@ internal sealed class EmptyReviewLogRepo : IReviewLogRepository
         Task.FromResult<IReadOnlyList<Card>>([]);
     public Task<IReadOnlyList<Card>> ListNewCardsAsync(Guid deckId, int take, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Card>>([]);
+    public Task<IReadOnlyList<DateTime>> ListReviewedAtUtcAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<DateTime>>([]);
     public Task SaveReviewAsync(Card card, ReviewLog log, CancellationToken cancellationToken) => throw new NotSupportedException();
 }
 

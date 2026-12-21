@@ -4,13 +4,14 @@ using StudyFlow.Application.Modules.Cards;
 namespace StudyFlow.Web.Modules.Cards;
 
 /// <summary>
-/// /api/review/queue, /api/review/answers, /api/review/sessions (docs/api/paths/review.yaml).
+/// /api/review/queue, /api/review/answers, /api/review/sessions, /api/review/heatmap (docs/api/paths/review.yaml).
 /// </summary>
 [ApiController]
 public sealed class ReviewApiController(
     GetReviewQueueQuery getReviewQueue,
     AnswerCard answerCard,
-    CompleteReviewSession completeReviewSession) : ControllerBase
+    CompleteReviewSession completeReviewSession,
+    GetReviewHeatmapQuery getReviewHeatmap) : ControllerBase
 {
     [HttpGet("api/review/queue")]
     public async Task<ActionResult<ReviewQueueDto>> GetQueue(
@@ -32,4 +33,10 @@ public sealed class ReviewApiController(
         await completeReviewSession.HandleAsync(input, cancellationToken);
         return NoContent();
     }
+
+    [HttpGet("api/review/heatmap")]
+    public async Task<ActionResult<ReviewHeatmapDto>> GetHeatmap(
+        [FromQuery] int? year = null,
+        CancellationToken cancellationToken = default) =>
+        Ok(await getReviewHeatmap.HandleAsync(year, cancellationToken));
 }

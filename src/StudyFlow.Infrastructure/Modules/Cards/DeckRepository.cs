@@ -31,12 +31,13 @@ internal sealed class DeckRepository(AppDbContext db) : IDeckRepository
                 Learning = g.Count(c => c.State != CardState.New && c.IntervalDays < CardRules.MatureIntervalDays),
                 Mature = g.Count(c => c.State != CardState.New && c.IntervalDays >= CardRules.MatureIntervalDays),
                 Due = g.Count(c => c.State != CardState.New && c.DueAt < nextLearningDayStartUtc),
+                LearningDue = g.Count(c => c.State == CardState.Learning && c.DueAt < nextLearningDayStartUtc),
             })
             .ToListAsync(cancellationToken);
 
         return rows.ToDictionary(
             r => r.DeckId,
-            r => new DeckCounts(r.New, r.Learning, r.Mature, r.Due));
+            r => new DeckCounts(r.New, r.Learning, r.Mature, r.Due, r.LearningDue));
     }
 
     public async Task<DeckCounts> GetCountsAsync(
@@ -54,12 +55,13 @@ internal sealed class DeckRepository(AppDbContext db) : IDeckRepository
                 Learning = g.Count(c => c.State != CardState.New && c.IntervalDays < CardRules.MatureIntervalDays),
                 Mature = g.Count(c => c.State != CardState.New && c.IntervalDays >= CardRules.MatureIntervalDays),
                 Due = g.Count(c => c.State != CardState.New && c.DueAt < nextLearningDayStartUtc),
+                LearningDue = g.Count(c => c.State == CardState.Learning && c.DueAt < nextLearningDayStartUtc),
             })
             .SingleOrDefaultAsync(cancellationToken);
 
         return row is null
             ? DeckCounts.Empty
-            : new DeckCounts(row.New, row.Learning, row.Mature, row.Due);
+            : new DeckCounts(row.New, row.Learning, row.Mature, row.Due, row.LearningDue);
     }
 
     public async Task AddAsync(Deck deck, CancellationToken cancellationToken)
