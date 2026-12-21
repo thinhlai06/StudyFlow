@@ -254,7 +254,8 @@ internal sealed class FakeReviewLogRepository(FakeCardRepository cards) : IRevie
     {
         IReadOnlyList<Card> result = cards.All
             .Where(c => c.DeckId == deckId && c.State != CardState.New && c.DueAt < nextLearningDayStartUtc)
-            .OrderBy(c => c.DueAt)
+            .OrderBy(c => c.State == CardState.Learning ? 0 : 1)
+            .ThenBy(c => c.DueAt)
             .ThenBy(c => c.Id)
             .Take(take)
             .ToList();

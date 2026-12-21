@@ -92,4 +92,23 @@ public sealed class GetReviewQueueTests
         Assert.Equal(20, queue.NewRemaining);
         Assert.Equal(200, queue.ReviewRemaining);
     }
+
+    [Fact]
+    public async Task OrdersLearningDueBeforeOlderReviewDue_MatchingTodayQueue()
+    {
+        var deck = decks.Seed("Priority", newPerDay: 0, reviewPerDay: 1);
+
+        var olderReview = cards.Seed(deck.Id, "older-review", "b1", NowUtc.AddDays(-5));
+        olderReview.ApplyReview(new Sm2Result(CardState.Review, 2.50m, 10, 2, 0, NowUtc.AddDays(-3), false));
+
+        var newerLearning = cards.Seed(deck.Id, "newer-learning", "b2", NowUtc.AddDays(-2));
+        newerLearning.ApplyReview(new Sm2Result(CardState.Learning, 2.30m, 1, 0, 1, NowUtc.AddHours(-1), true));
+
+        var useCase = new GetReviewQueueQuery(decks, reviewLogs, clock, settings);
+        var queue = await useCase.HandleAsync(deck.Id, CancellationToken.None);
+
+        var served = Assert.Single(queue.Cards);
+        Assert.Equal("newer-learning", served.Front);
+        Assert.Equal("Learning", served.State);
+    }
 }

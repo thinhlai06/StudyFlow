@@ -134,6 +134,12 @@ public sealed class DeckCountsQueryTests(PostgresDatabaseFixture db) : IClassFix
         var list = await CardsTestSupport.ListDecksAsync(client, cookie);
         var deck = Assert.Single(list.EnumerateArray());
         AssertTodayQueueMatch(new DeckTodayCounts(New: 1, Learn: 1, Due: 1), deck.GetProperty("todayQueue"));
+
+        // Hang doi thuc te khi reviewPerDay bi cat van uu tien Learning truoc Review cu hon (khop todayQueue).
+        using var queueRes = await TestSupport.SendAsync(client, HttpMethod.Get, $"/api/review/queue?deckId={deckId}", cookie);
+        var queueJson = await TestSupport.ReadJsonAsync(queueRes);
+        var firstCard = queueJson.GetProperty("cards").EnumerateArray().First();
+        Assert.Equal("LearnDue", firstCard.GetProperty("front").GetString());
     }
 
     [Fact]

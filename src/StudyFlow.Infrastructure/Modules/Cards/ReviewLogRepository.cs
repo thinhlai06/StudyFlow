@@ -52,7 +52,8 @@ internal sealed class ReviewLogRepository(AppDbContext db) : IReviewLogRepositor
         await db.Set<Card>()
             .AsNoTracking()
             .Where(c => c.DeckId == deckId && c.State != CardState.New && c.DueAt < nextLearningDayStartUtc)
-            .OrderBy(c => c.DueAt)
+            .OrderBy(c => c.State == CardState.Learning ? 0 : 1)
+            .ThenBy(c => c.DueAt)
             .ThenBy(c => c.Id)
             .Take(take)
             .ToListAsync(cancellationToken);

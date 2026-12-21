@@ -1241,21 +1241,30 @@
 
 .sf-heatmap-scroll {
   overflow-x: auto;
-  padding: 4px 2px 6px;
+  padding: 4px 6px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sf-border-strong) transparent;
 }
 
 .sf-heatmap-matrix {
-  display: inline-grid;
-  grid-template-columns: 26px auto;
+  display: grid;
+  width: max-content;
+  margin-inline: auto;
+  grid-template-columns: 30px auto;
   align-items: start;
-  gap: 8px;
+  gap: 6px;
 }
 
 .sf-heatmap-weekdays {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--sf-surface);
   display: grid;
   grid-template-rows: repeat(7, 13px);
   gap: 3px;
   padding-top: 22px;
+  padding-right: 4px;
   font-size: 0.6875rem;
   line-height: 13px;
   color: var(--sf-subtle);
@@ -1342,11 +1351,17 @@
   outline-offset: 1px;
 }
 
-.sf-heatmap-cell:hover,
-.sf-heatmap-cell:focus-visible {
-  transform: scale(1.22);
+.sf-heatmap-cell:hover {
+  transform: scale(1.2);
   border-color: var(--sf-text);
-  outline: none;
+  position: relative;
+  z-index: 2;
+}
+
+.sf-heatmap-cell:focus-visible {
+  transform: scale(1.2);
+  outline: 2px solid var(--sf-primary);
+  outline-offset: 1px;
   position: relative;
   z-index: 2;
 }
@@ -1436,4 +1451,20 @@
   border-radius: var(--sf-radius-sm);
   background: var(--sf-surface-alt);
   animation: sf-deck-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-heatmap-cell {
+    transition: none;
+  }
+
+  .sf-heatmap-cell:hover,
+  .sf-heatmap-cell:focus-visible {
+    transform: none;
+  }
+
+  .sf-heatmap-skeleton-grid,
+  .sf-heatmap-skeleton-stats {
+    animation: none;
+  }
 }
