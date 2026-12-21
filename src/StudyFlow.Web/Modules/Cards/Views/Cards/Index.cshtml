@@ -12,79 +12,6 @@
     </button>
 }
 
-<div id="sf-decks" data-sf-decks>
-    <section class="sf-deck-grid" data-sf-state="loading" aria-busy="true" aria-label="Đang tải danh sách bộ thẻ" hidden>
-        <div class="sf-card sf-deck-skeleton">
-            <div class="sf-deck-skeleton-line sf-deck-skeleton-title"></div>
-            <div class="sf-deck-skeleton-line sf-deck-skeleton-bar"></div>
-            <div class="sf-deck-skeleton-line sf-deck-skeleton-foot"></div>
-        </div>
-        <div class="sf-card sf-deck-skeleton">
-            <div class="sf-deck-skeleton-line sf-deck-skeleton-title"></div>
-            <div class="sf-deck-skeleton-line sf-deck-skeleton-bar"></div>
-            <div class="sf-deck-skeleton-line sf-deck-skeleton-foot"></div>
-        </div>
-    </section>
-
-    <div class="alert alert-danger" role="alert" data-sf-state="error" hidden>
-        <div class="sf-deck-alert">
-            <icon name="x-circle" size="20" />
-            <span class="flex-grow-1">Không tải được danh sách bộ thẻ. Hãy kiểm tra kết nối rồi thử lại.</span>
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="sf-deck-retry">
-                <icon name="arrow-repeat" size="16" />
-                <span>Thử lại</span>
-            </button>
-        </div>
-    </div>
-
-    <section class="sf-card sf-empty" data-sf-state="empty" aria-label="Chưa có bộ thẻ" hidden>
-        <div class="sf-empty-icon"><icon name="collection" /></div>
-        <h2 class="sf-empty-title">Chưa có bộ thẻ</h2>
-        <p class="sf-empty-text">Tạo bộ thẻ đầu tiên để gom từ vựng, công thức hoặc định nghĩa cần ôn.</p>
-        <button type="button" class="btn btn-primary" id="sf-deck-add-empty">
-            <icon name="plus-lg" size="18" />
-            <span>Tạo bộ thẻ</span>
-        </button>
-    </section>
-
-    <div class="sf-deck-toolbar" id="sf-deck-toolbar" hidden>
-        <div class="sf-card-search-box sf-deck-search-box">
-            <span class="sf-card-search-icon" aria-hidden="true"><icon name="search" size="16" /></span>
-            <label class="visually-hidden" for="sf-deck-search">Tìm bộ thẻ</label>
-            <input class="form-control" id="sf-deck-search" type="search" maxlength="100" autocomplete="off"
-                   placeholder="Tìm bộ thẻ hoặc môn học..." />
-        </div>
-        <button type="button" class="btn btn-outline-secondary sf-deck-due-toggle" id="sf-deck-due-only" aria-pressed="false">
-            <icon name="clock" size="15" />
-            <span>Chỉ bộ đến hạn</span>
-        </button>
-        <span class="sf-deck-count" id="sf-deck-count"></span>
-    </div>
-
-    <details class="sf-cards-guide" id="sf-cards-guide">
-        <summary class="sf-cards-guide-toggle">
-            <icon name="question-circle" size="16" />
-            <span>Cách học hiệu quả với Thẻ ghi nhớ</span>
-        </summary>
-        <ul class="sf-cards-guide-list">
-            <li>Tạo bộ thẻ theo từng môn hoặc chủ đề, rồi mở bộ thẻ để thêm từng thẻ hoặc dán danh sách nhiều thẻ cùng lúc.</li>
-            <li>Thuật toán lặp lại ngắt quãng (SM-2) tự hẹn lại thẻ bạn thấy khó sau vài phút/ngày và giãn dần thẻ đã nhớ lâu.</li>
-            <li>Khi đang ôn: nhấn Space để lật đáp án, phím 1–4 để chấm mức nhớ và phím Z nếu lỡ bấm nhầm.</li>
-        </ul>
-    </details>
-
-    <section class="sf-card sf-empty" data-sf-state="empty-filter" aria-label="Không có bộ thẻ khớp" hidden>
-        <div class="sf-empty-icon"><icon name="search" /></div>
-        <h2 class="sf-empty-title">Không có bộ thẻ khớp</h2>
-        <p class="sf-empty-text">Thử từ khóa khác hoặc tắt bộ lọc để xem toàn bộ bộ thẻ của bạn.</p>
-        <button type="button" class="btn btn-outline-secondary" id="sf-deck-clear-filter">
-            <span>Xóa bộ lọc</span>
-        </button>
-    </section>
-
-    <section class="sf-deck-grid" id="sf-deck-grid" data-sf-state="list" aria-label="Danh sách bộ thẻ" hidden></section>
-</div>
-
 <section class="sf-card sf-heatmap-card" id="sf-review-heatmap" data-sf-heatmap aria-labelledby="sf-heatmap-title">
     <div class="sf-heatmap-head">
         <div class="sf-heatmap-title-group">
@@ -172,6 +99,79 @@
         </div>
     </div>
 </section>
+
+<div id="sf-decks" data-sf-decks>
+    <section class="sf-deck-grid" data-sf-state="loading" aria-busy="true" aria-label="Đang tải danh sách bộ thẻ" hidden>
+        <div class="sf-card sf-deck-skeleton">
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-title"></div>
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-bar"></div>
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-foot"></div>
+        </div>
+        <div class="sf-card sf-deck-skeleton">
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-title"></div>
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-bar"></div>
+            <div class="sf-deck-skeleton-line sf-deck-skeleton-foot"></div>
+        </div>
+    </section>
+
+    <div class="alert alert-danger" role="alert" data-sf-state="error" hidden>
+        <div class="sf-deck-alert">
+            <icon name="x-circle" size="20" />
+            <span class="flex-grow-1">Không tải được danh sách bộ thẻ. Hãy kiểm tra kết nối rồi thử lại.</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="sf-deck-retry">
+                <icon name="arrow-repeat" size="16" />
+                <span>Thử lại</span>
+            </button>
+        </div>
+    </div>
+
+    <section class="sf-card sf-empty" data-sf-state="empty" aria-label="Chưa có bộ thẻ" hidden>
+        <div class="sf-empty-icon"><icon name="collection" /></div>
+        <h2 class="sf-empty-title">Chưa có bộ thẻ</h2>
+        <p class="sf-empty-text">Tạo bộ thẻ đầu tiên để gom từ vựng, công thức hoặc định nghĩa cần ôn.</p>
+        <button type="button" class="btn btn-primary" id="sf-deck-add-empty">
+            <icon name="plus-lg" size="18" />
+            <span>Tạo bộ thẻ</span>
+        </button>
+    </section>
+
+    <div class="sf-deck-toolbar" id="sf-deck-toolbar" hidden>
+        <div class="sf-card-search-box sf-deck-search-box">
+            <span class="sf-card-search-icon" aria-hidden="true"><icon name="search" size="16" /></span>
+            <label class="visually-hidden" for="sf-deck-search">Tìm bộ thẻ</label>
+            <input class="form-control" id="sf-deck-search" type="search" maxlength="100" autocomplete="off"
+                   placeholder="Tìm bộ thẻ hoặc môn học..." />
+        </div>
+        <button type="button" class="btn btn-outline-secondary sf-deck-due-toggle" id="sf-deck-due-only" aria-pressed="false">
+            <icon name="clock" size="15" />
+            <span>Chỉ bộ đến hạn</span>
+        </button>
+        <span class="sf-deck-count" id="sf-deck-count"></span>
+    </div>
+
+    <details class="sf-cards-guide" id="sf-cards-guide">
+        <summary class="sf-cards-guide-toggle">
+            <icon name="question-circle" size="16" />
+            <span>Cách học hiệu quả với Thẻ ghi nhớ</span>
+        </summary>
+        <ul class="sf-cards-guide-list">
+            <li>Tạo bộ thẻ theo từng môn hoặc chủ đề, rồi mở bộ thẻ để thêm từng thẻ hoặc dán danh sách nhiều thẻ cùng lúc.</li>
+            <li>Thuật toán lặp lại ngắt quãng (SM-2) tự hẹn lại thẻ bạn thấy khó sau vài phút/ngày và giãn dần thẻ đã nhớ lâu.</li>
+            <li>Khi đang ôn: nhấn Space để lật đáp án, phím 1–4 để chấm mức nhớ và phím Z nếu lỡ bấm nhầm.</li>
+        </ul>
+    </details>
+
+    <section class="sf-card sf-empty" data-sf-state="empty-filter" aria-label="Không có bộ thẻ khớp" hidden>
+        <div class="sf-empty-icon"><icon name="search" /></div>
+        <h2 class="sf-empty-title">Không có bộ thẻ khớp</h2>
+        <p class="sf-empty-text">Thử từ khóa khác hoặc tắt bộ lọc để xem toàn bộ bộ thẻ của bạn.</p>
+        <button type="button" class="btn btn-outline-secondary" id="sf-deck-clear-filter">
+            <span>Xóa bộ lọc</span>
+        </button>
+    </section>
+
+    <section class="sf-deck-grid" id="sf-deck-grid" data-sf-state="list" aria-label="Danh sách bộ thẻ" hidden></section>
+</div>
 
 <template id="sf-deck-card">
     <article class="sf-card sf-deck-card">

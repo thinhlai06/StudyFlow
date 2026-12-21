@@ -63,6 +63,9 @@ public sealed partial class CardsPageMarkupTests
         Assert.Contains("id=\"sf-heatmap-stats\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("role=\"grid\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"sf-heatmap-grid\" role=\"group\"", html, StringComparison.Ordinal);
+        var heatmapPos = html.IndexOf("id=\"sf-review-heatmap\"", StringComparison.Ordinal);
+        var decksPos = html.IndexOf("id=\"sf-decks\"", StringComparison.Ordinal);
+        Assert.True(heatmapPos > 0 && decksPos > heatmapPos, "Ban do nhiet phai nam phia tren danh sach bo the de khong bi troi xuong duoi khi co nhieu bo the");
         Assert.Contains("data-sf-edit", html, StringComparison.Ordinal);
         Assert.Contains("data-sf-delete", html, StringComparison.Ordinal);
     }

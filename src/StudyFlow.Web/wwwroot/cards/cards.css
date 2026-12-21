@@ -1186,11 +1186,12 @@
 
 /* ---------- Ban do nhiet on the kieu Anki (/the, US-41) ---------- */
 .sf-heatmap-card {
-  margin-top: 24px;
-  padding: 20px 22px;
+  margin-top: 0;
+  margin-bottom: 20px;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .sf-heatmap-head {
@@ -1236,7 +1237,7 @@
 .sf-heatmap-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .sf-heatmap-scroll {
@@ -1407,7 +1408,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  padding-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid var(--sf-border);
 }
 
