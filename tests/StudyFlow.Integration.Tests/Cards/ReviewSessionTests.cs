@@ -38,15 +38,32 @@ public sealed class ReviewSessionTests(PostgresDatabaseFixture db) : IClassFixtu
         var html = await page.Content.ReadAsStringAsync();
         Assert.DoesNotContain("<aside", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("<svg", html, StringComparison.OrdinalIgnoreCase);
+
+        var headEnd = html.IndexOf("</head>", StringComparison.OrdinalIgnoreCase);
+        var cssPos = html.IndexOf("/cards/cards.css?v=", StringComparison.Ordinal);
+        Assert.True(cssPos > 0 && cssPos < headEnd, "cards.css phai duoc nap trong <head>");
+
         Assert.Contains("id=\"sf-review\"", html, StringComparison.Ordinal);
         Assert.Contains("Thoát phiên ôn", html, StringComparison.Ordinal);
         Assert.Contains("role=\"progressbar\"", html, StringComparison.Ordinal);
         Assert.Contains("data-sf-card-surface", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-sf-card-surface aria-live=\"polite\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-review-live\"", html, StringComparison.Ordinal);
         Assert.Contains("Mặt trước · Bấm thẻ hoặc nhấn Space", html, StringComparison.Ordinal);
-        Assert.Contains("Again", html, StringComparison.Ordinal);
-        Assert.Contains("Hard", html, StringComparison.Ordinal);
-        Assert.Contains("Good", html, StringComparison.Ordinal);
-        Assert.Contains("Easy", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-review-requeue-badge\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-review-undo\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-review-undo-btn\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-review-done-stats\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-review-next-deck\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-review-action-error\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-review-session-error\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("d-flex align-items-center justify-content-between gap-3 sf-review-inline-error", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("d-flex align-items-center justify-content-between gap-3 text-start sf-review-inline-error", html, StringComparison.Ordinal);
+        Assert.Contains("Học lại", html, StringComparison.Ordinal);
+        Assert.Contains("Khó", html, StringComparison.Ordinal);
+        Assert.Contains("Tốt", html, StringComparison.Ordinal);
+        Assert.Contains("Dễ", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("sf-grade-en", html, StringComparison.Ordinal);
         Assert.Contains("/cards/card-text.js", html, StringComparison.Ordinal);
         Assert.Contains("/cards/review.js", html, StringComparison.Ordinal);
 
@@ -57,6 +74,10 @@ public sealed class ReviewSessionTests(PostgresDatabaseFixture db) : IClassFixtu
         Assert.Contains("data-sf-state-kind", js, StringComparison.Ordinal);
         Assert.Contains("textContent", js, StringComparison.Ordinal);
         Assert.Contains("keepalive", js, StringComparison.Ordinal);
+        Assert.Contains("sendBeacon", js, StringComparison.Ordinal);
+        Assert.Contains("window.location.assign", js, StringComparison.Ordinal);
+        Assert.Contains("sf-review-undo", js, StringComparison.Ordinal);
+        Assert.Contains("Sẽ hỏi lại ở cuối phiên", js, StringComparison.Ordinal);
         Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("outerHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("insertAdjacentHTML", js, StringComparison.Ordinal);
@@ -286,6 +307,25 @@ public sealed class ReviewSessionTests(PostgresDatabaseFixture db) : IClassFixtu
         using var entryTop = await TestSupport.SendAsync(client, HttpMethod.Get, "/the/on", cookie);
         Assert.Equal(HttpStatusCode.Redirect, entryTop.StatusCode);
         Assert.Equal($"/the/{deckBig}/on", entryTop.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task DeckDetailPage_HasSearchClearButton_FriendlyImportHint_AndNoInlineSvg()
+    {
+        using var factory = new StudyFlowWebFactory(db.ConnectionString);
+        using var client = TestSupport.NewClient(factory);
+        var cookie = await TestSupport.OpenNewSpaceAsync(client);
+        var deckId = (await CardsTestSupport.CreateDeckAsync(client, cookie, "Sinh học")).GetProperty("id").GetGuid();
+
+        using var page = await TestSupport.SendAsync(client, HttpMethod.Get, $"/the/{deckId}", cookie);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        var html = await page.Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("<svg", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("id=\"sf-card-search-clear\"", html, StringComparison.Ordinal);
+        Assert.Contains("sf-deck-action-btn", html, StringComparison.Ordinal);
+        Assert.Contains("Mặt trước [Tab, dấu phẩy hoặc", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Notes in Plain Text", html, StringComparison.Ordinal);
     }
 
     private sealed class MutableClock(DateTime utcNow) : IClock

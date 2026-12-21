@@ -108,6 +108,23 @@
         updateSubmitButton();
     }
 
+    function focusTextareaLine(lineNumber) {
+        var text = textEl.value || '';
+        var lines = text.split('\n');
+        var targetIndex = Math.max(0, Math.min(lines.length - 1, (Number(lineNumber) || 1) - 1));
+        var start = 0;
+        for (var i = 0; i < targetIndex; i++) {
+            start += lines[i].length + 1;
+        }
+        var end = start + lines[targetIndex].length;
+        textEl.focus();
+        textEl.setSelectionRange(start, end);
+        if (lines.length > 1) {
+            var ratio = targetIndex / lines.length;
+            textEl.scrollTop = Math.max(0, Math.round(textEl.scrollHeight * ratio - textEl.clientHeight / 3));
+        }
+    }
+
     function renderPreview(preview) {
         lastPreview = preview;
         var errCount = preview.errors ? preview.errors.length : 0;
@@ -120,10 +137,19 @@
         errorsEl.replaceChildren();
         if (errCount > 0) {
             for (var i = 0; i < errCount; i++) {
-                var err = preview.errors[i];
-                var li = document.createElement('li');
-                li.textContent = 'Dòng ' + err.line + ': ' + err.message;
-                errorsEl.appendChild(li);
+                (function (err) {
+                    var li = document.createElement('li');
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'sf-import-error-link';
+                    btn.textContent = 'Dòng ' + err.line;
+                    btn.addEventListener('click', function () {
+                        focusTextareaLine(err.line);
+                    });
+                    li.appendChild(btn);
+                    li.appendChild(document.createTextNode(': ' + err.message));
+                    errorsEl.appendChild(li);
+                })(preview.errors[i]);
             }
             errorsEl.hidden = false;
         } else {
