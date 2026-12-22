@@ -169,6 +169,108 @@ public sealed class StudyTasksTests(PostgresDatabaseFixture db) : IClassFixture<
         Assert.DoesNotContain("Việc thuộc ngày mai", html);
     }
 
+    [Fact]
+    public async Task Ac10_TodayWidget_ExposesInlineToggleCheckbox_PersistsToggleAndUndo_AndIsolatesTwoSpaces()
+    {
+        var now = new DateTime(2026, 12, 15, 10, 0, 0, DateTimeKind.Utc);
+        using var factory = new StudyFlowWebFactory(db.ConnectionString)
+            .WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            {
+                services.RemoveAll<IClock>();
+                services.AddSingleton<IClock>(new FixedClock(now));
+            }));
+        using var client = TestSupport.NewClient(factory);
+        var spaceA = await TestSupport.OpenNewSpaceAsync(client);
+        var spaceB = await TestSupport.OpenNewSpaceAsync(client);
+        var listId = await ListId(client, spaceA);
+
+        var overdue = await Create(client, spaceA, new { listId, title = "Nộp bài giải tích", dueAt = now.AddHours(-1) });
+        var dueToday = await Create(client, spaceA, new { listId, title = "Ôn từ vựng IELTS", dueAt = now.AddHours(2) });
+        var overdueId = overdue.GetProperty("id").GetGuid();
+        var dueTodayId = dueToday.GetProperty("id").GetGuid();
+
+        using var initialRes = await TestSupport.SendAsync(client, HttpMethod.Get, "/", spaceA);
+        Assert.Equal(HttpStatusCode.OK, initialRes.StatusCode);
+        var initialHtml = await initialRes.Content.ReadAsStringAsync();
+        Assert.Contains("data-sf-today-tasks", initialHtml, StringComparison.Ordinal);
+        Assert.Contains($"data-task-id=\"{overdueId}\"", initialHtml, StringComparison.Ordinal);
+        Assert.Contains($"data-task-id=\"{dueTodayId}\"", initialHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-task-toggle", initialHtml, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"Đánh dấu xong: Nộp bài giải tích\"", initialHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-today-task-undo\"", initialHtml, StringComparison.Ordinal);
+        Assert.Contains("/tasks/today-tasks.js?v=", initialHtml, StringComparison.Ordinal);
+        Assert.Contains("2 việc, 1 quá hạn", initialHtml, StringComparison.Ordinal);
+
+        // R1: Space B cannot toggle Space A's task or see it on /.
+        await Request(client, HttpMethod.Patch, $"/api/tasks/{overdueId}/toggle", spaceB, HttpStatusCode.NotFound);
+        using var spaceBRes = await TestSupport.SendAsync(client, HttpMethod.Get, "/", spaceB);
+        var spaceBHtml = await spaceBRes.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("Nộp bài giải tích", spaceBHtml, StringComparison.Ordinal);
+
+        // Toggle overdue task -> persists across reload.
+        await Request(client, HttpMethod.Patch, $"/api/tasks/{overdueId}/toggle", spaceA, HttpStatusCode.OK);
+        using var afterToggleRes = await TestSupport.SendAsync(client, HttpMethod.Get, "/", spaceA);
+        var afterToggleHtml = await afterToggleRes.Content.ReadAsStringAsync();
+        Assert.DoesNotContain($"data-task-id=\"{overdueId}\"", afterToggleHtml, StringComparison.Ordinal);
+        Assert.Contains($"data-task-id=\"{dueTodayId}\"", afterToggleHtml, StringComparison.Ordinal);
+        Assert.Contains("1 việc", afterToggleHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("quá hạn", afterToggleHtml, StringComparison.Ordinal);
+
+        // Undo toggle -> restores task and overdue count across reload.
+        await Request(client, HttpMethod.Patch, $"/api/tasks/{overdueId}/toggle", spaceA, HttpStatusCode.OK);
+        using var afterUndoRes = await TestSupport.SendAsync(client, HttpMethod.Get, "/", spaceA);
+        var afterUndoHtml = await afterUndoRes.Content.ReadAsStringAsync();
+        Assert.Contains($"data-task-id=\"{overdueId}\"", afterUndoHtml, StringComparison.Ordinal);
+        Assert.Contains("2 việc, 1 quá hạn", afterUndoHtml, StringComparison.Ordinal);
+
+        // Complete both tasks -> empty state visible and pill hidden on reload.
+        await Request(client, HttpMethod.Patch, $"/api/tasks/{overdueId}/toggle", spaceA, HttpStatusCode.OK);
+        await Request(client, HttpMethod.Patch, $"/api/tasks/{dueTodayId}/toggle", spaceA, HttpStatusCode.OK);
+        using var emptyRes = await TestSupport.SendAsync(client, HttpMethod.Get, "/", spaceA);
+        var emptyHtml = await emptyRes.Content.ReadAsStringAsync();
+        Assert.Contains("data-total=\"0\" data-overdue=\"0\"", emptyHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-tasks-pill aria-live=\"polite\" hidden", emptyHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-tasks-body hidden", emptyHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-sf-today-tasks-empty hidden", emptyHtml, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Ac10_TodayTasksAssets_UseSafeDomOnly_And44pxAccessibleTargets()
+    {
+        using var factory = new StudyFlowWebFactory();
+        using var client = factory.CreateClient();
+
+        using var jsRes = await client.GetAsync("/tasks/today-tasks.js");
+        using var cssRes = await client.GetAsync("/today/today.css");
+        Assert.Equal(HttpStatusCode.OK, jsRes.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, cssRes.StatusCode);
+
+        var js = await jsRes.Content.ReadAsStringAsync();
+        var css = await cssRes.Content.ReadAsStringAsync();
+
+        Assert.Contains("/api/tasks", js, StringComparison.Ordinal);
+        Assert.Contains("PATCH", js, StringComparison.Ordinal);
+        Assert.Contains("DOMContentLoaded", js, StringComparison.Ordinal);
+        Assert.Contains("6000", js, StringComparison.Ordinal);
+        Assert.Contains("data-order-index", js, StringComparison.Ordinal);
+        Assert.Contains("hidden.bs.toast", js, StringComparison.Ordinal);
+        Assert.Contains("Đã đánh dấu hoàn thành.", js, StringComparison.Ordinal);
+        Assert.Contains("textContent", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("outerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("insertAdjacentHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("confirm(", js, StringComparison.Ordinal);
+
+        Assert.Contains(".sf-today-task-check", css, StringComparison.Ordinal);
+        Assert.Contains(".sf-today-toast--error", css, StringComparison.Ordinal);
+        Assert.Contains("var(--sf-danger-tint)", css, StringComparison.Ordinal);
+        Assert.Contains("var(--sf-danger-text)", css, StringComparison.Ordinal);
+        Assert.Contains("width: 44px;", css, StringComparison.Ordinal);
+        Assert.Contains("height: 44px;", css, StringComparison.Ordinal);
+        Assert.Contains(".sf-today-empty[hidden]", css, StringComparison.Ordinal);
+    }
+
     private sealed record FixedClock(DateTime UtcNow) : IClock;
 
     private static async Task<Guid> ListId(HttpClient client, string cookie) =>

@@ -43,6 +43,7 @@ Là học sinh, tôi muốn trang Hôm nay cho thấy ngay mình cần làm gì 
 7. **Given** múi giờ không gian khác múi giờ máy chủ **Then** "hôm nay", lời chào và giờ theo múi giờ không gian.
 8. **Given** hai không gian ẩn danh **Then** trang của B không hiện dữ liệu của A.
 9. **Given** màn hình 1024px **Then** không tràn ngang; dùng được bằng bàn phím.
+10. **Given** widget `Việc hôm nay` trên `/` có việc cần làm **When** tick vào checkbox hoàn thành của một dòng việc **Then** gọi `PATCH /api/tasks/{id}/toggle` không tải lại trang, ẩn mượt dòng việc, cập nhật pill số lượng (`X việc, Y quá hạn`) và trạng thái trống tức thì, hiện toast kèm nút **Hoàn tác** để khôi phục đúng vị trí, và giữ đồng bộ sau khi F5 (cô lập R1 giữa hai không gian).
 
 ## API
 
@@ -54,14 +55,14 @@ Không có bảng. **Không có migration.**
 
 ## Giao diện
 
-[ui-ux-spec.md](../ux/ui-ux-spec.md), mục "Hôm nay". File: `Modules/Today/Views/Today/Index.cshtml`, `wwwroot/today/today.css`; widget lịch ở `Modules/Calendar/`.
+[ui-ux-spec.md](../ux/ui-ux-spec.md), mục "Hôm nay". File: `Modules/Today/Views/Today/Index.cshtml`, `wwwroot/today/today.css`; widget lịch ở `Modules/Calendar/`; widget việc hôm nay ở `Modules/Tasks/Views/Components/TodayTasks/Default.cshtml` và `wwwroot/tasks/today-tasks.js`.
 
 ## Kiểm thử
 
 Viết trước, thấy đỏ rồi mới code.
 
-- Unit test: lời chào theo giờ và múi giờ (đúng biên 12:00, 18:00); chọn và sắp sự kiện hôm nay (AC 6).
-- Integration test: AC 3 (thay dịch vụ của một widget bằng bản ném lỗi trong `WebApplicationFactory`), AC 4, 6, 8 (hai không gian, bắt buộc).
+- Unit test: lời chào theo giờ và múi giờ (đúng biên 12:00, 18:00); chọn và sắp sự kiện hôm nay (AC 6); `GetTodayTasks` trả đủ `Id`, cờ quá hạn và giới hạn 5 dòng hiển thị (AC 10).
+- Integration test: AC 3 (thay dịch vụ của một widget bằng bản ném lỗi trong `WebApplicationFactory`), AC 4, 6, 8 (hai không gian, bắt buộc), AC 10 (tick hoàn thành trực tiếp, Hoàn tác, trạng thái trống, cô lập hai không gian và kiểm tra JS an toàn DOM).
 - Kiểm tay trên link deploy: một ngày học trọn vẹn (tạo việc và sự kiện, ôn thẻ, Pomodoro, thấy streak).
 
 ## Ngoài phạm vi
