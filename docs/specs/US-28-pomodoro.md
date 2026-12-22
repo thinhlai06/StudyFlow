@@ -23,12 +23,12 @@ Là học sinh, tôi muốn có đồng hồ Pomodoro (mặc định 25 phút h�
 | Điểm | Quyết định |
 |---|---|
 | Nguồn thời gian | Thời gian còn lại luôn tính bằng `endAt - Date.now()`. **Không** đếm số lần tick của `setInterval`; `setInterval` (khoảng 250 ms) hoặc `requestAnimationFrame` chỉ để vẽ lại. Mọi phép tính nằm trong hàm thuần nhận `now` làm tham số để kiểm bằng tay và sau này kiểm bằng test tự động. |
-| Lưu trạng thái | `localStorage` khóa `studyflow.pomodoro.v1`: chế độ, trạng thái (`idle`, `running`, `paused`), `endAt` (mili giây), `remainingMs` khi tạm dừng, thời gian học đã tích lũy của phiên, `cycle`, `sessionKey`, `subjectId`. Tải lại trang dựng lại đúng trạng thái. |
+| Lưu trạng thái | `localStorage` khóa `studyflow.pomodoro.v1`: chế độ, trạng thái (`idle`, `running`, `paused`), `endAt` (mili giây), `remainingMs` khi tạm dừng, thời gian học đã tích lũy của phiên, `cycle`, `sessionKey`, `subjectId`, `taskId`. Tải lại trang dựng lại đúng trạng thái. Hỗ trợ deep-link `/tap-trung?taskId={id}&subjectId={id}` khi đồng hồ đang `idle`. |
 | Hết hạn lúc vắng mặt | Khi mở trang mà `endAt` đã qua: trễ **không quá 5 phút** thì hoàn tất phiên bình thường (ghi và chuyển pha); trễ hơn thì **hủy phiên, không ghi** và báo "Phiên trước đã hết hạn khi bạn không mở trang". Tránh ghi giờ học không có thật khi người dùng đóng tab rồi bỏ đi. |
 | Phút ghi vào StudyLog | `round(thời gian học thực tế / 60 giây)`, **không tính lúc tạm dừng**. Hết giờ trọn vẹn thì bằng đúng số phút đặt. Dưới 30 giây (làm tròn ra 0) thì không ghi. Tối đa 240. |
 | "Bỏ qua" và "Đặt lại" | Theo #123: khi đang chạy hoặc tạm dừng, cả hai nút đều yêu cầu xác nhận. **Bỏ qua** chuyển pha, **Đặt lại** về đầu pha; cả hai không ghi StudyLog. Chỉ phiên học hết giờ tự nhiên mới ghi và được tính vào chu kỳ. Đổi chế độ khi đã học từ 60 giây vẫn cần xác nhận. |
 | `sessionKey` | `pomodoro-<UUID>` sinh bằng `crypto.randomUUID()` lúc bắt đầu pha Học đầu tiên của phiên, giữ cho tới khi ghi xong hoặc hủy. Nhờ idempotent (R4), gửi lại nhiều lần an toàn. |
-| Ghi thất bại | Lỗi mạng hoặc `5xx` hoặc `429`: đẩy vào hàng đợi `studyflow.pomodoro.pending` trong `localStorage`, tự gửi lại khi tải trang và mỗi 30 giây khi trang còn mở. `400` ở `subjectId` (môn đã bị xóa): gửi lại **không kèm môn**. Các `400` khác: bỏ khỏi hàng đợi và hiện toast lỗi. |
+| Ghi thất bại | Lỗi mạng hoặc `5xx` hoặc `429`: đẩy vào hàng đợi `studyflow.pomodoro.pending` trong `localStorage`, tự gửi lại khi tải trang và mỗi 30 giây khi trang còn mở. `400` ở `subjectId` hoặc `taskId` (môn/việc đã bị xóa): bỏ trường không hợp lệ rồi gửi lại để không mất phút học. Các `400` khác: bỏ khỏi hàng đợi và hiện toast lỗi. |
 | Chuyển pha | Hết pha thì tự chuyển sang pha kế ở trạng thái **sẵn sàng (chưa chạy)**, người dùng bấm Bắt đầu. Sau mỗi `N` phiên học (mặc định 4) là nghỉ dài, rồi đếm lại từ 1. Chỉ cập nhật số phiên sau pha nghỉ nối tiếp một phiên học đủ thời lượng ghi StudyLog. Chọn thủ công pha nghỉ không đổi số phiên. |
 | Chuông | Tạo bằng Web Audio (`AudioContext`, hai đến ba tiếng bíp), **không dùng tệp âm thanh** (không rủi ro bản quyền, không tệp tĩnh). Trình duyệt chỉ cho phát sau thao tác người dùng: khởi tạo và `resume()` `AudioContext` khi bấm Bắt đầu hoặc khi người dùng bấm chuột hay phím lần đầu sau khi khôi phục đồng hồ đang chạy và chưa tắt tiếng. Có nút tắt tiếng, nhớ lựa chọn. |
 | Tiêu đề tab | Đang chạy: `[24:35] Học - StudyFlow`; hết giờ: `Hết giờ - StudyFlow` cho tới khi người dùng quay lại tab hoặc thao tác. |
@@ -51,16 +51,19 @@ Là học sinh, tôi muốn có đồng hồ Pomodoro (mặc định 25 phút h�
 11. **Given** môn đang chọn bị xóa ở tab khác **When** hết phiên và ghi **Then** phiên vẫn được ghi, không kèm môn.
 12. **Given** người dùng không cho phép phát âm thanh hoặc tắt tiếng **When** hết giờ **Then** vẫn đổi tiêu đề tab và hiện thông báo trong trang (không phụ thuộc chuông).
 13. **Given** trang Tập trung **When** kiểm tra **Then** có đúng một `h1`, mọi nút có nhãn truy cập, thao tác chính dùng được bằng bàn phím, vùng bấm tối thiểu 44px, vòng tiến độ có chữ thay thế (số phút còn lại), không lỗi Console.
+14. **Given** người dùng có việc chưa hoàn thành **When** chọn việc ở ô "Việc đang làm (tùy chọn)" (tải từ `GET /api/tasks/open`, lọc theo môn đang chọn) hoặc mở từ nút `Tập trung` trên `/viec` (`/tap-trung?taskId={id}&subjectId={id}`) **Then** `taskId` được lưu cùng trạng thái đồng hồ, gửi kèm trong `POST /api/studylogs` khi hết phiên học tự nhiên, và hiện lời nhắc gọn kèm nút "Đánh dấu đã xong" (`PATCH /api/tasks/{id}/toggle`) ngay trên trang Tập trung.
 
 ## API
 
-Không có API mới. Gọi các endpoint của spec khác:
+Thêm `GET /api/tasks/open` (module Tasks) và gọi lại các endpoint đã có của spec khác:
 
 | Method | Đường dẫn | Dùng để |
 |---|---|---|
 | POST | `/api/studylogs` | Ghi phiên khi xong pha Học ([US-27](US-27-studylog.md)). |
 | GET | `/api/studylogs/summary?from=&to=&groupBy=day` | Lấy tổng phút hôm nay. `from` và `to` cùng là ngày hiện tại theo `timeZone` của không gian, định dạng `YYYY-MM-DD`. |
 | GET | `/api/settings` | Lấy `dailyGoalMin` và `timeZone` ([US-02](US-02-anonymous-space.md)). |
+| GET | `/api/tasks/open` | Lấy danh sách rút gọn việc chưa hoàn thành (lọc tùy chọn theo `subjectId`) để gắn vào phiên Pomodoro. |
+| PATCH | `/api/tasks/{id}/toggle` | Đánh dấu hoàn thành việc ngay sau khi kết thúc phiên tập trung. |
 
 Máy chủ **không giữ trạng thái đồng hồ**.
 
@@ -112,4 +115,4 @@ Viết trước, thấy đỏ rồi mới code. Phần lõi giờ là JavaScript
 - Timer, Stopwatch (US-29); đồng hồ thu gọn ở mọi trang và đồng bộ giữa các tab (US-30); thông báo hệ thống (US-31).
 - Nhạc và trình phát YouTube (US-32 đến US-34).
 - Danh sách "Phiên hôm nay" (cần endpoint liệt kê phiên, chưa có trong hợp đồng).
-- Tự bắt đầu pha kế, gắn phiên vào một việc (`taskId`, US-18), lưu cài đặt Pomodoro lên máy chủ.
+- Tự bắt đầu pha kế, lưu cài đặt Pomodoro lên máy chủ.

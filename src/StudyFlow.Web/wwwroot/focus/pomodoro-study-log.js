@@ -44,6 +44,9 @@ export function createStudyLogQueue({ storage, request = fetch, onSaved = () => 
         if (completion.subjectId) {
             entry.subjectId = completion.subjectId;
         }
+        if (completion.taskId) {
+            entry.taskId = completion.taskId;
+        }
         return changePending(entries => entries.some(item => item.sessionKey === entry.sessionKey)
             ? entries
             : [...entries, entry]);
@@ -60,17 +63,24 @@ export function createStudyLogQueue({ storage, request = fetch, onSaved = () => 
 
     async function send(entry) {
         try {
-            let response = await post(entry);
-            if (response.status === 400 && entry.subjectId) {
+            let current = entry;
+            let response = await post(current);
+            for (let attempt = 0; attempt < 2 && response.status === 400 && (current.subjectId || current.taskId); attempt++) {
                 const problem = await response.json().catch(() => null);
-                if (Object.hasOwn(problem?.errors ?? {}, "subjectId")) {
-                    const withoutSubject = { ...entry };
-                    delete withoutSubject.subjectId;
-                    await changePending(entries => entries.map(item => item.sessionKey === entry.sessionKey
-                        ? withoutSubject
-                        : item));
-                    response = await post(withoutSubject);
+                const errors = problem?.errors ?? {};
+                const dropSubject = Boolean(current.subjectId && Object.hasOwn(errors, "subjectId"));
+                const dropTask = Boolean(current.taskId && Object.hasOwn(errors, "taskId"));
+                if (!dropSubject && !dropTask) {
+                    break;
                 }
+                const cleaned = { ...current };
+                if (dropSubject) { delete cleaned.subjectId; }
+                if (dropTask) { delete cleaned.taskId; }
+                current = cleaned;
+                await changePending(entries => entries.map(item => item.sessionKey === entry.sessionKey
+                    ? current
+                    : item));
+                response = await post(current);
             }
 
             if (response.status === 200 || response.status === 201) {

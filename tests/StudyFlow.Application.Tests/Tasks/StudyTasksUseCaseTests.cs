@@ -69,6 +69,25 @@ public sealed class StudyTasksUseCaseTests
         Assert.DoesNotContain(result.Items, item => item.Id == candidates[5].Id);
     }
 
+    [Fact]
+    public async Task ListOpenAsync_ValidatesLimitRange_AndForwardsSubjectFilter()
+    {
+        var useCase = CreateUseCase();
+        var subjectId = Guid.NewGuid();
+        repository.OpenOptions = [new OpenTaskOptionDto(Guid.NewGuid(), "Làm đề 1", subjectId, Now.AddHours(2), "High")];
+
+        var invalidLow = await Assert.ThrowsAsync<ValidationFailedException>(() => useCase.ListOpenAsync(null, 0, Ct));
+        Assert.Contains("limit", invalidLow.Errors.Keys);
+        var invalidHigh = await Assert.ThrowsAsync<ValidationFailedException>(() => useCase.ListOpenAsync(null, 201, Ct));
+        Assert.Contains("limit", invalidHigh.Errors.Keys);
+
+        var items = await useCase.ListOpenAsync(subjectId, 50, Ct);
+        var item = Assert.Single(items);
+        Assert.Equal("Làm đề 1", item.Title);
+        Assert.Equal(subjectId, repository.LastOpenSubjectId);
+        Assert.Equal(50, repository.LastOpenLimit);
+    }
+
     private StudyTasks CreateUseCase() => new(repository, repository, repository, new FixedClock(Now));
     private static StudyTaskInput Input(Guid listId) => new(listId, "Ôn Toán", null, null, null, null, null, null, null);
 
@@ -88,6 +107,9 @@ public sealed class StudyTasksUseCaseTests
         public TaskList List { get; } = new("Việc của tôi", "#2563EB");
         public StudyTask? Stored { get; private set; }
         public IReadOnlyList<StudyTask> DueCandidates { get; set; } = [];
+        public IReadOnlyList<OpenTaskOptionDto> OpenOptions { get; set; } = [];
+        public Guid? LastOpenSubjectId { get; private set; }
+        public int LastOpenLimit { get; private set; }
         public bool AtLimit { get; set; }
         public int RequestedLimit { get; private set; }
 
@@ -105,6 +127,12 @@ public sealed class StudyTasksUseCaseTests
         public Task SaveAsync(CancellationToken ct) => Task.CompletedTask;
         public Task<StudyTaskPage> ListAsync(Guid? id, bool includeCompleted, int page, int size, CancellationToken ct) =>
             throw new NotSupportedException();
+        public Task<IReadOnlyList<OpenTaskOptionDto>> ListOpenAsync(Guid? subjectId, int limit, CancellationToken ct)
+        {
+            LastOpenSubjectId = subjectId;
+            LastOpenLimit = limit;
+            return Task.FromResult(OpenOptions);
+        }
         public Task DeleteAsync(StudyTask task, CancellationToken ct) => throw new NotSupportedException();
         public Task<IReadOnlyList<StudyTask>> DueBeforeAsync(DateTime end, CancellationToken ct) => Task.FromResult(DueCandidates);
         public Task<IReadOnlyList<TaskListDto>> ReadAsync(Guid? id, CancellationToken ct) => throw new NotSupportedException();

@@ -24,6 +24,17 @@ internal sealed class StudyTaskRepository(AppDbContext db) : IStudyTaskRepositor
         return new StudyTaskPage(items.Select(StudyTaskDto.From).ToArray(), page, pageSize, count);
     }
 
+    public async Task<IReadOnlyList<OpenTaskOptionDto>> ListOpenAsync(Guid? subjectId, int limit, CancellationToken ct)
+    {
+        var query = db.Set<StudyTask>().AsNoTracking().Where(task =>
+            task.CompletedAt == null && (subjectId == null || task.SubjectId == subjectId));
+        var rows = await StudyTask.Order(query)
+            .Take(limit)
+            .Select(task => new { task.Id, task.Title, task.SubjectId, task.DueAt, task.Priority })
+            .ToListAsync(ct);
+        return rows.Select(row => new OpenTaskOptionDto(row.Id, row.Title, row.SubjectId, row.DueAt, row.Priority.ToString())).ToArray();
+    }
+
     public Task<StudyTask?> FindAsync(Guid id, CancellationToken ct) =>
         db.Set<StudyTask>().SingleOrDefaultAsync(task => task.Id == id, ct);
 

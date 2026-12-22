@@ -346,6 +346,8 @@ internal sealed class EmptyStudyTaskRepository : IStudyTaskRepository
 
     public Task<StudyTaskPage> ListAsync(Guid? id, bool includeCompleted, int page, int size, CancellationToken ct) =>
         throw new NotSupportedException();
+    public Task<IReadOnlyList<OpenTaskOptionDto>> ListOpenAsync(Guid? subjectId, int limit, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<OpenTaskOptionDto>>([]);
     public Task<StudyTask?> FindAsync(Guid id, CancellationToken ct) => throw new NotSupportedException();
     public Task<bool> AddWithinLimitAsync(StudyTask task, int limit, CancellationToken ct) => throw new NotSupportedException();
     public Task SaveAsync(CancellationToken ct) => throw new NotSupportedException();

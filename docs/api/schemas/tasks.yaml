@@ -127,3 +127,22 @@ StudyTaskPage:
       type: integer
     totalItems:
       type: integer
+OpenTaskOption:
+  type: object
+  required: [id, title, priority]
+  properties:
+    id:
+      type: string
+      format: uuid
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    subjectId:
+      type: [string, "null"]
+      format: uuid
+    dueAt:
+      type: [string, "null"]
+      format: date-time
+    priority:
+      $ref: '#/Priority'

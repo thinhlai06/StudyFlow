@@ -202,6 +202,22 @@ function row(task) {
             checkbox.disabled = false;
         }
     });
+    const focusLink = item.querySelector("[data-task-focus]");
+    if (focusLink) {
+        if (task.completedAt) {
+            focusLink.hidden = true;
+            focusLink.removeAttribute("href");
+        } else {
+            const params = new URLSearchParams({ taskId: task.id });
+            if (task.subjectId) {
+                params.set("subjectId", task.subjectId);
+            }
+            focusLink.hidden = false;
+            focusLink.setAttribute("href", `/tap-trung?${params.toString()}`);
+            focusLink.setAttribute("aria-label", `Tập trung: ${task.title}`);
+            focusLink.setAttribute("title", "Tập trung với Pomodoro");
+        }
+    }
     item.querySelector("[data-task-edit]").addEventListener("click", event => openEditor(task, event.currentTarget));
     item.querySelector("[data-task-delete]").addEventListener("click", event => {
         deleting = task;

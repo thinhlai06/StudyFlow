@@ -13,6 +13,11 @@ public sealed class StudyTasksApiController(StudyTasks tasks) : ControllerBase
         bool includeCompleted = true, int page = 1, int pageSize = 50) =>
         tasks.ListAsync(listId, planId, includeCompleted, page, pageSize, ct);
 
+    [HttpGet("open")]
+    [ResponseCache(NoStore = true)]
+    public Task<IReadOnlyList<OpenTaskOptionDto>> ListOpen(CancellationToken ct, Guid? subjectId = null, int limit = 100) =>
+        tasks.ListOpenAsync(subjectId, limit, ct);
+
     [HttpGet("{id:guid}")]
     public Task<StudyTaskDto> Get(Guid id, CancellationToken ct) => tasks.GetAsync(id, ct);
 

@@ -6,7 +6,7 @@ const modeSettings = {
     "long-break": "longBreakMinutes",
 };
 
-export function createPhase(settings, mode = "focus", cycle = 1, subjectId = null, followsStudy = false) {
+export function createPhase(settings, mode = "focus", cycle = 1, subjectId = null, followsStudy = false, taskId = null) {
     const durationMs = settings[modeSettings[mode]] * minuteMs;
     return {
         mode,
@@ -20,6 +20,7 @@ export function createPhase(settings, mode = "focus", cycle = 1, subjectId = nul
         cyclesBeforeLongBreak: settings.sessionsBeforeLongBreak,
         sessionKey: null,
         subjectId,
+        taskId: taskId ?? null,
     };
 }
 
@@ -69,24 +70,28 @@ export function studyMinutes(state, now) {
 export function finishPhase(state, settings, now) {
     const minutes = studyMinutes(state, now);
     const endedAt = state.status === "running" ? Math.min(state.endAt, now) : now;
+    const taskId = state.taskId ?? null;
     const completion = minutes > 0 && state.sessionKey
-        ? { minutes, endedAt, sessionKey: state.sessionKey, subjectId: state.subjectId }
+        ? { minutes, endedAt, sessionKey: state.sessionKey, subjectId: state.subjectId, taskId }
         : null;
 
     if (state.mode === "focus") {
         const cycle = Math.min(state.cycle, settings.sessionsBeforeLongBreak);
         const mode = completion && cycle === settings.sessionsBeforeLongBreak ? "long-break" : "short-break";
-        return { state: createPhase(settings, mode, cycle, state.subjectId, Boolean(completion)), completion };
+        return { state: createPhase(settings, mode, cycle, state.subjectId, Boolean(completion), taskId), completion };
     }
 
     const cycle = state.followsStudy && state.mode === "long-break" ? 1
         : Math.min(state.cycle + Number(Boolean(state.followsStudy)), settings.sessionsBeforeLongBreak);
-    return { state: createPhase(settings, "focus", cycle, state.subjectId), completion };
+    return { state: createPhase(settings, "focus", cycle, state.subjectId, false, taskId), completion };
 }
 
 export function skipPhase(state, settings) {
     if (state.mode === "focus") {
-        return { state: createPhase(settings, "short-break", Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId), completion: null };
+        return {
+            state: createPhase(settings, "short-break", Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId, false, state.taskId ?? null),
+            completion: null,
+        };
     }
     return finishPhase(state, settings, 0);
 }
@@ -97,7 +102,7 @@ export function restoreTimer(state, settings, now) {
     }
     if (now - state.endAt > lateLimitMs) {
         return {
-            state: createPhase(settings, state.mode, state.cycle, state.subjectId, state.followsStudy),
+            state: createPhase(settings, state.mode, state.cycle, state.subjectId, state.followsStudy, state.taskId ?? null),
             completion: null,
             expired: true,
         };
@@ -116,5 +121,6 @@ export function isTimerState(state) {
         && Number.isInteger(state.cyclesBeforeLongBreak) && state.cyclesBeforeLongBreak >= 1
         && (state.status !== "running" || Number.isFinite(state.endAt))
         && (state.sessionKey === null || typeof state.sessionKey === "string")
-        && (state.subjectId === null || typeof state.subjectId === "string");
+        && (state.subjectId === null || typeof state.subjectId === "string")
+        && (state.taskId === undefined || state.taskId === null || typeof state.taskId === "string");
 }

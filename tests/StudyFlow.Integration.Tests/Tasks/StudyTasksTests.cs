@@ -271,6 +271,68 @@ public sealed class StudyTasksTests(PostgresDatabaseFixture db) : IClassFixture<
         Assert.Contains(".sf-today-empty[hidden]", css, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Ac04_OpenTasksEndpoint_ReturnsOnlyOpenTasksFilteredBySubject_AndIsolatesTwoSpaces()
+    {
+        using var factory = new StudyFlowWebFactory(db.ConnectionString);
+        using var client = TestSupport.NewClient(factory);
+        var spaceA = await TestSupport.OpenNewSpaceAsync(client);
+        var spaceB = await TestSupport.OpenNewSpaceAsync(client);
+        var listId = await ListId(client, spaceA);
+
+        var mathId = (await Request(client, HttpMethod.Post, "/api/subjects", spaceA, HttpStatusCode.Created,
+            new { name = "Toán 139", colorHex = "#2563EB" })).GetProperty("id").GetGuid();
+        var engId = (await Request(client, HttpMethod.Post, "/api/subjects", spaceA, HttpStatusCode.Created,
+            new { name = "Anh 139", colorHex = "#059669" })).GetProperty("id").GetGuid();
+
+        var dueEarlier = new DateTime(2026, 12, 24, 8, 0, 0, DateTimeKind.Utc);
+        var openMath = await Create(client, spaceA, new { listId, title = "Giải đề Toán", subjectId = mathId, dueAt = dueEarlier });
+        var openEng = await Create(client, spaceA, new { listId, title = "Viết essay Anh", subjectId = engId, dueAt = dueEarlier.AddHours(2) });
+        var doneMath = await Create(client, spaceA, new { listId, title = "Đã xong Toán", subjectId = mathId });
+        await Request(client, HttpMethod.Patch, $"/api/tasks/{doneMath.GetProperty("id").GetGuid()}/toggle", spaceA, HttpStatusCode.OK);
+
+        var allOpen = await Request(client, HttpMethod.Get, "/api/tasks/open", spaceA, HttpStatusCode.OK);
+        var titles = allOpen.EnumerateArray().Select(item => item.GetProperty("title").GetString()!).ToArray();
+        Assert.Equal<string>(["Giải đề Toán", "Viết essay Anh"], titles);
+        Assert.Equal(openMath.GetProperty("id").GetGuid(), allOpen[0].GetProperty("id").GetGuid());
+        Assert.Equal(mathId, allOpen[0].GetProperty("subjectId").GetGuid());
+        Assert.Equal(openEng.GetProperty("id").GetGuid(), allOpen[1].GetProperty("id").GetGuid());
+
+        var mathOnly = await Request(client, HttpMethod.Get, $"/api/tasks/open?subjectId={mathId}", spaceA, HttpStatusCode.OK);
+        var mathItem = Assert.Single(mathOnly.EnumerateArray());
+        Assert.Equal("Giải đề Toán", mathItem.GetProperty("title").GetString());
+
+        var limited = await Request(client, HttpMethod.Get, "/api/tasks/open?limit=1", spaceA, HttpStatusCode.OK);
+        Assert.Equal("Giải đề Toán", Assert.Single(limited.EnumerateArray()).GetProperty("title").GetString());
+
+        await Request(client, HttpMethod.Get, "/api/tasks/open?limit=0", spaceA, HttpStatusCode.BadRequest);
+        await Request(client, HttpMethod.Get, "/api/tasks/open?limit=201", spaceA, HttpStatusCode.BadRequest);
+
+        // R1: Space B cannot see Space A's open tasks even with Space A's subjectId.
+        var spaceBOpen = await Request(client, HttpMethod.Get, "/api/tasks/open", spaceB, HttpStatusCode.OK);
+        Assert.Empty(spaceBOpen.EnumerateArray());
+        var spaceBBySubject = await Request(client, HttpMethod.Get, $"/api/tasks/open?subjectId={mathId}", spaceB, HttpStatusCode.OK);
+        Assert.Empty(spaceBBySubject.EnumerateArray());
+    }
+
+    [Fact]
+    public async Task Ac03_TasksPage_ExposesFocusShortcutAndContextListGuidance()
+    {
+        using var factory = new StudyFlowWebFactory(db.ConnectionString);
+        using var client = TestSupport.NewClient(factory);
+        var html = await client.GetStringAsync("/viec");
+
+        Assert.Contains("data-task-focus", html, StringComparison.Ordinal);
+        Assert.Contains("ngữ cảnh", html, StringComparison.Ordinal);
+        Assert.Contains("Môn học", html, StringComparison.Ordinal);
+
+        var js = await client.GetStringAsync("/tasks/tasks.js");
+        Assert.Contains("/tap-trung?", js, StringComparison.Ordinal);
+        Assert.Contains("taskId: task.id", js, StringComparison.Ordinal);
+        Assert.Contains("data-task-focus", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
+    }
+
     private sealed record FixedClock(DateTime UtcNow) : IClock;
 
     private static async Task<Guid> ListId(HttpClient client, string cookie) =>
