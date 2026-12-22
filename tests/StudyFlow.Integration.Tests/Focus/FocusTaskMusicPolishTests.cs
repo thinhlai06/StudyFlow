@@ -41,5 +41,10 @@ public sealed class FocusTaskMusicPolishTests(StudyFlowWebFactory factory) : ICl
         Assert.Contains("data-music-kind", html);
         Assert.Contains("id=\"music-notice\"", html);
         Assert.Contains("class=\"btn btn-primary\"><span class=\"spinner-border spinner-border-sm\"", html);
+
+        var css = await client.GetStringAsync("/music/music.css");
+        Assert.Contains("container-type: inline-size;", css);
+        Assert.Contains("@container (max-width: 340px)", css);
+        Assert.Contains("color: var(--sf-muted);", css);
     }
 }

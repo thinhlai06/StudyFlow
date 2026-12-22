@@ -1,4 +1,5 @@
 .sf-music-panel {
+    container-type: inline-size;
     min-width: 0;
     padding: 1.5rem;
 }
@@ -90,6 +91,14 @@
     overflow: hidden;
     border-radius: .375rem;
     background: var(--sf-surface-alt);
+    color: var(--sf-muted);
+}
+
+.sf-music-thumbnail [data-music-fallback] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sf-muted);
 }
 
 .sf-music-thumbnail img {
@@ -99,3 +108,15 @@
 }
 
 .sf-music-actions .btn { min-width: 44px; min-height: 44px; }
+
+@container (max-width: 340px) {
+    .sf-music-item {
+        grid-template-columns: 3.25rem minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .sf-music-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+    }
+}
