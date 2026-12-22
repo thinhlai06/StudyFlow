@@ -1,5 +1,5 @@
 import {
-    createPhase, finishPhase, isTimerState, needsDiscardConfirmation, pauseTimer, remainingMs, restoreTimer, startTimer,
+    createPhase, finishPhase, isTimerState, needsDiscardConfirmation, pauseTimer, remainingMs, restoreTimer, startTimer, skipPhase,
 } from "./pomodoro-core.js";
 import { createPomodoroChime } from "./pomodoro-chime.js";
 import { createStudyLogQueue, learningDate, loadTodaySummary } from "./pomodoro-study-log.js";
@@ -23,6 +23,7 @@ const notice = root.querySelector("[data-sf-timer-notice]");
 const subject = root.querySelector("input[name='subjectId']");
 const todayLoading = root.querySelector("[data-sf-today-loading]");
 const todayTotal = root.querySelector("[data-sf-today-total]");
+const summaryError = root.querySelector("[data-sf-today-error]");
 const todayProgress = root.querySelector("[data-sf-today-progress]");
 const saveError = root.querySelector("[data-sf-save-error]");
 const saveMessage = root.querySelector("[data-sf-save-message]");
@@ -54,15 +55,18 @@ async function refreshToday(showLoading = false) {
         const summary = await loadTodaySummary(Date.now());
         if (request === todayRequest) {
             today = summary;
+            summaryError.hidden = true;
             todayTotal.textContent = `${today.minutes} / ${today.goal} phút`;
             todayTotal.hidden = false;
             if (todayProgress) {
-                todayProgress.max = Math.max(1, today.goal);
-                todayProgress.value = Math.min(today.minutes, today.goal);
+                todayProgress.setAttribute("aria-valuemax", String(Math.max(1, today.goal)));
+                todayProgress.setAttribute("aria-valuenow", String(Math.min(today.minutes, today.goal)));
+                todayProgress.firstElementChild.style.width = `${Math.min(100, today.minutes / Math.max(1, today.goal) * 100)}%`;
                 todayProgress.hidden = false;
             }
         }
     } catch {
+        if (request === todayRequest) summaryError.hidden = false;
         if (request === todayRequest && (!today || today.day !== learningDate(Date.now(), today.timeZone))) {
             todayTotal.textContent = "— / — phút";
             todayTotal.hidden = false;
@@ -83,7 +87,7 @@ function showSaveError(reason) {
     lastSaveError = reason;
     saveMessage.textContent = reason === "retry"
         ? "Chưa ghi được phiên học. StudyFlow sẽ tự gửi lại."
-        : "Không ghi được phiên học vì dữ liệu không hợp lệ.";
+        : "Không ghi được phiên học. Kiểm tra giờ trên thiết bị và thử một phiên mới.";
     saveToast.show();
 }
 
@@ -92,7 +96,9 @@ const studyLogs = createStudyLogQueue({
         getItem: key => localStorage.getItem(key),
         setItem: (key, value) => localStorage.setItem(key, value),
     },
-    onSaved: pending => {
+    onSaved: (pending, entries) => {
+        const minutes = entries.reduce((total, entry) => total + entry.minutes, 0);
+        root.querySelector("[data-sf-saved-notice]").textContent = `+${minutes} phút đã được ghi vào nhật ký hôm nay`;
         if (!pending && lastSaveError === "retry") {
             lastSaveError = "";
             saveToast.hide();
@@ -128,16 +134,23 @@ const settings = Object.fromEntries(inputs.map(input => {
     return [input.name, input.valueAsNumber];
 }));
 
+function updateSettingsLabel() {
+    root.querySelector("[data-sf-settings-label]").textContent = `Tùy chỉnh (${settings.focusMinutes}/${settings.shortBreakMinutes}/${settings.longBreakMinutes} phút)`;
+}
+updateSettingsLabel();
+root.querySelector("[data-sf-today-retry]").addEventListener("click", () => void refreshToday(true));
+
 const restored = readStored(timerKey);
 let state = isTimerState(restored) ? restored : createPhase(settings);
 // Honor ?subjectId=... deep-link from Subjects when timer is idle; otherwise restore saved subject.
 const urlSubjectId = new URLSearchParams(window.location.search).get("subjectId");
-if (urlSubjectId && state.status === "idle") {
-    state = { ...state, subjectId: urlSubjectId };
+if (urlSubjectId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(urlSubjectId) && state.status === "idle") {
+    state = { ...state, subjectId: urlSubjectId.toLowerCase() };
     store(timerKey, state);
 }
 // Restore the hidden value before the shared SubjectPicker initializes.
 subject.value = state.subjectId ?? "";
+subject.closest("[data-sf-subject-picker]")?.__sfPicker?.setValue(subject.value);
 
 function drawTime(now) {
     const remaining = remainingMs(state, now);
@@ -181,7 +194,7 @@ function clearTimerNotice() {
 
 function setState(next, now) {
     state = next;
-    if (discardRequest && discardRequest.sessionKey !== state.sessionKey) {
+    if (discardRequest && discardRequest.state !== state) {
         discardModal.hide();
     }
     clearTimeout(deadlineAlarm);
@@ -260,26 +273,34 @@ root.querySelector("[data-sf-toggle]").addEventListener("click", () => {
         void chime.prepare();
     }
     clearTimerNotice();
-    setState(state.status === "running" ? pauseTimer(state, now) : startTimer(state, now, key), now);
+    const selected = { ...state, subjectId: subject.value || null };
+    setState(state.status === "running" ? pauseTimer(selected, now) : startTimer(selected, now, key), now);
 });
 
-root.querySelector("[data-sf-reset]").addEventListener("click", () => {
-    if (changingPhase) {
-        return;
-    }
-    clearTimerNotice();
-    setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak),
-        state.subjectId, state.followsStudy),
-        Date.now());
-});
-
-root.querySelector("[data-sf-skip]").addEventListener("click", () => {
-    if (changingPhase) {
-        return;
-    }
-    clearTimerNotice();
+function requestDiscard(button, action, alwaysConfirm = false) {
     const now = Date.now();
-    void applyTransition(finishPhase(state, settings, now), now);
+    if (updateTimer(now)) return;
+    if ((alwaysConfirm && state.status !== "idle") || needsDiscardConfirmation(state, now)) {
+        discardRequest = { button, state, action };
+        discardModal.show(button);
+        return;
+    }
+    action(now);
+}
+
+root.querySelector("[data-sf-reset]").addEventListener("click", event => {
+    requestDiscard(event.currentTarget, now => {
+        clearTimerNotice();
+        setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak),
+            state.subjectId, state.followsStudy), now);
+    }, true);
+});
+
+root.querySelector("[data-sf-skip]").addEventListener("click", event => {
+    requestDiscard(event.currentTarget, now => {
+        clearTimerNotice();
+        void applyTransition(skipPhase(state, settings), now);
+    }, true);
 });
 
 function switchMode(button, now) {
@@ -290,7 +311,7 @@ function switchMode(button, now) {
 
 discardDialog.addEventListener("shown.bs.modal", () => {
     // Bootstrap ignores hide() during the opening animation.
-    if (discardRequest?.sessionKey !== state.sessionKey) {
+    if (discardRequest?.state !== state) {
         discardModal.hide();
         return;
     }
@@ -302,9 +323,9 @@ discardDialog.addEventListener("hidden.bs.modal", () => {
 });
 root.querySelector("[data-sf-discard-confirm]").addEventListener("click", () => {
     const now = Date.now();
-    if (discardRequest && state.mode === "focus" && state.sessionKey === discardRequest.sessionKey
-        && !updateTimer(now)) {
-        switchMode(discardRequest.button, now);
+    if (discardRequest && state === discardRequest.state && !updateTimer(now)) {
+        discardRequest.action(now);
+        discardModal.hide();
     } else {
         discardModal.hide();
     }
@@ -316,12 +337,7 @@ for (const button of modes) {
         if (button.dataset.sfMode === state.mode || updateTimer(now)) {
             return;
         }
-        if (needsDiscardConfirmation(state, now)) {
-            discardRequest = { button, sessionKey: state.sessionKey };
-            discardModal.show(button);
-            return;
-        }
-        switchMode(button, now);
+        requestDiscard(button, time => switchMode(button, time));
     });
 }
 
@@ -337,6 +353,7 @@ for (const input of inputs) {
         }
         settings[input.name] = input.valueAsNumber;
         store(settingsKey, settings);
+        updateSettingsLabel();
         if (state.status === "idle") {
             setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak),
                 state.subjectId, state.followsStudy),
@@ -399,7 +416,7 @@ setInterval(() => {
     }
 }, 30_000);
 document.addEventListener("keydown", event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) {
         return;
     }
     const target = event.target;
@@ -410,6 +427,7 @@ document.addEventListener("keydown", event => {
         return;
     }
     if (event.code === "Space" || event.key === " ") {
+        if (target?.closest?.("button, a, summary, [role=button]")) return;
         event.preventDefault();
         root.querySelector("[data-sf-toggle]")?.click();
     } else if (event.key.toLowerCase() === "r") {

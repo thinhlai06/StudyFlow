@@ -24,6 +24,8 @@ let items = [];
 let editing;
 let deleting;
 let opener;
+let revision = 0;
+let loadingRequest = 0;
 
 class MusicRequestError extends Error {
     constructor(problem) {
@@ -57,7 +59,9 @@ function fieldError(input, value = "") {
 function render() {
     list.replaceChildren(...items.map(item => {
         const row = template.content.firstElementChild.cloneNode(true);
+        row.dataset.musicId = item.id;
         row.querySelector("[data-music-title]").textContent = item.title;
+        row.querySelector("[data-music-kind]").textContent = item.playlistId ? "Playlist" : "Video";
         const thumb = row.querySelector("[data-music-thumb]");
         const fallback = row.querySelector("[data-music-fallback]");
         if (item.thumbUrl) {
@@ -117,15 +121,17 @@ function showPanelError(error, canRetry) {
 async function load() {
     const loading = get("music-loading");
     const showLoading = setTimeout(() => { loading.hidden = false; }, 300);
-    addButton.disabled = true;
+    const requestId = ++loadingRequest;
+    const startingRevision = revision;
     get("music-error").hidden = true;
     try {
-        ({ data: items } = await request("GET"));
+        const { data } = await request("GET");
+        if (requestId !== loadingRequest || startingRevision !== revision) return;
+        items = data;
         render();
         if (addDetails) addDetails.open = items.length === 0;
-        addButton.disabled = false;
     } catch (error) {
-        showPanelError(error, true);
+        if (requestId === loadingRequest && startingRevision === revision) showPanelError(error, true);
     } finally {
         clearTimeout(showLoading);
         loading.hidden = true;
@@ -136,21 +142,23 @@ addForm.addEventListener("submit", async event => {
     event.preventDefault();
     if (addButton.disabled) return;
     addButton.disabled = true;
+    addButton.querySelector(".spinner-border").hidden = false;
     notice.hidden = true;
     get("music-error").hidden = true;
     fieldError(url);
     fieldError(title);
     try {
         const result = await request("POST", api, { url: url.value, title: title.value });
-        items.push(result.data);
+        revision++;
+        items = [...items.filter(item => item.id !== result.data.id), result.data];
+        get("music-error").hidden = true;
         render();
         addForm.reset();
-        if (result.fallback) {
-            notice.textContent = "Chưa lấy được tên từ YouTube. Bạn có thể đổi tên mục vừa thêm.";
-            notice.hidden = false;
-        }
+        notice.textContent = "Đã thêm vào thư viện" + (result.fallback ? ". Chưa lấy được tên từ YouTube. Bạn có thể đổi tên mục vừa thêm." : ".");
+        notice.hidden = false;
         if (addDetails) addDetails.open = false;
-        (addSummary ?? url).focus();
+        (addSummary ?? url).focus({ preventScroll: true });
+        list.querySelector(`[data-music-id="${CSS.escape(result.data.id)}"]`)?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     } catch (error) {
         const errors = error.errors ?? {};
         fieldError(url, errors.url?.[0]);
@@ -160,6 +168,7 @@ addForm.addEventListener("submit", async event => {
         else showPanelError(error, false);
     } finally {
         addButton.disabled = false;
+        addButton.querySelector(".spinner-border").hidden = true;
     }
 });
 
@@ -184,6 +193,7 @@ renameForm.addEventListener("submit", async event => {
     alert.hidden = true;
     try {
         const { data } = await request("PUT", `${api}/${editing.id}`, { title: renameInput.value });
+        revision++;
         items = items.map(item => item.id === data.id ? data : item);
         render();
         renameButton.disabled = false;
@@ -209,6 +219,7 @@ deleteButton.addEventListener("click", async () => {
     alert.hidden = true;
     try {
         await request("DELETE", `${api}/${deleting.id}`);
+        revision++;
         items = items.filter(item => item.id !== deleting.id);
         render();
         if (addDetails && items.length === 0) addDetails.open = true;
@@ -223,4 +234,5 @@ deleteButton.addEventListener("click", async () => {
 });
 
 retry.addEventListener("click", load);
+get("music-error-close").addEventListener("click", () => { get("music-error").hidden = true; });
 void load();

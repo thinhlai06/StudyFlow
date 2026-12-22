@@ -64,30 +64,25 @@
                     <input id="task-list-name" name="name" class="form-control" required aria-describedby="task-list-name-error" />
                     <div id="task-list-name-error" class="invalid-feedback"></div>
                     <div class="d-flex align-items-center gap-2 mt-3 mb-2">
-                        <label for="task-list-color" class="form-label mb-0">Màu danh sách</label>
+                        <label id="task-list-color-label" class="form-label mb-0">Màu danh sách</label>
                         <span id="task-list-color-preview" class="task-list-color" aria-hidden="true"></span>
                     </div>
-                    <div class="sf-task-color-swatches" id="task-list-swatches" role="radiogroup" aria-label="Chọn màu danh sách">
-                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="true" data-task-list-swatch="#2563EB" data-sf-color="#2563EB" aria-label="Xanh dương"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh dương</span></button>
-                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#DB2777" data-sf-color="#DB2777" aria-label="Hồng"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Hồng</span></button>
-                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#059669" data-sf-color="#059669" aria-label="Xanh lá"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh lá</span></button>
-                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#D97706" data-sf-color="#D97706" aria-label="Cam"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Cam</span></button>
-                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#7C3AED" data-sf-color="#7C3AED" aria-label="Tím"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Tím</span></button>
-                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#DC2626" data-sf-color="#DC2626" aria-label="Đỏ"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Đỏ</span></button>
-                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#0891B2" data-sf-color="#0891B2" aria-label="Xanh ngọc"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh ngọc</span></button>
-                        <button type="button" class="sf-task-color-swatch" role="radio" aria-checked="false" data-task-list-swatch="#65A30D" data-sf-color="#65A30D" aria-label="Xanh lục"><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh lục</span></button>
+                    <div class="sf-task-color-swatches" id="task-list-swatches" role="radiogroup" aria-labelledby="task-list-color-label" aria-describedby="task-list-color-error">
+                        <label class="sf-task-color-swatch" data-sf-color="#2563EB"><input type="radio" name="listColor" value="#2563EB" data-task-list-swatch checked /><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh dương</span></label>
+                        <label class="sf-task-color-swatch" data-sf-color="#DB2777"><input type="radio" name="listColor" value="#DB2777" data-task-list-swatch  /><span class="sf-swatch-dot" aria-hidden="true"></span><span>Hồng</span></label>
+                        <label class="sf-task-color-swatch" data-sf-color="#059669"><input type="radio" name="listColor" value="#059669" data-task-list-swatch  /><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh lá</span></label>
+                        <label class="sf-task-color-swatch" data-sf-color="#D97706"><input type="radio" name="listColor" value="#D97706" data-task-list-swatch  /><span class="sf-swatch-dot" aria-hidden="true"></span><span>Cam</span></label>
+                        <label class="sf-task-color-swatch" data-sf-color="#7C3AED"><input type="radio" name="listColor" value="#7C3AED" data-task-list-swatch  /><span class="sf-swatch-dot" aria-hidden="true"></span><span>Tím</span></label>
+                        <label class="sf-task-color-swatch" data-sf-color="#DC2626"><input type="radio" name="listColor" value="#DC2626" data-task-list-swatch  /><span class="sf-swatch-dot" aria-hidden="true"></span><span>Đỏ</span></label>
+                        <label class="sf-task-color-swatch" data-sf-color="#0891B2"><input type="radio" name="listColor" value="#0891B2" data-task-list-swatch  /><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh ngọc</span></label>
+                        <label class="sf-task-color-swatch" data-sf-color="#65A30D"><input type="radio" name="listColor" value="#65A30D" data-task-list-swatch  /><span class="sf-swatch-dot" aria-hidden="true"></span><span>Xanh lục</span></label>
                     </div>
-                    <select id="task-list-color" name="colorHex" class="form-select visually-hidden" required aria-describedby="task-list-color-error" tabindex="-1">
-                        <option value="#2563EB">Xanh dương</option><option value="#DB2777">Hồng</option>
-                        <option value="#059669">Xanh lá</option><option value="#D97706">Cam</option>
-                        <option value="#7C3AED">Tím</option><option value="#DC2626">Đỏ</option>
-                        <option value="#0891B2">Xanh ngọc</option><option value="#65A30D">Xanh lục</option>
-                    </select>
+                    <input type="hidden" id="task-list-color" name="colorHex" value="#2563EB" />
                     <div id="task-list-color-error" class="invalid-feedback d-block"></div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Lưu</button>
+                    <button type="submit" class="btn btn-primary"><span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span> Lưu</button>
                 </div>
             </form>
         </div>
@@ -107,7 +102,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-task-list-cancel>Hủy</button>
-                    <button id="task-list-delete-confirm" type="button" class="btn btn-danger">Xóa danh sách</button>
+                    <button id="task-list-delete-confirm" type="button" class="btn btn-danger"><span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span> Xóa danh sách</button>
                 </div>
             </div>
         </div>

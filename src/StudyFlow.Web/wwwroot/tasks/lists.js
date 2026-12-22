@@ -19,6 +19,16 @@ let lists = [];
 let selectedId;
 let editingId;
 let opener;
+function setBusy(button, busy) {
+    button.disabled = busy;
+    button.querySelector(".spinner-border").hidden = !busy;
+}
+function notify(message) {
+    panel.dispatchEvent(new CustomEvent("sf:list-success", { detail: message }));
+}
+async function problem(response) {
+    return (await response.json().catch(() => null))?.detail || "Không thực hiện được thao tác. Hãy thử lại.";
+}
 
 function setColorSwatch(swatch, color) {
     swatch.dataset.taskListColor = color.toUpperCase();
@@ -29,15 +39,15 @@ function updateColorPreview() {
     const active = colorField.value.toUpperCase();
     setColorSwatch(element("task-list-color-preview"), active);
     for (const btn of swatches) {
-        const match = btn.dataset.taskListSwatch.toUpperCase() === active;
-        btn.setAttribute("aria-checked", String(match));
-        btn.classList.toggle("is-selected", match);
+        const match = btn.value.toUpperCase() === active;
+        btn.checked = match;
+        btn.closest("label").classList.toggle("is-selected", match);
     }
 }
 
 for (const btn of swatches) {
-    btn.addEventListener("click", () => {
-        colorField.value = btn.dataset.taskListSwatch;
+    btn.addEventListener("change", () => {
+        colorField.value = btn.value;
         updateColorPreview();
     });
 }
@@ -127,13 +137,7 @@ function openEditor(button, list) {
     editingId = list?.id;
     element("task-list-editor-title").textContent = list ? "Sửa danh sách" : "Thêm danh sách";
     nameField.value = list?.name ?? "";
-    colorField.querySelector("[data-current-color]")?.remove();
-    colorField.value = list?.colorHex ?? colorField.options[0].value;
-    if (!colorField.value && list) {
-        const option = new Option(`Màu hiện tại (${list.colorHex})`, list.colorHex, false, true);
-        option.dataset.currentColor = "";
-        colorField.add(option);
-    }
+    colorField.value = list?.colorHex ?? swatches[0].value;
     updateColorPreview();
     showFieldErrors();
     element("task-list-save-error").hidden = true;
@@ -166,7 +170,7 @@ for (const [dialog, action, initial] of [[editor, save, nameField], [confirmatio
 form.addEventListener("submit", async event => {
     event.preventDefault();
     if (save.disabled) return;
-    save.disabled = true;
+    setBusy(save, true);
     showFieldErrors();
     element("task-list-save-error").hidden = true;
     try {
@@ -183,34 +187,38 @@ form.addEventListener("submit", async event => {
             invalid.focus();
             return;
         }
-        if (!response.ok) throw new Error();
+        if (!response.ok) throw new Error(await problem(response));
         const saved = await response.json();
         lists = editingId ? lists.map(list => list.id === saved.id ? saved : list) : [...lists, saved];
         render(saved.id);
+        notify(editingId ? "Đã lưu danh sách." : "Đã thêm danh sách.");
         opener = null;
-        save.disabled = false;
+        setBusy(save, false);
         editorModal.hide();
-    } catch {
+    } catch (error) {
+        element("task-list-save-error").textContent = error.message || "Không lưu được danh sách. Hãy thử lại.";
         element("task-list-save-error").hidden = false;
     } finally {
-        save.disabled = false;
+        setBusy(save, false);
     }
 });
 
 confirm.addEventListener("click", async () => {
-    confirm.disabled = true;
+    setBusy(confirm, true);
     element("task-list-delete-error").hidden = true;
     try {
         const response = await fetch(`${api}/${selectedId}`, { method: "DELETE" });
-        if (!response.ok) throw new Error();
+        if (!response.ok) throw new Error(await problem(response));
         await loadLists();
+        notify("Đã xóa danh sách.");
         opener = null;
-        confirm.disabled = false;
+        setBusy(confirm, false);
         deleteModal.hide();
-    } catch {
+    } catch (error) {
+        element("task-list-delete-error").textContent = error.message || "Không xóa được danh sách. Hãy thử lại.";
         element("task-list-delete-error").hidden = false;
     } finally {
-        confirm.disabled = false;
+        setBusy(confirm, false);
     }
 });
 

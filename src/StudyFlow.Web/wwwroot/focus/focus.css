@@ -51,32 +51,11 @@
 .sf-pomodoro-modes {
   width: fit-content;
   max-width: 100%;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border: 1px solid var(--sf-border);
-  border-radius: var(--sf-radius-pill);
-  background: var(--sf-surface-alt);
 }
 
-.sf-pomodoro-modes .btn {
-  min-height: 40px;
-  padding-inline: 1rem;
-  border: 1px solid transparent;
-  border-radius: var(--sf-radius-pill);
-  color: var(--sf-muted);
+.sf-pomodoro-modes > button {
+  min-height: 44px;
   white-space: nowrap;
-}
-
-.sf-pomodoro-modes .btn[aria-pressed="true"] {
-  background: var(--sf-surface);
-  border-color: var(--sf-border);
-  color: var(--sf-text);
-  font-weight: 600;
-  box-shadow: var(--sf-shadow-segmented);
-}
-
-[data-bs-theme="dark"] .sf-pomodoro-modes .btn[aria-pressed="true"] {
-  background: var(--sf-surface-hover);
 }
 
 .sf-pomodoro-cycle-row {
@@ -314,17 +293,7 @@
   display: none;
 }
 
-.sf-today-progress::-webkit-progress-bar {
-  background: var(--sf-border);
-  border-radius: 999px;
-}
-
-.sf-today-progress::-webkit-progress-value {
-  background: var(--sf-primary);
-  border-radius: 999px;
-}
-
-.sf-today-progress::-moz-progress-bar {
+.sf-today-progress .progress-bar {
   background: var(--sf-primary);
   border-radius: 999px;
 }
