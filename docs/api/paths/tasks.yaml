@@ -138,6 +138,40 @@
         $ref: ../common/responses.yaml#/BadRequest
       "422":
         $ref: ../common/responses.yaml#/LimitExceeded
+/api/tasks/open:
+  get:
+    operationId: listOpenTasks
+    tags: [Tasks]
+    summary: Danh sách việc chưa hoàn thành để gắn vào phiên tập trung
+    description: Trả về các việc chưa hoàn thành thuộc không gian hiện tại (R1), sắp theo hạn gần trước (không có hạn xếp cuối), rồi ưu tiên cao trước; có thể lọc theo subjectId.
+    parameters:
+      - name: subjectId
+        in: query
+        required: false
+        description: Chỉ lấy việc chưa xong gắn với môn học này.
+        schema:
+          type: string
+          format: uuid
+      - name: limit
+        in: query
+        required: false
+        description: Số việc tối đa trả về (1 đến 200).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 100
+    responses:
+      "200":
+        description: Danh sách rút gọn các việc chưa hoàn thành.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/tasks.yaml#/OpenTaskOption
+      "400":
+        $ref: ../common/responses.yaml#/BadRequest
 /api/tasks/{id}:
   parameters:
     - $ref: ../common/parameters.yaml#/Id

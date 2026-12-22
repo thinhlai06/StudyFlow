@@ -95,6 +95,8 @@ paths:
     $ref: ./paths/tasks.yaml#/~1api~1task-lists~1{id}
   "/api/tasks":
     $ref: ./paths/tasks.yaml#/~1api~1tasks
+  "/api/tasks/open":
+    $ref: ./paths/tasks.yaml#/~1api~1tasks~1open
   "/api/tasks/{id}":
     $ref: ./paths/tasks.yaml#/~1api~1tasks~1{id}
   "/api/tasks/{id}/toggle":

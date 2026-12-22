@@ -47,4 +47,26 @@ public sealed class FocusTaskMusicPolishTests(StudyFlowWebFactory factory) : ICl
         Assert.Contains("@container (max-width: 340px)", css);
         Assert.Contains("color: var(--sf-muted);", css);
     }
+
+    [Fact]
+    public async Task Ac_FocusPage_ExposesTaskPickerPostSessionPromptAndSafeJs()
+    {
+        using var client = TestSupport.NewClient(factory);
+        var html = await client.GetStringAsync("/tap-trung");
+
+        Assert.Contains("id=\"sf-pomodoro-task\"", html, StringComparison.Ordinal);
+        Assert.Contains("Việc đang làm (tùy chọn)", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-task-select", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-task-done-prompt", html, StringComparison.Ordinal);
+        Assert.Contains("data-sf-task-done-btn", html, StringComparison.Ordinal);
+        Assert.Contains("Đánh dấu đã xong", html, StringComparison.Ordinal);
+
+        var js = await client.GetStringAsync("/focus/pomodoro.js");
+        Assert.Contains("/api/tasks/open", js, StringComparison.Ordinal);
+        Assert.Contains("/api/tasks/", js, StringComparison.Ordinal);
+        Assert.Contains("PATCH", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("outerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("insertAdjacentHTML", js, StringComparison.Ordinal);
+    }
 }

@@ -1,6 +1,6 @@
 @{
     ViewData["Title"] = "Việc cần làm";
-    ViewData["Subtitle"] = "Quản lý danh sách việc.";
+    ViewData["Subtitle"] = "Nhóm việc theo ngữ cảnh (Ôn thi, Đồ án...) và gắn Môn học để theo dõi giờ học.";
 }
 @section Head {
     <link rel="stylesheet" href="~/tasks/tasks.css" asp-append-version="true" />
@@ -61,7 +61,7 @@
                 <div class="modal-body">
                     <p id="task-list-save-error" class="alert alert-danger" role="alert" hidden>Không lưu được danh sách. Hãy thử lại.</p>
                     <label for="task-list-name" class="form-label">Tên danh sách (bắt buộc)</label>
-                    <input id="task-list-name" name="name" class="form-control" required aria-describedby="task-list-name-error" />
+                    <input id="task-list-name" name="name" class="form-control" placeholder="Ví dụ: Ôn thi cuối kỳ, Đồ án, Cá nhân..." required aria-describedby="task-list-name-error" />
                     <div id="task-list-name-error" class="invalid-feedback"></div>
                     <div class="d-flex align-items-center gap-2 mt-3 mb-2">
                         <label id="task-list-color-label" class="form-label mb-0">Màu danh sách</label>

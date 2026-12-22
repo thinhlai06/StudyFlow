@@ -16,9 +16,15 @@ public sealed record StudyTaskDto(Guid Id, Guid ListId, string Title, string? No
 
 public sealed record StudyTaskPage(IReadOnlyList<StudyTaskDto> Items, int Page, int PageSize, int TotalItems);
 
+public sealed record OpenTaskOptionDto(Guid Id, string Title, Guid? SubjectId, DateTime? DueAt, string Priority)
+{
+    public static OpenTaskOptionDto From(StudyTask task) => new(task.Id, task.Title, task.SubjectId, task.DueAt, task.Priority.ToString());
+}
+
 public interface IStudyTaskRepository
 {
     Task<StudyTaskPage> ListAsync(Guid? listId, bool includeCompleted, int page, int pageSize, CancellationToken ct);
+    Task<IReadOnlyList<OpenTaskOptionDto>> ListOpenAsync(Guid? subjectId, int limit, CancellationToken ct);
     Task<StudyTask?> FindAsync(Guid id, CancellationToken ct);
     Task<bool> AddWithinLimitAsync(StudyTask task, int limit, CancellationToken ct);
     Task SaveAsync(CancellationToken ct);
@@ -37,6 +43,12 @@ public sealed class StudyTasks(IStudyTaskRepository tasks, ITaskListRepository l
         if (page < 1) throw new ValidationFailedException("page", "Số trang phải từ 1.");
         if (pageSize is < 1 or > 200) throw new ValidationFailedException("pageSize", "Số phần tử phải từ 1 đến 200.");
         return tasks.ListAsync(listId, includeCompleted, page, pageSize, ct);
+    }
+
+    public Task<IReadOnlyList<OpenTaskOptionDto>> ListOpenAsync(Guid? subjectId, int limit, CancellationToken ct)
+    {
+        if (limit is < 1 or > 200) throw new ValidationFailedException("limit", "Số phần tử phải từ 1 đến 200.");
+        return tasks.ListOpenAsync(subjectId, limit, ct);
     }
 
     public async Task<StudyTaskDto> GetAsync(Guid id, CancellationToken ct) => StudyTaskDto.From(await FindAsync(id, ct));

@@ -65,9 +65,29 @@
 
         <p class="alert alert-info mt-3 mb-0" role="status" data-sf-timer-notice hidden></p>
 
+        <div class="sf-pomodoro-task-prompt mt-3" data-sf-task-done-prompt hidden>
+            <div class="sf-pomodoro-task-prompt-body">
+                <p class="sf-pomodoro-task-prompt-text mb-0" role="status" aria-live="polite" data-sf-task-done-label></p>
+                <p class="sf-pomodoro-task-prompt-error mb-0" role="alert" data-sf-task-done-error hidden></p>
+            </div>
+            <div class="sf-pomodoro-task-prompt-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-sf-task-done-btn>
+                    <icon name="check2-circle" size="16" />
+                    <span>Đánh dấu đã xong</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-sf-task-done-dismiss>Để sau</button>
+            </div>
+        </div>
+
         <div class="sf-pomodoro-footer">
             <div class="sf-pomodoro-session">
                 <vc:subject-picker name="subjectId" />
+                <div class="sf-pomodoro-task-picker">
+                    <label class="form-label" for="sf-pomodoro-task">Việc đang làm (tùy chọn)</label>
+                    <select class="form-select" id="sf-pomodoro-task" name="taskId" data-sf-task-select>
+                        <option value="">Không gắn việc</option>
+                    </select>
+                </div>
             </div>
 
             <details class="sf-pomodoro-options">

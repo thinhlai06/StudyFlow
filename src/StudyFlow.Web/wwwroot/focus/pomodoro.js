@@ -21,6 +21,12 @@ const cycle = root.querySelector("[data-sf-cycle]");
 const cycleDots = root.querySelector("[data-sf-cycle-dots]");
 const notice = root.querySelector("[data-sf-timer-notice]");
 const subject = root.querySelector("input[name='subjectId']");
+const taskSelect = root.querySelector("[data-sf-task-select]");
+const taskPrompt = root.querySelector("[data-sf-task-done-prompt]");
+const taskPromptLabel = root.querySelector("[data-sf-task-done-label]");
+const taskPromptBtn = root.querySelector("[data-sf-task-done-btn]");
+const taskPromptDismiss = root.querySelector("[data-sf-task-done-dismiss]");
+const taskPromptError = root.querySelector("[data-sf-task-done-error]");
 const todayLoading = root.querySelector("[data-sf-today-loading]");
 const todayTotal = root.querySelector("[data-sf-today-total]");
 const summaryError = root.querySelector("[data-sf-today-error]");
@@ -42,6 +48,16 @@ let deadlineAlarm;
 let lastSaveError = "";
 let changingPhase = false;
 let showEndTitle = false;
+let openTasksRequest = 0;
+let openTasksLoaded = false;
+const openTasksById = new Map();
+let pendingCompleteTaskId = null;
+let markingTaskDone = false;
+
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function isUuid(value) {
+    return typeof value === "string" && uuidPattern.test(value);
+}
 
 async function refreshToday(showLoading = false) {
     const request = ++todayRequest;
@@ -141,16 +157,150 @@ updateSettingsLabel();
 root.querySelector("[data-sf-today-retry]").addEventListener("click", () => void refreshToday(true));
 
 const restored = readStored(timerKey);
-let state = isTimerState(restored) ? restored : createPhase(settings);
-// Honor ?subjectId=... deep-link from Subjects when timer is idle; otherwise restore saved subject.
-const urlSubjectId = new URLSearchParams(window.location.search).get("subjectId");
-if (urlSubjectId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(urlSubjectId) && state.status === "idle") {
-    state = { ...state, subjectId: urlSubjectId.toLowerCase() };
-    store(timerKey, state);
+let state = isTimerState(restored) ? { ...restored, taskId: restored.taskId ?? null } : createPhase(settings);
+// Honor ?subjectId=... and ?taskId=... deep-links when timer is idle; otherwise restore saved state.
+const searchParams = new URLSearchParams(window.location.search);
+const urlSubjectId = searchParams.get("subjectId");
+const urlTaskId = searchParams.get("taskId");
+let syncSubjectFromDeepLinkTask = false;
+if (state.status === "idle") {
+    let deepLinkChanged = false;
+    const hasUrlSubject = isUuid(urlSubjectId);
+    const hasUrlTask = isUuid(urlTaskId);
+    if (hasUrlTask && state.mode !== "focus") {
+        state = createPhase(settings, "focus", Math.min(state.cycle, settings.sessionsBeforeLongBreak), state.subjectId, false, state.taskId);
+        deepLinkChanged = true;
+    }
+    if (hasUrlSubject) {
+        const nextSubject = urlSubjectId.toLowerCase();
+        if (state.subjectId !== nextSubject && !hasUrlTask) {
+            state = { ...state, subjectId: nextSubject, taskId: null };
+        } else {
+            state = { ...state, subjectId: nextSubject };
+        }
+        deepLinkChanged = true;
+    }
+    if (hasUrlTask) {
+        state = { ...state, taskId: urlTaskId.toLowerCase() };
+        if (!hasUrlSubject) {
+            syncSubjectFromDeepLinkTask = true;
+        }
+        deepLinkChanged = true;
+    }
+    if (deepLinkChanged) {
+        store(timerKey, state);
+    }
 }
 // Restore the hidden value before the shared SubjectPicker initializes.
 subject.value = state.subjectId ?? "";
 subject.closest("[data-sf-subject-picker]")?.__sfPicker?.setValue(subject.value);
+
+function syncSubjectPicker(subjectId) {
+    const normalized = subjectId || "";
+    subject.value = normalized;
+    subject.closest("[data-sf-subject-picker]")?.__sfPicker?.setValue(normalized);
+}
+
+function renderTaskOptions(items) {
+    if (!taskSelect) return;
+    openTasksById.clear();
+    const fragment = document.createDocumentFragment();
+    const emptyOption = document.createElement("option");
+    emptyOption.value = "";
+    emptyOption.textContent = "Không gắn việc";
+    fragment.appendChild(emptyOption);
+
+    for (const item of items) {
+        openTasksById.set(item.id, item);
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item.title;
+        fragment.appendChild(option);
+    }
+
+    taskSelect.replaceChildren(fragment);
+    if (state.taskId && openTasksById.has(state.taskId)) {
+        taskSelect.value = state.taskId;
+    } else {
+        taskSelect.value = "";
+        if (openTasksLoaded && state.taskId && state.status === "idle") {
+            state = { ...state, taskId: null };
+            store(timerKey, state);
+        }
+    }
+
+    if (pendingCompleteTaskId && taskPrompt && !taskPrompt.hidden && taskPromptLabel) {
+        const matched = openTasksById.get(pendingCompleteTaskId);
+        if (matched) {
+            taskPromptLabel.textContent = `Hoàn thành phiên học cho “${matched.title}” — đánh dấu việc đã xong?`;
+        }
+    }
+}
+
+async function loadOpenTasks(filterSubjectId, { syncSubjectFromTask = false } = {}) {
+    if (!taskSelect) return;
+    const requestId = ++openTasksRequest;
+    const params = new URLSearchParams({ limit: "200" });
+    if (!syncSubjectFromTask && filterSubjectId) {
+        params.set("subjectId", filterSubjectId);
+    }
+    try {
+        const response = await fetch(`/api/tasks/open?${params.toString()}`, {
+            cache: "no-store",
+            headers: { Accept: "application/json" },
+            signal: AbortSignal.timeout(10_000),
+        });
+        if (!response.ok) return;
+        const items = await response.json();
+        if (requestId !== openTasksRequest || !Array.isArray(items)) return;
+
+        openTasksLoaded = true;
+        if (syncSubjectFromTask && state.taskId) {
+            const matched = items.find(item => item.id === state.taskId);
+            if (matched) {
+                const targetSubject = matched.subjectId ?? null;
+                if (state.subjectId !== targetSubject) {
+                    state = { ...state, subjectId: targetSubject };
+                    store(timerKey, state);
+                    syncSubjectPicker(targetSubject);
+                }
+                renderTaskOptions(targetSubject ? items.filter(item => item.subjectId === targetSubject) : items);
+                return;
+            }
+        }
+        renderTaskOptions(items);
+    } catch {
+        // Keep Pomodoro timer functional even when open tasks cannot be loaded.
+    }
+}
+
+function hideTaskDonePrompt(restoreFocus = false) {
+    pendingCompleteTaskId = null;
+    if (taskPrompt) taskPrompt.hidden = true;
+    if (taskPromptError) {
+        taskPromptError.textContent = "";
+        taskPromptError.hidden = true;
+    }
+    if (restoreFocus) {
+        (taskSelect || root.querySelector("[data-sf-toggle]"))?.focus();
+    }
+}
+
+function showTaskDonePrompt(taskId) {
+    if (!taskPrompt || !taskPromptLabel || !taskPromptBtn || !taskId) return;
+    pendingCompleteTaskId = taskId;
+    const task = openTasksById.get(taskId);
+    taskPromptLabel.textContent = task
+        ? `Hoàn thành phiên học cho “${task.title}” — đánh dấu việc đã xong?`
+        : "Hoàn thành phiên học — đánh dấu việc vừa gắn đã xong?";
+    taskPromptBtn.disabled = false;
+    taskPromptBtn.removeAttribute("aria-busy");
+    if (taskPromptError) {
+        taskPromptError.textContent = "";
+        taskPromptError.hidden = true;
+    }
+    taskPrompt.hidden = false;
+}
 
 function drawTime(now) {
     const remaining = remainingMs(state, now);
@@ -232,9 +382,12 @@ async function applyTransition(result, now, endedMode = null) {
             // Save the queue entry before overwriting the active timer, so a reload can retry it.
             await studyLogs.enqueue(result.completion);
         }
-        setState({ ...result.state, subjectId: state.subjectId }, now);
+        setState({ ...result.state, subjectId: state.subjectId, taskId: state.taskId ?? null }, now);
         if (endedMode) {
             announceEnd(endedMode);
+        }
+        if (endedMode === "focus" && result.completion?.taskId) {
+            showTaskDonePrompt(result.completion.taskId);
         }
         if (result.completion) {
             void studyLogs.flush();
@@ -273,7 +426,13 @@ root.querySelector("[data-sf-toggle]").addEventListener("click", () => {
         void chime.prepare();
     }
     clearTimerNotice();
-    const selected = { ...state, subjectId: subject.value || null };
+    if (state.mode === "focus" && state.status === "idle") {
+        hideTaskDonePrompt(false);
+    }
+    const chosenTaskId = state.status === "idle" && openTasksLoaded
+        ? (taskSelect?.value || null)
+        : (state.taskId ?? null);
+    const selected = { ...state, subjectId: subject.value || null, taskId: chosenTaskId };
     setState(state.status === "running" ? pauseTimer(selected, now) : startTimer(selected, now, key), now);
 });
 
@@ -292,7 +451,7 @@ root.querySelector("[data-sf-reset]").addEventListener("click", event => {
     requestDiscard(event.currentTarget, now => {
         clearTimerNotice();
         setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak),
-            state.subjectId, state.followsStudy), now);
+            state.subjectId, state.followsStudy, state.taskId ?? null), now);
     }, true);
 });
 
@@ -306,7 +465,7 @@ root.querySelector("[data-sf-skip]").addEventListener("click", event => {
 function switchMode(button, now) {
     clearTimerNotice();
     setState(createPhase(settings, button.dataset.sfMode, Math.min(state.cycle, settings.sessionsBeforeLongBreak),
-        state.subjectId), now);
+        state.subjectId, false, state.taskId ?? null), now);
 }
 
 discardDialog.addEventListener("shown.bs.modal", () => {
@@ -356,16 +515,123 @@ for (const input of inputs) {
         updateSettingsLabel();
         if (state.status === "idle") {
             setState(createPhase(settings, state.mode, Math.min(state.cycle, settings.sessionsBeforeLongBreak),
-                state.subjectId, state.followsStudy),
+                state.subjectId, state.followsStudy, state.taskId ?? null),
                 Date.now());
         }
     });
 }
 
 root.addEventListener("sf:subject-change", event => {
-    state = { ...state, subjectId: event.detail.id };
+    const nextSubjectId = event.detail.id || null;
+    const currentTask = state.taskId ? openTasksById.get(state.taskId) : null;
+    const keepTask = !nextSubjectId || (currentTask && currentTask.subjectId === nextSubjectId);
+    const nextTaskId = keepTask ? (state.taskId ?? null) : null;
+    state = { ...state, subjectId: nextSubjectId, taskId: nextTaskId };
+    if (!nextTaskId && taskSelect) {
+        taskSelect.value = "";
+    }
     store(timerKey, state);
+    void loadOpenTasks(nextSubjectId);
 });
+
+if (taskSelect) {
+    taskSelect.addEventListener("change", () => {
+        const chosenId = taskSelect.value || null;
+        state = { ...state, taskId: chosenId };
+        const chosenTask = chosenId ? openTasksById.get(chosenId) : null;
+        if (chosenTask?.subjectId && chosenTask.subjectId !== state.subjectId) {
+            state = { ...state, subjectId: chosenTask.subjectId };
+            syncSubjectPicker(chosenTask.subjectId);
+            store(timerKey, state);
+            void loadOpenTasks(chosenTask.subjectId);
+            return;
+        }
+        store(timerKey, state);
+    });
+}
+
+if (taskPromptDismiss) {
+    taskPromptDismiss.addEventListener("click", () => hideTaskDonePrompt(true));
+}
+
+if (taskPromptBtn) {
+    taskPromptBtn.addEventListener("click", async () => {
+        if (!pendingCompleteTaskId || markingTaskDone) return;
+        const targetId = pendingCompleteTaskId;
+        markingTaskDone = true;
+        taskPromptBtn.disabled = true;
+        taskPromptBtn.setAttribute("aria-busy", "true");
+        if (taskPromptError) {
+            taskPromptError.textContent = "";
+            taskPromptError.hidden = true;
+        }
+        try {
+            const checkResponse = await fetch(`/api/tasks/${encodeURIComponent(targetId)}`, {
+                method: "GET",
+                cache: "no-store",
+                headers: { Accept: "application/json" },
+                signal: AbortSignal.timeout(10_000),
+            });
+            if (checkResponse.status === 404) {
+                hideTaskDonePrompt(true);
+                if (state.taskId === targetId) {
+                    state = { ...state, taskId: null };
+                    store(timerKey, state);
+                }
+                notice.textContent = "Việc gắn với phiên trước đã bị xóa.";
+                notice.hidden = false;
+                void loadOpenTasks(state.subjectId);
+                return;
+            }
+            if (!checkResponse.ok) {
+                throw new Error("check_failed");
+            }
+            const existing = await checkResponse.json();
+            if (existing?.completedAt) {
+                hideTaskDonePrompt(true);
+                if (state.taskId === targetId) {
+                    state = { ...state, taskId: null };
+                    store(timerKey, state);
+                }
+                notice.textContent = "Việc này đã được đánh dấu hoàn thành trước đó.";
+                notice.hidden = false;
+                void loadOpenTasks(state.subjectId);
+                return;
+            }
+
+            const response = await fetch(`/api/tasks/${encodeURIComponent(targetId)}/toggle`, {
+                method: "PATCH",
+                cache: "no-store",
+                headers: { Accept: "application/json" },
+                signal: AbortSignal.timeout(10_000),
+            });
+            if (!response.ok) {
+                throw new Error("toggle_failed");
+            }
+            const saved = await response.json();
+            if (!saved?.completedAt) {
+                throw new Error("not_completed");
+            }
+            hideTaskDonePrompt(true);
+            if (state.taskId === targetId) {
+                state = { ...state, taskId: null };
+                store(timerKey, state);
+            }
+            notice.textContent = "Đã đánh dấu hoàn thành việc.";
+            notice.hidden = false;
+            void loadOpenTasks(state.subjectId);
+        } catch {
+            taskPromptBtn.disabled = false;
+            taskPromptBtn.removeAttribute("aria-busy");
+            if (taskPromptError) {
+                taskPromptError.textContent = "Không cập nhật được việc. Hãy thử lại.";
+                taskPromptError.hidden = false;
+            }
+        } finally {
+            markingTaskDone = false;
+        }
+    });
+}
 
 mute.addEventListener("change", () => {
     store(muteKey, mute.checked);
@@ -444,3 +710,4 @@ document.addEventListener("keydown", event => {
 
 void studyLogs.flush();
 void refreshToday(true);
+void loadOpenTasks(state.subjectId, { syncSubjectFromTask: syncSubjectFromDeepLinkTask });
