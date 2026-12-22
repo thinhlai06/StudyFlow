@@ -221,14 +221,25 @@
             })
             .then(function (decks) {
                 if (!Array.isArray(decks)) { return; }
+                var safeNum = function (v) {
+                    var n = Number(v);
+                    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+                };
+                var deckTodayTotal = function (d) {
+                    if (d && d.todayQueue) {
+                        return safeNum(d.todayQueue.new) + safeNum(d.todayQueue.learn) + safeNum(d.todayQueue.due);
+                    }
+                    if (d && d.counts) {
+                        return safeNum(d.counts.due) + safeNum(d.counts.new);
+                    }
+                    return 0;
+                };
                 var candidates = decks.filter(function (d) {
-                    if (!d || d.id === deckId || !d.counts) { return false; }
-                    return (d.counts.due || 0) > 0 || (d.counts.new || 0) > 0;
+                    if (!d || d.id === deckId) { return false; }
+                    return deckTodayTotal(d) > 0;
                 });
                 candidates.sort(function (a, b) {
-                    var scoreA = (a.counts.due || 0) + (a.counts.new || 0);
-                    var scoreB = (b.counts.due || 0) + (b.counts.new || 0);
-                    return scoreB - scoreA;
+                    return deckTodayTotal(b) - deckTodayTotal(a);
                 });
                 if (candidates.length > 0 && currentView === 'done') {
                     var next = candidates[0];

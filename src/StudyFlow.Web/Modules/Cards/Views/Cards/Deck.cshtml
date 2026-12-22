@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = Model.Name;
     ViewData["Subtitle"] = Model.Description;
+    var todayTotal = Model.TodayQueue.New + Model.TodayQueue.Learn + Model.TodayQueue.Due;
 }
 @section Head {
     <link rel="stylesheet" href="~/cards/cards.css" asp-append-version="true" />
@@ -12,8 +13,7 @@
         <icon name="chevron-left" size="18" />
         <span>Bộ thẻ</span>
     </a>
-    <a class="btn btn-outline-primary sf-deck-action-btn" id="sf-deck-review" href="/the/@Model.Id/on"
-       hidden="@(Model.Counts.Due == 0 && Model.Counts.New == 0)">
+    <a class="btn btn-outline-primary sf-deck-action-btn" id="sf-deck-review" href="/the/@Model.Id/on" hidden="@(todayTotal == 0)">
         <icon name="play-fill" size="18" />
         <span>Ôn ngay</span>
     </a>
@@ -29,11 +29,28 @@
 
 <div id="sf-cards" data-sf-cards data-deck-id="@Model.Id">
     <section class="sf-card sf-deck-summary" aria-label="Thống kê bộ thẻ và tìm kiếm">
-        <div class="sf-deck-badges">
-            <span class="badge rounded-pill sf-badge-new"><b data-sf-deck-new>@Model.Counts.New</b> mới</span>
-            <span class="badge rounded-pill sf-badge-learning"><b data-sf-deck-learning>@Model.Counts.Learning</b> đang học</span>
-            <span class="badge rounded-pill sf-badge-mature"><b data-sf-deck-mature>@Model.Counts.Mature</b> thuộc</span>
-            <span class="sf-card-total" id="sf-card-total"></span>
+        <div class="sf-deck-stats">
+            <div class="sf-deck-today-strip" role="group" aria-label="Hàng đợi ôn hôm nay">
+                <span class="sf-deck-today-label">Hôm nay</span>
+                <span class="sf-deck-today-item">
+                    <b class="@(Model.TodayQueue.New == 0 ? "sf-deck-today-num is-new is-zero" : "sf-deck-today-num is-new")" data-sf-today-new>@Model.TodayQueue.New</b>
+                    <span>mới</span>
+                </span>
+                <span class="sf-deck-today-item">
+                    <b class="@(Model.TodayQueue.Learn == 0 ? "sf-deck-today-num is-learn is-zero" : "sf-deck-today-num is-learn")" data-sf-today-learn>@Model.TodayQueue.Learn</b>
+                    <span>đang học</span>
+                </span>
+                <span class="sf-deck-today-item">
+                    <b class="@(Model.TodayQueue.Due == 0 ? "sf-deck-today-num is-due is-zero" : "sf-deck-today-num is-due")" data-sf-today-due>@Model.TodayQueue.Due</b>
+                    <span>đến hạn</span>
+                </span>
+            </div>
+            <div class="sf-deck-badges" role="group" aria-label="Tổng phân bố bộ thẻ">
+                <span class="badge rounded-pill sf-badge-new"><b data-sf-deck-new>@Model.Counts.New</b> mới</span>
+                <span class="badge rounded-pill sf-badge-learning"><b data-sf-deck-learning>@Model.Counts.Learning</b> đang học</span>
+                <span class="badge rounded-pill sf-badge-mature"><b data-sf-deck-mature>@Model.Counts.Mature</b> thuộc</span>
+                <span class="sf-card-total" id="sf-card-total"></span>
+            </div>
         </div>
         <div class="sf-card-search-wrap">
             <label class="visually-hidden" for="sf-card-search">Tìm thẻ</label>

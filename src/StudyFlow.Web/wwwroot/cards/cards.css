@@ -444,13 +444,70 @@
   }
 }
 
-/* ---------- Trang /the/{id} (US-22, US-23) ---------- */
+/* ---------- Trang /the/{id} (US-22, US-23, US-24a) ---------- */
 .sf-deck-summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
+}
+
+.sf-deck-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.sf-deck-today-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-surface-alt);
+  font-size: 0.8125rem;
+}
+
+.sf-deck-today-label {
+  font-weight: 700;
+  color: var(--sf-text);
+  padding-right: 10px;
+  border-right: 1px solid var(--sf-border);
+}
+
+.sf-deck-today-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--sf-muted);
+  white-space: nowrap;
+}
+
+.sf-deck-today-num {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-deck-today-num.is-new {
+  color: var(--sf-primary-text);
+}
+
+.sf-deck-today-num.is-learn {
+  color: var(--sf-warning-text);
+}
+
+.sf-deck-today-num.is-due {
+  color: var(--sf-success-text);
+}
+
+.sf-deck-today-num.is-zero {
+  color: var(--sf-subtle);
+  font-weight: 500;
 }
 
 .sf-deck-badges {

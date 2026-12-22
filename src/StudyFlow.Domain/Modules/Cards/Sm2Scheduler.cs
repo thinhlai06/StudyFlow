@@ -40,7 +40,10 @@ public static class Sm2Scheduler
         return new Sm2IntervalPreview(again, hard, good, easy);
     }
 
-    /// <summary>Tinh trang thai SM-2 moi va moc den han UTC (00:00 dia phuong) cho mot lan cham.</summary>
+    /// <summary>
+    /// Tinh trang thai SM-2 moi va moc den han UTC cho mot lan cham:
+    /// Again giu DueAtUtc = nowUtc (trong ngay hoc hien tai); Hard/Good/Easy dung 00:00 dia phuong cua ngay den han.
+    /// </summary>
     public static Sm2Result Review(Sm2State state, ReviewGrade grade, DateTime nowUtc, TimeZoneInfo timeZone)
     {
         ValidateState(state);
@@ -69,8 +72,9 @@ public static class Sm2Scheduler
         };
 
         var newEase = Math.Max(MinEase, state.Ease + easeDelta);
-        var today = LearningDay.From(nowUtc, timeZone);
-        var dueAtUtc = new LearningDay(today.Date.AddDays(intervalDays)).StartUtc(timeZone);
+        var dueAtUtc = grade == ReviewGrade.Again
+            ? nowUtc
+            : new LearningDay(LearningDay.From(nowUtc, timeZone).Date.AddDays(intervalDays)).StartUtc(timeZone);
 
         return new Sm2Result(newState, newEase, intervalDays, newReps, newLapses, dueAtUtc, requeue);
     }
