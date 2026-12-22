@@ -42,15 +42,52 @@ public sealed class StudyTasksUseCaseTests
         Assert.Null(repository.Stored);
     }
 
+    [Fact]
+    public async Task GetTodayTasks_IncludesTaskIdOverdueFlagAndCounts_AndCapsDisplayAtFive()
+    {
+        var candidates = new List<StudyTask>();
+        for (var i = 0; i < 6; i++)
+        {
+            var t = new StudyTask(repository.List.Id, $"Việc {i + 1}");
+            var due = i < 2 ? Now.AddHours(-(2 - i)) : Now.AddHours(i);
+            t.Edit(repository.List.Id, $"Việc {i + 1}", null, due, TaskPriority.Normal, null, null, 0);
+            candidates.Add(t);
+        }
+        repository.DueCandidates = candidates;
+
+        var query = new GetTodayTasks(repository, new FakeSettings("Asia/Ho_Chi_Minh"), new FixedClock(Now));
+        var result = await query.HandleAsync(Ct);
+
+        Assert.Equal(6, result.Total);
+        Assert.Equal(2, result.Overdue);
+        Assert.Equal(5, result.Items.Count);
+        Assert.Equal(candidates[0].Id, result.Items[0].Id);
+        Assert.Equal("Việc 1", result.Items[0].Title);
+        Assert.True(result.Items[0].Overdue);
+        Assert.Equal(candidates[2].Id, result.Items[2].Id);
+        Assert.False(result.Items[2].Overdue);
+        Assert.DoesNotContain(result.Items, item => item.Id == candidates[5].Id);
+    }
+
     private StudyTasks CreateUseCase() => new(repository, repository, repository, new FixedClock(Now));
     private static StudyTaskInput Input(Guid listId) => new(listId, "Ôn Toán", null, null, null, null, null, null, null);
 
     private sealed record FixedClock(DateTime UtcNow) : IClock;
 
+    private sealed class FakeSettings(string timeZone) : IOwnerSettings
+    {
+        public Task<OwnerSettingsDto> GetAsync(CancellationToken ct) =>
+            Task.FromResult(new OwnerSettingsDto("Minh", timeZone, 60, 10));
+
+        public Task<OwnerSettingsDto> UpdateAsync(UpdateOwnerSettingsRequest request, CancellationToken ct) =>
+            throw new NotSupportedException();
+    }
+
     private sealed class FakeTasks : IStudyTaskRepository, ITaskListRepository, ISubjectLookup
     {
         public TaskList List { get; } = new("Việc của tôi", "#2563EB");
         public StudyTask? Stored { get; private set; }
+        public IReadOnlyList<StudyTask> DueCandidates { get; set; } = [];
         public bool AtLimit { get; set; }
         public int RequestedLimit { get; private set; }
 
@@ -69,7 +106,7 @@ public sealed class StudyTasksUseCaseTests
         public Task<StudyTaskPage> ListAsync(Guid? id, bool includeCompleted, int page, int size, CancellationToken ct) =>
             throw new NotSupportedException();
         public Task DeleteAsync(StudyTask task, CancellationToken ct) => throw new NotSupportedException();
-        public Task<IReadOnlyList<StudyTask>> DueBeforeAsync(DateTime end, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<StudyTask>> DueBeforeAsync(DateTime end, CancellationToken ct) => Task.FromResult(DueCandidates);
         public Task<IReadOnlyList<TaskListDto>> ReadAsync(Guid? id, CancellationToken ct) => throw new NotSupportedException();
         public Task<int?> LastSortOrderAsync(CancellationToken ct) => throw new NotSupportedException();
         public Task AddAsync(TaskList list, bool isDefault, CancellationToken ct) => throw new NotSupportedException();

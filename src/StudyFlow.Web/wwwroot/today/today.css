@@ -58,6 +58,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.sf-today-count-pill[hidden],
+.sf-today-empty[hidden],
+.sf-today-tasks-body[hidden] {
+  display: none;
+}
+
 .sf-today-widget-link {
   display: inline-flex;
   align-items: center;
@@ -91,6 +97,13 @@
 }
 
 /* ---------- TodayTasks list ---------- */
+.sf-today-tasks-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .sf-today-task-list {
   list-style: none;
   margin: 0;
@@ -102,12 +115,17 @@
 .sf-today-task-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 4px 10px 4px 2px;
   border-radius: var(--sf-radius-sm);
   border-bottom: 1px solid var(--sf-border);
-  transition: background-color 0.14s ease;
+  transition: background-color 0.14s ease, opacity 0.16s ease, transform 0.16s ease;
+}
+
+.sf-today-task-row.is-completing {
+  opacity: 0;
+  transform: translateX(8px);
 }
 
 .sf-today-task-row:last-child {
@@ -118,17 +136,92 @@
   background: var(--sf-surface-alt);
 }
 
-.sf-today-task-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.sf-today-task-check {
+  width: 44px;
+  height: 44px;
+  margin: -4px 0;
   flex: none;
-  border: 2px solid var(--sf-border-control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sf-radius-sm);
+  cursor: pointer;
 }
 
-.sf-today-task-row.is-overdue .sf-today-task-dot {
+.sf-today-task-check .form-check-input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid var(--sf-border-control);
+  border-radius: 5px;
+  background-color: var(--sf-surface);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.sf-today-task-row.is-overdue .sf-today-task-check .form-check-input {
   border-color: var(--sf-danger);
-  background: var(--sf-danger);
+}
+
+.sf-today-task-check:hover .form-check-input {
+  border-color: var(--sf-primary);
+}
+
+.sf-today-task-check .form-check-input:checked {
+  background-color: var(--sf-primary);
+  border-color: var(--sf-primary);
+}
+
+.sf-today-task-check .form-check-input:focus-visible {
+  outline: 2px solid var(--sf-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.sf-today-more-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sf-today-toast {
+  background: var(--sf-surface);
+  color: var(--sf-text);
+  border: 1px solid var(--sf-border-strong);
+  border-radius: var(--sf-radius);
+  box-shadow: var(--sf-shadow-overlay);
+}
+
+.sf-today-toast--error {
+  background: var(--sf-danger-tint);
+  color: var(--sf-danger-text);
+  border-color: var(--sf-danger);
+}
+
+.sf-today-toast-undo {
+  min-height: 44px;
+  padding: 0 14px;
+  white-space: nowrap;
+  flex: none;
+}
+
+.sf-today-toast .btn-close {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-today-task-row,
+  .sf-today-task-check .form-check-input {
+    transition: none;
+  }
+
+  .sf-today-task-row.is-completing {
+    transform: none;
+  }
 }
 
 .sf-today-task-title {
