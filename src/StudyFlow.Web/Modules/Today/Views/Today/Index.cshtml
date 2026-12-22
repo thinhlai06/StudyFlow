@@ -18,6 +18,7 @@
         }
     }
 
+    var backupNudgeWidget = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, "BackupNudge");
     var todayTasksWidget = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, "TodayTasks");
     var todayEventsWidget = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, "TodayEvents");
     var studyChartWidget = await SafeWidgetInvoker.TryInvokeAsync(Component, Logger, "StudyChart7Days");
@@ -72,6 +73,10 @@
 }
 
 <div class="sf-today-grid" id="sf-today-page">
+    @if (backupNudgeWidget is not null)
+    {
+        @backupNudgeWidget
+    }
     @if (metricWidgets.Count > 0)
     {
         <div class="@metricsGridClass" data-sf-today-row="metrics">

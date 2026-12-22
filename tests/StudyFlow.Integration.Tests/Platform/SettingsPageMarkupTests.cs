@@ -21,6 +21,10 @@ public sealed partial class SettingsPageMarkupTests(StudyFlowWebFactory factory)
         Assert.DoesNotContain("Sắp có ở US-05", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Sắp có ở US-06", html, StringComparison.Ordinal);
         Assert.Contains("id=\"sf-backup-download\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-backup-health\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-backup-health-badge\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-backup-health-records\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"sf-backup-health-last\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"sf-backup-file\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"sf-backup-preview-modal\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"sf-backup-restore-confirm\"", html, StringComparison.Ordinal);
@@ -87,15 +91,54 @@ public sealed partial class SettingsPageMarkupTests(StudyFlowWebFactory factory)
         var js = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("/api/backup/status", js, StringComparison.Ordinal);
         Assert.Contains("/api/backup/preview", js, StringComparison.Ordinal);
         Assert.Contains("/api/backup/restore", js, StringComparison.Ordinal);
         Assert.Contains("/api/data/erase", js, StringComparison.Ordinal);
+        Assert.Contains("studyflow.backup.lastAt", js, StringComparison.Ordinal);
+        Assert.Contains("Đã sao lưu gần đây", js, StringComparison.Ordinal);
+        Assert.Contains("Nên sao lưu", js, StringComparison.Ordinal);
         Assert.Contains("XÓA TOÀN BỘ", js, StringComparison.Ordinal);
         Assert.Contains("textContent", js, StringComparison.Ordinal);
         Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("outerHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("insertAdjacentHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TodayBackupNudge_MarkupAndScript_UseSafeDomOnly_And44pxActions()
+    {
+        using var client = TestSupport.NewClient(factory);
+
+        using var todayRes = await client.GetAsync("/");
+        var todayHtml = await todayRes.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, todayRes.StatusCode);
+        Assert.Contains("id=\"sf-backup-nudge\"", todayHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-backup-nudge-download", todayHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-backup-nudge-dismiss", todayHtml, StringComparison.Ordinal);
+        Assert.Contains("Nhắc lại sau 7 ngày", todayHtml, StringComparison.Ordinal);
+        Assert.Contains("/platform/backup-nudge.js?v=", todayHtml, StringComparison.Ordinal);
+
+        using var jsRes = await client.GetAsync("/platform/backup-nudge.js");
+        Assert.Equal(HttpStatusCode.OK, jsRes.StatusCode);
+        var js = await jsRes.Content.ReadAsStringAsync();
+        Assert.Contains("/api/backup/status", js, StringComparison.Ordinal);
+        Assert.Contains("studyflow.backup.lastAt", js, StringComparison.Ordinal);
+        Assert.Contains("studyflow.backup.nudgeDismissedUntil", js, StringComparison.Ordinal);
+        Assert.Contains("MIN_RECORDS = 15", js, StringComparison.Ordinal);
+        Assert.Contains("textContent", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("outerHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("insertAdjacentHTML", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("document.write", js, StringComparison.Ordinal);
+
+        using var cssRes = await client.GetAsync("/today/today.css");
+        var css = await cssRes.Content.ReadAsStringAsync();
+        Assert.Contains(".sf-backup-nudge", css, StringComparison.Ordinal);
+        Assert.Contains(".sf-backup-nudge-btn", css, StringComparison.Ordinal);
+        var nudgeIdx = css.IndexOf(".sf-backup-nudge-btn", StringComparison.Ordinal);
+        Assert.True(nudgeIdx > 0 && css[nudgeIdx..].Contains("min-height: 44px;", StringComparison.Ordinal));
     }
 
     [Fact]

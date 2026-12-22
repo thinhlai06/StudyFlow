@@ -109,3 +109,22 @@ public sealed record BackupMusicItemRecord(
 public sealed record RestorePreviewDto(
     int FormatVersion,
     IReadOnlyDictionary<string, int> Counts);
+
+public sealed record BackupStatusDto(
+    int TotalRecords,
+    int Subjects,
+    int Events,
+    int Tasks,
+    int Decks,
+    int Cards,
+    int StudyLogs)
+{
+    public static BackupStatusDto Create(
+        int subjects,
+        int events,
+        int tasks,
+        int decks,
+        int cards,
+        int studyLogs) =>
+        new(subjects + events + tasks + decks + cards + studyLogs, subjects, events, tasks, decks, cards, studyLogs);
+}

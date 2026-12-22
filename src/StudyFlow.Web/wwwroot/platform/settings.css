@@ -141,3 +141,53 @@
   gap: 0.75rem;
   margin-top: 1.25rem;
 }
+
+.sf-backup-health {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius);
+  background: var(--sf-surface-alt);
+}
+
+.sf-backup-health-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.sf-backup-health-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sf-text);
+}
+
+.sf-backup-health-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+}
+
+.sf-backup-health-badge.is-good {
+  background: var(--sf-success-tint);
+  color: var(--sf-success-text);
+}
+
+.sf-backup-health-badge.is-warn {
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+}
+
+.sf-backup-health-badge.is-neutral {
+  background: var(--sf-surface);
+  color: var(--sf-muted);
+  border: 1px solid var(--sf-border);
+}
+
+.sf-backup-health-meta {
+  font-size: 0.875rem;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
+}

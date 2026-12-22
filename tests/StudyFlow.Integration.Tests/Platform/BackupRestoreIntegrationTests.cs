@@ -211,6 +211,57 @@ public sealed class BackupRestoreIntegrationTests(PostgresDatabaseFixture db) : 
         Assert.Contains("Môn B", await ownerB.GetStringAsync("/api/subjects"));
     }
 
+    [Fact]
+    public async Task Ac09_BackupStatus_ReturnsCurrentOwnerCounts_AndIsolatesTwoSpaces()
+    {
+        using var ownerA = CreateSpaceClient();
+        var subjectA = await CreateSubjectAsync(ownerA, "Toán 140", "#2563EB");
+        await CreateEventAsync(ownerA, "Buổi học 140", subjectA);
+        var listA = await GetDefaultTaskListIdAsync(ownerA);
+        var taskA = await CreateTaskAsync(ownerA, listA, "Bài tập 140", subjectA);
+        var deckA = await CreateDeckAsync(ownerA, "Từ vựng 140", subjectA);
+        await CreateCardAsync(ownerA, deckA, "Q1", "A1");
+        await CreateCardAsync(ownerA, deckA, "Q2", "A2");
+        await CreateStudyLogAsync(ownerA, subjectA, taskA, "backup-status-session-140");
+
+        using var ownerB = CreateSpaceClient();
+
+        using var resA = await ownerA.GetAsync("/api/backup/status");
+        Assert.Equal(HttpStatusCode.OK, resA.StatusCode);
+        var statusA = await resA.Content.ReadFromJsonAsync<BackupStatusDto>(JsonOptions);
+        Assert.NotNull(statusA);
+        Assert.Equal(7, statusA!.TotalRecords);
+        Assert.Equal(1, statusA.Subjects);
+        Assert.Equal(1, statusA.Events);
+        Assert.Equal(1, statusA.Tasks);
+        Assert.Equal(1, statusA.Decks);
+        Assert.Equal(2, statusA.Cards);
+        Assert.Equal(1, statusA.StudyLogs);
+
+        // R1: Space B sees zero records and never sees Space A's data.
+        using var resB = await ownerB.GetAsync("/api/backup/status");
+        Assert.Equal(HttpStatusCode.OK, resB.StatusCode);
+        var statusB = await resB.Content.ReadFromJsonAsync<BackupStatusDto>(JsonOptions);
+        Assert.NotNull(statusB);
+        Assert.Equal(0, statusB!.TotalRecords);
+        Assert.Equal(0, statusB.Cards);
+    }
+
+    [Fact]
+    public async Task Ac09_BackupStatus_WithoutCookie_Returns401ProblemDetails()
+    {
+        using var anonymousClient = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+            HandleCookies = false,
+        });
+
+        using var response = await anonymousClient.GetAsync("/api/backup/status");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+
     private static async Task<Guid> CreateSubjectAsync(HttpClient client, string name, string colorHex)
     {
         using var res = await client.PostAsJsonAsync("/api/subjects", new { name, colorHex });
