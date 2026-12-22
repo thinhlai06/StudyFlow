@@ -55,6 +55,7 @@ public sealed class AnswerCardTests
         Assert.Equal(1, result.Card.IntervalDays);
         Assert.Equal(0, result.Card.Reps);
         Assert.Equal(1, result.Card.Lapses);
+        Assert.Equal(NowUtc, result.Card.DueAt);
         Assert.Equal(1, reviewLogs.SaveReviewCount);
 
         var log = Assert.Single(reviewLogs.All);

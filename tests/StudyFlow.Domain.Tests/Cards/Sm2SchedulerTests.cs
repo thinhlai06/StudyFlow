@@ -287,4 +287,45 @@ public sealed class Sm2SchedulerTests
         Assert.ThrowsAny<ArgumentException>(() => Sm2Scheduler.PreviewIntervals(negativeLapses));
         Assert.ThrowsAny<ArgumentException>(() => Sm2Scheduler.PreviewIntervals(invalidCardState));
     }
+
+    [Theory]
+    [InlineData(CardState.New, 0, 0, 0)]
+    [InlineData(CardState.Learning, 1, 0, 1)]
+    [InlineData(CardState.Review, 6, 2, 0)]
+    public void Ac10_AgainGrade_SetsDueAtUtcToNowUtc_InsideCurrentLearningDay(
+        CardState initialState,
+        int intervalDays,
+        int reps,
+        int lapses)
+    {
+        var state = new Sm2State(initialState, 2.50m, intervalDays, reps, lapses);
+        // 2026-12-10 23:59 Asia/Ho_Chi_Minh = 2026-12-10 16:59 UTC (1 phut truoc ngay hoc ke tiep).
+        var at2359Local = new DateTime(2026, 12, 10, 16, 59, 0, DateTimeKind.Utc);
+        var nextLearningDayStartUtc = new LearningDay(new DateOnly(2026, 12, 11)).StartUtc(VietnamZone);
+
+        var result = Sm2Scheduler.Review(state, ReviewGrade.Again, at2359Local, VietnamZone);
+
+        Assert.Equal(CardState.Learning, result.State);
+        Assert.Equal(1, result.IntervalDays);
+        Assert.Equal(0, result.Reps);
+        Assert.Equal(lapses + 1, result.Lapses);
+        Assert.True(result.Requeue);
+        Assert.Equal(at2359Local, result.DueAtUtc);
+        Assert.True(result.DueAtUtc < nextLearningDayStartUtc);
+    }
+
+    [Theory]
+    [InlineData(ReviewGrade.Hard, 1)]
+    [InlineData(ReviewGrade.Good, 1)]
+    [InlineData(ReviewGrade.Easy, 4)]
+    public void Ac10_PassingGrades_StillSetDueAtUtcToFutureLocalMidnight(ReviewGrade grade, int expectedDays)
+    {
+        var state = new Sm2State(CardState.New, Card.InitialEase, 0, 0, 0);
+        var today = LearningDay.From(SampleNowUtc, VietnamZone);
+        var expectedDueAtUtc = new LearningDay(today.Date.AddDays(expectedDays)).StartUtc(VietnamZone);
+
+        var result = Sm2Scheduler.Review(state, grade, SampleNowUtc, VietnamZone);
+
+        Assert.Equal(expectedDueAtUtc, result.DueAtUtc);
+    }
 }

@@ -29,8 +29,8 @@ Là nhóm phát triển, chúng tôi muốn bộ lập lịch SM-2 thuần có u
 | Làm tròn | `Math.Round(x, MidpointRounding.AwayFromZero)` trên `decimal`, tối thiểu 1 ngày, tối đa 36.500 ngày. |
 | Easy luôn dài hơn Good | R6 đọc nguyên văn cho ra Easy 3 ngày trong khi Good 6 ngày ở lần ôn thứ hai. Chốt: Easy = lớn hơn trong hai số `làm tròn(interval x ease x 1.3)` và `khoảng của Good + 1`. Đã ghi vào R6 ở [05-business-rules.md](../ba/05-business-rules.md). |
 | Trạng thái | Again thành `Learning`; Hard, Good, Easy thành `Review`. |
-| Again | Áp cho mọi thẻ, kể cả thẻ mới: `Lapses + 1`, `Reps = 0`, khoảng 1 ngày, `Requeue = true`. |
-| Ngày đến hạn | Tính theo **ngày học**: `DueAtUtc` = mốc 00:00 (giờ địa phương) của ngày học hiện tại cộng số ngày khoảng hẹn, tức `new LearningDay(hôm nay.AddDays(n)).StartUtc(timeZone)`. Ôn lúc 23:59 với khoảng 1 ngày thì 00:00 đã đến hạn (R3). |
+| Again | Áp cho mọi thẻ, kể cả thẻ mới: `Lapses + 1`, `Reps = 0`, khoảng 1 ngày, `State = Learning`, `Requeue = true`, và `DueAtUtc = nowUtc` (vẫn nằm trong ngày học hiện tại để thẻ tiếp tục xuất hiện ở hàng đợi `Đang học` khi thoát giữa phiên hoặc tải lại trang, trong phạm vi hạn mức `reviewPerDay` theo R7). |
+| Ngày đến hạn | Với `Hard`, `Good`, `Easy`: tính theo **ngày học**, `DueAtUtc` = mốc 00:00 (giờ địa phương) của ngày học hiện tại cộng số ngày khoảng hẹn, tức `new LearningDay(hôm nay.AddDays(n)).StartUtc(timeZone)`. Ôn lúc 23:59 với khoảng 1 ngày thì 00:00 đã đến hạn (R3). Riêng `Again`: giữ `DueAtUtc = nowUtc` (nhỏ hơn mốc 00:00 của ngày học kế tiếp) cho tới khi thẻ được chấm đạt (`Hard`, `Good` hoặc `Easy`); việc có phục vụ lại trong ngày vẫn tuân thủ hạn mức `reviewPerDay` của R7. |
 | Đếm hạn mức (R7) | Từ các dòng `ReviewLogs` của **ngày học hiện tại** trong một bộ: thẻ mới đã học = số thẻ khác nhau có ít nhất một dòng `IntervalBefore = 0` (chỉ thẻ chưa từng ôn mới có giá trị 0); thẻ ôn đã học = số thẻ khác nhau còn lại. Một thẻ chấm nhiều lần chỉ tính một lần và chỉ vào một nhóm. Còn lại = `max(0, hạn mức - đã học)`. Viết thành hàm thuần `Sm2DailyLimit`. |
 | Ngưỡng "thuộc" | Giữ `CardRules.MatureIntervalDays = 21` (đã chốt ở [US-21](US-21-decks.md)), không đổi. |
 
@@ -54,6 +54,7 @@ Là nhóm phát triển, chúng tôi muốn bộ lập lịch SM-2 thuần có u
 7. **Given** các dòng ôn trong ngày của một bộ (thẻ mới bấm Again rồi Good; thẻ cũ chấm hai lần) **When** đếm hạn mức **Then** thẻ mới tính 1 thẻ mới, thẻ cũ tính 1 thẻ ôn; số còn lại không âm khi hạn mức nhỏ hơn số đã học.
 8. **Given** `nowUtc` không phải UTC, mức ngoài 1 đến 4, hoặc `Ease` dưới 1.30 **When** gọi **Then** ném `ArgumentException` (hoặc lớp con).
 9. **Given** build **Then** các file mới chỉ phụ thuộc Domain; `Architecture.Tests` xanh.
+10. **Given** bất kỳ thẻ nào (Mới, Đang học hoặc Ôn tập) **When** chấm `Again` tại thời điểm `nowUtc` (kể cả biên 23:59 giờ địa phương) **Then** `DueAtUtc == nowUtc` và nhỏ hơn mốc 00:00 của ngày học kế tiếp, trong khi `Hard`, `Good`, `Easy` vẫn trả về mốc 00:00 địa phương của `hôm nay + intervalDays`.
 
 ## API
 
@@ -71,7 +72,7 @@ Không có.
 
 Viết trước, thấy đỏ rồi mới code.
 
-- Unit test (Domain): bảng khoảng hẹn (AC 1 đến 3) dạng `[Theory]`; ease chạm đáy và lapse nhiều lần (AC 4); ngày biên 23:59 và 00:00, đổi giờ mùa hè (AC 5); xem trước khớp kết quả thật và thứ tự giữa các mức (AC 6, quét nhiều tổ hợp ease và khoảng); đếm hạn mức (AC 7); đầu vào sai (AC 8).
+- Unit test (Domain): bảng khoảng hẹn (AC 1 đến 3) dạng `[Theory]`; ease chạm đáy và lapse nhiều lần (AC 4); ngày biên 23:59 và 00:00, đổi giờ mùa hè (AC 5); xem trước khớp kết quả thật và thứ tự giữa các mức (AC 6, quét nhiều tổ hợp ease và khoảng); đếm hạn mức (AC 7); đầu vào sai (AC 8); `Again` giữ `DueAtUtc = nowUtc` trong ngày học hiện tại so với mốc 00:00 địa phương của `Hard`/`Good`/`Easy` (AC 10).
 - Không cần integration test và không có kiểm tay trên trình duyệt.
 
 ## Ngoài phạm vi

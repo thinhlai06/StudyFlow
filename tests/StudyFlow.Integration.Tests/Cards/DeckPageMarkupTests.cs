@@ -42,6 +42,10 @@ public sealed class DeckPageMarkupTests
         Assert.Contains("sf-card-search-clear", js, StringComparison.Ordinal);
         Assert.Contains("/api/decks/", js, StringComparison.Ordinal);
         Assert.Contains("/api/cards/", js, StringComparison.Ordinal);
+        Assert.Contains("todayQueue", js, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-new", js, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-learn", js, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-due", js, StringComparison.Ordinal);
         Assert.Contains("textContent", js, StringComparison.Ordinal);
         Assert.DoesNotContain("innerHTML", js, StringComparison.Ordinal);
         Assert.DoesNotContain("outerHTML", js, StringComparison.Ordinal);

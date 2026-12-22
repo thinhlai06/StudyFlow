@@ -328,6 +328,141 @@ public sealed class ReviewSessionTests(PostgresDatabaseFixture db) : IClassFixtu
         Assert.DoesNotContain("Notes in Plain Text", html, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task AgainCard_RemainsInTodayLearnQueueAndReviewQueueAfterReload_UntilPassed()
+    {
+        var fixedNowUtc = new DateTime(2026, 12, 14, 9, 0, 0, DateTimeKind.Utc);
+        using var factory = new StudyFlowWebFactory(db.ConnectionString)
+            .WithWebHostBuilder(b => b.ConfigureServices(s =>
+            {
+                s.RemoveAll<IClock>();
+                s.AddSingleton<IClock>(new MutableClock(fixedNowUtc));
+            }));
+        using var client = TestSupport.NewClient(factory);
+        var cookie = await TestSupport.OpenNewSpaceAsync(client);
+        var owner = CardsTestSupport.OwnerIdOf(cookie);
+        var deckId = (await CardsTestSupport.CreateDeckAsync(client, cookie, "Lịch sử")).GetProperty("id").GetGuid();
+        var newCardId = (await CardsTestSupport.CreateCardAsync(client, cookie, deckId, "1945", "Cách mạng tháng Tám")).GetProperty("id").GetGuid();
+
+        Guid reviewCardId;
+        await using (var seed = db.CreateContext(owner, fixedNowUtc))
+        {
+            var reviewCard = Card.CreateNew(deckId, "1954", "Điện Biên Phủ", fixedNowUtc.AddDays(-7));
+            reviewCard.ApplyReview(new Sm2Result(CardState.Review, 2.50m, 6, 2, 0, fixedNowUtc.AddHours(-2), false));
+            seed.Set<Card>().Add(reviewCard);
+            await seed.SaveChangesAsync();
+            reviewCardId = reviewCard.Id;
+        }
+
+        using var againNewRes = await TestSupport.SendAsync(
+            client,
+            HttpMethod.Post,
+            "/api/review/answers",
+            cookie,
+            AnswerJson(newCardId, (int)ReviewGrade.Again));
+        Assert.Equal(HttpStatusCode.OK, againNewRes.StatusCode);
+
+        using var againReviewRes = await TestSupport.SendAsync(
+            client,
+            HttpMethod.Post,
+            "/api/review/answers",
+            cookie,
+            AnswerJson(reviewCardId, (int)ReviewGrade.Again));
+        Assert.Equal(HttpStatusCode.OK, againReviewRes.StatusCode);
+
+        using var decksRes = await TestSupport.SendAsync(client, HttpMethod.Get, "/api/decks", cookie);
+        Assert.Equal(HttpStatusCode.OK, decksRes.StatusCode);
+        var decks = await TestSupport.ReadJsonAsync(decksRes);
+        var deckItem = decks.EnumerateArray().Single(d => d.GetProperty("id").GetGuid() == deckId);
+        var todayQueue = deckItem.GetProperty("todayQueue");
+        Assert.Equal(0, todayQueue.GetProperty("new").GetInt32());
+        Assert.Equal(2, todayQueue.GetProperty("learn").GetInt32());
+        Assert.Equal(0, todayQueue.GetProperty("due").GetInt32());
+
+        using var queueAfterAgainRes = await TestSupport.SendAsync(client, HttpMethod.Get, $"/api/review/queue?deckId={deckId}", cookie);
+        Assert.Equal(HttpStatusCode.OK, queueAfterAgainRes.StatusCode);
+        var queueAfterAgain = await TestSupport.ReadJsonAsync(queueAfterAgainRes);
+        Assert.False(queueAfterAgain.GetProperty("doneToday").GetBoolean());
+        var reloadedCards = queueAfterAgain.GetProperty("cards");
+        Assert.Equal(2, reloadedCards.GetArrayLength());
+        var reloadedIds = Enumerable.Range(0, reloadedCards.GetArrayLength())
+            .Select(i => reloadedCards[i].GetProperty("cardId").GetGuid())
+            .ToHashSet();
+        Assert.Contains(newCardId, reloadedIds);
+        Assert.Contains(reviewCardId, reloadedIds);
+        Assert.All(Enumerable.Range(0, reloadedCards.GetArrayLength()), i =>
+            Assert.Equal("Learning", reloadedCards[i].GetProperty("state").GetString()));
+
+        foreach (var id in new[] { newCardId, reviewCardId })
+        {
+            using var goodRes = await TestSupport.SendAsync(
+                client,
+                HttpMethod.Post,
+                "/api/review/answers",
+                cookie,
+                AnswerJson(id, (int)ReviewGrade.Good));
+            Assert.Equal(HttpStatusCode.OK, goodRes.StatusCode);
+        }
+
+        using var deckAfterGoodRes = await TestSupport.SendAsync(client, HttpMethod.Get, $"/api/decks/{deckId}", cookie);
+        var deckAfterGood = await TestSupport.ReadJsonAsync(deckAfterGoodRes);
+        var queueAfterGood = deckAfterGood.GetProperty("todayQueue");
+        Assert.Equal(0, queueAfterGood.GetProperty("new").GetInt32());
+        Assert.Equal(0, queueAfterGood.GetProperty("learn").GetInt32());
+        Assert.Equal(0, queueAfterGood.GetProperty("due").GetInt32());
+
+        using var emptyQueueRes = await TestSupport.SendAsync(client, HttpMethod.Get, $"/api/review/queue?deckId={deckId}", cookie);
+        var emptyQueue = await TestSupport.ReadJsonAsync(emptyQueueRes);
+        Assert.True(emptyQueue.GetProperty("doneToday").GetBoolean());
+        Assert.Equal(0, emptyQueue.GetProperty("cards").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task DeckDetailPage_ShowsTodayQueue_AndHidesReviewButtonWhenDailyLimitExhausted()
+    {
+        var fixedNowUtc = new DateTime(2026, 12, 14, 9, 0, 0, DateTimeKind.Utc);
+        using var factory = new StudyFlowWebFactory(db.ConnectionString)
+            .WithWebHostBuilder(b => b.ConfigureServices(s =>
+            {
+                s.RemoveAll<IClock>();
+                s.AddSingleton<IClock>(new MutableClock(fixedNowUtc));
+            }));
+        using var client = TestSupport.NewClient(factory);
+        var cookie = await TestSupport.OpenNewSpaceAsync(client);
+        var deckId = (await CardsTestSupport.CreateDeckAsync(client, cookie, "Hạn mức 1", newPerDay: 1, reviewPerDay: 10)).GetProperty("id").GetGuid();
+        var card1 = (await CardsTestSupport.CreateCardAsync(client, cookie, deckId, "One", "Một")).GetProperty("id").GetGuid();
+        await CardsTestSupport.CreateCardAsync(client, cookie, deckId, "Two", "Hai");
+
+        using var beforePage = await TestSupport.SendAsync(client, HttpMethod.Get, $"/the/{deckId}", cookie);
+        Assert.Equal(HttpStatusCode.OK, beforePage.StatusCode);
+        var beforeHtml = await beforePage.Content.ReadAsStringAsync();
+        Assert.Contains("role=\"group\" aria-label=\"Hàng đợi ôn hôm nay\"", beforeHtml, StringComparison.Ordinal);
+        Assert.Contains("role=\"group\" aria-label=\"Tổng phân bố bộ thẻ\"", beforeHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-new>1</b>", beforeHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-learn>0</b>", beforeHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-due>0</b>", beforeHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-deck-new>2</b>", beforeHtml, StringComparison.Ordinal);
+        Assert.Contains($"id=\"sf-deck-review\" href=\"/the/{deckId}/on\"", beforeHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain($"id=\"sf-deck-review\" href=\"/the/{deckId}/on\" hidden", beforeHtml, StringComparison.Ordinal);
+
+        using var goodRes = await TestSupport.SendAsync(
+            client,
+            HttpMethod.Post,
+            "/api/review/answers",
+            cookie,
+            AnswerJson(card1, (int)ReviewGrade.Good));
+        Assert.Equal(HttpStatusCode.OK, goodRes.StatusCode);
+
+        using var afterPage = await TestSupport.SendAsync(client, HttpMethod.Get, $"/the/{deckId}", cookie);
+        Assert.Equal(HttpStatusCode.OK, afterPage.StatusCode);
+        var afterHtml = await afterPage.Content.ReadAsStringAsync();
+        Assert.Contains("data-sf-today-new>0</b>", afterHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-learn>0</b>", afterHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-today-due>0</b>", afterHtml, StringComparison.Ordinal);
+        Assert.Contains("data-sf-deck-new>1</b>", afterHtml, StringComparison.Ordinal);
+        Assert.Contains($"id=\"sf-deck-review\" href=\"/the/{deckId}/on\" hidden", afterHtml, StringComparison.Ordinal);
+    }
+
     private sealed class MutableClock(DateTime utcNow) : IClock
     {
         public DateTime UtcNow { get; set; } = DateTime.SpecifyKind(utcNow, DateTimeKind.Utc);

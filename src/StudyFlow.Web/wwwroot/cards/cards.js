@@ -32,6 +32,9 @@
     var deckNewEl = root.querySelector('[data-sf-deck-new]');
     var deckLearningEl = root.querySelector('[data-sf-deck-learning]');
     var deckMatureEl = root.querySelector('[data-sf-deck-mature]');
+    var todayNewEl = root.querySelector('[data-sf-today-new]');
+    var todayLearnEl = root.querySelector('[data-sf-today-learn]');
+    var todayDueEl = root.querySelector('[data-sf-today-due]');
     var deckReviewLink = document.getElementById('sf-deck-review');
 
     var modalEl = document.getElementById('sf-card-modal');
@@ -156,16 +159,37 @@
         nextBtn.disabled = currentPage >= totalPages;
     }
 
+    function safeCount(value) {
+        var num = Number(value);
+        return Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+    }
+
+    function setTodayCounter(el, count) {
+        if (!el) { return; }
+        var value = safeCount(count);
+        el.textContent = String(value);
+        el.classList.toggle('is-zero', value === 0);
+    }
+
     function refreshDeckCounts() {
         return fetch('/api/decks/' + encodeURIComponent(deckId), { headers: { 'Accept': 'application/json' } })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (deck) {
                 if (!deck || !deck.counts) { return; }
-                deckNewEl.textContent = String(deck.counts.new);
-                deckLearningEl.textContent = String(deck.counts.learning);
-                deckMatureEl.textContent = String(deck.counts.mature);
+                if (deckNewEl) { deckNewEl.textContent = String(safeCount(deck.counts.new)); }
+                if (deckLearningEl) { deckLearningEl.textContent = String(safeCount(deck.counts.learning)); }
+                if (deckMatureEl) { deckMatureEl.textContent = String(safeCount(deck.counts.mature)); }
+
+                var q = deck.todayQueue || { new: deck.counts.new, learn: 0, due: deck.counts.due };
+                var tNew = safeCount(q.new);
+                var tLearn = safeCount(q.learn);
+                var tDue = safeCount(q.due);
+                setTodayCounter(todayNewEl, tNew);
+                setTodayCounter(todayLearnEl, tLearn);
+                setTodayCounter(todayDueEl, tDue);
+
                 if (deckReviewLink) {
-                    deckReviewLink.hidden = (deck.counts.due || 0) === 0 && (deck.counts.new || 0) === 0;
+                    deckReviewLink.hidden = (tNew + tLearn + tDue) === 0;
                 }
             })
             .catch(function () { });
@@ -537,5 +561,11 @@
     addBtn.addEventListener('click', function () { returnFocusEl = addBtn; openCreate(); });
     addEmptyBtn.addEventListener('click', function () { returnFocusEl = addEmptyBtn; openCreate(); });
     document.getElementById('sf-card-retry').addEventListener('click', function () { load(true); });
+    window.addEventListener('pageshow', function (e) {
+        if (e && e.persisted) {
+            refreshDeckCounts();
+            load(false);
+        }
+    });
     load(true);
 })();
