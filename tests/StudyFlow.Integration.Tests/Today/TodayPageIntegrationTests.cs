@@ -266,7 +266,10 @@ public sealed partial class TodayPageIntegrationTests
     {
         public Task<IReadOnlyList<CalendarEvent>> ListInRangeAsync(DateTime rangeStartUtc, DateTime rangeEndUtc, CancellationToken cancellationToken)
         {
-            IReadOnlyList<CalendarEvent> matched = events.Where(e => e.OverlapsRange(rangeStartUtc, rangeEndUtc)).ToList();
+            IReadOnlyList<CalendarEvent> matched = events
+                .Where(e => e.OverlapsRange(rangeStartUtc, rangeEndUtc)
+                    || (e.Rrule is not null && e.StartUtc < rangeEndUtc))
+                .ToList();
             return Task.FromResult(matched);
         }
 

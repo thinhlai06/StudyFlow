@@ -1295,3 +1295,99 @@
 .sf-cal-form-overlap-warning[hidden] {
   display: none;
 }
+
+/* ---------- US-14: Lap lich hang tuan ---------- */
+.sf-cal-event-repeat-icon {
+  flex: none;
+  color: currentColor;
+  opacity: 0.85;
+}
+
+.sf-cal-day-ev-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.sf-cal-day-ev-title-wrap .sf-cal-event-repeat-icon {
+  color: var(--sf-muted);
+}
+
+.sf-cal-qv-series-note,
+.sf-cal-series-edit-notice {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--sf-radius-sm);
+  border: 1px solid var(--sf-primary-muted);
+  background: var(--sf-primary-tint);
+  color: var(--sf-primary-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sf-cal-series-edit-notice {
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sf-cal-qv-series-note[hidden],
+.sf-cal-series-edit-notice[hidden],
+.sf-cal-repeat-options[hidden],
+.sf-cal-repeat-end-row[hidden] {
+  display: none;
+}
+
+.sf-cal-repeat-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sf-cal-repeat-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.sf-cal-repeat-options {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--sf-radius-sm);
+  border: 1px solid var(--sf-border);
+  background: var(--sf-surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sf-cal-repeat-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-cal-repeat-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sf-muted);
+}
+
+.sf-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sf-cal-weekday-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  justify-content: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}

@@ -161,7 +161,7 @@ public sealed class EventsCrudTests(PostgresDatabaseFixture db) : IClassFixture<
             endUtc = "2026-12-07T02:00:00Z",
             allDay = false,
             planId = Guid.NewGuid(),
-            rrule = "FREQ=WEEKLY;BYDAY=MO;COUNT=4",
+            rrule = "FREQ=DAILY;BYDAY=MO;COUNT=4",
         });
 
         using var res = await TestSupport.SendAsync(client, HttpMethod.Post, "/api/events", cookie, body);

@@ -1,13 +1,15 @@
 using StudyFlow.Application.Modules.Calendar.Ports;
 using StudyFlow.Application.Modules.Platform.Ports;
 using StudyFlow.Application.Modules.Subjects.Ports;
+using StudyFlow.Domain.Modules.Calendar;
 
 namespace StudyFlow.Application.Modules.Calendar;
 
-/// <summary>US-11: liet ke cac lan xuat hien su kien trong khoang [startUtc, endUtc) kem mau va ten mon tu ISubjectLookup.</summary>
+/// <summary>US-11, US-14: liet ke cac lan xuat hien su kien (da mo rong lap theo mui gio chu so huu) trong khoang [startUtc, endUtc) kem mau/ten mon.</summary>
 public sealed class ListCalendarOccurrences(
     ICalendarEventRepository repository,
-    ISubjectLookup subjectLookup)
+    ISubjectLookup subjectLookup,
+    IOwnerSettings ownerSettings)
 {
     public static readonly TimeSpan MaxRange = TimeSpan.FromDays(400);
 
@@ -24,9 +26,23 @@ public sealed class ListCalendarOccurrences(
             return [];
         }
 
-        var subjectIds = events
-            .Where(e => e.SubjectId.HasValue)
-            .Select(e => e.SubjectId!.Value)
+        var settings = await ownerSettings.GetAsync(cancellationToken);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(settings.TimeZone);
+
+        var expanded = events
+            .SelectMany(e => WeeklyRrule.Expand(e, start, end, zone))
+            .OrderBy(o => o.StartUtc)
+            .ThenBy(o => o.Source.Id)
+            .ToList();
+
+        if (expanded.Count == 0)
+        {
+            return [];
+        }
+
+        var subjectIds = expanded
+            .Where(o => o.Source.SubjectId.HasValue)
+            .Select(o => o.Source.SubjectId!.Value)
             .Distinct()
             .ToArray();
 
@@ -34,31 +50,33 @@ public sealed class ListCalendarOccurrences(
             ? await subjectLookup.GetManyAsync(subjectIds, cancellationToken)
             : new Dictionary<Guid, SubjectRef>();
 
-        var overlappingIds = StudyFlow.Domain.Modules.Calendar.CalendarEvent.FindOverlappingIds(events);
+        var overlappingIndices = CalendarOccurrence.FindOverlappingIndices(expanded);
 
-        return events
-            .OrderBy(e => e.StartUtc)
-            .ThenBy(e => e.Id)
-            .Select(e =>
-            {
-                SubjectRef? subject = e.SubjectId.HasValue && subjects.TryGetValue(e.SubjectId.Value, out var found)
-                    ? found
-                    : null;
+        var results = new List<EventOccurrenceDto>(expanded.Count);
+        for (var i = 0; i < expanded.Count; i++)
+        {
+            var occ = expanded[i];
+            var ev = occ.Source;
+            SubjectRef? subject = ev.SubjectId.HasValue && subjects.TryGetValue(ev.SubjectId.Value, out var found)
+                ? found
+                : null;
 
-                return new EventOccurrenceDto(
-                    EventId: e.Id,
-                    Title: e.Title,
-                    StartUtc: e.StartUtc,
-                    EndUtc: e.EndUtc,
-                    AllDay: e.AllDay,
-                    Recurring: false,
-                    SubjectId: e.SubjectId,
-                    SubjectName: subject?.Name,
-                    ColorHex: subject?.ColorHex,
-                    Note: e.Note,
-                    Overlaps: overlappingIds.Contains(e.Id));
-            })
-            .ToList();
+            results.Add(new EventOccurrenceDto(
+                EventId: ev.Id,
+                Title: ev.Title,
+                StartUtc: occ.StartUtc,
+                EndUtc: occ.EndUtc,
+                AllDay: ev.AllDay,
+                Recurring: occ.Recurring,
+                SubjectId: ev.SubjectId,
+                SubjectName: subject?.Name,
+                ColorHex: subject?.ColorHex,
+                Note: ev.Note,
+                Overlaps: overlappingIndices.Contains(i),
+                Rrule: ev.Rrule));
+        }
+
+        return results;
     }
 
     private static (DateTime Start, DateTime End) ValidateRange(DateTime? startUtc, DateTime? endUtc)

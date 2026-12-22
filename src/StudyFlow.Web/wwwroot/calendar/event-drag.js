@@ -124,7 +124,8 @@
       return;
     }
 
-    const eventId = info.event.id;
+    const occ = info.event.extendedProps && info.event.extendedProps.occurrence;
+    const eventId = (occ && occ.eventId) || info.event.id;
     if (!eventId || savingIds.has(eventId)) {
       info.revert();
       return;
@@ -162,11 +163,47 @@
       }
 
       const existing = await getResponse.json();
+      const isRecurring = Boolean(existing.rrule);
+      let finalSchedule = schedule;
+
+      // US-14: keo tha/keo gian mot buoi lap -> doi gio/thoi luong tren su kien goc (giu nguyen ngay bat dau goc).
+      if (isRecurring) {
+        if (schedule.allDay) {
+          const origStartKey = existing.allDay
+            ? String(existing.startUtc).slice(0, 10)
+            : toLocalDateKey(new Date(existing.startUtc));
+          const draggedStartKey = String(schedule.startUtc).slice(0, 10);
+          const draggedEndKey = String(schedule.endUtc).slice(0, 10);
+          const sDate = parseDateKey(draggedStartKey);
+          const eDate = parseDateKey(draggedEndKey);
+          const spanDays = Math.max(1, Math.round((Date.UTC(eDate.getFullYear(), eDate.getMonth(), eDate.getDate()) - Date.UTC(sDate.getFullYear(), sDate.getMonth(), sDate.getDate())) / (24 * 60 * 60 * 1000)));
+          finalSchedule = {
+            allDay: true,
+            startUtc: `${origStartKey}T00:00:00Z`,
+            endUtc: `${addDaysToKey(origStartKey, spanDays)}T00:00:00Z`
+          };
+        } else {
+          const origStartKey = existing.allDay
+            ? String(existing.startUtc).slice(0, 10)
+            : toLocalDateKey(new Date(existing.startUtc));
+          const origDate = parseDateKey(origStartKey);
+          const newStartLocal = new Date(schedule.startUtc);
+          const newEndLocal = new Date(schedule.endUtc);
+          const durationMs = Math.max(15 * 60 * 1000, newEndLocal.getTime() - newStartLocal.getTime());
+          origDate.setHours(newStartLocal.getHours(), newStartLocal.getMinutes(), 0, 0);
+          finalSchedule = {
+            allDay: false,
+            startUtc: origDate.toISOString(),
+            endUtc: new Date(origDate.getTime() + durationMs).toISOString()
+          };
+        }
+      }
+
       const putPayload = {
         title: existing.title,
-        startUtc: schedule.startUtc,
-        endUtc: schedule.endUtc,
-        allDay: schedule.allDay,
+        startUtc: finalSchedule.startUtc,
+        endUtc: finalSchedule.endUtc,
+        allDay: finalSchedule.allDay,
         subjectId: existing.subjectId ?? null,
         planId: existing.planId ?? null,
         rrule: existing.rrule ?? null,
@@ -204,7 +241,13 @@
         }
       }
 
-      if (hasOverlap) {
+      if (isRecurring) {
+        if (hasOverlap) {
+          notify('Đã cập nhật giờ cho cả chuỗi lặp, có trùng giờ', 'warning');
+        } else {
+          notify('Đã cập nhật giờ cho cả chuỗi lặp', 'success');
+        }
+      } else if (hasOverlap) {
         notify('Đã lưu, có trùng giờ', 'warning');
       } else {
         notify('Đã lưu', 'success');

@@ -293,12 +293,26 @@
   gap: 2px;
 }
 
+.sf-timeline-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .sf-timeline-title {
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.35;
   color: var(--sf-text);
   overflow-wrap: anywhere;
+}
+
+.sf-timeline-recurring {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--sf-muted);
 }
 
 .sf-timeline-meta {

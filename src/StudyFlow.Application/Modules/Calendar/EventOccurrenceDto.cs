@@ -12,4 +12,5 @@ public sealed record EventOccurrenceDto(
     string? SubjectName,
     string? ColorHex,
     string? Note,
-    bool Overlaps);
+    bool Overlaps,
+    string? Rrule = null);

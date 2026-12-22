@@ -183,4 +183,24 @@ public sealed class CalendarEventInvariantTests
         Assert.Equal(start, ev.StartUtc);
         Assert.Equal(end, ev.EndUtc);
     }
+
+    [Fact]
+    public void Create_AndUpdate_WithValidAndNullRrule_NormalizesAndStores()
+    {
+        var start = Utc(2026, 12, 7, 1, 0);
+        var end = Utc(2026, 12, 7, 2, 0);
+
+        var ev = CalendarEvent.Create("Lặp", start, end, rrule: "BYDAY=WE,MO;FREQ=WEEKLY;COUNT=5");
+        Assert.Equal("FREQ=WEEKLY;BYDAY=MO,WE;COUNT=5", ev.Rrule);
+
+        ev.Update("Bỏ lặp", start, end, false, null, null, rrule: null);
+        Assert.Null(ev.Rrule);
+    }
+
+    [Fact]
+    public void Create_WithInvalidRrule_ThrowsArgumentException()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            CalendarEvent.Create("Sai", Utc(2026, 12, 7, 1, 0), Utc(2026, 12, 7, 2, 0), rrule: "FREQ=DAILY;COUNT=2"));
+    }
 }

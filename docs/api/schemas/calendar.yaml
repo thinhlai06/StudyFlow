@@ -27,8 +27,8 @@ Event:
     rrule:
       type: [string, "null"]
       maxLength: 200
-      description: Quy tắc lặp hàng tuần rút gọn (R8), null nếu không lặp.
-      examples: ["FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20270131T000000Z"]
+      description: Quy tắc lặp hàng tuần rút gọn (R8), dạng `FREQ=WEEKLY;BYDAY=...;UNTIL=<YYYYMMDD>T235959Z` hoặc `COUNT=<1..200>`. `null` nếu không lặp.
+      examples: ["FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20270531T235959Z"]
     note:
       type: [string, "null"]
       maxLength: 2000
@@ -61,8 +61,9 @@ EventInput:
       type: [string, "null"]
       maxLength: 200
       description: |
-        Chưa hỗ trợ cho tới US-14 (gửi khác null trả 400).
-        Khi hỗ trợ (R8): FREQ=WEEKLY, BYDAY (một hoặc nhiều thứ), kèm UNTIL hoặc COUNT. Sửa hoặc xóa áp dụng cho cả chuỗi.
+        Quy tắc lặp hàng tuần rút gọn (R8): `FREQ=WEEKLY;BYDAY=<danh-sách-thứ>;UNTIL=<YYYYMMDD>T235959Z` hoặc `FREQ=WEEKLY;BYDAY=<danh-sách-thứ>;COUNT=<N>`.
+        `BYDAY` gồm 1 đến 7 mã không trùng trong `{MO,TU,WE,TH,FR,SA,SU}`. Bắt buộc có đúng một trong `UNTIL` (không trước ngày bắt đầu, tối đa 730 ngày) hoặc `COUNT` (1 đến 200).
+        Sửa hoặc xóa áp dụng cho cả chuỗi. Gửi `null` nếu không lặp.
     note:
       type: [string, "null"]
       maxLength: 2000
@@ -106,3 +107,7 @@ EventOccurrence:
       type: boolean
       default: false
       description: Có trùng giờ với sự kiện có giờ khác trong khoảng đang xem (chạm mép và sự kiện cả ngày không tính). Chỉ cảnh báo, không chặn (US-12b).
+    rrule:
+      type: [string, "null"]
+      maxLength: 200
+      description: Quy tắc lặp hàng tuần của sự kiện gốc để hiển thị trong xem nhanh, null nếu không lặp.

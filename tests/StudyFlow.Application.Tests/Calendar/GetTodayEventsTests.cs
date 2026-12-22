@@ -117,6 +117,54 @@ public sealed class GetTodayEventsTests
         Assert.False(result.Items[3].IsUpcoming);
     }
 
+    [Fact]
+    public async Task Us14_Ac6_ExpandsRecurringEventsForToday_WithLocalTimeAndRecurringFlag()
+    {
+        var hcm = TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh");
+        // Series started last week Mon 2026-11-30 08:00-09:30 HCM (01:00-02:30Z), repeats MO,WE.
+        var math = CalendarEvent.Create(
+            "Toán lặp",
+            Utc(2026, 11, 30, 1, 0),
+            Utc(2026, 11, 30, 2, 30),
+            rrule: "FREQ=WEEKLY;BYDAY=MO,WE;COUNT=6",
+            timeZone: hcm);
+        // All-day recurring on Monday.
+        var allDay = CalendarEvent.Create(
+            "Tổng kết tuần",
+            Utc(2026, 11, 30, 0, 0),
+            Utc(2026, 12, 1, 0, 0),
+            allDay: true,
+            rrule: "FREQ=WEEKLY;BYDAY=MO;COUNT=4",
+            timeZone: hcm);
+        // Recurring only on Tuesday (should NOT appear on Monday 2026-12-07).
+        var tuesday = CalendarEvent.Create(
+            "Hóa thứ 3",
+            Utc(2026, 12, 1, 1, 0),
+            Utc(2026, 12, 1, 2, 0),
+            rrule: "FREQ=WEEKLY;BYDAY=TU;COUNT=4",
+            timeZone: hcm);
+
+        // Today: Mon 2026-12-07 08:30 HCM (01:30Z) -> "Toán lặp" is ongoing!
+        var useCase = new GetTodayEvents(
+            new FakeCalendarRepo([math, allDay, tuesday]),
+            new FakeSubjectLookup(new Dictionary<Guid, SubjectRef>()),
+            new FakeOwnerSettings("Asia/Ho_Chi_Minh"),
+            new FakeClock(Utc(2026, 12, 7, 1, 30)));
+
+        var result = await useCase.HandleAsync(CancellationToken.None);
+
+        Assert.Equal(2, result.TotalCount);
+        Assert.Equal("Tổng kết tuần", result.Items[0].Title);
+        Assert.True(result.Items[0].Recurring);
+        Assert.Equal("Cả ngày", result.Items[0].StartTimeLabel);
+
+        Assert.Equal("Toán lặp", result.Items[1].Title);
+        Assert.True(result.Items[1].Recurring);
+        Assert.Equal("08:00", result.Items[1].StartTimeLabel);
+        Assert.Equal("08:00 đến 09:30", result.Items[1].TimeRangeLabel);
+        Assert.True(result.Items[1].IsOngoing);
+    }
+
     private sealed record FakeClock(DateTime UtcNow) : IClock;
 
     private sealed class FakeOwnerSettings(string timeZone) : IOwnerSettings
@@ -147,7 +195,8 @@ public sealed class GetTodayEventsTests
         public Task<IReadOnlyList<CalendarEvent>> ListInRangeAsync(DateTime rangeStartUtc, DateTime rangeEndUtc, CancellationToken cancellationToken)
         {
             IReadOnlyList<CalendarEvent> matched = allEvents
-                .Where(e => e.OverlapsRange(rangeStartUtc, rangeEndUtc))
+                .Where(e => e.OverlapsRange(rangeStartUtc, rangeEndUtc)
+                    || (e.Rrule is not null && e.StartUtc < rangeEndUtc))
                 .ToList();
             return Task.FromResult(matched);
         }

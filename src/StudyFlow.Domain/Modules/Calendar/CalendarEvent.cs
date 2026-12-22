@@ -8,6 +8,8 @@ public sealed class CalendarEvent : BaseEntity
 
     public const int NoteMaxLength = 2000;
 
+    public const int RruleMaxLength = WeeklyRrule.MaxLength;
+
     private CalendarEvent()
     {
     }
@@ -45,28 +47,32 @@ public sealed class CalendarEvent : BaseEntity
 
     public string? Note { get; private set; }
 
-    /// <summary>Tao su kien moi voi day du bat bien (US-12a).</summary>
+    /// <summary>Tao su kien moi voi day du bat bien (US-12a, US-14).</summary>
     public static CalendarEvent Create(
         string title,
         DateTime startUtc,
         DateTime endUtc,
         bool allDay = false,
         Guid? subjectId = null,
-        string? note = null)
+        string? note = null,
+        string? rrule = null,
+        TimeZoneInfo? timeZone = null)
     {
         var ev = new CalendarEvent();
-        ev.Update(title, startUtc, endUtc, allDay, subjectId, note);
+        ev.Update(title, startUtc, endUtc, allDay, subjectId, note, rrule, timeZone);
         return ev;
     }
 
-    /// <summary>Cap nhat toan bo noi dung su kien, kiem bat bien truoc khi gan (US-12a).</summary>
+    /// <summary>Cap nhat toan bo noi dung su kien, kiem bat bien truoc khi gan (US-12a, US-14).</summary>
     public void Update(
         string title,
         DateTime startUtc,
         DateTime endUtc,
         bool allDay,
         Guid? subjectId,
-        string? note)
+        string? note,
+        string? rrule = null,
+        TimeZoneInfo? timeZone = null)
     {
         var titleError = NormalizeTitle(title, out var normalizedTitle);
         if (titleError is not null)
@@ -91,12 +97,19 @@ public sealed class CalendarEvent : BaseEntity
             throw new ArgumentException(endError, nameof(endUtc));
         }
 
+        var rruleError = WeeklyRrule.NormalizeAndValidate(rrule, startUtc, allDay, timeZone, out var normalizedRrule);
+        if (rruleError is not null)
+        {
+            throw new ArgumentException(rruleError, nameof(rrule));
+        }
+
         Title = normalizedTitle;
         StartUtc = startUtc;
         EndUtc = endUtc;
         AllDay = allDay;
         SubjectId = subjectId;
         Note = normalizedNote;
+        Rrule = normalizedRrule;
     }
 
     /// <summary>Cat khoang trang hai dau, cam ky tu dieu khien/NUL, toi da 200 ky tu.</summary>
