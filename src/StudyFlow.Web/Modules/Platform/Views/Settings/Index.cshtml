@@ -116,10 +116,20 @@
             </p>
         </div>
 
+        <div class="sf-backup-health mt-3" id="sf-backup-health" role="region" aria-label="Trạng thái sao lưu">
+            <div class="sf-backup-health-head">
+                <span class="sf-backup-health-label">Trạng thái dữ liệu</span>
+                <span class="badge rounded-pill sf-backup-health-badge is-neutral" id="sf-backup-health-badge">Đang kiểm tra...</span>
+            </div>
+            <p class="sf-backup-health-meta mb-1" id="sf-backup-health-records">Đang đếm số bản ghi hiện có...</p>
+            <p class="sf-backup-health-meta mb-0" id="sf-backup-health-last"></p>
+        </div>
+
         <div class="sf-settings-actions mt-4">
             <a href="~/api/backup" id="sf-backup-download" class="btn btn-primary d-inline-flex align-items-center gap-2 sf-settings-control">
-                <icon name="download" size="18" />
-                <span>Tải bản sao lưu</span>
+                <span class="spinner-border spinner-border-sm" id="sf-backup-download-spinner" aria-hidden="true" hidden></span>
+                <span data-sf-btn-icon aria-hidden="true"><icon name="download" size="18" /></span>
+                <span id="sf-backup-download-label">Tải bản sao lưu</span>
             </a>
 
             <span class="sf-settings-file-wrap">

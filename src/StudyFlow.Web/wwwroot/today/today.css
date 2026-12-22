@@ -486,3 +486,71 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+
+/* ---------- Smart Backup Nudge Banner (US-06 AC 9) ---------- */
+.sf-backup-nudge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--sf-warning);
+  border-left-width: 4px;
+  border-radius: var(--sf-radius-lg);
+  background: var(--sf-surface);
+  color: var(--sf-text);
+  box-shadow: var(--sf-shadow-card);
+}
+
+.sf-backup-nudge[hidden] {
+  display: none;
+}
+
+.sf-backup-nudge-icon {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: var(--sf-radius-sm);
+  background: var(--sf-warning-tint);
+  color: var(--sf-warning-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sf-backup-nudge-body {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sf-backup-nudge-text {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--sf-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-backup-nudge-error {
+  font-size: 0.8125rem;
+  color: var(--sf-danger-text);
+}
+
+.sf-backup-nudge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sf-backup-nudge-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}

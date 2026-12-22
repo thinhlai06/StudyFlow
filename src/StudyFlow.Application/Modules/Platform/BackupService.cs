@@ -6,6 +6,8 @@ public sealed class BackupService(IBackupStore store, IClock clock)
 {
     public const string EraseConfirmPhrase = "XÓA TOÀN BỘ";
 
+    public Task<BackupStatusDto> GetStatusAsync(CancellationToken ct) => store.GetStatusAsync(ct);
+
     public async Task<BackupDocument> ExportAsync(CancellationToken ct)
     {
         var exported = await store.ExportAsync(ct);

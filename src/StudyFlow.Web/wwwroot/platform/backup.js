@@ -4,6 +4,19 @@
     var MAX_BYTES = 5 * 1024 * 1024;
     var ERASE_PHRASE = "XÓA TOÀN BỘ";
     var FLASH_KEY = "studyflow.settings.flash";
+    var LAST_BACKUP_KEY = "studyflow.backup.lastAt";
+    var DISMISS_KEY = "studyflow.backup.nudgeDismissedUntil";
+    var FRESH_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+    var CLOCK_SKEW_MS = 5 * 60 * 1000;
+    var ISO_TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
+    var STATUS_BREAKDOWN_LABELS = [
+        ["subjects", "môn học"],
+        ["events", "lịch học"],
+        ["tasks", "việc"],
+        ["decks", "bộ thẻ"],
+        ["cards", "thẻ"],
+        ["studyLogs", "nhật ký học"]
+    ];
     var TABLE_LABELS = [
         ["subjects", "Môn học"],
         ["plans", "Kế hoạch"],
@@ -16,6 +29,13 @@
         ["studyLogs", "Nhật ký học"],
         ["musicItems", "Thư viện nhạc"]
     ];
+
+    var downloadLink = document.getElementById("sf-backup-download");
+    var downloadSpinner = document.getElementById("sf-backup-download-spinner");
+    var downloadLabel = document.getElementById("sf-backup-download-label");
+    var healthBadge = document.getElementById("sf-backup-health-badge");
+    var healthRecords = document.getElementById("sf-backup-health-records");
+    var healthLast = document.getElementById("sf-backup-health-last");
 
     var fileInput = document.getElementById("sf-backup-file");
     var fileText = document.getElementById("sf-backup-file-text");
@@ -44,6 +64,129 @@
     var previewModal = window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(previewModalEl) : null;
     var pendingRawJson = null;
     var restoring = false;
+    var downloading = false;
+    var currentStatus = null;
+    var dateTimeFmt = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" });
+
+    function readLastBackupMs() {
+        try {
+            var raw = window.localStorage.getItem(LAST_BACKUP_KEY);
+            if (!raw || !ISO_TIMESTAMP_PATTERN.test(raw)) { return null; }
+            var parsed = Date.parse(raw);
+            if (!Number.isFinite(parsed) || parsed <= 0 || parsed > Date.now() + CLOCK_SKEW_MS) {
+                return null;
+            }
+            return parsed;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function recordBackupNow() {
+        try {
+            window.localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString());
+            window.localStorage.removeItem(DISMISS_KEY);
+        } catch (err) { /* bo qua neu private mode */ }
+    }
+
+    function clearBackupMetadata() {
+        try {
+            window.localStorage.removeItem(LAST_BACKUP_KEY);
+            window.localStorage.removeItem(DISMISS_KEY);
+        } catch (err) { /* bo qua */ }
+    }
+
+    function parseDownloadFileName(headerValue) {
+        if (!headerValue) { return "studyflow-backup.json"; }
+        var utf8Match = /filename\*=UTF-8''([^;]+)/i.exec(headerValue);
+        if (utf8Match && utf8Match[1]) {
+            try { return decodeURIComponent(utf8Match[1].trim()); } catch (err) { /* fallback */ }
+        }
+        var asciiMatch = /filename="?([^";]+)"?/i.exec(headerValue);
+        if (asciiMatch && asciiMatch[1]) {
+            return asciiMatch[1].trim();
+        }
+        return "studyflow-backup.json";
+    }
+
+    function renderBackupHealth() {
+        if (!healthBadge || !healthRecords || !healthLast) { return; }
+        var lastMs = readLastBackupMs();
+        var total = currentStatus && typeof currentStatus.totalRecords === "number" ? currentStatus.totalRecords : null;
+
+        if (total === null) {
+            healthRecords.textContent = "Không tải được số liệu bản ghi hiện có.";
+        } else if (total === 0) {
+            healthRecords.textContent = "Chưa có bản ghi dữ liệu nào trong không gian này.";
+        } else {
+            var parts = [];
+            for (var i = 0; i < STATUS_BREAKDOWN_LABELS.length; i += 1) {
+                var key = STATUS_BREAKDOWN_LABELS[i][0];
+                var label = STATUS_BREAKDOWN_LABELS[i][1];
+                var val = currentStatus[key];
+                if (typeof val === "number" && val > 0) {
+                    parts.push(val + " " + label);
+                }
+            }
+            healthRecords.textContent = parts.length > 0
+                ? total + " bản ghi hiện có (" + parts.join(" · ") + ")."
+                : total + " bản ghi hiện có.";
+        }
+
+        if (lastMs) {
+            healthLast.textContent = "Sao lưu gần nhất: " + dateTimeFmt.format(new Date(lastMs));
+        } else {
+            healthLast.textContent = "Chưa từng sao lưu trên trình duyệt này.";
+        }
+
+        var ageMs = lastMs ? Date.now() - lastMs : Infinity;
+        var isFresh = Boolean(lastMs && ageMs >= -CLOCK_SKEW_MS && ageMs <= FRESH_WINDOW_MS);
+        if (total === null) {
+            healthBadge.className = "badge rounded-pill sf-backup-health-badge is-neutral";
+            healthBadge.textContent = "Không kiểm tra được";
+        } else if (total === 0) {
+            healthBadge.className = "badge rounded-pill sf-backup-health-badge is-neutral";
+            healthBadge.textContent = "Chưa có dữ liệu";
+        } else if (isFresh) {
+            healthBadge.className = "badge rounded-pill sf-backup-health-badge is-good";
+            healthBadge.textContent = "Đã sao lưu gần đây";
+        } else {
+            healthBadge.className = "badge rounded-pill sf-backup-health-badge is-warn";
+            healthBadge.textContent = "Nên sao lưu";
+        }
+    }
+
+    async function loadBackupStatus() {
+        if (!healthBadge) { return; }
+        try {
+            var response = await fetch("/api/backup/status", {
+                method: "GET",
+                cache: "no-store",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" }
+            });
+            if (!response.ok) {
+                currentStatus = null;
+                renderBackupHealth();
+                return;
+            }
+            currentStatus = await response.json();
+            renderBackupHealth();
+        } catch (err) {
+            currentStatus = null;
+            renderBackupHealth();
+        }
+    }
+
+    function setDownloadBusy(busy) {
+        downloading = busy;
+        if (!downloadLink) { return; }
+        downloadLink.classList.toggle("disabled", busy);
+        downloadLink.setAttribute("aria-disabled", busy ? "true" : "false");
+        if (downloadSpinner) { downloadSpinner.hidden = !busy; }
+        toggleButtonIcon(downloadLink, busy);
+        if (downloadLabel) { downloadLabel.textContent = busy ? "Đang tạo bản sao lưu..." : "Tải bản sao lưu"; }
+    }
 
     function showStatus(el, kind, message) {
         el.className = "alert mt-3 mb-0 alert-" + kind;
@@ -244,6 +387,7 @@
             }
 
             pendingRawJson = null;
+            recordBackupNow();
             setRestoreBusy(false);
             if (previewModal) {
                 previewModal.hide();
@@ -286,6 +430,7 @@
 
             if (response.status === 204) {
                 eraseInput.value = "";
+                clearBackupMetadata();
                 saveFlash("erase", "Đã xóa toàn bộ dữ liệu và đặt lại cài đặt mặc định.");
                 window.location.reload();
                 return;
@@ -300,5 +445,54 @@
         }
     });
 
+    if (downloadLink) {
+        downloadLink.addEventListener("click", async function (event) {
+            event.preventDefault();
+            if (downloading) { return; }
+            hideStatus(backupStatus);
+            setDownloadBusy(true);
+            try {
+                var response = await fetch(downloadLink.getAttribute("href") || "/api/backup", {
+                    method: "GET",
+                    cache: "no-store",
+                    credentials: "same-origin"
+                });
+                if (!response.ok) {
+                    var problem = await response.json().catch(function () { return null; });
+                    var fallback = response.status === 401
+                        ? "Phiên học chưa sẵn sàng. Hãy tải lại trang rồi thử lại."
+                        : "Không tải được bản sao lưu. Hãy thử lại.";
+                    showStatus(backupStatus, "danger", extractProblemMessage(problem, fallback));
+                    return;
+                }
+                var contentType = response.headers.get("Content-Type") || "";
+                if (contentType.toLowerCase().indexOf("application/json") === -1) {
+                    showStatus(backupStatus, "danger", "Phản hồi bản sao lưu không hợp lệ. Hãy thử lại.");
+                    return;
+                }
+                var blob = await response.blob();
+                var fileName = parseDownloadFileName(response.headers.get("Content-Disposition"));
+                var objectUrl = window.URL.createObjectURL(blob);
+                var anchor = document.createElement("a");
+                anchor.href = objectUrl;
+                anchor.download = fileName;
+                anchor.hidden = true;
+                document.body.appendChild(anchor);
+                anchor.click();
+                document.body.removeChild(anchor);
+                window.setTimeout(function () { window.URL.revokeObjectURL(objectUrl); }, 15000);
+
+                recordBackupNow();
+                renderBackupHealth();
+                showStatus(backupStatus, "success", "Đã tải bản sao lưu thành công.");
+            } catch (err) {
+                showStatus(backupStatus, "danger", "Không kết nối được máy chủ để tải bản sao lưu.");
+            } finally {
+                setDownloadBusy(false);
+            }
+        });
+    }
+
     consumeFlash();
+    void loadBackupStatus();
 })();

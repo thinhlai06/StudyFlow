@@ -18,6 +18,18 @@ namespace StudyFlow.Infrastructure.Persistence;
 /// </summary>
 internal sealed class BackupStore(AppDbContext db, ICurrentOwner currentOwner, IClock clock) : IBackupStore
 {
+    public async Task<BackupStatusDto> GetStatusAsync(CancellationToken ct)
+    {
+        var subjects = await db.Set<Subject>().AsNoTracking().CountAsync(ct);
+        var events = await db.Set<CalendarEvent>().AsNoTracking().CountAsync(ct);
+        var tasks = await db.Set<StudyTask>().AsNoTracking().CountAsync(ct);
+        var decks = await db.Set<Deck>().AsNoTracking().CountAsync(ct);
+        var cards = await db.Set<Card>().AsNoTracking().CountAsync(ct);
+        var studyLogs = await db.Set<StudyLog>().AsNoTracking().CountAsync(ct);
+
+        return BackupStatusDto.Create(subjects, events, tasks, decks, cards, studyLogs);
+    }
+
     public async Task<BackupDocument> ExportAsync(CancellationToken ct)
     {
         var owner = await db.Set<Owner>().AsNoTracking()

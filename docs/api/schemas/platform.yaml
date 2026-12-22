@@ -77,6 +77,33 @@ RestorePreview:
       additionalProperties:
         type: integer
         minimum: 0
+BackupStatus:
+  type: object
+  description: Số bản ghi hiện có của không gian ẩn danh hiện tại (US-06).
+  required: [totalRecords, subjects, events, tasks, decks, cards, studyLogs]
+  properties:
+    totalRecords:
+      type: integer
+      minimum: 0
+      description: Tổng của 6 nhóm bản ghi chính (subjects + events + tasks + decks + cards + studyLogs).
+    subjects:
+      type: integer
+      minimum: 0
+    events:
+      type: integer
+      minimum: 0
+    tasks:
+      type: integer
+      minimum: 0
+    decks:
+      type: integer
+      minimum: 0
+    cards:
+      type: integer
+      minimum: 0
+    studyLogs:
+      type: integer
+      minimum: 0
 EraseRequest:
   type: object
   required: [confirmText]

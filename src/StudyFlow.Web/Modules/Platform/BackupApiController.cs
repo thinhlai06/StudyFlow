@@ -17,6 +17,10 @@ public sealed class BackupApiController(BackupService backup, IClock clock) : Co
         WriteIndented = true,
     };
 
+    [HttpGet("api/backup/status")]
+    [ResponseCache(NoStore = true)]
+    public Task<BackupStatusDto> Status(CancellationToken ct) => backup.GetStatusAsync(ct);
+
     [HttpGet("api/backup")]
     [ResponseCache(NoStore = true)]
     public async Task<IActionResult> Download(CancellationToken ct)

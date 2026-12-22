@@ -1,0 +1,22 @@
+<section class="sf-card sf-backup-nudge" id="sf-backup-nudge" data-sf-backup-nudge aria-label="Nhắc sao lưu dữ liệu" hidden>
+    <div class="sf-backup-nudge-icon" aria-hidden="true">
+        <icon name="shield-check" size="20" />
+    </div>
+    <div class="sf-backup-nudge-body">
+        <p class="sf-backup-nudge-text mb-0" data-sf-backup-nudge-text>
+            Bạn đã tích lũy <strong data-sf-backup-nudge-count>0</strong> bản ghi học tập. Hãy tải bản sao lưu JSON để an tâm khi đổi thiết bị hoặc xóa cookie.
+        </p>
+        <p class="sf-backup-nudge-error mb-0" role="alert" data-sf-backup-nudge-error hidden></p>
+    </div>
+    <div class="sf-backup-nudge-actions">
+        <a href="~/api/backup" class="btn btn-primary btn-sm sf-backup-nudge-btn" data-sf-backup-nudge-download>
+            <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+            <span data-sf-btn-icon aria-hidden="true"><icon name="download" size="16" /></span>
+            <span>Tải bản sao lưu</span>
+        </a>
+        <button type="button" class="btn btn-outline-secondary btn-sm sf-backup-nudge-btn" data-sf-backup-nudge-dismiss>
+            Nhắc lại sau 7 ngày
+        </button>
+    </div>
+</section>
+<script src="~/platform/backup-nudge.js" asp-append-version="true" defer></script>

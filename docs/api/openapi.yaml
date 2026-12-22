@@ -69,6 +69,8 @@ paths:
     $ref: ./paths/platform.yaml#/~1api~1settings
   "/api/backup":
     $ref: ./paths/platform.yaml#/~1api~1backup
+  "/api/backup/status":
+    $ref: ./paths/platform.yaml#/~1api~1backup~1status
   "/api/backup/preview":
     $ref: ./paths/platform.yaml#/~1api~1backup~1preview
   "/api/backup/restore":

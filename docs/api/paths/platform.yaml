@@ -81,6 +81,21 @@
           application/json:
             schema:
               $ref: ../schemas/platform.yaml#/BackupFile
+/api/backup/status:
+  get:
+    operationId: getBackupStatus
+    tags: [Platform]
+    summary: Đếm nhanh số bản ghi dữ liệu của không gian hiện tại
+    description: Dùng cho khối trạng thái sao lưu trên Cài đặt và banner nhắc sao lưu thông minh trên trang Hôm nay. Chỉ đếm bản ghi thuộc không gian hiện tại (R1).
+    responses:
+      "200":
+        description: Số lượng bản ghi hiện có theo nhóm chính.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/platform.yaml#/BackupStatus
+      "401":
+        $ref: ../common/responses.yaml#/Unauthorized
 /api/backup/preview:
   post:
     operationId: previewRestore

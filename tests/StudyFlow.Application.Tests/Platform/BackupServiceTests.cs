@@ -216,6 +216,23 @@ public sealed class BackupServiceTests
         Assert.True(store.Erased);
     }
 
+    [Fact]
+    public async Task GetStatus_ReturnsTotalAndPerCategoryCounts()
+    {
+        var service = CreateService(out var store);
+        store.StatusResult = BackupStatusDto.Create(subjects: 2, events: 3, tasks: 4, decks: 1, cards: 8, studyLogs: 5);
+
+        var status = await service.GetStatusAsync(CancellationToken.None);
+
+        Assert.Equal(23, status.TotalRecords);
+        Assert.Equal(2, status.Subjects);
+        Assert.Equal(3, status.Events);
+        Assert.Equal(4, status.Tasks);
+        Assert.Equal(1, status.Decks);
+        Assert.Equal(8, status.Cards);
+        Assert.Equal(5, status.StudyLogs);
+    }
+
     private static BackupService CreateService(out FakeBackupStore store)
     {
         store = new FakeBackupStore();
@@ -235,8 +252,12 @@ public sealed class BackupServiceTests
 
     private sealed class FakeBackupStore : IBackupStore
     {
+        public BackupStatusDto StatusResult { get; set; } = BackupStatusDto.Create(0, 0, 0, 0, 0, 0);
         public BackupDocument? LastRestored { get; private set; }
         public bool Erased { get; private set; }
+
+        public Task<BackupStatusDto> GetStatusAsync(CancellationToken ct) =>
+            Task.FromResult(StatusResult);
 
         public Task<BackupDocument> ExportAsync(CancellationToken ct) =>
             Task.FromResult(CreateEmptyDocument());
