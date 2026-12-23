@@ -5,9 +5,9 @@
 | Module | `notifications` |
 | Ưu tiên | Must |
 | Story point | 3 |
-| Sprint | Sprint 2 |
+| Sprint | Sprint 1 *(đưa lên Sprint 1 để mở khóa trực tiếp `US-05` AC#6)* |
 | Phụ trách | Dũng |
-| Phụ thuộc | `US-01`, `US-02` |
+| Phụ thuộc | `US-01`, `US-02`, `US-08` |
 
 ## Bối cảnh
 
@@ -19,9 +19,9 @@ Là sinh viên hoặc kiểm duyệt viên, tôi muốn nhận và quản lý th
 
 ## Tiêu chí chấp nhận (AC)
 
-1. **Given** các sự kiện nghiệp vụ phát sinh (`MATCH_FOUND`, `LOST_HINT_FOUND`, `CLAIM_SUBMITTED`, `CLAIM_NEED_MORE_INFO`, `CLAIM_APPROVED`, `CLAIM_REJECTED`, `CLAIM_REVOKED`, `HANDOVER_COMPLETED`, `REPORT_REMOVED`) **When** gọi `INotificationService.notify(...)` **Then** ghi đúng 1 bản ghi vào `notifications` cho đúng `user_id` đích, đồng thời gọi `IEmailSender` (`LogEmailSender` ở v1.0).
-2. **Given** người dùng đã đăng nhập **When** gọi `GET /api/v1/notifications` **Then** trả danh sách thông báo của riêng người dùng đó (sắp mới nhất trước, phân trang) kèm `unreadCount`.
-3. **Given** người dùng bấm vào một thông báo hoặc bấm *"Đánh dấu đã đọc tất cả"* **When** gọi `PATCH /api/v1/notifications/{id}/read` hoặc `POST /api/v1/notifications/read-all` **Then** trả `204 No Content`, giảm `unreadCount` chính xác; người dùng khác gọi đánh dấu thông báo không thuộc mình nhận `403`/`404`.
+1. **Given** các sự kiện nghiệp vụ phát sinh v1.0 (`MATCH_FOUND`, `LOST_HINT_FOUND`, `CLAIM_SUBMITTED`, `CLAIM_SUPPLEMENTED`, `CLAIM_NEED_MORE_INFO`, `CLAIM_APPROVED`, `CLAIM_REJECTED`, `CLAIM_REVOKED`, `HANDOVER_COMPLETED`, `REPORT_REMOVED`) **When** gọi `INotificationService.notify(...)` **Then** ghi đúng 1 bản ghi vào `notifications` cho đúng `user_id` đích, đồng thời gọi `IEmailSender` (`LogEmailSender` ở v1.0). *(Loại `REPORT_EXPIRED` được bổ sung ở `CR-01` / `US-21`.)*
+2. **Given** người dùng đã đăng nhập **When** gọi `GET /api/v1/notifications?page=1&pageSize=20` (`pageSize <= 50`) **Then** trả `200 OK` gồm danh sách thông báo của riêng người dùng đó (sắp `created_at DESC`) kèm `unreadCount` chính xác; Guest gọi trả `401 Unauthorized`.
+3. **Given** người dùng bấm vào một thông báo hoặc bấm *"Đánh dấu đã đọc tất cả"* **When** gọi `PATCH /api/v1/notifications/{notificationId}/read` hoặc `POST /api/v1/notifications/read-all` (kèm `X-CSRF-Token`) **Then** trả `204 No Content` (idempotent nếu thông báo đã đọc sẵn), giảm `unreadCount` chính xác; thiếu CSRF hoặc người dùng khác đánh dấu thông báo không thuộc mình trả **`403 Forbidden`**; ID không tồn tại trả **`404 Not Found`**; Guest trả **`401 Unauthorized`**.
 4. **Given** trình duyệt đang mở ở tab hiển thị (`document.visibilityState === 'visible'`) **When** người dùng đang đăng nhập **Then** frontend cập nhật `unreadCount` theo chu kỳ `60 giây` và khi focus lại cửa sổ (không gọi polling khi tab ẩn hoặc khi Guest để không làm Neon thức liên tục).
 
 ## Hợp đồng API
@@ -34,19 +34,19 @@ Là sinh viên hoặc kiểm duyệt viên, tôi muốn nhận và quản lý th
 
 ## Dữ liệu & Luật áp dụng
 
-- Bảng `notifications` (index `idx_notifications_user_unread`).
-- Công bố `INotificationService` và `IEmailSender` trong `notifications/ports.py`. Tuân thủ `R1`, `R10`, `R11`.
+- **Migration sở hữu:** Tạo bảng `notifications` (kèm `FK -> users.id ON DELETE CASCADE`, `CHECK` trên `type`, và chỉ mục `idx_notifications_user_unread (user_id, is_read, created_at DESC)`).
+- Công bố `INotificationService` và `IEmailSender` trong `notifications/ports.py` (`notifications -> auth.ports` là cạnh cùng tầng T1 duy nhất được phép). Tuân thủ `R1`, `R10`, `R11`.
 
 ## Giao diện
 
-- Biểu tượng chuông trên vỏ Postal Indigo + badge đỏ đếm số chưa đọc; popover danh sách gọn bấm là điều hướng thẳng tới `targetUrl`.
+- `NotificationPopover` (`docs/ux/components.md` & `ui-ux-spec.md` §4.5): biểu tượng chuông `Bell` trên vỏ Postal Indigo + badge đỏ (`1..9`, `9+`); desktop dropdown `360px`, mobile `375px–390px` sheet toàn chiều rộng; bấm 1 mục đánh dấu đọc và điều hướng thẳng tới `targetUrl`.
 
 ## Kiểm thử (TDD — Viết trước khi code)
 
-- Unit test: `LogEmailSender`, tách biệt quyền sở hữu thông báo.
-- Integration test: 2 người dùng không xem hay đánh dấu đọc được thông báo của nhau; kiểm tra `unreadCount` trước/sau `read-all`.
-- Trình duyệt: kiểm tra chuông + đánh dấu đã đọc ở `390×844` và `1280×768`.
+- Unit test: `LogEmailSender`, kiểm tra quyền sở hữu thông báo.
+- Integration test: Guest (`401`), không CSRF (`403`), người khác đánh dấu đọc nhận `403`, ID không tồn tại nhận `404`, gọi lại `read` trả `204` idempotent, kiểm `unreadCount` trước/sau `read-all`.
+- Trình duyệt: kiểm tra chuông + sheet/dropdown + đánh dấu đã đọc ở `390×844` và `1280×768`.
 
 ## Ngoài phạm vi
 
-- Không tích hợp WebSocket real-time và không gửi email SMTP/HTTP thật trong v1.0 (chỉ giữ cổng `IEmailSender` sạch để mở rộng).
+- Không tích hợp WebSocket real-time và không gửi email SMTP/HTTP thật trong v1.0 (chỉ giữ cổng `IEmailSender` sạch để mở rộng ở v1.2).

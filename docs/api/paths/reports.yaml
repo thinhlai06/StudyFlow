@@ -34,12 +34,16 @@
   get:
     tags: [Reports]
     summary: Xem, tìm kiếm (tiếng Việt có/không dấu) và lọc bảng tin công khai
+    description: |
+      Sắp xếp mặc định theo `created_at DESC`.
+      Tham số `dateFrom`/`dateTo` lọc trên cột `occurred_at` theo biên ngày `Asia/Ho_Chi_Minh` (`00:00:00+07:00` .. `23:59:59.999+07:00`, R4).
+      Tìm kiếm `q` chỉ quét `search_text_ascii` (trường công khai), tuyệt đối không tìm trên `secret_verification_note` hay `private_proof_note` (R3).
     operationId: listPublicReports
     security: []
     parameters:
       - name: q
         in: query
-        description: Từ khóa tìm kiếm tiếng Việt (tự bỏ dấu & xử lý đ/d).
+        description: Từ khóa tìm kiếm tiếng Việt (tự bỏ dấu & xử lý đ/d, khớp AND theo từ).
         schema:
           type: string
           maxLength: 120
@@ -63,11 +67,13 @@
           default: false
       - name: dateFrom
         in: query
+        description: Ngày bắt đầu (YYYY-MM-DD, tính theo UTC+7 trên `occurred_at`).
         schema:
           type: string
           format: date
       - name: dateTo
         in: query
+        description: Ngày kết thúc (YYYY-MM-DD, tính theo UTC+7 trên `occurred_at`).
         schema:
           type: string
           format: date
@@ -86,6 +92,10 @@
   post:
     tags: [Reports]
     summary: Tạo báo cáo LOST hoặc FOUND mới kèm tối đa 3 ảnh (multipart/form-data)
+    description: |
+      Kiểm định `occurredAt` nằm trong `[now_utc - 365 ngày, now_utc + 15 phút]` (R4).
+      Khi `maskedIdentifier` khác rỗng, bắt buộc khớp `^\*{2,}[0-9A-Za-z]{2,4}$` và không chứa `>= 5` số liên tiếp (R2).
+      Với `FOUND` thuộc 3 nhóm nhạy cảm (`forceBlurFound=true`), server cưỡng chế `blurPublicPhoto=true`.
     operationId: createReport
     security:
       - accessCookie: []
@@ -124,7 +134,9 @@
                 type: [string, 'null']
                 maxLength: 1000
               handoverMode:
-                $ref: ../schemas/reports.yaml#/HandoverMode
+                oneOf:
+                  - $ref: ../schemas/reports.yaml#/HandoverMode
+                  - type: 'null'
               deskName:
                 type: [string, 'null']
                 maxLength: 120
@@ -148,20 +160,22 @@
                 maxItems: 3
                 items:
                   type: string
-                  format: binary
+                  contentMediaType: application/octet-stream
     responses:
       '201':
         description: Tạo báo cáo thành công, ảnh lưu trên R2 và đã kích hoạt Matching.
         content:
           application/json:
             schema:
-              $ref: ../schemas/reports.yaml#/PublicReportDetail
+              $ref: ../schemas/reports.yaml#/OwnerReportDetail
       '400':
         $ref: ../common/responses.yaml#/responses/BadRequest
       '401':
         $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':
         $ref: ../common/responses.yaml#/responses/Forbidden
+      '422':
+        $ref: ../common/responses.yaml#/responses/UnprocessableEntity
       '429':
         $ref: ../common/responses.yaml#/responses/TooManyRequests
 
@@ -171,21 +185,28 @@
   get:
     tags: [Reports]
     summary: Xem chi tiết báo cáo theo phân tầng riêng tư (Guest & User)
+    description: |
+      Chấp nhận cả Guest lẫn người dùng đã đăng nhập (`accessCookie` tùy chọn).
+      Trả `PublicReportDetail` cho Guest/người dùng khác, và trả `OwnerReportDetail` (kèm `ownerDetails`) chỉ cho chính chủ tin (`isOwner=true`).
     operationId: getPublicReportDetail
-    security: []
+    security:
+      - {}
+      - accessCookie: []
     responses:
       '200':
         description: Chi tiết báo cáo an toàn theo quyền người gọi.
         content:
           application/json:
             schema:
-              $ref: ../schemas/reports.yaml#/PublicReportDetail
+              oneOf:
+                - $ref: ../schemas/reports.yaml#/OwnerReportDetail
+                - $ref: ../schemas/reports.yaml#/PublicReportDetail
       '404':
         $ref: ../common/responses.yaml#/responses/NotFound
 
   patch:
     tags: [Reports]
-    summary: Cập nhật báo cáo của chính mình (khóa trường nhạy cảm khi FOUND != OPEN — R7)
+    summary: Cập nhật báo cáo của chính mình (khóa trường nhạy cảm/lưu giữ khi FOUND != OPEN — R7)
     operationId: updateReport
     security:
       - accessCookie: []
@@ -202,7 +223,7 @@
         content:
           application/json:
             schema:
-              $ref: ../schemas/reports.yaml#/PublicReportDetail
+              $ref: ../schemas/reports.yaml#/OwnerReportDetail
       '400':
         $ref: ../common/responses.yaml#/responses/BadRequest
       '401':
@@ -213,24 +234,107 @@
         $ref: ../common/responses.yaml#/responses/NotFound
       '409':
         $ref: ../common/responses.yaml#/responses/Conflict
+      '422':
+        $ref: ../common/responses.yaml#/responses/UnprocessableEntity
 
 /api/v1/reports/{reportId}/close:
   parameters:
     - $ref: ../common/parameters.yaml#/parameters/ReportId
   post:
     tags: [Reports]
-    summary: Chủ tin tự đóng báo cáo (chỉ cho phép khi đang OPEN — R7)
+    summary: Chủ tin tự đóng (CLOSED) hoặc đánh dấu đã tìm thấy (RESOLVED cho LOST) khi đang OPEN (R7)
+    description: |
+      Mặc định chuyển sang `CLOSED`. Riêng báo cáo `LOST` đang `OPEN` có thể truyền `{ "resolution": "RESOLVED" }` ("Tôi đã tìm thấy đồ rồi");
+      truyền `RESOLVED` lên báo cáo `FOUND` bị từ chối với `409 Conflict` (báo cáo `FOUND` chỉ `RESOLVED` qua `confirm-handover`).
     operationId: closeOwnReport
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/reports.yaml#/CloseReportRequest
+    responses:
+      '200':
+        description: Báo cáo đã chuyển sang trạng thái CLOSED (hoặc RESOLVED đối với LOST).
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reports.yaml#/OwnerReportDetail
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+
+/api/v1/reports/{reportId}/images:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ReportId
+  post:
+    tags: [Reports]
+    summary: Bổ sung ảnh cho báo cáo của chính mình khi đang OPEN (tổng tối đa 3 ảnh — R2, R7)
+    operationId: addReportImages
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [images]
+            properties:
+              images:
+                type: array
+                minItems: 1
+                maxItems: 3
+                items:
+                  type: string
+                  contentMediaType: application/octet-stream
+    responses:
+      '200':
+        description: Đã tải thêm ảnh lên R2 và cập nhật báo cáo.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reports.yaml#/OwnerReportDetail
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+      '429':
+        $ref: ../common/responses.yaml#/responses/TooManyRequests
+
+/api/v1/reports/{reportId}/images/{imageId}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ReportId
+    - $ref: ../common/parameters.yaml#/parameters/ImageId
+  delete:
+    tags: [Reports]
+    summary: Xóa một ảnh khỏi báo cáo của chính mình khi đang OPEN (xếp hàng đợi dọn R2 — R7, R9)
+    operationId: deleteReportImage
     security:
       - accessCookie: []
         csrfHeader: []
     responses:
       '200':
-        description: Báo cáo đã chuyển sang trạng thái CLOSED.
+        description: Đã xóa ảnh khỏi báo cáo và đưa R2 keys vào `storage_cleanup_queue`.
         content:
           application/json:
             schema:
-              $ref: ../schemas/reports.yaml#/PublicReportDetail
+              $ref: ../schemas/reports.yaml#/OwnerReportDetail
       '401':
         $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':
@@ -246,9 +350,14 @@
     - $ref: ../common/parameters.yaml#/parameters/ImageId
   get:
     tags: [Reports]
-    summary: Lấy Presigned GET URL cho ảnh báo cáo (variant=orig chỉ cấp cho Finder & Moderator — R2)
+    summary: Lấy Presigned GET URL cho ảnh báo cáo (variant=orig trên FOUND đang che mờ chỉ cấp cho Finder & Moderator — R2)
+    description: |
+      - `variant=public`: trả Presigned GET 15 phút (`public, max-age=600`). Với `LOST` trả ảnh công khai đã xóa EXIF; với `FOUND` có `blur_public_photo=true` trả `blur.webp`; với `FOUND` thuộc 5 nhóm không nhạy cảm đã tắt che mờ (`blur_public_photo=false`) trả ảnh công khai không mờ.
+      - `variant=orig`: trên `FOUND` đang `blur_public_photo=true`, chỉ cấp Presigned GET 5 phút (`Cache-Control: private, no-store`) cho `found_report.reporter_id` và `MODERATOR` (Guest trả `401`, User khác & Claimant trả `403`).
     operationId: getReportImageUrl
-    security: []
+    security:
+      - {}
+      - accessCookie: []
     parameters:
       - name: variant
         in: query

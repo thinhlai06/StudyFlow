@@ -10,9 +10,9 @@ CampusFind có dữ liệu nhạy cảm (ảnh gốc đồ nhặt, ghi chú bí 
 
 ## Quyết định
 
-1. Phân quyền **2 vai trò** trong v1.0: `USER` (đăng ký tự do; hỗ trợ whitelist `ALLOWED_EMAIL_DOMAINS`) và `MODERATOR` (seed qua CLI/migration).
+1. Phân quyền **2 vai trò** trong v1.0: `USER` (đăng ký tự do; mật khẩu `>= 8` ký tự; hỗ trợ whitelist `ALLOWED_EMAIL_DOMAINS`) và `MODERATOR` (seed qua `python -m app.seed` dùng biến `SEED_MODERATOR_*`, fail-closed ở `production`).
 2. Mật khẩu băm bằng **Argon2id** cấu hình chuẩn OWASP tiết kiệm RAM (`memory_cost=19456`, `time_cost=2`, `parallelism=1`, ~19 MiB/hash) chạy sau `BoundedSemaphore(2)`.
-3. Phát hành **Access Token (15 phút)** và **Refresh Token xoay vòng (7 ngày, lưu hash trong `refresh_tokens`)** qua cookie `HttpOnly`, `SameSite=Lax`, `Secure` (bật theo `COOKIE_SECURE`), kết hợp `csrf_token` double-submit header `X-CSRF-Token` và kiểm `Origin`/`Referer`.
+3. Phát hành **Access Token (15 phút)** và **Refresh Token xoay vòng (7 ngày, lưu hash trong `refresh_tokens`)** qua cookie `HttpOnly`, `SameSite=Lax`, `Secure` (bật theo `COOKIE_SECURE`), kết hợp `csrf_token` double-submit header `X-CSRF-Token` và kiểm `Origin`/`Referer` (`ALLOWED_ORIGINS`). Riêng `/api/v1/auth/refresh` xác thực bằng `refreshCookie` + `csrfHeader` (không đòi `access_token` còn hạn).
 4. Chống race đa tab bằng **single-flight mutex** ở React và **cửa sổ ân hạn 10 giây** trên dòng `refresh_tokens` khóa `SELECT ... FOR UPDATE`.
 
 ## Phương án đã cân nhắc

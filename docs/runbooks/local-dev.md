@@ -13,23 +13,28 @@ Tài liệu hướng dẫn thiết lập môi trường chạy local cho cả 4 
 1. Tạo file `.env` cục bộ từ `.env.example` (tuyệt đối không commit `.env` lên Git):
    - `APP_ENV=local`
    - `COOKIE_SECURE=false`
-   - `STORAGE_BACKEND=local` (lưu ảnh vào thư mục tạm bỏ qua bởi `.gitignore`)
+   - `ALLOWED_ORIGINS=http://localhost:5173,http://localhost:8000` *(cho phép kiểm tra CSRF `Origin` qua Vite proxy)*
+   - `STORAGE_BACKEND=local`
+   - `LOCAL_STORAGE_DIR=backend/.local_storage` *(đã được chặn trong `.gitignore`)*
    - `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5433/campusfind`
    - `JWT_SECRET_KEY=dev-only-secret-change-in-production-32bytes`
+   - `SEED_MODERATOR_EMAIL=mod@campusfind.local`
+   - `SEED_MODERATOR_PASSWORD=ModPassword123!`
 2. Khởi động PostgreSQL local:
    ```powershell
    docker compose -f ci-cd/docker/docker-compose.yml up -d postgres
    ```
-3. Cài đặt Backend, chạy migration và seed dữ liệu mẫu (8 danh mục, 8 khu vực, 1 Moderator + 2 Student demo):
+3. Cài đặt Backend (editable package khai báo cả `app` và `evaluation` trong `backend/pyproject.toml`), chạy migration (đã tự động gieo sẵn 8 danh mục, 8 khu vực & `zone_edges`) và gieo tài khoản demo (1 Moderator + 2 Student):
    ```powershell
    python -m venv .venv
    .\.venv\Scripts\Activate.ps1
    pip install -e "backend[dev]"
    alembic -c backend/alembic.ini upgrade head
-   python -m backend.app.seed
+   python -m app.seed
    uvicorn app.main:app --app-dir backend --reload --port 8000
    ```
-4. Khởi chạy Frontend (Vite tự proxy `/api` sang `http://localhost:8000` để giữ chung origin cookie):
+   *(Cơ chế ảnh cục bộ: khi `STORAGE_BACKEND=local`, ứng dụng tự động đăng ký route nội bộ `GET /api/v1/local-storage/{signed_token}` — **KHÔNG** đăng ký khi `STORAGE_BACKEND=r2`. `LocalDiskStorage.presign_get(...)` sinh chữ ký HMAC-SHA256 kèm hạn `exp` và phản hồi đúng `Cache-Control: private, no-store` cho `orig.webp`/ảnh Claim, giúp kiểm thử ACL & hết hạn Presigned URL giống hệt Cloudflare R2.)*
+4. Khởi chạy Frontend (Vite proxy `/api` và `/health` sang `http://localhost:8000` giữ nguyên `Origin` để giữ chung cookie):
    ```powershell
    npm --prefix frontend install
    npm --prefix frontend run dev
@@ -50,11 +55,11 @@ npm --prefix frontend run build
 # 3. Kiểm tra hợp đồng OpenAPI 3.1
 npx --yes @redocly/cli@2.87.0 lint docs/api/openapi.yaml
 
-# 4. Kiểm tra không emoji trong UI và tài liệu
-pwsh -File ci-cd/scripts/check-no-emoji.ps1
+# 4. Kiểm tra không emoji trong UI và tài liệu (tương thích Windows PowerShell 5.1)
+powershell -ExecutionPolicy Bypass -File ci-cd/scripts/check-no-emoji.ps1
 
 # 5. Chạy đánh giá Matching 36 cặp (từ Sprint 3)
-python -m backend.evaluation.evaluate_matching --dataset backend/evaluation/dataset/pairs_v1.json
+python -m evaluation.evaluate_matching --dataset backend/evaluation/dataset/pairs_v1.json
 ```
 
 ## 4. Kiểm thử Kết nối Cloudflare R2 Cục bộ (Tùy chọn)
@@ -67,5 +72,5 @@ python -m backend.evaluation.evaluate_matching --dataset backend/evaluation/data
 Chỉ cài trên máy cá nhân hoặc job CI riêng — **không thêm vào `Dockerfile` production**:
 ```powershell
 pip install -e "backend[eval-onnx]"
-python -m backend.evaluation.evaluate_matching --dataset backend/evaluation/dataset/pairs_v1.json --scorer onnx_v10
+python -m evaluation.evaluate_matching --dataset backend/evaluation/dataset/pairs_v1.json --scorer onnx_v10
 ```

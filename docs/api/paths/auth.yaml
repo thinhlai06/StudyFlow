@@ -43,6 +43,8 @@
           application/json:
             schema:
               $ref: ../schemas/auth.yaml#/UserProfileResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
       '401':
         $ref: ../common/responses.yaml#/responses/Unauthorized
       '429':
@@ -51,14 +53,18 @@
 /api/v1/auth/refresh:
   post:
     tags: [Auth]
-    summary: Xoay vòng Refresh Token (có cửa sổ ân hạn 10s đa tab — R1)
+    summary: Xoay vòng Refresh Token bằng cookie refresh_token (có cửa sổ ân hạn 10s đa tab — R1)
+    description: |
+      Không yêu cầu `access_token` còn hạn (chỉ dùng `refresh_token` cookie + `X-CSRF-Token`).
+      Nếu token cũ bị gửi lại trong cửa sổ ân hạn `<= 10 giây` (đa tab), trả `200 OK` cấp `access_token` mới mà không thu hồi `family_id`.
+      Nếu gửi lại sau `> 10 giây`, thu hồi toàn bộ `family_id` và trả `401`.
     operationId: refreshSession
     security:
-      - accessCookie: []
+      - refreshCookie: []
         csrfHeader: []
     responses:
       '200':
-        description: Cấp cặp Access/Refresh cookie mới.
+        description: Cấp cặp Access/Refresh cookie mới (hoặc Access cookie mới trong cửa sổ ân hạn 10s).
         content:
           application/json:
             schema:
@@ -72,13 +78,18 @@
   post:
     tags: [Auth]
     summary: Đăng xuất và thu hồi family Refresh Token hiện tại
+    description: Chấp nhận `refresh_token` cookie (kể cả khi `access_token` đã hết hạn) hoặc `access_token` cookie kèm `X-CSRF-Token`.
     operationId: logoutUser
     security:
+      - refreshCookie: []
+        csrfHeader: []
       - accessCookie: []
         csrfHeader: []
     responses:
       '204':
         description: Đã xóa cookie phiên và thu hồi token.
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':
         $ref: ../common/responses.yaml#/responses/Forbidden
 

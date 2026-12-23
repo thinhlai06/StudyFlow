@@ -2,6 +2,12 @@
   get:
     tags: [Moderation]
     summary: Hàng đợi xác minh nhóm theo món đồ FOUND (chỉ MODERATOR)
+    description: |
+      4 tab phân loại loại trừ lẫn nhau theo trạng thái ưu tiên của món `FOUND`:
+      - `PENDING_REVIEW`: `FOUND.status == UNDER_VERIFICATION` và có ít nhất 1 Claim đang ở `PENDING` (chờ Moderator xử lý ngay).
+      - `NEED_MORE_INFO`: `FOUND.status == UNDER_VERIFICATION`, có `0` Claim `PENDING` và có ít nhất 1 Claim `NEED_MORE_INFO` (đang chờ sinh viên bổ sung).
+      - `AWAITING_HANDOVER`: `FOUND.status == AWAITING_HANDOVER` (đã duyệt 1 Claim, chờ trao trả trong 72h).
+      - `COMPLETED`: `FOUND.status IN ('RESOLVED', 'CLOSED', 'REMOVED')` từng có ít nhất 1 Claim hoặc hành động kiểm duyệt.
     operationId: listModerationQueue
     parameters:
       - name: tab
@@ -30,10 +36,13 @@
   get:
     tags: [Moderation]
     summary: Lấy hồ sơ đối chiếu 2 cột đầy đủ cho Bàn làm việc Kiểm duyệt viên
+    description: |
+      Trả kèm Presigned GET URL 5 phút cho ảnh gốc `orig.webp` và ảnh chứng minh Claim; phản hồi luôn kèm HTTP header `Cache-Control: private, no-store`.
+      Tuyệt đối không chứa `handoverCode` (R6).
     operationId: getModeratorCaseDetail
     responses:
       '200':
-        description: Hồ sơ gốc (kèm ghi chú bí mật, tủ nội bộ) và tất cả Claim cạnh tranh (KHÔNG chứa handoverCode).
+        description: Hồ sơ gốc (kèm ghi chú bí mật, tủ nội bộ, URL ảnh 5 phút) và tất cả Claim cạnh tranh.
         content:
           application/json:
             schema:
@@ -72,6 +81,8 @@
         $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':
         $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
       '409':
         $ref: ../common/responses.yaml#/responses/Conflict
 
@@ -80,7 +91,7 @@
     - $ref: ../common/parameters.yaml#/parameters/ClaimId
   post:
     tags: [Moderation]
-    summary: Yêu cầu Claimant bổ sung thêm bằng chứng (NEED_MORE_INFO)
+    summary: Yêu cầu Claimant bổ sung thêm bằng chứng (chỉ hợp lệ khi Claim ở PENDING -> NEED_MORE_INFO)
     operationId: requestMoreInfoOnClaim
     security:
       - accessCookie: []
@@ -100,8 +111,12 @@
               $ref: ../schemas/moderation.yaml#/ModeratorCaseDetailResponse
       '400':
         $ref: ../common/responses.yaml#/responses/BadRequest
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':
         $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
       '409':
         $ref: ../common/responses.yaml#/responses/Conflict
 
@@ -110,7 +125,7 @@
     - $ref: ../common/parameters.yaml#/parameters/ClaimId
   post:
     tags: [Moderation]
-    summary: Từ chối Claim kèm lý do bắt buộc
+    summary: Từ chối Claim kèm lý do bắt buộc (chỉ hợp lệ khi Claim ở PENDING hoặc NEED_MORE_INFO)
     operationId: rejectClaim
     security:
       - accessCookie: []
@@ -130,8 +145,12 @@
               $ref: ../schemas/moderation.yaml#/ModeratorCaseDetailResponse
       '400':
         $ref: ../common/responses.yaml#/responses/BadRequest
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':
         $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
       '409':
         $ref: ../common/responses.yaml#/responses/Conflict
 
@@ -160,8 +179,12 @@
               $ref: ../schemas/moderation.yaml#/ModeratorCaseDetailResponse
       '400':
         $ref: ../common/responses.yaml#/responses/BadRequest
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':
         $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
       '409':
         $ref: ../common/responses.yaml#/responses/Conflict
 
@@ -170,7 +193,7 @@
     - $ref: ../common/parameters.yaml#/parameters/ReportId
   post:
     tags: [Moderation]
-    summary: Gỡ báo cáo vi phạm (REMOVED), chuyển Claim mở sang CANCELLED và xếp hàng đợi xóa ảnh R2 (R7, R9)
+    summary: Gỡ báo cáo vi phạm (REMOVED), chuyển Claim mở sang CANCELLED (nếu FOUND) hoặc unlink LOST và xếp hàng đợi xóa ảnh R2 (R7, R9)
     operationId: removeReport
     security:
       - accessCookie: []
@@ -190,17 +213,21 @@
               $ref: ../schemas/reports.yaml#/PublicReportDetail
       '400':
         $ref: ../common/responses.yaml#/responses/BadRequest
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':
         $ref: ../common/responses.yaml#/responses/Forbidden
       '404':
         $ref: ../common/responses.yaml#/responses/NotFound
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
 
 /api/v1/moderation/reports/{reportId}/audit-logs:
   parameters:
     - $ref: ../common/parameters.yaml#/parameters/ReportId
   get:
     tags: [Moderation]
-    summary: Xem Nhật ký kiểm toán theo thời gian của một hồ sơ
+    summary: Xem Nhật ký kiểm toán theo thời gian của một hồ sơ (gồm mọi sự kiện Report & Claim liên quan)
     operationId: listReportAuditLogs
     responses:
       '200':
@@ -209,8 +236,12 @@
           application/json:
             schema:
               $ref: ../schemas/moderation.yaml#/AuditLogListResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':
         $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
 
 /api/v1/moderation/dashboard:
   get:
@@ -224,5 +255,7 @@
           application/json:
             schema:
               $ref: ../schemas/moderation.yaml#/ModeratorDashboardResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':
         $ref: ../common/responses.yaml#/responses/Forbidden

@@ -21,7 +21,7 @@ Quy ước ngôn ngữ: tài liệu trong `docs/` viết bằng **tiếng Việt
 
 | Thư mục / Tệp | Nội dung chính | Đáp ứng đầu ra môn học |
 |---|---|---|
-| [ba/01-product-brief.md](ba/01-product-brief.md) .. [07-nfr.md](ba/07-nfr.md) | Product brief, Personas, Scope, 21 User Stories (68 SP) + Ma trận truy vết RTM (IEEE 830 SRS), Quy tắc R1–R12, Thuật ngữ, NFR | SRS, Backlog & Estimates |
+| [ba/01-product-brief.md](ba/01-product-brief.md) .. [07-nfr.md](ba/07-nfr.md) | Product brief, Personas, Scope (`18 Must / 3 Should`), 21 User Stories (68 SP) + Ma trận truy vết RTM (IEEE 830 SRS), Quy tắc R1–R12, Thuật ngữ, NFR, Giao diện bên ngoài & Giả định | SRS, Backlog & Estimates |
 | [uml/](uml/use-case-diagram.md) | [Use Case](uml/use-case-diagram.md), [Domain Class](uml/domain-class-diagram.md), [Sequence](uml/sequence-matching-verification.md), [State Machines](uml/state-machines.md), [Deployment](uml/deployment-diagram.md) | UML Models |
 | [architecture/](architecture/system-architecture.md) | [System Architecture C4](architecture/system-architecture.md), [Hexagonal Guide](architecture/hexagonal-guide.md), [Pattern Rationale](architecture/pattern-rationale.md), [Module Map](architecture/module-map.md), [Security & Privacy](architecture/security-privacy.md), [Deployment](architecture/deployment.md) | Architecture & Pattern Rationale, Privacy Workflow |
 | [adr/](adr/0000-template.md) | Mẫu ADR + [ADR-0001](adr/0001-hexagonal-modular-monolith.md) đến [ADR-0010](adr/0010-cr01-maintenance-boundary.md) | Architecture Decisions |
@@ -34,31 +34,32 @@ Quy ước ngôn ngữ: tài liệu trong `docs/` viết bằng **tiếng Việt
 | [runbooks/](runbooks/local-dev.md) | [Chạy local & test](runbooks/local-dev.md), [Hướng dẫn triển khai Render/Neon/R2](runbooks/deploy.md) | Deployment Guide |
 | [specs/](specs/_template.md) | Mẫu spec + 21 đặc tả User Story Sprint 1, 2, 3 | TDD & Acceptance Criteria |
 
-## Danh sách Spec Sprint 1 (Ngày 1–7 · 23 SP)
+## Danh sách Spec Sprint 1 (Ngày 1–7 · 9 US · 26 SP)
 
 | Spec | Module | Ưu tiên | SP | Phụ trách |
 |---|---|---|---|---|
 | [US-01 Nền tảng, CI, Arch Tests & Deploy Render/Neon/R2](specs/US-01-platform-deploy.md) | `platform` | Must | 3 | Thịnh |
 | [US-02 Đăng ký, Đăng nhập JWT Cookie & RBAC](specs/US-02-auth-rbac.md) | `auth` | Must | 3 | Thịnh |
-| [US-03 Danh mục đồ vật & Đồ thị 8 khu vực khuôn viên](specs/US-03-campus-catalog.md) | `reports` | Must | 2 | Hiếu |
+| [US-03 Danh mục đồ vật & Đồ thị 8 khu vực khuôn viên](specs/US-03-campus-catalog.md) | `reports` | Must | 2 | Quang Anh |
 | [US-04 Đăng và quản lý tin báo mất (LOST)](specs/US-04-lost-reports.md) | `reports` | Must | 3 | Hiếu |
 | [US-05 Đăng và quản lý tin nhặt được (FOUND) kèm che mờ & R2](specs/US-05-found-reports-privacy.md) | `reports` | Must | 4 | Hiếu |
-| [US-06 Tìm kiếm và lọc bảng tin công khai (Guest & User)](specs/US-06-public-feed-search.md) | `reports` | Must | 3 | Hiếu |
+| [US-06 Tìm kiếm và lọc bảng tin công khai (Guest & User)](specs/US-06-public-feed-search.md) | `reports` | Must | 3 | Dũng |
 | [US-07 Xem chi tiết báo cáo phân tầng riêng tư & báo nhặt nhanh](specs/US-07-report-detail-privacy.md) | `reports` | Must | 2 | Quang Anh |
 | [US-08 Khung giao diện Ký Gửi Khuôn Viên & Trạng thái Cold-Start](specs/US-08-responsive-shell-ux.md) | `frontend` | Must | 3 | Quang Anh |
+| [US-11 Trung tâm Thông báo In-App & Cổng IEmailSender](specs/US-11-inapp-notifications.md) | `notifications` | Must | 3 | Dũng |
 
-## Danh sách Spec Sprint 2 (Ngày 8–14 · 24 SP)
+## Danh sách Spec Sprint 2 (Ngày 8–14 · 5 US + Phần 1 US-19 · 23 SP)
 
 | Spec | Module | Ưu tiên | SP | Phụ trách |
 |---|---|---|---|---|
 | [US-09 Trích xuất đặc trưng ảnh & Matching Engine đa tín hiệu v1.0](specs/US-09-matching-engine-v1.md) | `matching` | Must | 5 | Thịnh |
 | [US-10 Gợi ý khớp giải thích theo bậc & nút gửi xác minh nhanh](specs/US-10-explainable-matches-ui.md) | `matching` | Must | 3 | Thịnh |
-| [US-11 Trung tâm Thông báo In-App & Cổng IEmailSender](specs/US-11-inapp-notifications.md) | `notifications` | Must | 3 | Dũng |
 | [US-12 Gửi, bổ sung & rút Claim bằng chứng riêng tư](specs/US-12-private-claim-submission.md) | `claims` | Must | 4 | Quang Anh |
 | [US-13 Bàn làm việc Kiểm duyệt viên 2 cột, Lightbox & Nhật ký](specs/US-13-moderator-workbench.md) | `moderation` | Must | 5 | Dũng |
 | [US-14 FSM ON_HOLD, Khóa chống duyệt trùng & Mã bàn giao 6 ký tự](specs/US-14-claim-approval-handover-code.md) | `claims` | Must | 4 | Quang Anh |
+| [US-19 (Phần 1/2: Chụp 24 ảnh thật không PII & gán nhãn 36 cặp)](specs/US-19-matching-evaluation-36-pairs.md) | `evaluation` | Must | 2/4 | Hiếu (cùng Thịnh DRI) |
 
-## Danh sách Spec Sprint 3 (Ngày 15–21 · 21 SP)
+## Danh sách Spec Sprint 3 (Ngày 15–21 · 6 US + Phần 2 US-19 · 19 SP)
 
 | Spec | Module | Ưu tiên | SP | Phụ trách |
 |---|---|---|---|---|
@@ -66,6 +67,6 @@ Quy ước ngôn ngữ: tài liệu trong `docs/` viết bằng **tiếng Việt
 | [US-16 Kiểm duyệt viên thu hồi duyệt (Revoke) & gỡ tin vi phạm](specs/US-16-revoke-and-remove.md) | `moderation` | Must | 3 | Dũng |
 | [US-17 Theo dõi trạng thái báo cáo, yêu cầu & phiếu nhận đồ cá nhân](specs/US-17-personal-tracking.md) | `claims` | Should | 2 | Quang Anh |
 | [US-18 Dashboard thống kê & cảnh báo quá hạn cho Kiểm duyệt viên](specs/US-18-moderator-dashboard.md) | `moderation` | Should | 3 | Dũng |
-| [US-19 Bộ 36 cặp ảnh thật & Báo cáo đánh giá Precision/Recall/F1](specs/US-19-matching-evaluation-36-pairs.md) | `evaluation` | Must | 4 | Thịnh + Hiếu |
+| [US-19 (Phần 2/2: Runner tái lập & Báo cáo Precision/Recall/F1)](specs/US-19-matching-evaluation-36-pairs.md) | `evaluation` | Must | 2/4 | Thịnh (DRI) + Hiếu |
 | [US-20 Chiến lược ONNX Image Embedding tùy chọn (so sánh A/B)](specs/US-20-optional-onnx-strategy.md) | `matching` | Should | 2 | Thịnh |
-| [US-21 Bảo trì CR-01 (Hết hạn 30 ngày, Anti-Spam 429, Matching v1.1 & Regression)](specs/US-21-maintenance-cr01.md) | Liên module | Must | 4 | Thịnh + Hiếu + Quang Anh |
+| [US-21 Bảo trì CR-01 (Hết hạn 30 ngày, Anti-Spam 429, Matching v1.1 & Regression)](specs/US-21-maintenance-cr01.md) | Liên module | Must | 4 | Thịnh (DRI) + Hiếu + Quang Anh + Dũng |

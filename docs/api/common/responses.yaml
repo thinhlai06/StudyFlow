@@ -29,14 +29,27 @@ responses:
       application/problem+json:
         schema:
           $ref: ../schemas/common.yaml#/ProblemDetails
+  UnprocessableEntity:
+    description: Dữ liệu vi phạm quy tắc kiểm định miền (VD mã MSSV chưa che, thời điểm vượt biên R4).
+    content:
+      application/problem+json:
+        schema:
+          $ref: ../schemas/common.yaml#/ProblemDetails
   Locked:
-    description: Mã bàn giao bị khóa sau 5 lần nhập sai liên tiếp.
+    description: Mã bàn giao bị khóa sau 5 lần nhập sai liên tiếp (R6).
     content:
       application/problem+json:
         schema:
           $ref: ../schemas/common.yaml#/ProblemDetails
   TooManyRequests:
-    description: Vượt giới hạn tần suất yêu cầu (rate limit).
+    description: Vượt giới hạn tần suất yêu cầu (rate limit hoặc chống spam Claim CR-01).
+    headers:
+      Retry-After:
+        description: Số giây cần chờ trước khi thử lại (có mặt khi đang trong cửa sổ chờ cooldown/rate-limit).
+        required: false
+        schema:
+          type: integer
+          minimum: 1
     content:
       application/problem+json:
         schema:

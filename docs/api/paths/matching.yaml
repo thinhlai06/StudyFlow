@@ -4,10 +4,13 @@
   get:
     tags: [Matching]
     summary: Lấy danh sách gợi ý khớp xếp hạng cao nhất (tối đa 10 mục trên ngưỡng 0.55)
+    description: |
+      Chỉ cấp quyền cho chủ báo cáo (`report.reporter_id`, áp dụng cho cả `LOST` và `FOUND`) hoặc `MODERATOR` (`403` với người dùng khác).
+      Sinh viên chỉ nhận phân tầng tin cậy + điểm thành phần làm tròn `ROUND_HALF_UP` bậc 10% (`studentBreakdown`); `MODERATOR` nhận thêm `moderatorBreakdown` điểm thực (R3).
     operationId: listMatchesForReport
     responses:
       '200':
-        description: Danh sách gợi ý khớp (Sinh viên nhận phân tầng & bậc 10%; Moderator nhận thêm điểm thực — R3).
+        description: Danh sách gợi ý khớp theo phân tầng quyền hạn.
         content:
           application/json:
             schema:
@@ -24,7 +27,7 @@
     - $ref: ../common/parameters.yaml#/parameters/ReportId
   post:
     tags: [Matching]
-    summary: Tính lại danh sách gợi ý khớp cho báo cáo
+    summary: Tính lại danh sách gợi ý khớp cho báo cáo (chủ tin hoặc MODERATOR, giới hạn 5 req/phút/user)
     operationId: recomputeMatchesForReport
     security:
       - accessCookie: []
@@ -42,13 +45,15 @@
         $ref: ../common/responses.yaml#/responses/Forbidden
       '404':
         $ref: ../common/responses.yaml#/responses/NotFound
+      '429':
+        $ref: ../common/responses.yaml#/responses/TooManyRequests
 
 /api/v1/matches/{matchId}/dismiss:
   parameters:
     - $ref: ../common/parameters.yaml#/parameters/MatchId
   post:
     tags: [Matching]
-    summary: Ẩn một gợi ý khớp ("Không phải đồ của tôi")
+    summary: Ẩn một gợi ý khớp ("Không phải đồ của tôi" — chỉ chủ tin LOST)
     operationId: dismissMatchCandidate
     security:
       - accessCookie: []

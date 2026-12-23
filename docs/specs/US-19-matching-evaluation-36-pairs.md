@@ -5,8 +5,8 @@
 | Module | `evaluation` |
 | Ưu tiên | Must |
 | Story point | 4 |
-| Sprint | Sprint 3 |
-| Phụ trách | Thịnh (Runner & Báo cáo — 2 SP) + Hiếu (Ảnh thật & Gán nhãn 36 cặp — 2 SP) |
+| Sprint | Sprint 2–3 *(Phần 1 dữ liệu 2.0 SP ở Sprint 2; Phần 2 runner & báo cáo 2.0 SP ở Sprint 3)* |
+| Phụ trách | **Thịnh (DRI — Runner & Báo cáo, 2.0 SP S3)** + **Hiếu (24 ảnh thật & gán nhãn 36 cặp, 2.0 SP S2)** |
 | Phụ thuộc | `US-09` |
 
 ## Bối cảnh
@@ -19,18 +19,22 @@ Là nhóm phát triển và giảng viên chấm đồ án, tôi muốn chạy m
 
 ## Tiêu chí chấp nhận (AC)
 
-1. **Given** thư mục `backend/evaluation/dataset/` **When** chạy `pytest backend/tests/unit/evaluation/test_dataset_integrity.py` **Then** xác nhận đủ `36` cặp trong `pairs_v1.json` (`14` Positive, `12` Hard-Negative, `10` Easy-Negative; `>= 24` cặp có ảnh thật ở cả 2 phía và `12` cặp thiếu ảnh), mọi ảnh là WebP `<= 100 KB`, **0 EXIF GPS**, **0 PII thật**, và có `background_corpus.json` (`80–100` tin nền cố định).
-2. **Given** chạy `python -m backend.evaluation.evaluate_matching --dataset backend/evaluation/dataset/pairs_v1.json --scorer lightweight_v10 --threshold 0.55` **When** hoàn tất **Then** xuất báo cáo tái lập được (`docs/evaluation/report-v1.0.md`) chứa:
-   - Confusion Matrix (`TP, FP, FN, TN`), `Precision`, `Recall`, `F1` tại ngưỡng `0.55`.
+1. **Given** thư mục `backend/evaluation/dataset/` **When** chạy `pytest backend/tests/unit/evaluation/test_dataset_integrity.py` **Then** xác nhận cấu trúc chuẩn theo `docs/evaluation/labelled-pairs-schema.md`:
+   - `pairs_v1.json` có **đúng `36` cặp** (`14` `difficulty="positive"` [`label=1`], `12` `difficulty="hard_negative"` [`label=0`], `10` `difficulty="easy_negative"` [`label=0`]).
+   - **Đúng `24` cặp** `hasImagesBothSides=true` và **đúng `12` cặp** `hasImagesBothSides=false`.
+   - Mọi ảnh trong `images/` là WebP mục tiêu `< 80 KB` (CI chặn cứng `<= 100 KB`), **0 EXIF GPS**, **0 PII thật**, cặp Positive chụp khác phông nền.
+   - Không có khóa bí mật (`secretVerificationNote`, `secret_verification_note`, `privateProofNote`, `private_proof_note`) trong JSON; `background_corpus.json` có `80..100` bản ghi nền hợp lệ.
+2. **Given** chạy `python -m evaluation.evaluate_matching --dataset backend/evaluation/dataset/pairs_v1.json --background-corpus backend/evaluation/dataset/background_corpus.json --scorer lightweight_v10 --threshold 0.55 --sweep --output docs/evaluation/report-v1.0.md` (và chế độ CI không ghi đè tệp `--check`) **When** hoàn tất **Then** xuất báo cáo tái lập được chứa:
+   - Confusion Matrix (`TP, FP, FN, TN`), `Precision`, `Recall`, `F1` tại ngưỡng khóa trước `0.55`.
    - Bảng quét ngưỡng `0.35..0.75` (bước `0.05`).
-   - Kết quả tách riêng 24 cặp đa phương thức vs 12 cặp thiếu ảnh (chứng minh Dynamic Weighting).
-   - `Recall@5`, `MRR` truy hồi và độ trễ `P50 / P95` trên 200 ứng viên ở 1 luồng CPU.
-   - Phân tích lỗi cụ thể trên các ca False Positive / False Negative (làm cơ sở kích hoạt `CR-01` sau tag `v1.0.0`).
-3. **Given** kết quả đo thực tế trên 36 cặp **When** đối chiếu mã nguồn **Then** mọi số liệu trong `report-v1.0.md` khớp 100% đầu ra của script (không sửa tay — AG5); mục tiêu nội bộ DoD đạt Precision `>= 0.80`, Recall `>= 0.80`, F1 `>= 0.80`, P95 `< 250 ms`.
+   - Kết quả tách riêng đúng 24 cặp đa phương thức vs đúng 12 cặp thiếu ảnh (chứng minh Dynamic Weighting).
+   - `Recall@5` và `MRR` trên đúng tập truy vấn **14 tin `LOST` Positive** đối chiếu toàn bộ **36 tin `FOUND` phân biệt** (xếp hạng **trước khi cắt ngưỡng `0.55`**, chỉ áp cổng thời gian `Δ >= -14 ngày`).
+   - Độ trễ `P50 / P95` trên 200 ứng viên ở 1 luồng CPU và phân tích lỗi từng ca False Positive / False Negative (làm cơ sở kích hoạt `CR-01` sau tag `v1.0.0`).
+3. **Given** kiểm tra tính trung thực thực nghiệm (AG5) **When** CI chạy `--check` **Then** khẳng định bộ kiểm tra cứng xanh 100% (schema hợp lệ, script chạy không lỗi, số liệu trong `report-v1.0.md` khớp 100% đầu ra script không sửa tay). *(Mục tiêu chất lượng nội bộ DoD hướng tới Precision `>= 0.80`, Recall `>= 0.80`, F1 `>= 0.80`, P95 `< 250 ms` được ghi nhận trung thực trong báo cáo và **không** dùng làm lý do tinh chỉnh ngược nhãn hay chỉnh sửa số đo.)*
 
 ## Hợp đồng API
 
-Không tạo HTTP endpoint; chạy bằng CLI Python trong `backend/evaluation/` và kiểm định tự động trong CI.
+Không tạo HTTP endpoint; chạy bằng CLI Python `python -m evaluation.evaluate_matching` và kiểm định tự động trong CI.
 
 ## Dữ liệu & Luật áp dụng
 
@@ -42,9 +46,9 @@ Không tạo HTTP endpoint; chạy bằng CLI Python trong `backend/evaluation/`
 
 ## Kiểm thử (TDD — Viết trước khi code)
 
-- Unit test: tính chính xác `Precision`, `Recall`, `F1`, `Recall@5`, `MRR` trên dữ liệu tổng hợp biết trước kết quả; kiểm định tính toàn vẹn dataset (số lượng 14/12/10, 0 EXIF, 0 PII).
-- CI check: chạy `evaluate_matching.py` thành công trên GitHub Actions runner không cần GPU.
+- Unit test: tính chính xác `Precision`, `Recall`, `F1`, `Recall@5`, `MRR` trên dữ liệu tổng hợp biết trước kết quả; `test_dataset_integrity.py` kiểm định đúng 14/12/10, 24/12, `<= 100 KB`, 0 EXIF, 0 PII, 0 trường bí mật.
+- CI check: chạy `python -m evaluation.evaluate_matching --check` thành công trên GitHub Actions runner không cần GPU và không làm bẩn git working tree.
 
 ## Ngoài phạm vi
 
-- Không tinh chỉnh ngược trọng số `v1.0` theo nhãn của 36 cặp (phần cải tiến thuật toán thuộc `CR-01` / `US-21` đánh giá thêm trên 12 cặp unseen holdout).
+- Không tinh chỉnh ngược trọng số `v1.0` theo nhãn của 36 cặp (phần cải tiến thuật toán thuộc `CR-01` / `US-21` đánh giá thêm trên 12 cặp unseen holdout tạo sau tag `v1.0.0`).

@@ -65,10 +65,14 @@ HealthResponse:
   type: object
   required:
     - status
+    - demoMode
   properties:
     status:
       type: string
       enum: [ok, degraded]
+    demoMode:
+      type: boolean
+      description: "`true` khi `APP_ENV=demo` để frontend bật banner cảnh báo học thuật & điền nhanh tài khoản Sinh viên (R12)."
     database:
       type: string
       enum: [ok, error]

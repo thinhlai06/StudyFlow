@@ -86,7 +86,7 @@ MatchCandidateItem:
 
 MatchListResponse:
   type: object
-  required: [reportId, threshold, items]
+  required: [reportId, threshold, scorerVersion, items]
   properties:
     reportId:
       type: string
@@ -94,6 +94,9 @@ MatchListResponse:
     threshold:
       type: number
       example: 0.55
+    scorerVersion:
+      type: string
+      example: v1.0
     items:
       type: array
       items:

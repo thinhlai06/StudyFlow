@@ -10,7 +10,7 @@
 
 ## Quyết định
 
-Áp dụng hệ thị giác **Ký Gửi Khuôn Viên** đã kiểm định qua bộ tiêu chuẩn **Impeccable (`Operate` mode, `impeccable detect` 0 cảnh báo)** và kiểm thử trực tiếp trên trình duyệt:
+Áp dụng hệ thị giác **Ký Gửi Khuôn Viên** được thiết kế theo quy trình *Operate* của Impeccable và xác minh trực tiếp trên trình duyệt (triển khai thực tế kiểm định WCAG 2.1 AA tái lập bằng Chrome Lighthouse Accessibility `>= 90` / `axe-core`):
 - Vỏ điều hướng **Postal Indigo (`#172554`)** + hành động chính **Spruce Teal (`#0F766E`)** trên nền giấy sáng ấm (**`#F9F8F5`**) và đường kẻ mảnh `1px` (`#DFDDD7`).
 - Kiểu chữ **`Be Vietnam Pro`** (tối ưu dấu chồng tầng tiếng Việt) + **`JetBrains Mono`** (`tabular-nums`) dành riêng cho mã hồ sơ, mốc giờ và mã bàn giao 6 ký tự.
 - Ba điểm nhấn đặc trưng: **Thanh Chuỗi Lưu Giữ 4 chặng**, **Vạch phân rã độ khớp chia 10 bậc**, và **Trục đối chiếu ngang tầm mắt** trong Bàn làm việc Kiểm duyệt viên.

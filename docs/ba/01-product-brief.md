@@ -36,7 +36,7 @@ CampusFind gom trọn chuỗi nghiệp vụ thành một vòng lặp an toàn kh
 
 ## Phạm vi, Nguồn lực & Lịch trình
 
-- **21 User Stories** (17 Must, 4 Should — tổng **68 SP**) trải trên **3 Sprint × 7 ngày (21 ngày)** sau Sprint 0 thiết lập khung nền.
+- **21 User Stories** (**18 Must = 61 SP**, **3 Should = 7 SP** — tổng **68 SP**) trải trên **3 Sprint × 7 ngày (21 ngày)** sau Sprint 0 thiết lập khung nền (`26 SP + 23 SP + 19 SP`).
 - **4 thành viên:** Thịnh (SM/Tech Lead), Hiếu (PO/BA Lead), Quang Anh (Dev), Dũng (Dev), trung bình 3 giờ/ngày/người.
 - Feature Freeze chiều Ngày 18; Ngày 19–21 dành cho kiểm thử tích hợp, triển khai yêu cầu bảo trì **`CR-01`** trên nhánh riêng sau tag `v1.0.0` và diễn tập demo.
 
@@ -44,7 +44,7 @@ CampusFind gom trọn chuỗi nghiệp vụ thành một vòng lặp an toàn kh
 
 | Tiêu chí | Trọng số tham chiếu | Minh chứng bắt buộc |
 |---|---|---|
-| Ứng dụng chạy thực trên Internet & hoàn thành 17/17 Must | 35% | Link HTTPS Render + Neon + Cloudflare R2 Private, không lỗi Console/500 |
+| Ứng dụng chạy thực trên Internet & hoàn thành 18/18 Must | 35% | Link HTTPS Render + Neon + Cloudflare R2 Private, không lỗi Console/500 |
 | Thuật toán Matching & Báo cáo đánh giá ≥ 30 cặp | 20% | Bộ 36 cặp v1.0 (+ 12 cặp unseen cho `CR-01`), script tái lập Precision/Recall/F1 |
 | Quy trình xác minh bảo vệ riêng tư & Chất lượng kiểm thử | 20% | Kiểm thử cách ly quyền `orig.webp`, khóa duyệt trùng ACID, TDD & Architecture tests |
 | Kiến trúc, Mẫu thiết kế & Bộ tài liệu SRS/UML | 15% | Hexagonal DAG 4 tầng, Pattern Rationale, 5 sơ đồ UML, 10 ADR, OpenAPI 3.1 |
@@ -53,4 +53,4 @@ CampusFind gom trọn chuỗi nghiệp vụ thành một vòng lặp an toàn kh
 ## Ràng buộc hạ tầng
 
 - **100% gói miễn phí:** 1 container Render Web Service (`512 MB RAM`, đĩa tạm ephemeral, ngủ sau 15 phút), Neon PostgreSQL (`512 MB`), Cloudflare R2 bucket `campusfind` (chế độ Private, tắt `r2.dev`, 10 GB/tháng, 0 phí băng thông).
-- Duy trì mức tiêu thụ bộ nhớ ổn định `~165–190 MB RSS` (đỉnh `<300 MB`), không đóng gói `torch`/`opencv`/`scikit-learn` vào image production.
+- Duy trì mức tiêu thụ bộ nhớ nền `~170–190 MB RSS` (trần ổn định DoD `<= 220 MB`, cảnh báo sớm `> 300 MB`, đỉnh `< 350 MB` trong trần cứng `512 MB`), không đóng gói `torch`/`opencv`/`scikit-learn` vào image production.

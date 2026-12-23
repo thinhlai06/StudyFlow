@@ -5,40 +5,46 @@ Tài liệu hướng dẫn thực hành hằng ngày cho 4 thành viên để m�
 ## 1. Cấu trúc thư mục chuẩn của một Module (`backend/app/modules/<name>/`)
 
 ```text
-backend/app/
-├── composition_root.py           # Nơi DUY NHẤT nối adapter hạ tầng vào port
-├── main.py                       # Khởi tạo FastAPI, lifespan, middleware, SPA static
-├── modules/
-│   ├── platform/                 # Tầng 0: Shared Kernel
-│   │   ├── ports.py              # IClock, IFileStorage, IUnitOfWork, IDomainEventBus, IAuditLogger
-│   │   ├── events.py             # ReportPublishedEvent, ...
-│   │   ├── errors.py             # DomainError, NotFoundError, ConflictError, ForbiddenError
-│   │   └── infrastructure/       # SQLAlchemy session/UoW, R2FileStorage, LocalDiskStorage, AuditRepo
-│   ├── auth/                     # Tầng 1
-│   ├── notifications/            # Tầng 1
-│   ├── reports/                  # Tầng 2
-│   ├── matching/                 # Tầng 3
-│   ├── claims/                   # Tầng 3
-│   └── moderation/               # Tầng 4
-│       ├── ports.py              # Hợp đồng công khai DUY NHẤT module khác được import
-│       ├── domain/               # Thuần Python: Entities, Value Objects, FSM, thuật toán
-│       ├── application/          # Use Cases (Command/Query handlers) chỉ phụ thuộc domain & ports
-│       ├── infrastructure/       # SQLAlchemy models, Repositories, external clients
-│       └── presentation/         # FastAPI routers & Pydantic camelCase schemas
-└── evaluation/                   # CLI chạy benchmark 36+12 cặp (ngoài runtime web)
+backend/
+├── pyproject.toml                # Khai báo 2 top-level package: app và evaluation
+├── evaluation/                   # CLI chạy benchmark 36+12 cặp (python -m evaluation.evaluate_matching)
+└── app/
+    ├── composition_root.py       # Nơi DUY NHẤT nối adapter hạ tầng vào port
+    ├── main.py                   # Khởi tạo FastAPI, lifespan, middleware, SPA static
+    ├── seed.py                   # python -m app.seed (chỉ tạo tài khoản Moderator/Demo, fail-closed ở prod)
+    └── modules/
+        ├── platform/             # Tầng 0: Shared Kernel
+        │   ├── domain/           # text_norm.py (đ -> d + NFD dùng chung)
+        │   ├── ports.py          # IClock, IFileStorage, IUnitOfWork, IDomainEventBus, IAuditLogger/Reader
+        │   ├── events.py         # ReportPublishedEvent, LostReportResolvedEvent
+        │   ├── errors.py         # DomainError, NotFoundError, ConflictError, ForbiddenError
+        │   └── infrastructure/   # SQLAlchemy session/UoW, R2FileStorage, LocalDiskStorage, AuditRepo
+        ├── auth/                 # Tầng 1
+        ├── notifications/        # Tầng 1
+        ├── reports/              # Tầng 2
+        ├── matching/             # Tầng 3
+        ├── claims/               # Tầng 3
+        └── moderation/           # Tầng 4
+            ├── ports.py          # Hợp đồng công khai DUY NHẤT module khác được import
+            ├── domain/           # Thuần Python: Entities, Value Objects, FSM, thuật toán
+            ├── application/      # Use Cases (Command/Query handlers) chỉ phụ thuộc domain & ports
+            ├── infrastructure/   # SQLAlchemy models, Repositories, external clients
+            └── presentation/     # FastAPI routers & Pydantic camelCase schemas
 ```
 
 ## 2. 6 Luật Kiến trúc Bắt buộc (Khóa bởi `pytest`)
 
 1. **Tầng `domain/` thuần khiết 100%:** Cấm import `fastapi`, `sqlalchemy`, `boto3`, `starlette`, `psycopg` trong bất kỳ file nào thuộc `*/domain/*`. Logic FSM (`Report`, `Claim`), chuẩn hóa tiếng Việt (`đ -> d`), TF-IDF, Center-HSV/HOG-lite/pHash và `LocationGraph` đều chạy unit test trong mili-giây không cần Postgres.
 2. **Tầng `application/` chỉ phụ thuộc `domain/` và `ports.py`:** Không import ORM model hay adapter hạ tầng.
-3. **Giao tiếp liên module duy nhất qua `ports.py`:** Module A chỉ được import từ `app.modules.<B>.ports` (interface và DTO bất biến `@dataclass(frozen=True)`), không bao giờ import `domain/`, `application/` hay `infrastructure/` của module B.
+3. **Giao tiếp liên module duy nhất qua `ports.py`:** Module A chỉ được import từ `app.modules.<B>.ports` (interface và DTO bất biến `@dataclass(frozen=True)`) hoặc hàm thuần trong `app.modules.platform.domain`, không bao giờ import `domain/`, `application/` hay `infrastructure/` của module nghiệp vụ B.
 4. **Tuân thủ DAG 4 tầng 1 chiều:**
    - `platform` (0) ← `auth`, `notifications` (1) ← `reports` (2) ← `matching`, `claims` (3) ← `moderation` (4).
-   - Cấm `reports` import `matching` (dùng Dependency Inversion `IImageFeaturePort` + `ReportPublishedEvent`).
-   - Cấm bất kỳ module nào import `moderation`.
-5. **Chỉ nối DI ở `composition_root.py`:** Các adapter cụ thể (`R2FileStorage`, `LightweightImageExtractor`, `SqlAlchemyReportRepository`) chỉ được lắp ráp tại `composition_root.py`.
+   - `notifications -> auth.ports` là **cạnh cùng tầng (Tầng 1 → Tầng 1) duy nhất** được phép trong `test_boundaries.py`.
+   - Cấm `reports` import `matching` hoặc `claims` (dùng Dependency Inversion `IImageFeaturePort`, `ITextFeaturePort` + `ReportPublishedEvent`/`LostReportResolvedEvent`).
+   - Cấm `matching` và `claims` import lẫn nhau; cấm bất kỳ module nào import `moderation`.
+5. **Chỉ nối DI ở `composition_root.py`:** Các adapter cụ thể (`R2FileStorage`, `LightweightImageFeatureAdapter`, `SqlAlchemyReportRepository`) chỉ được lắp ráp tại `composition_root.py`.
 6. **Một giao dịch `IUnitOfWork` cho mỗi Use Case:** Repository chỉ gọi `session.flush()`; chỉ Use Case cấp cao nhất gọi `uow.commit()`.
+   - **Ngoại lệ an ninh bắt buộc (R6 — `confirm_handover`):** Khi người dùng nhập sai `handover_code`, Use Case **PHẢI gọi `uow.commit()` để lưu `handover_attempts += 1` TRƯỚC khi trả/ném lỗi `400` hoặc `423 Locked`**. Nếu để `DomainError` làm UoW rollback, bộ đếm chống brute-force 5 lần sẽ bị vô hiệu hóa!
 
 ## 3. Cách viết Test theo TDD không chờ module khác
 

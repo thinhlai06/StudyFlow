@@ -6,8 +6,8 @@
 | Ưu tiên | Must |
 | Story point | 2 |
 | Sprint | Sprint 1 |
-| Phụ trách | Quang Anh |
-| Phụ thuộc | `US-05`, `US-06` |
+| Phụ trách | Quang Anh *(sub-task module `reports`, Hiếu review)* |
+| Phụ thuộc | `US-05`, `US-06`, `US-08` |
 
 ## Bối cảnh
 
@@ -19,18 +19,18 @@ Là khách hoặc sinh viên, tôi muốn xem chi tiết báo cáo công khai an
 
 ## Tiêu chí chấp nhận (AC)
 
-1. **Given** Guest hoặc User khác gọi `GET /api/v1/reports/{id}` trên một tin `FOUND` nhạy cảm **When** phản hồi trả về **Then** chỉ trả ảnh `blur.webp` (Presigned URL 15 phút), ẩn `secretVerificationNote`, ẩn `deskName`/`deskLockerDetail`/`finderContactInfo`; với tin `CLOSED`/`REMOVED` trả `404` cho người ngoài.
-2. **Given** Guest, User khác hoặc Claimant gọi `GET /api/v1/reports/{id}/images/{imgId}/url?variant=orig` trên tin `FOUND` **When** gửi request **Then** trả `401` (nếu Guest) hoặc `403 Forbidden` (nếu không phải Finder của tin đó và không phải Moderator).
-3. **Given** Finder của chính tin `FOUND` hoặc Moderator gọi `variant=orig` **When** gửi request **Then** trả `200 OK` kèm Presigned URL hạn **5 phút** gắn `ResponseCacheControl="private, no-store"`.
-4. **Given** người dùng bấm *"Tôi nhặt được món này"* trên trang chi tiết tin `LOST` **When** đang là Guest **Then** chuyển sang Đăng nhập giữ `?next=` rồi mở form tạo `FOUND` điền sẵn `categoryCode`, `zoneCode` và `hintLostReportId` (không hiển thị liên hệ của người mất).
-5. **Given** tin `FOUND` đang `UNDER_VERIFICATION` **When** mở trang chi tiết **Then** hiển thị thông điệp trấn an *"Món đồ đang có yêu cầu chờ duyệt. Nếu đây là đồ của bạn, bạn vẫn có thể gửi bằng chứng để Kiểm duyệt viên đối chiếu."* và giữ nút gửi Claim hoạt động.
+1. **Given** gọi `GET /api/v1/reports/{reportId}` (xác thực tùy chọn `accessCookie`) **When** người gọi là Guest hoặc User khác (`isOwner=false`) **Then** trả `200 OK` theo schema **`PublicReportDetail`** (hoàn toàn không có `ownerDetails`, `secretVerificationNote`, `privateProofNote`, `deskName`, `deskLockerDetail`, `finderContactInfo`, `claimCount`; với tin `CLOSED`/`REMOVED` trả `404 Not Found` cho người không phải chủ tin/Moderator); khi người gọi là chính chủ tin (`isOwner=true`) **Then** trả **`OwnerReportDetail`** kèm `ownerDetails` (chứa ghi chú bí mật/cấu hình bàn giao để xem lại và nạp form sửa). Trường `canSubmitClaim` được tính chính xác: `isAuthenticated && type == FOUND && status IN ('OPEN', 'UNDER_VERIFICATION') && !isOwner`.
+2. **Given** gọi `GET /api/v1/reports/{reportId}/images/{imageId}/url?variant=public` **When** báo cáo đang hiển thị hợp lệ (`404` nếu `CLOSED`/`REMOVED` với người ngoài) **Then** trả `200 OK` Presigned GET hạn **15 phút** (`public, max-age=600`): với `LOST` trả ảnh công khai đã xóa EXIF; với `FOUND` có `blur_public_photo=true` trả `blur.webp`; với `FOUND` thuộc 5 danh mục không nhạy cảm có `blur_public_photo=false` trả ảnh công khai không mờ.
+3. **Given** gọi `GET /api/v1/reports/{reportId}/images/{imageId}/url?variant=orig` trên tin `FOUND` đang `blur_public_photo=true` **When** người gọi là Guest **Then** trả `401 Unauthorized`; khi người gọi là User khác hoặc Claimant (kể cả đã `APPROVED`) **Then** trả `403 Forbidden`; khi người gọi là chính `found_report.reporter_id` hoặc `MODERATOR` **Then** trả `200 OK` Presigned GET hạn **5 phút** kèm `Cache-Control: private, no-store`. *(Với `LOST` hoặc `FOUND` đã tắt che mờ `blur_public_photo=false`, `variant=orig` trả cùng ảnh công khai đã xóa EXIF miễn báo cáo chưa `CLOSED`/`REMOVED` với người ngoài.)*
+4. **Given** người dùng bấm *"Tôi nhặt được món này"* trên trang chi tiết tin `LOST` đang `OPEN` **When** đang là Guest **Then** chuyển sang Đăng nhập giữ `?next=` rồi mở form tạo `FOUND` điền sẵn `categoryCode`, `zoneCode` và `hintLostReportId` (không hiển thị liên hệ của người mất).
+5. **Given** tin `FOUND` đang `UNDER_VERIFICATION` **When** mở trang chi tiết **Then** hiển thị `NoticeBanner` Indigo trấn an *"Món đồ đang có yêu cầu chờ duyệt. Nếu đây là đồ của bạn, bạn vẫn có thể gửi bằng chứng để Kiểm duyệt viên đối chiếu."* và giữ nút gửi Claim hoạt động (nếu `canSubmitClaim=true`).
 
 ## Hợp đồng API
 
 | Method | Đường dẫn | Mô tả |
 |---|---|---|
-| GET | `/api/v1/reports/{reportId}` | Chi tiết báo cáo theo tầng quyền |
-| GET | `/api/v1/reports/{reportId}/images/{imageId}/url` | Ký Presigned URL (`public` 15m / `orig` 5m private) |
+| GET | `/api/v1/reports/{reportId}` | Chi tiết báo cáo (`PublicReportDetail` hoặc `OwnerReportDetail`) |
+| GET | `/api/v1/reports/{reportId}/images/{imageId}/url` | Ký Presigned URL (`public` 15m / `orig` 5m `private, no-store`) |
 
 ## Dữ liệu & Luật áp dụng
 
@@ -38,11 +38,11 @@ Là khách hoặc sinh viên, tôi muốn xem chi tiết báo cáo công khai an
 
 ## Giao diện
 
-- Hiển thị `ChainOfCustodyStrip` tương ứng trạng thái hồ sơ, `BlurredPrivacyImage` có fallback khi Presigned URL hết hạn, và CTA rõ ràng theo loại tin (`Gửi xác minh` cho `FOUND`, `Tôi nhặt được món này` cho `LOST`).
+- Hiển thị `ChainOfCustodyStrip` tương ứng loại/trạng thái hồ sơ, `BlurredPrivacyImage` có fallback `ImageOff` + nút `Tải lại` khi Presigned URL hết hạn, nút bật/tắt `Xem ảnh gốc của tôi` (`Eye`/`EyeOff`) riêng cho chính chủ tin `FOUND`, và CTA rõ ràng theo loại tin (`Gửi xác minh` cho `FOUND`, `Tôi nhặt được món này` cho `LOST`).
 
 ## Kiểm thử (TDD — Viết trước khi code)
 
-- Integration test (bắt buộc bảo mật): kiểm đủ 4 vai trò (Guest, User khác, Finder, Moderator) trên cả `GET /reports/{id}` và `variant=orig` (`401`/`403`/`200`).
+- Integration test (bắt buộc bảo mật): kiểm đủ ma trận 4 vai trò (Guest, User khác, Chủ tin/Finder, Moderator) trên cả `GET /reports/{reportId}` (`PublicReportDetail` vs `OwnerReportDetail`, `canSubmitClaim`) và `variant=public|orig` (`401`/`403`/`404`/`200`), kiểm tra `CLOSED`/`REMOVED` trả `404` cho người ngoài.
 - Trình duyệt: bấm từ Guest → Login → quay đúng form `FOUND` có sẵn `hintLostReportId`.
 
 ## Ngoài phạm vi

@@ -12,8 +12,8 @@ Hệ thống đồ thất lạc công khai thường thất bại vì hai thái 
 
 Áp dụng **Tiered Blind-Proofing** cân bằng giữa khả năng tìm thấy và chống nhận vơ:
 1. **Guest** được phép xem, tìm kiếm và lọc bảng tin công khai an toàn (không có ảnh gốc nhạy cảm, không liên hệ, không số tủ, không số lượng Claim).
-2. **Chính sách che mờ ảnh `FOUND`:** 3 danh mục nhạy cảm (`ELECTRONICS`, `WALLET_MONEY`, `DOCUMENTS_CARDS`) bắt buộc che mờ; 5 danh mục còn lại mặc định bật mờ nhưng người nhặt được phép tắt. Bản `blur.webp` luôn được **thu nhỏ về cạnh dài `<= 400px` rồi áp `GaussianBlur(radius=28)`** (phá hủy chi tiết không thể khôi phục) và không nướng chữ vào ảnh.
-3. **Chính sách Thẻ Sinh viên / Giấy tờ (`DOCUMENTS_CARDS`):** Chỉ bắt buộc **che mã sinh viên / số CCCD** (hiển thị gợi ý ẩn danh dạng `MSSV ***044`), giữ tên người trên thẻ ở thông tin chung để chủ thẻ nhận diện ngay; full MSSV, ngày sinh và ảnh gốc `orig.webp` lưu riêng cho Moderator đối chiếu.
+2. **Chính sách che mờ ảnh `FOUND`:** 3 danh mục nhạy cảm (`ELECTRONICS`, `WALLET_MONEY`, `DOCUMENTS_CARDS`) bắt buộc `blur_public_photo=true`; 5 danh mục còn lại mặc định bật mờ nhưng người nhặt được phép tắt (`blur_public_photo=false` thì `variant=public` phục vụ ảnh đã xóa EXIF không mờ). Bản `blur.webp` luôn được **thu nhỏ về cạnh dài `<= 400px` rồi áp `GaussianBlur(radius=28)`** (phá hủy chi tiết không thể khôi phục) và không nướng chữ vào ảnh.
+3. **Chính sách Thẻ Sinh viên / Giấy tờ (`DOCUMENTS_CARDS`):** Chỉ bắt buộc **che mã sinh viên / số CCCD** (backend kiểm định cứng `masked_identifier` khớp `^\*{2,}[0-9A-Za-z]{2,4}$`, cấm `>= 5` số liên tiếp, VD `***044`), giữ tên người trên thẻ ở thông tin chung để chủ thẻ nhận diện ngay; full MSSV, ngày sinh và ảnh gốc `orig.webp` lưu riêng cho Moderator đối chiếu.
 4. **Chống thu hoạch từ tin `LOST`:** Bổ sung `private_proof_note` ẩn trên tin `LOST`, bộ lọc regex cảnh báo PII phía client, và cảnh báo đỏ trên bàn làm việc Moderator khi Claimant không phải tác giả tin `LOST` khớp cao.
 
 ## Phương án đã cân nhắc
@@ -26,8 +26,8 @@ Hệ thống đồ thất lạc công khai thường thất bại vì hai thái 
 
 ## Hệ quả
 
-- Tách biệt hoàn toàn Pydantic DTO công khai và nội bộ (`PublicReportDetailDTO` vs `ModeratorCaseDetailDTO`).
-- Ảnh gốc `orig.webp` chỉ cấp Presigned URL 5 phút (`private, no-store`) cho Finder và Moderator.
+- Tách biệt hoàn toàn Pydantic DTO theo vai trò (`PublicReportDetail` vs `OwnerReportDetail` vs `ModeratorCaseDetailResponse` vs `ConfirmHandoverResponse`).
+- Ảnh gốc `orig.webp` của tin `FOUND` đang che mờ (`blur_public_photo=true`) chỉ cấp Presigned URL 5 phút (`private, no-store`) cho Finder và Moderator.
 
 ## Phương án dự phòng
 

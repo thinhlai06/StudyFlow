@@ -46,7 +46,12 @@ components:
       type: apiKey
       in: cookie
       name: access_token
-      description: JWT Access Token (15 phút, HttpOnly, SameSite=Lax).
+      description: JWT Access Token (15 phút, HttpOnly, SameSite=Lax, Secure trên HTTPS).
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+      description: Refresh Token xoay vòng (7 ngày, HttpOnly, SameSite=Lax, Path=/api/v1/auth) dùng cho /refresh và /logout.
     csrfHeader:
       type: apiKey
       in: header
@@ -77,6 +82,10 @@ paths:
     $ref: ./paths/reports.yaml#/~1api~1v1~1reports~1{reportId}
   "/api/v1/reports/{reportId}/close":
     $ref: ./paths/reports.yaml#/~1api~1v1~1reports~1{reportId}~1close
+  "/api/v1/reports/{reportId}/images":
+    $ref: ./paths/reports.yaml#/~1api~1v1~1reports~1{reportId}~1images
+  "/api/v1/reports/{reportId}/images/{imageId}":
+    $ref: ./paths/reports.yaml#/~1api~1v1~1reports~1{reportId}~1images~1{imageId}
   "/api/v1/reports/{reportId}/images/{imageId}/url":
     $ref: ./paths/reports.yaml#/~1api~1v1~1reports~1{reportId}~1images~1{imageId}~1url
   "/api/v1/me/reports":
@@ -91,6 +100,8 @@ paths:
     $ref: ./paths/claims.yaml#/~1api~1v1~1reports~1{foundReportId}~1claims
   "/api/v1/me/claims":
     $ref: ./paths/claims.yaml#/~1api~1v1~1me~1claims
+  "/api/v1/me/finder-handovers":
+    $ref: ./paths/claims.yaml#/~1api~1v1~1me~1finder-handovers
   "/api/v1/claims/{claimId}":
     $ref: ./paths/claims.yaml#/~1api~1v1~1claims~1{claimId}
   "/api/v1/claims/{claimId}/supplement":

@@ -10,11 +10,11 @@
 
 ## Quyết định
 
-1. **Ranh giới phát hành rõ ràng:** Hoàn thành toàn bộ `US-01` đến `US-20`, chốt kiểm thử, chạy báo cáo đánh giá trên **36 cặp v1.0 bị khóa (frozen)** và gắn tag Git **`v1.0.0`**.
-2. **Triển khai Bảo trì `CR-01` (`US-21`) trên nhánh riêng (`maintenance/CR-01-...`)** để phát hành **`v1.1.0`** gồm đúng 3 thay đổi:
-   - Tự động hết hạn tin `OPEN` quá 30 ngày (`expires_at` + lọc lazy lúc đọc + **GitHub Actions Daily Cron** gọi `POST /api/v1/internal/cron/expire-reports` bảo vệ bởi `X-Cron-Secret` so bằng `hmac.compare_digest`, fail-closed `503` nếu thiếu bí mật, đồng thời quét `storage_cleanup_queue` và xóa ảnh hồ sơ `RESOLVED + 30 ngày`).
-   - Chống spam Claim nghiệp vụ (tối đa 3 lần gửi/1 tin `FOUND`/người dùng + cooldown 15 phút → `429 Too Many Requests`).
-   - Nâng cấp **Matching v1.1** (phạt xung đột hãng/màu `-0.20`, mở rộng từ điển đồng nghĩa và hiệu chỉnh ngưỡng) đo kiểm trên **cả 36 cặp frozen lẫn 12 cặp unseen holdout mới** (tổng 48 cặp) kèm bộ **`tests/regression/`** xác nhận 100% tính năng `v1.0.0` không hồi quy.
+1. **Ranh giới phát hành rõ ràng:** Hoàn thành toàn bộ 18/18 Must (`US-01..US-16, US-19`) cùng các Should hoàn thành, chốt kiểm thử, chạy báo cáo đánh giá trên **36 cặp v1.0 bị khóa (frozen)** và gắn tag Git **`v1.0.0`** tại Feature Freeze 17:00 Ngày 18.
+2. **Triển khai Bảo trì `CR-01` (`US-21`) trên nhánh phát hành `maintenance/CR-01-...` (gồm các sub-PR có review chéo)** để phát hành **`v1.1.0`** gồm đúng 3 thay đổi:
+   - Tự động hết hạn tin `OPEN` quá 30 ngày (`expires_at` + lọc lazy lúc đọc + bổ sung loại thông báo `REPORT_EXPIRED` + **GitHub Actions Daily Cron** gọi `POST /api/v1/internal/cron/expire-reports` đặt tại tầng 4 `moderation` để điều phối hợp lệ cả `reports` và `claims`, bảo vệ bởi `X-Cron-Secret` so bằng `hmac.compare_digest`, fail-closed `503` nếu thiếu bí mật, đồng thời quét `storage_cleanup_queue` và xóa idempotent cả `report_images` lẫn `claim_evidence_images` của hồ sơ `RESOLVED`/`CLOSED + 30 ngày` dựa trên `resolved_at`/`media_purged_at`).
+   - Chống spam Claim nghiệp vụ (tối đa 3 lần gửi/1 tin `FOUND`/người dùng + cooldown 15 phút → `429 Too Many Requests` kèm header `Retry-After`, kiểm tra `409` active claim trước `429` để không hồi quy `v1.0`, hỗ trợ bởi chỉ mục `idx_claims_found_claimant_created`).
+   - Nâng cấp **Matching v1.1** (phạt xung đột hãng/màu `-0.20` có phân cấp màu `"xanh"`, mở rộng từ điển đồng nghĩa và hiệu chỉnh ngưỡng) đo kiểm trên **cả 36 cặp frozen lẫn 12 cặp unseen holdout mới tạo sau tag `v1.0.0`** (tổng 48 cặp) kèm bộ **`tests/regression/`** xác nhận 100% tính năng `v1.0.0` không hồi quy.
 
 ## Phương án đã cân nhắc
 

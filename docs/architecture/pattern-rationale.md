@@ -7,7 +7,7 @@ Tài liệu này giải thích rõ **vì sao CampusFind chọn kiến trúc và 
 | Tiêu chí | Modular Monolith Hexagonal (Đã chọn) | Microservices (Core + ML + Queue) | FastAPI phẳng (`routers/services/models`) |
 |---|---|---|---|
 | **Làm việc song song 4 người** | 4 người sở hữu 4 cụm module độc lập, ranh giới khóa bằng `pytest`, xung đột Git rất thấp | Tách repo/service dễ lệch hợp đồng API & khó chạy local | Dễ sửa đè nhau ở `models.py` và `services.py` |
-| **Giới hạn 512 MB RAM Render Free** | 1 container ~165–190 MB RSS, 1 lần thức giấc (cold-start) | 2–3 container nhân đôi thời gian ngủ và lỗi timeout mạng | Nhẹ nhưng khó kiểm soát vòng đời phụ thuộc |
+| **Giới hạn 512 MB RAM Render Free** | 1 container nền `~170–190 MB RSS` (DoD `<= 220 MB`, đỉnh `< 350 MB`), 1 lần thức giấc (cold-start) | 2–3 container nhân đôi thời gian ngủ và lỗi timeout mạng | Nhẹ nhưng khó kiểm soát vòng đời phụ thuộc |
 | **Bằng chứng TDD & Bảo trì `CR-01`** | Unit test `domain/` + `application/` chạy <1s không cần DB; `CR-01` thay đổi cục bộ từng adapter/strategy | Nặng công dựng test tích hợp liên service | Phải mock trực tiếp SQLAlchemy/HTTP, dễ vỡ khi bảo trì |
 | **Độ sạch khi thay công nghệ** | Đổi `R2 ↔ Local`, `Lightweight ↔ ONNX`, `LogEmail ↔ Resend` không đụng nghiệp vụ | Tốn chi phí tuần tự hóa mạng | Sửa lan khắp các router |
 
@@ -33,7 +33,7 @@ Tài liệu này giải thích rõ **vì sao CampusFind chọn kiến trúc và 
 
 ### Pattern 4: Repository + Unit of Work (ACID Cross-Module Atomicity)
 - **Vấn đề:** Một hành động như `approve_claim` hoặc `confirm_handover` cập nhật đồng thời 4 bảng (`reports`, `claims`, `audit_logs`, `notifications`) và phải chống duyệt trùng giữa hai Moderator đồng thời.
-- **Cách áp dụng:** Mỗi Use Case mở đúng 1 phiên `IUnitOfWork` (bọc SQLAlchemy Session theo scope request), khóa dòng theo thứ tự chuẩn `reports (id ASC) FOR UPDATE` trước `claims`, các repository chỉ gọi `flush()` và Use Case gọi `commit()` một lần duy nhất (hoặc rollback toàn bộ khi có lỗi `409 Conflict`).
+- **Cách áp dụng:** Mỗi Use Case mở đúng 1 phiên `IUnitOfWork` (bọc SQLAlchemy Session theo scope request), khóa dòng theo thứ tự chuẩn `reports (ORDER BY id ASC) FOR UPDATE` (gồm `FOUND`, `LOST` và mọi `other_found_ids` liên quan khi tự rút Claim anh em) trước `claims`, các repository chỉ gọi `flush()` và Use Case gọi `commit()` một lần duy nhất (hoặc rollback toàn bộ khi có lỗi `409 Conflict`). Riêng nhánh nhập sai `handover_code` (`R6`), Use Case chủ động gọi `uow.commit()` cho `handover_attempts += 1` trước khi trả `400`/`423` để giữ bền bộ đếm chống brute-force.
 - **Giá trị đo được:** Đảm bảo tuyệt đối AG4 (không bao giờ duyệt trùng 2 Claim) và không bao giờ sinh trạng thái nửa vời giữa `reports`, `claims` và `audit_logs`.
 
 ### Pattern 5: In-Process Domain Event Bus (Dependency Inversion)

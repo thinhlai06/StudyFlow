@@ -1,6 +1,6 @@
 # Sơ đồ Thực thể Quan hệ (ERD — PostgreSQL)
 
-Sơ đồ mô tả 12 bảng dữ liệu chuẩn v1.0 của CampusFind trong PostgreSQL 16 (Neon). Hai trường/thay đổi bổ sung ở `CR-01` (`reports.expires_at`, lịch sử rate-limit Claim) được đánh dấu rõ trong [data-dictionary.md](data-dictionary.md) và [CR-01](../maintenance/CR-01-antispam-expiry-matching-v11.md).
+Sơ đồ mô tả **13 bảng dữ liệu chuẩn v1.0** của CampusFind trong PostgreSQL 16 (Neon). Các trường và chỉ mục bổ sung ở gói bảo trì `CR-01` (`reports.expires_at`, `reports.media_purged_at`, `idx_claims_found_claimant_created`, `REPORT_EXPIRED`) được đánh dấu rõ trong [data-dictionary.md](data-dictionary.md) và [CR-01](../maintenance/CR-01-antispam-expiry-matching-v11.md).
 
 ```mermaid
 erDiagram
@@ -19,7 +19,7 @@ erDiagram
         uuid user_id FK
         uuid family_id
         varchar token_hash UK
-        uuid replaced_by_id
+        uuid replaced_by_id FK
         timestamptz used_at
         timestamptz revoked_at
         timestamptz expires_at
@@ -55,6 +55,7 @@ erDiagram
         varchar zone_code FK
         varchar title
         text public_description
+        text search_text_ascii
         varchar masked_identifier
         timestamptz occurred_at
         text secret_verification_note
@@ -67,6 +68,7 @@ erDiagram
         boolean blur_public_photo
         uuid hint_lost_report_id FK
         jsonb text_term_counts
+        timestamptz resolved_at
         timestamptz created_at
         timestamptz updated_at
     }
@@ -148,6 +150,7 @@ erDiagram
         varchar action
         varchar entity_type
         uuid entity_id
+        uuid report_id FK
         text reason
         jsonb metadata
         timestamptz created_at
@@ -163,19 +166,22 @@ erDiagram
     }
 
     users ||--o{ refresh_tokens : "sessions"
+    refresh_tokens |o--o| refresh_tokens : "replaces"
     users ||--o{ reports : "posts"
     users ||--o{ claims : "submits"
-    users ||--o{ claims : "reviews"
+    users |o--o{ claims : "reviews"
     users ||--o{ notifications : "receives"
-    users ||--o{ audit_logs : "performs"
+    users |o--o{ audit_logs : "performs"
     item_categories ||--o{ reports : "classifies"
-    campus_zones ||--o{ reports : "locates"
+    campus_zones |o--o{ reports : "locates"
     campus_zones ||--o{ zone_edges : "from_zone"
     campus_zones ||--o{ zone_edges : "to_zone"
+    reports |o--o{ reports : "hints_lost"
     reports ||--o{ report_images : "has_photos"
     reports ||--o{ match_candidates : "lost_side"
     reports ||--o{ match_candidates : "found_side"
     reports ||--o{ claims : "found_target"
-    reports ||--o{ claims : "linked_lost"
+    reports |o--o{ claims : "linked_lost"
+    reports |o--o{ audit_logs : "audited_for"
     claims ||--o{ claim_evidence_images : "has_evidence"
 ```

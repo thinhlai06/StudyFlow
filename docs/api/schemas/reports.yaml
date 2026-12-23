@@ -59,6 +59,7 @@ PublicReportImage:
 
 PublicReportCard:
   type: object
+  description: Schema công khai an toàn — tuyệt đối không khai báo ghi chú bí mật, số tủ hay liên hệ (R2, R3).
   required:
     - id
     - caseCode
@@ -93,6 +94,10 @@ PublicReportCard:
     maskedIdentifier:
       type: [string, 'null']
       example: "***044"
+    matchSnippet:
+      type: [string, 'null']
+      maxLength: 160
+      description: Đoạn trích ngắn từ `publicDescription` (chỉ khi tìm `q` khớp mô tả công khai; không bao giờ trích từ ghi chú bí mật).
     handoverMode:
       oneOf:
         - $ref: '#/HandoverMode'
@@ -109,10 +114,11 @@ PublicReportCard:
       format: date-time
 
 PublicReportDetail:
+  description: Chi tiết báo cáo công khai dành cho Guest và người dùng không phải chủ tin (zero private fields — R2).
   allOf:
     - $ref: '#/PublicReportCard'
     - type: object
-      required: [publicDescription, images, isOwner]
+      required: [publicDescription, images, isOwner, canSubmitClaim]
       properties:
         publicDescription:
           type: string
@@ -125,12 +131,41 @@ PublicReportDetail:
           type: boolean
         canSubmitClaim:
           type: boolean
-        ownerSecretVerificationNote:
-          type: [string, 'null']
-          description: Chỉ trả về khi `isOwner=true` trên tin `FOUND`.
-        ownerPrivateProofNote:
-          type: [string, 'null']
-          description: Chỉ trả về khi `isOwner=true` trên tin `LOST`.
+
+OwnerReportDetails:
+  type: object
+  description: Các trường riêng tư và cấu hình lưu giữ do chính chủ tin đã nhập, phục vụ xem lại & nạp form chỉnh sửa.
+  required: [blurPublicPhoto]
+  properties:
+    secretVerificationNote:
+      type: [string, 'null']
+      description: Ghi chú bí mật của tin `FOUND`.
+    privateProofNote:
+      type: [string, 'null']
+      description: Ghi chú chứng minh riêng của tin `LOST`.
+    blurPublicPhoto:
+      type: boolean
+    deskName:
+      type: [string, 'null']
+    deskLockerDetail:
+      type: [string, 'null']
+    finderContactInfo:
+      type: [string, 'null']
+    preferredMeetupNote:
+      type: [string, 'null']
+
+OwnerReportDetail:
+  description: Chi tiết báo cáo trả riêng cho chính chủ tin (`isOwner=true`) trên GET/POST/PATCH/close/images.
+  allOf:
+    - $ref: '#/PublicReportDetail'
+    - type: object
+      required: [ownerDetails, updatedAt]
+      properties:
+        ownerDetails:
+          $ref: '#/OwnerReportDetails'
+        updatedAt:
+          type: string
+          format: date-time
 
 PublicReportListResponse:
   type: object
@@ -143,6 +178,15 @@ PublicReportListResponse:
     meta:
       $ref: ./common.yaml#/PageMeta
 
+CloseReportRequest:
+  type: object
+  properties:
+    resolution:
+      type: string
+      enum: [CLOSED, RESOLVED]
+      default: CLOSED
+      description: "`RESOLVED` chỉ hợp lệ trên báo cáo `LOST` đang `OPEN` (chủ tin xác nhận đã tìm thấy); báo cáo `FOUND` bị trả `409`."
+
 UpdateReportRequest:
   type: object
   properties:
@@ -153,6 +197,9 @@ UpdateReportRequest:
     publicDescription:
       type: string
       maxLength: 2000
+    categoryCode:
+      type: string
+      description: Khóa khi `FOUND != OPEN` (R7); đổi sang danh mục nhạy cảm tự cưỡng chế `blurPublicPhoto=true`.
     zoneCode:
       type: [string, 'null']
     maskedIdentifier:
@@ -164,10 +211,27 @@ UpdateReportRequest:
     secretVerificationNote:
       type: [string, 'null']
       maxLength: 1000
-      description: Chỉ được sửa khi tin FOUND vẫn đang ở trạng thái OPEN (R7).
+      description: Khóa khi `FOUND != OPEN` (R7).
     privateProofNote:
       type: [string, 'null']
       maxLength: 1000
+    handoverMode:
+      oneOf:
+        - $ref: '#/HandoverMode'
+        - type: 'null'
+      description: Khóa khi `FOUND != OPEN` (R7).
+    deskName:
+      type: [string, 'null']
+      maxLength: 120
+    deskLockerDetail:
+      type: [string, 'null']
+      maxLength: 120
+    finderContactInfo:
+      type: [string, 'null']
+      maxLength: 160
+    preferredMeetupNote:
+      type: [string, 'null']
+      maxLength: 200
     blurPublicPhoto:
       type: boolean
-      description: Chỉ cho đổi nếu danh mục không bắt buộc che mờ (R2) và tin đang OPEN.
+      description: Chỉ cho đổi nếu danh mục không bắt buộc che mờ (R2) và tin đang `OPEN` (R7).

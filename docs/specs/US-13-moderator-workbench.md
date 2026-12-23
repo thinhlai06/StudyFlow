@@ -19,36 +19,43 @@ Là kiểm duyệt viên, tôi muốn mở bàn làm việc đối chiếu 2 c�
 
 ## Tiêu chí chấp nhận (AC)
 
-1. **Given** tài khoản `MODERATOR` gọi `GET /api/v1/moderation/queue?tab=PENDING_REVIEW` **When** có nhiều tin `FOUND` đang chờ **Then** hàng đợi **nhóm theo món đồ `FOUND`** (không dàn phẳng từng Claim), sắp ưu tiên nhóm nhạy cảm và thời gian chờ lâu nhất (gắn cờ `isOverdue=true` khi `>24h` chờ duyệt hoặc `>72h` chờ bàn giao); `USER` gọi trả `403`.
-2. **Given** `MODERATOR` mở `GET /api/v1/moderation/reports/{foundReportId}` **When** tải hồ sơ 2 cột **Then** trả đầy đủ thông tin gốc (`secretVerificationNote`, `deskLockerDetail`, danh sách ảnh gốc `orig.webp`) và toàn bộ Claim cạnh tranh kèm `claimantPastRejections`, `linkedLostCreatedBeforeFound`, `linkedMatchBreakdown` (điểm thực), **`poachingAlert`** (nếu có tin `LOST` khớp cao của người khác nhưng Claimant không phải chủ tin `LOST` đó), và **tuyệt đối không trả `handoverCode`** (`R6`).
-3. **Given** `MODERATOR` gọi `POST /api/v1/moderation/claims/{claimId}/request-info` hoặc `/reject` kèm lý do `>= 10` ký tự **When** Claim đang mở **Then** cập nhật trạng thái (`NEED_MORE_INFO` hoặc `REJECTED`), ghi 1 dòng bất biến vào `audit_logs`, gửi thông báo In-App cho Claimant; nếu từ chối Claim mở cuối cùng thì đưa `FOUND` về `OPEN`.
-4. **Given** `MODERATOR` mở Nhật ký kiểm toán `GET /api/v1/moderation/reports/{id}/audit-logs` **When** xem lịch sử **Then** hiển thị đầy đủ các sự kiện theo thứ tự thời gian giảm dần với giờ chính xác `HH:mm · DD/MM/YYYY` và **100% tiếng Việt tự nhiên (0 tên enum kỹ thuật)**.
+1. **Given** tài khoản `MODERATOR` gọi `GET /api/v1/moderation/queue?tab=...` **When** chọn một trong 4 tab loại trừ lẫn nhau **Then** hàng đợi **nhóm theo món đồ `FOUND`** theo đúng bộ lọc chuẩn (`USER` trả `403`, Guest trả `401`):
+   - `PENDING_REVIEW`: `FOUND.status == UNDER_VERIFICATION` và có `>= 1` Claim `PENDING` (sắp ưu tiên `isSensitiveCategory DESC, oldestWaitingAt ASC`; `isOverdue = true` nếu Claim `PENDING` lâu nhất `> 24h`).
+   - `NEED_MORE_INFO`: `FOUND.status == UNDER_VERIFICATION`, `0` Claim `PENDING` và `>= 1` Claim `NEED_MORE_INFO` (`isOverdue = true` nếu `> 48h` chờ sinh viên bổ sung).
+   - `AWAITING_HANDOVER`: `FOUND.status == AWAITING_HANDOVER` (kèm `handoverExpiresAt`, `approvedClaimantName`; `isOverdue = true` nếu `now_utc > handoverExpiresAt`, tức `> 72h`).
+   - `COMPLETED`: `FOUND.status IN ('RESOLVED', 'CLOSED', 'REMOVED')` từng có Claim/kiểm duyệt (`oldestWaitingAt = null`, `isOverdue = false`, sắp `updated_at DESC`).
+2. **Given** `MODERATOR` mở `GET /api/v1/moderation/reports/{foundReportId}` **When** tải hồ sơ 2 cột **Then** phản hồi gắn HTTP header `Cache-Control: private, no-store`, trả đầy đủ hồ sơ gốc (`secretVerificationNote`, `deskLockerDetail`, `maskedIdentifier`, `auditLogCount`, ảnh gốc kèm `origUrl` Presigned GET 5 phút) và toàn bộ Claim cạnh tranh kèm `claimantPastRejections` (đếm `status IN ('REJECTED', 'REVOKED')`), `qaHistory`, `linkedLostTitle`, `linkedLostPrivateProofNote`, `linkedLostCreatedBeforeFound`, `linkedMatchBreakdown` (điểm thực), ảnh chứng minh kèm `presignedUrl` 5 phút, **`poachingAlert`** có cấu trúc (kích hoạt khi tồn tại `match_candidates` trên `found_report_id` đạt `confidence_tier == 'HIGH'` với một tin `LOST` đang `OPEN` có `lost.reporter_id != claim.claimant_id`), và **tuyệt đối không trả `handoverCode`** (`R6`).
+3. **Given** `MODERATOR` gọi `POST /api/v1/moderation/claims/{claimId}/request-info` hoặc `/reject` kèm `reason` (`10..1000` ký tự; ngắn hơn trả `400`) **When** kiểm tra trạng thái nguồn **Then**:
+   - `request-info` **chỉ hợp lệ khi Claim đang `PENDING`** (chuyển sang `NEED_MORE_INFO`, gửi `CLAIM_NEED_MORE_INFO`, ghi `audit_logs` `REQUEST_MORE_INFO`); mọi trạng thái khác (`NEED_MORE_INFO`, `ON_HOLD`, `APPROVED`...) trả **`409 Conflict`**.
+   - `reject` **chỉ hợp lệ khi Claim đang `PENDING` hoặc `NEED_MORE_INFO`** (chuyển sang `REJECTED`, gửi `CLAIM_REJECTED`, ghi `audit_logs` `REJECT_CLAIM`, và đưa `FOUND` về `OPEN` nếu không còn Claim hoạt động nào khác); mọi trạng thái khác (`ON_HOLD`, `APPROVED`...) trả **`409 Conflict`**.
+   - Không tồn tại trả `404`, Guest trả `401`, `USER` trả `403`.
+4. **Given** `MODERATOR` mở Nhật ký kiểm toán `GET /api/v1/moderation/reports/{reportId}/audit-logs` **When** truy vấn theo `audit_logs.report_id = :reportId` (mọi sự kiện kiểm duyệt trên `REPORT` và `CLAIM` đều ghi `report_id`) **Then** trả đầy đủ các sự kiện sắp `created_at DESC` kèm `action` chuẩn (`AuditAction`), `entityType`, `entityId`, `targetSummary` (tên Claimant/mã hồ sơ), hiển thị giờ `HH:mm · DD/MM/YYYY` và **100% tiếng Việt tự nhiên (0 tên enum kỹ thuật theo `ui-ux-spec.md` §5.2)**.
 5. **Given** `MODERATOR` mở Lightbox so sánh song song (nút hoặc phím `Z`) **When** đối chiếu ảnh gốc và ảnh chứng minh **Then** hiển thị 2 khung tràn viền 50/50 có zoom `1x / 1.6x / 2.2x` đánh dấu nút đang chọn và ghim ghi chú bí mật dưới chân khung.
 
 ## Hợp đồng API
 
 | Method | Đường dẫn | Mô tả |
 |---|---|---|
-| GET | `/api/v1/moderation/queue` | Hàng đợi nhóm theo món `FOUND` |
-| GET | `/api/v1/moderation/reports/{foundReportId}` | Hồ sơ đối chiếu 2 cột (không chứa `handoverCode`) |
-| POST | `/api/v1/moderation/claims/{claimId}/request-info` | Hỏi thêm bằng chứng + Audit Log |
-| POST | `/api/v1/moderation/claims/{claimId}/reject` | Từ chối Claim + Audit Log |
-| GET | `/api/v1/moderation/reports/{reportId}/audit-logs` | Lịch sử kiểm toán của hồ sơ |
+| GET | `/api/v1/moderation/queue` | Hàng đợi 4 tab loại trừ nhóm theo món `FOUND` |
+| GET | `/api/v1/moderation/reports/{foundReportId}` | Hồ sơ đối chiếu 2 cột (`Cache-Control: private, no-store`, không `handoverCode`) |
+| POST | `/api/v1/moderation/claims/{claimId}/request-info` | Hỏi thêm bằng chứng (`PENDING -> NEED_MORE_INFO`) + Audit Log |
+| POST | `/api/v1/moderation/claims/{claimId}/reject` | Từ chối Claim (`PENDING\|NEED_MORE_INFO -> REJECTED`) + Audit Log |
+| GET | `/api/v1/moderation/reports/{reportId}/audit-logs` | Lịch sử kiểm toán trọn hồ sơ (gồm cả sự kiện Claim) |
 
 ## Dữ liệu & Luật áp dụng
 
-- Đọc `reports`, `claims`, `match_candidates`, `audit_logs` qua các port công khai (Tầng 4 DAG).
+- `moderation/presentation/router.py` (Tầng 4 DAG) sở hữu toàn bộ route `/api/v1/moderation/*`, gọi `reports.ports`, `claims.ports`, `matching.ports`, `platform.ports.IAuditLogReader`.
 - Tuân thủ `R1`, `R2`, `R3`, `R5`, `R6`, `R11`.
 
 ## Giao diện
 
-- Màn hình chuẩn **Ký Gửi Khuôn Viên** (`docs/ux/ui-ux-spec.md` mục 4.4): thanh tiêu đề 1 hàng gọn ở `1280px`, pill Claim cạnh tranh tự xuống dòng có chấm xanh ở Claim chưa xem, hộp thoại cảnh báo khi bấm duyệt mà chưa xem hết Claim khác, hộp thoại `Yêu cầu bổ sung` nhắc không tiết lộ đặc điểm bí mật, thanh công cụ xếp dọc sạch trên `<768px`.
+- Màn hình chuẩn **Ký Gửi Khuôn Viên** (`docs/ux/ui-ux-spec.md` mục 4.4): thanh tiêu đề 1 hàng gọn ở `1280px`, pill Claim cạnh tranh tự xuống dòng có chấm xanh theo dõi phía client cho Claim chưa mở xem, hộp thoại cảnh báo khi bấm duyệt mà chưa xem hết Claim khác, hộp thoại `Yêu cầu bổ sung` nhắc không tiết lộ đặc điểm bí mật, thanh công cụ xếp dọc sạch trên `<768px`.
 
 ## Kiểm thử (TDD — Viết trước khi code)
 
-- Unit test: tính cờ `poachingAlert`, sắp ưu tiên SLA `isOverdue`, chặn từ chối khi lý do `< 10` ký tự.
-- Integration test: `USER` gọi mọi endpoint `/moderation/*` bị `403`, response không có `handoverCode`, `audit_logs` được ghi nguyên tử cùng giao dịch.
-- Trình duyệt: kiểm tra `1280×768` và `1366×820` không tràn ngang, Lightbox phím `Z`/`Esc`, Audit Dialog có backdrop mờ.
+- Unit test: bộ lọc 4 tab loại trừ nhau, `poachingAlert` có cấu trúc, `claimantPastRejections`, chặn `request-info` trên `NEED_MORE_INFO`/`ON_HOLD` (`409`), chặn `reject` trên `ON_HOLD`/`APPROVED` (`409`), chặn lý do `< 10` ký tự (`400`).
+- Integration test: Guest (`401`) và `USER` (`403`) bị chặn trên mọi endpoint `/moderation/*`, response không có `handoverCode`, header `Cache-Control: private, no-store`, `audit_logs` theo `report_id` trả đủ cả sự kiện Claim & Report.
+- Trình duyệt: kiểm tra `1280×768` và `1366×820` không tràn ngang, Lightbox phím `Z`/`Esc`, Audit Dialog có backdrop mờ và 0 enum kỹ thuật.
 
 ## Ngoài phạm vi
 

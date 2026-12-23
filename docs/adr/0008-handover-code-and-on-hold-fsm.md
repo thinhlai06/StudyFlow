@@ -10,9 +10,9 @@ Quy trình xác minh quyền sở hữu có 3 rủi ro nghiệp vụ nghiêm tr�
 
 ## Quyết định
 
-1. **Khóa kép chống duyệt trùng:** Mọi thao tác đổi trạng thái khóa dòng `reports (ORDER BY id ASC) FOR UPDATE` trước `claims`, kèm `PARTIAL UNIQUE INDEX uq_claims_one_approved_per_report` dưới PostgreSQL.
-2. **Trạng thái `ON_HOLD` + `pre_hold_status`:** Khi duyệt Claim A, các Claim đang mở khác (`PENDING`, `NEED_MORE_INFO`) chuyển sang `ON_HOLD` và lưu trạng thái cũ vào `pre_hold_status`. Nếu hoàn tất bàn giao → `AUTO_CLOSED`; nếu Moderator gọi `REVOKE_APPROVAL` → khôi phục từng Claim về đúng `pre_hold_status`. Khi Moderator gỡ tin `REMOVED` → chuyển Claim mở sang `CANCELLED` (trung tính).
-3. **Mã bàn giao 2 bên (`handover_code`):** Sinh 6 ký tự Crockford không nhầm lẫn (`32^6`), hạn 72 giờ, tối đa 5 lần nhập sai (`hmac.compare_digest`), **chỉ hiển thị cho Claimant đã `APPROVED`**. Người nhập xác nhận là **Moderator** (`DROPPED_AT_DESK`) hoặc **Finder / Moderator** (`HELD_BY_FINDER`); Claimant bị `403`.
+1. **Khóa kép chống duyệt trùng & chống Deadlock:** Mọi thao tác đổi trạng thái khóa dòng `reports (ORDER BY id ASC) FOR UPDATE` (riêng `confirm-handover` truy vấn trước `other_found_ids` có Claim anh em cùng `lost_report_id` để khóa trọn tập `{found_report_id, lost_report_id, *other_found_ids}` theo `id ASC`) trước khi khóa `claims`, kèm `PARTIAL UNIQUE INDEX uq_claims_one_approved_per_report` dưới PostgreSQL.
+2. **Trạng thái `ON_HOLD` + `pre_hold_status`:** Khi duyệt Claim A, các Claim đang mở khác (`PENDING`, `NEED_MORE_INFO`) chuyển sang `ON_HOLD` và lưu trạng thái cũ vào `pre_hold_status`. Nếu hoàn tất bàn giao → `AUTO_CLOSED`; nếu Moderator gọi `REVOKE_APPROVAL` → khôi phục từng Claim về đúng `pre_hold_status` (và đặt `handover_code = NULL`). Khi Moderator gỡ tin `REMOVED` → chuyển Claim mở sang `CANCELLED` (trung tính).
+3. **Mã bàn giao 2 bên (`handover_code`):** Sinh 6 ký tự thuộc bảng **31 ký tự Crockford không nhầm lẫn** (`ABCDEFGHJKMNPQRSTUVWXYZ23456789`, loại `0, 1, I, L, O`, tổng `31^6 ≈ 887,5 triệu` tổ hợp), hạn 72 giờ, tối đa 5 lần nhập sai (`hmac.compare_digest` sau chuẩn hóa khoảng trắng/chữ hoa; **bắt buộc `uow.commit()` số lần sai `handover_attempts += 1` trước khi trả `400`/`423`**), **chỉ hiển thị cho Claimant đã `APPROVED`**. Người nhập xác nhận là **Moderator** (`DROPPED_AT_DESK`) hoặc **Finder / Moderator** (`HELD_BY_FINDER`); Claimant bị `403`, và response `ConfirmHandoverResponse` tối giản không trả `proofText` cho Finder.
 
 ## Phương án đã cân nhắc
 

@@ -4,49 +4,77 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 
 ## 1. Bảng phân công Module & Tầng DAG
 
-| Module | Tầng DAG | Chủ sở hữu | Phụ thuộc cho phép (chỉ qua `ports.py`) | Bảng PostgreSQL sở hữu |
+| Module | Tầng DAG | Chủ sở hữu (DRI) | Phụ thuộc cho phép (chỉ qua `ports.py` / `platform.domain`) | Bảng PostgreSQL sở hữu |
 |---|---|---|---|---|
 | `platform` | Tầng 0 | **Thịnh (SM)** | Không phụ thuộc module nghiệp vụ nào | `audit_logs`, `storage_cleanup_queue` |
 | `auth` | Tầng 1 | **Thịnh (SM)** | `platform` | `users`, `refresh_tokens` |
-| `notifications` | Tầng 1 | **Dũng** | `platform`, `auth.ports` | `notifications` |
-| `reports` | Tầng 2 | **Hiếu (PO)** | `platform`, `auth.ports`, `notifications.ports` | `item_categories`, `campus_zones`, `zone_edges`, `reports`, `report_images` |
-| `matching` | Tầng 3 | **Thịnh (SM)** | `platform`, `reports.ports`, `notifications.ports` | `match_candidates` |
+| `notifications` | Tầng 1 | **Dũng** | `platform`, `auth.ports` *(cạnh cùng tầng duy nhất được phép)* | `notifications` |
+| `reports` | Tầng 2 | **Hiếu (PO)** *(chính: `US-04, US-05`; Quang Anh phụ trách `US-03, US-07`; Dũng phụ trách `US-06`)* | `platform`, `auth.ports`, `notifications.ports` | `item_categories`, `campus_zones`, `zone_edges`, `reports`, `report_images` |
+| `matching` | Tầng 3 | **Thịnh (SM)** | `platform`, `auth.ports`, `reports.ports`, `notifications.ports` | `match_candidates` |
 | `claims` | Tầng 3 | **Quang Anh** | `platform`, `auth.ports`, `reports.ports`, `notifications.ports` | `claims`, `claim_evidence_images` |
-| `moderation` | Tầng 4 | **Dũng** | `platform`, `auth.ports`, `reports.ports`, `matching.ports`, `claims.ports`, `notifications.ports` | Không sở hữu bảng riêng (điều phối & đọc thống kê) |
-| `evaluation` | Ngoại tuyến | **Thịnh + Hiếu** | `matching.domain` (chỉ chạy CLI/CI) | Không đụng DB production |
+| `moderation` | Tầng 4 | **Dũng** | `platform`, `auth.ports`, `reports.ports`, `matching.ports`, `claims.ports`, `notifications.ports` | Không sở hữu bảng riêng (điều phối, đọc thống kê & chạy Cron `CR-01`) |
+| `evaluation` | Ngoại tuyến | **Thịnh (DRI) + Hiếu** | `matching.domain`, `platform.domain` (chỉ chạy CLI/CI) | Không đụng DB production |
 
 ## 2. Danh sách Port Công khai (`<module>/ports.py`)
 
-### `platform/ports.py`
+### `platform/ports.py` & `platform/domain/text_norm.py`
+- `platform/domain/text_norm.py` *(thuần Python, dùng chung giữa `reports` và `matching`)*: `normalize_vietnamese_ascii(text) -> str` (`NFC -> lower -> đ/d -> bỏ dấu NFD`), `tokenize_vietnamese(text) -> list[str]`.
 - `IClock`: `now_utc() -> datetime`
-- `IFileStorage`: `put_bytes(key, data, content_type)`, `delete_objects(keys)`, `presign_get(key, expires_seconds, cache_control)`
+- `IFileStorage`: `put_bytes(key, data, content_type)`, `delete_objects(keys)`, `presign_get(key, expires_seconds, cache_control)` *(bản local dùng HMAC-signed URL tại `/api/v1/local-storage/{signed_token}`)*
 - `IUnitOfWork`: context manager `commit()`, `rollback()`, `flush()`
-- `IDomainEventBus`: `publish(event)`, `subscribe(event_type, handler)`
-- `IAuditLogger`: `record(actor_id, actor_role, action, entity_type, entity_id, reason, metadata)`
-- `IStorageCleanupQueue`: `enqueue(r2_keys)`, `fetch_pending(limit)`, `mark_deleted(ids)`
+- `IDomainEventBus`: `publish(event)`, `subscribe(event_type, handler)` *(sự kiện: `ReportPublishedEvent`, `LostReportResolvedEvent`)*
+- `IAuditLogger`: `record(actor_id: UUID | None, actor_role: str, action: str, entity_type: str, entity_id: UUID, report_id: UUID | None, reason: str | None, metadata: dict)`
+- `IAuditLogReader`: `list_by_report(report_id: UUID) -> list[AuditLogRecord]`, `count_by_report(report_id: UUID) -> int`
+- `IStorageCleanupQueue`: `enqueue(r2_keys: list[str], reason: str)`, `fetch_pending(limit: int, max_retries: int = 5)`, `mark_deleted(ids: list[UUID])`, `record_failure(id: UUID, now_utc: datetime)`
 
 ### `auth/ports.py`
 - `ICurrentUser`: `get_optional() -> AuthenticatedUser | None`, `require_user() -> AuthenticatedUser`, `require_moderator() -> AuthenticatedUser`
-- `IUserLookup`: `get_by_id(user_id) -> UserSummary | None`, `get_by_ids(user_ids) -> dict[UUID, UserSummary]`
+- `IUserLookup`: `get_by_id(user_id) -> UserSummary | None`, `get_by_ids(user_ids) -> dict[UUID, UserSummary]`, `list_moderator_ids() -> list[UUID]` *(với `UserSummary(id, email, full_name, role, created_at)`)*
 
 ### `notifications/ports.py`
 - `INotificationService`: `notify(user_id, notif_type, title, message, target_url)`
 - `IEmailSender`: `send(to_email, subject, body)` *(v1.0 dùng `LogEmailSender`)*
 
 ### `reports/ports.py`
-- `IImageFeaturePort` *(outbound port do `reports` định nghĩa, adapter từ `matching` nối ở `composition_root.py`)*: `extract_features(image_bytes) -> ImageFeatureVector`
-- `ICampusCatalogPort`: `get_category(code)`, `get_category_affinity(c1, c2) -> float`, `get_zone_distance(z1, z2) -> int | None`
-- `IReportReadPort`: `get_report_summary(report_id)`, `list_matching_candidates(target_type, category_code, min_occurred_at, limit=200)`, `get_moderation_report_detail(report_id)`
-- `IReportStatusPort`: `lock_reports_for_update(report_ids: list[UUID])`, `mark_under_verification(found_id)`, `mark_open_if_no_active_claims(found_id)`, `mark_awaiting_handover(found_id)`, `mark_resolved(report_id)`, `mark_removed(found_id)`
+- `IImageFeaturePort` *(outbound port do `reports` định nghĩa; Sprint 1 gắn `NoOpImageFeatureAdapter`, từ Sprint 2 gắn `LightweightImageFeatureAdapter` từ `matching` tại `composition_root.py`)*: `extract_features(image_bytes) -> ImageFeatureVector | None`
+- `ITextFeaturePort` *(outbound port do `reports` định nghĩa, adapter từ `matching` nối ở `composition_root.py`)*: `extract_term_counts(title: str, public_description: str, masked_identifier: str | None, zone_name: str | None) -> dict[str, int]`
+- `ICampusCatalogPort`: `get_category(code)`, `get_category_affinity(c1, c2) -> float`, `get_compatible_category_codes(code) -> list[str]`, `get_zone_distance(z1, z2) -> int | None`
+- `IReportReadPort`:
+  - `get_report_summary(report_id)` và `get_report_summaries(report_ids: list[UUID]) -> dict[UUID, ReportSummary]`
+  - `list_matching_candidates(target_type, compatible_category_codes, min_occurred_at, max_occurred_at, exclude_reporter_id, limit=200) -> list[MatchingCandidateReport]` *(kèm vector ảnh & `text_term_counts`)*
+  - `get_moderation_report_detail(report_id)`
+  - `list_report_image_r2_keys(report_id) -> list[str]`
+  - `get_dashboard_report_stats() -> DashboardReportStats`
+- `IReportStatusPort`:
+  - `lock_reports_for_update(report_ids: list[UUID])` *(luôn sắp `ORDER BY id ASC`)*
+  - `mark_under_verification(found_id)`
+  - `mark_open(found_id)` *(được `claims` gọi sau khi xác nhận 0 Claim hoạt động và `status == UNDER_VERIFICATION` / khi `revoke`)*
+  - `mark_awaiting_handover(found_id)`
+  - `mark_resolved(report_id, resolved_at)`
+  - `mark_removed(report_id)` *(chấp nhận cả `LOST` và `FOUND`)*
+  - `expire_open_reports(now_utc) -> list[ExpiredReportInfo]` & `list_reports_due_for_media_purge(cutoff_utc)` / `mark_media_purged(report_ids, now_utc)` *(CR-01)*
 
 ### `matching/ports.py`
-- `IMatchingService`: `compute_matches_for_report(report_id)`, `get_top_matches_for_moderator(found_report_id) -> list[ModeratorMatchHint]`
+- `IMatchingService`: `compute_matches_for_report(report_id)`, `get_top_matches_for_moderator(found_report_id) -> list[ModeratorMatchHint]`, `get_match_for_pair(lost_report_id, found_report_id) -> ModeratorMatchHint | None`
 
 ### `claims/ports.py`
-- `IClaimQueryPort`: `list_claims_for_found_report(found_id)`, `count_past_rejections(user_id) -> int`, `list_queue_grouped_by_found(status_tab, page, page_size)`
-- `IClaimResolutionPort`: `approve_claim(claim_id, moderator_id, note)`, `request_more_info(claim_id, moderator_id, question)`, `reject_claim(claim_id, moderator_id, reason)`, `revoke_approval(claim_id, moderator_id, reason)`, `cancel_all_open_claims_for_removed_report(found_id, moderator_id, reason)`
+- `IClaimQueryPort`:
+  - `list_claims_for_found_report(found_id)`
+  - `count_past_rejections(user_id) -> int`
+  - `list_queue_grouped_by_found(status_tab, page, page_size)`
+  - `list_finder_handovers(finder_user_id) -> list[FinderHandoverItem]` *(phục vụ `GET /api/v1/me/finder-handovers` — không lộ `handover_code` hay `proof_text`)*
+  - `get_dashboard_claim_stats(now_utc) -> DashboardClaimStats`
+- `IClaimResolutionPort`:
+  - `approve_claim(claim_id, moderator_id, note)`
+  - `request_more_info(claim_id, moderator_id, question)`
+  - `reject_claim(claim_id, moderator_id, reason)`
+  - `revoke_approval(claim_id, moderator_id, reason)`
+  - `cancel_all_open_claims_for_removed_report(found_id, moderator_id, reason) -> list[str]` *(trả danh sách R2 key `claim_evidence_images` cần đưa vào `storage_cleanup_queue`)*
+  - `unlink_removed_lost_report(lost_id)`
+  - `collect_evidence_r2_keys_for_reports(report_ids: list[UUID]) -> list[str]` *(CR-01 dọn ảnh sau 30 ngày)*
 
-## 3. Quy tắc kiểm soát tệp dùng chung
+## 3. Quy tắc kiểm soát tệp dùng chung & Phân quyền Router
 
-- `backend/app/composition_root.py`, `backend/app/main.py`, `ci-cd/`, `alembic/env.py` và `tests/architecture/` do **Thịnh (SM)** phụ trách rà soát.
-- Mọi PR có file migration Alembic mới phải gắn nhãn **`migration`** và merge tuần tự từng PR một (không sửa migration đã merge vào nhánh chính).
+- `backend/app/composition_root.py`, `backend/app/main.py`, `ci-cd/`, `alembic/env.py` và `tests/architecture/` do **Thịnh (SM)** phụ trách rà soát (khi Thịnh mở PR đụng các tệp này, **Quang Anh** review bắt buộc).
+- **`moderation/presentation/router.py` (Tầng 4)** sở hữu toàn bộ nhóm route `/api/v1/moderation/*` (ủy quyền nghiệp vụ `approve`, `request-info`, `reject`, `revoke` sang `claims.ports.IClaimResolutionPort`) và điều phối endpoint cron `CR-01` `POST /api/v1/internal/cron/expire-reports` (để hợp lệ khi gọi đồng thời `reports`, `claims`, `notifications` và `platform` mà không vi phạm DAG).
+- Mọi PR có file migration Alembic mới phải gắn nhãn **`migration`**, vượt qua kiểm tra `alembic heads == 1` và merge tuần tự từng PR một (không sửa migration đã merge).
