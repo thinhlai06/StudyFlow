@@ -1,0 +1,289 @@
+/api/v1/catalog/categories:
+  get:
+    tags: [Reports]
+    summary: Lấy danh sách 8 danh mục đồ vật chuẩn (công khai)
+    operationId: listCategories
+    security: []
+    responses:
+      '200':
+        description: Danh sách danh mục kèm cờ bắt buộc che mờ.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/reports.yaml#/CategoryItem
+
+/api/v1/catalog/zones:
+  get:
+    tags: [Reports]
+    summary: Lấy danh sách 8 khu vực khuôn viên kèm khu liền kề (công khai)
+    operationId: listCampusZones
+    security: []
+    responses:
+      '200':
+        description: Danh sách khu vực khuôn viên.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/reports.yaml#/CampusZoneItem
+
+/api/v1/reports:
+  get:
+    tags: [Reports]
+    summary: Xem, tìm kiếm (tiếng Việt có/không dấu) và lọc bảng tin công khai
+    operationId: listPublicReports
+    security: []
+    parameters:
+      - name: q
+        in: query
+        description: Từ khóa tìm kiếm tiếng Việt (tự bỏ dấu & xử lý đ/d).
+        schema:
+          type: string
+          maxLength: 120
+      - name: type
+        in: query
+        schema:
+          $ref: ../schemas/reports.yaml#/ReportType
+      - name: categoryCode
+        in: query
+        schema:
+          type: string
+      - name: zoneCode
+        in: query
+        schema:
+          type: string
+      - name: includeResolved
+        in: query
+        description: Khi `true`, hiển thị thêm tin `AWAITING_HANDOVER` và `RESOLVED` (chỉ đọc).
+        schema:
+          type: boolean
+          default: false
+      - name: dateFrom
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: dateTo
+        in: query
+        schema:
+          type: string
+          format: date
+      - $ref: ../common/parameters.yaml#/parameters/Page
+      - $ref: ../common/parameters.yaml#/parameters/PageSize
+    responses:
+      '200':
+        description: Danh sách báo cáo công khai đã lọc theo chính sách riêng tư (R2).
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reports.yaml#/PublicReportListResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+
+  post:
+    tags: [Reports]
+    summary: Tạo báo cáo LOST hoặc FOUND mới kèm tối đa 3 ảnh (multipart/form-data)
+    operationId: createReport
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [type, categoryCode, title, occurredAt]
+            properties:
+              type:
+                $ref: ../schemas/reports.yaml#/ReportType
+              categoryCode:
+                type: string
+              zoneCode:
+                type: [string, 'null']
+              title:
+                type: string
+                minLength: 5
+                maxLength: 160
+              publicDescription:
+                type: string
+                maxLength: 2000
+              maskedIdentifier:
+                type: [string, 'null']
+                maxLength: 40
+              occurredAt:
+                type: string
+                format: date-time
+              secretVerificationNote:
+                type: [string, 'null']
+                maxLength: 1000
+              privateProofNote:
+                type: [string, 'null']
+                maxLength: 1000
+              handoverMode:
+                $ref: ../schemas/reports.yaml#/HandoverMode
+              deskName:
+                type: [string, 'null']
+                maxLength: 120
+              deskLockerDetail:
+                type: [string, 'null']
+                maxLength: 120
+              finderContactInfo:
+                type: [string, 'null']
+                maxLength: 160
+              preferredMeetupNote:
+                type: [string, 'null']
+                maxLength: 200
+              blurPublicPhoto:
+                type: boolean
+                default: true
+              hintLostReportId:
+                type: [string, 'null']
+                format: uuid
+              images:
+                type: array
+                maxItems: 3
+                items:
+                  type: string
+                  format: binary
+    responses:
+      '201':
+        description: Tạo báo cáo thành công, ảnh lưu trên R2 và đã kích hoạt Matching.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reports.yaml#/PublicReportDetail
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '429':
+        $ref: ../common/responses.yaml#/responses/TooManyRequests
+
+/api/v1/reports/{reportId}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ReportId
+  get:
+    tags: [Reports]
+    summary: Xem chi tiết báo cáo theo phân tầng riêng tư (Guest & User)
+    operationId: getPublicReportDetail
+    security: []
+    responses:
+      '200':
+        description: Chi tiết báo cáo an toàn theo quyền người gọi.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reports.yaml#/PublicReportDetail
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+
+  patch:
+    tags: [Reports]
+    summary: Cập nhật báo cáo của chính mình (khóa trường nhạy cảm khi FOUND != OPEN — R7)
+    operationId: updateReport
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/reports.yaml#/UpdateReportRequest
+    responses:
+      '200':
+        description: Đã cập nhật và tính lại gợi ý khớp nếu trường công khai đổi.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reports.yaml#/PublicReportDetail
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+
+/api/v1/reports/{reportId}/close:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ReportId
+  post:
+    tags: [Reports]
+    summary: Chủ tin tự đóng báo cáo (chỉ cho phép khi đang OPEN — R7)
+    operationId: closeOwnReport
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    responses:
+      '200':
+        description: Báo cáo đã chuyển sang trạng thái CLOSED.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reports.yaml#/PublicReportDetail
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+
+/api/v1/reports/{reportId}/images/{imageId}/url:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ReportId
+    - $ref: ../common/parameters.yaml#/parameters/ImageId
+  get:
+    tags: [Reports]
+    summary: Lấy Presigned GET URL cho ảnh báo cáo (variant=orig chỉ cấp cho Finder & Moderator — R2)
+    operationId: getReportImageUrl
+    security: []
+    parameters:
+      - name: variant
+        in: query
+        required: true
+        schema:
+          type: string
+          enum: [public, orig]
+    responses:
+      '200':
+        description: Presigned URL ngắn hạn (15m public, 5m private no-store cho orig).
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/PresignedUrlResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+
+/api/v1/me/reports:
+  get:
+    tags: [Reports]
+    summary: Danh sách báo cáo LOST/FOUND do người dùng hiện tại đã đăng
+    operationId: listMyReports
+    parameters:
+      - $ref: ../common/parameters.yaml#/parameters/Page
+      - $ref: ../common/parameters.yaml#/parameters/PageSize
+    responses:
+      '200':
+        description: Danh sách báo cáo cá nhân.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reports.yaml#/PublicReportListResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized

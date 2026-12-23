@@ -1,0 +1,116 @@
+ClaimStatus:
+  type: string
+  enum:
+    - PENDING
+    - NEED_MORE_INFO
+    - ON_HOLD
+    - APPROVED
+    - HANDED_OVER
+    - REJECTED
+    - REVOKED
+    - WITHDRAWN
+    - AUTO_CLOSED
+    - CANCELLED
+
+ClaimEvidencePhoto:
+  type: object
+  required: [id, sortOrder]
+  properties:
+    id:
+      type: string
+      format: uuid
+    sortOrder:
+      type: integer
+
+PickupSlipInfo:
+  type: object
+  description: Chỉ trả về cho chính Claimant khi Claim ở trạng thái APPROVED (R2, R6).
+  required: [handoverCode, handoverExpiresAt, handoverMode]
+  properties:
+    handoverCode:
+      type: string
+      pattern: '^[A-HJ-KM-NP-Z2-9]{6}$'
+      example: K7M49P
+    handoverExpiresAt:
+      type: string
+      format: date-time
+    handoverMode:
+      $ref: ./reports.yaml#/HandoverMode
+    deskName:
+      type: [string, 'null']
+      description: Mở tên quầy công cộng; tuyệt đối không lộ số tủ nội bộ.
+    finderDisplayName:
+      type: [string, 'null']
+    finderContactInfo:
+      type: [string, 'null']
+      description: Chỉ có khi HELD_BY_FINDER.
+    preferredMeetupNote:
+      type: [string, 'null']
+
+ClaimDetailResponse:
+  type: object
+  required:
+    - id
+    - foundReport
+    - status
+    - proofText
+    - evidencePhotos
+    - createdAt
+    - updatedAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    foundReport:
+      $ref: ./reports.yaml#/PublicReportCard
+    lostReportId:
+      type: [string, 'null']
+      format: uuid
+    status:
+      $ref: '#/ClaimStatus'
+    proofText:
+      type: string
+    moderatorNote:
+      type: [string, 'null']
+    evidencePhotos:
+      type: array
+      maxItems: 2
+      items:
+        $ref: '#/ClaimEvidencePhoto'
+    pickupSlip:
+      oneOf:
+        - $ref: '#/PickupSlipInfo'
+        - type: 'null'
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+
+ClaimListResponse:
+  type: object
+  required: [items, meta]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/ClaimDetailResponse'
+    meta:
+      $ref: ./common.yaml#/PageMeta
+
+ConfirmHandoverRequest:
+  type: object
+  required: [handoverCode, verifiedStudentId]
+  properties:
+    handoverCode:
+      type: string
+      minLength: 6
+      maxLength: 8
+      example: K7M49P
+    verifiedStudentId:
+      type: boolean
+      description: Bắt buộc `true` khi xác nhận tại quầy (`DROPPED_AT_DESK`).
+    note:
+      type: [string, 'null']
+      maxLength: 500

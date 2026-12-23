@@ -1,25 +1,27 @@
-# Nghi thức Scrum rút gọn
+# Quy trình Scrum Rút gọn (3 Sprint × 7 Ngày)
 
-Mỗi Sprint dài 7 ngày. Sprint 0 (setup, một mình Thịnh làm) chạy trước Ngày 1, sau đó là 3 Sprint: Ngày 1 đến 7, 8 đến 14, 15 đến 21.
+Nhóm 4 thành viên áp dụng Scrum rút gọn tối ưu cho tiến độ 21 ngày (mỗi thành viên ~3 giờ/ngày).
 
-| Nghi thức | Thời điểm và thời lượng | Mục tiêu và vai trò |
-|---|---|---|
-| Sprint Planning (kèm Refinement) | Ngày 1, 8, 15; 45 phút | Hiếu (PO) trình bày ưu tiên và AC. Cả nhóm xác nhận SP, phụ thuộc, người nhận; rà trước các US của Sprint kế. Thịnh (SM) chốt Sprint Goal và tạo issue của Sprint. |
-| Daily Standup | Hằng ngày; 10 phút, cùng khung giờ (nhắn tin nếu bận) | Thịnh chủ trì. Hôm qua làm gì? Hôm nay làm gì? Vướng gì? Cập nhật trạng thái issue. Bị chặn quá 30 phút thì báo ngay. |
-| Check-in giữa Sprint | Ngày 4, 11, 18; 15 phút | Hiếu và Thịnh xem SP đã Done so với kế hoạch. Quyết định cắt scope nếu trễ. |
-| Sprint Review / Demo | Ngày 7, 14, 21; 30 phút | Mỗi người demo phần mình **trên link deploy**. Hiếu nghiệm thu theo AC. |
-| Sprint Retrospective | Ngay sau Review; 15 phút | Thịnh chủ trì. Làm tốt, cần sửa, chọn 1 đến 2 cải tiến. Cập nhật số giờ cho 1 SP và điểm năng lực theo số liệu thật. |
+## 1. Vai trò trong Nhóm
 
-## Vai trò
+- **Thịnh — Scrum Master (SM) & Tech Lead:** Điều phối nghi thức, giữ sạch kiến trúc Hexagonal DAG 4 tầng, review PR `migration` và bảo mật, phụ trách `platform`, `auth`, `matching`, `evaluation`.
+- **Hiếu — Product Owner (PO) & BA Lead:** Quản lý Backlog, nghiệm thu AC theo góc nhìn sinh viên/kiểm duyệt viên, phụ trách `reports` và thu thập ảnh thật không PII cho bộ đánh giá.
+- **Quang Anh — Developer:** Phụ trách `claims` (FSM `ON_HOLD`, khóa ACID, mã bàn giao), khung Responsive Shell (`US-08`) và phần Anti-Spam Claim của `CR-01`.
+- **Dũng — Developer:** Phụ trách `moderation` (bàn làm việc 2 cột, Lightbox, Audit Log, Dashboard) và `notifications` (In-App Notification Center).
 
-- **Thịnh (SM):** điều phối Scrum, sở hữu Platform và toàn bộ Sprint 0, kiểm soát quy trình.
-- **Hiếu (PO):** sở hữu Backlog, AC và nghiệm thu.
-- **Quang Anh, Dũng (Dev):** làm các module được giao, review chéo.
+## 2. Nghi thức trong Mỗi Sprint (7 Ngày)
 
-## Khi trễ tiến độ
+| Nghi thức | Thời điểm | Thời lượng | Đầu ra |
+|---|---|---|---|
+| Sprint Planning | Sáng Ngày 1 của Sprint | 45 phút | Chốt danh sách US, thứ tự port chặn nhau, hạn nội bộ |
+| Daily Standup (nhắn/họp ngắn) | 21:00 hằng ngày | 10 phút | Hôm nay xong gì, mai làm gì, đang bị chặn ở port/migration nào |
+| Check-in Giữa Sprint | Tối Ngày 4 của Sprint | 15 phút | So tiến độ thực tế với mục tiêu, kích hoạt cắt giảm sớm nếu cần |
+| Sprint Review & Demo | Chiều Ngày 7 | 30 phút | Demo trực tiếp trên link Render thật; PO nghiệm thu từng AC |
+| Sprint Retrospective | Ngay sau Review | 15 phút | 1 điều làm tốt, 1 điều sửa ngay ở Sprint sau; hiệu chỉnh năng suất SP |
 
-Cắt scope theo thứ tự trong kế hoạch: US-34 và US-25, rồi US-05, US-32 và US-33, US-14, US-06, cuối cùng đơn giản hóa US-12 và US-13. Không bao giờ cắt US-01, 02, 03, 24a/b, 27, 28.
+## 3. Quy tắc Xử lý Khi Trễ Tiến độ (Thứ tự Cắt giảm An toàn)
 
-## Mốc quan trọng
-
-- **Feature Freeze** chiều Ngày 18. Ngày 19 đến 21 chỉ sửa lỗi và diễn tập demo.
+Nếu đến tối Ngày 4 tỷ lệ hoàn thành dưới 50% hoặc gặp rủi ro kỹ thuật:
+1. **Giữ nguyên 100% nhóm Must cốt lõi** (đặc biệt: Auth, CRUD Lost/Found + R2 Blur, Matching + Đánh giá 36 cặp, Claim kín, Moderator 2 cột + Handover Code + Audit Log, và `CR-01` + Regression Tests).
+2. **Thứ tự cắt giảm Should khi thiếu thời gian:** cắt trước `US-20` (đối chứng ONNX, giữ nguyên `lightweight` cho báo cáo 36+12 cặp) → rút gọn biểu đồ nâng cao của `US-18` (giữ KPI thẻ đếm) → rút gọn bộ lọc nâng cao của `US-17` (giữ tab danh sách & Phiếu nhận đồ).
+3. **Không bao giờ cắt** kiểm thử tự động, kiểm thử phân quyền `orig.webp`, hay quy trình review chéo.

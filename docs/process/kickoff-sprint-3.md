@@ -1,43 +1,23 @@
-# Kickoff và Sprint Planning 3
+# Kickoff Sprint 3 (Ngày 15 – 21): Bàn giao 2 Bên, Đánh giá 36 Cặp, Tag `v1.0.0` & Bảo trì `CR-01`
 
-Chương trình khởi động Sprint 3 (Ngày 15, 45 phút, cả 4 người; Thịnh chủ trì, Hiếu trình bày ưu tiên và AC). Kế hoạch: [sprint-plan.md](sprint-plan.md). Nghi thức chung: [scrum.md](scrum.md).
+## Mục tiêu Sprint 3
 
-## Mục tiêu của buổi
+Hoàn tất vòng đời trao trả (`confirm-handover`, `revoke`, `remove`, trang cá nhân, Dashboard Moderator), hoàn thiện báo cáo thực nghiệm **36 cặp** (+ đối chứng ONNX), **chốt Feature Freeze & gắn tag `v1.0.0` vào chiều Ngày 18**, sau đó triển khai trọn vẹn Yêu cầu Bảo trì **`CR-01`** (`v1.1.0`) kèm bộ `tests/regression/` và diễn tập demo.
 
-- Chốt dứt điểm phần tồn từ Sprint 2 (nhất là US-18 `#76` vì chặn một phần US-13).
-- Đưa mục **Must cuối cùng** (US-13 Plan) lên ưu tiên số 1 đầu tuần để xong trước hết Ngày 16.
-- Mọi người xác nhận spec Sprint 3, các port liên module mới và mốc **Feature Freeze chiều Ngày 18**.
+## Kế hoạch theo Ngày
 
-## Chuẩn bị trước buổi (khoảng 30 phút, mỗi người)
+| Ngày | Thịnh (SM) | Hiếu (PO) | Quang Anh | Dũng |
+|---|---|---|---|---|
+| **15** | Xây CLI `evaluate_matching.py` chạy tái lập 36 cặp, xuất bảng ngưỡng, Recall@5, MRR & độ trễ (`US-19`) | Hoàn thiện `pairs_v1.json`, `background_corpus.json` & test kiểm định dataset (`US-19`) | Cài đặt `US-15` (`confirm-handover`, khóa 5 lần sai, hạn 72h, đóng đồng thời `FOUND` + `LOST`, tự rút Claim anh em) | Cài đặt `US-16` (`revoke` khôi phục `pre_hold_status` & `remove` chuyển `CANCELLED` + xếp hàng đợi xóa R2) |
+| **16** | Xuất `docs/evaluation/report-v1.0.md` từ số đo thật; bắt đầu `US-20` (optional `.[eval-onnx]` MobileNetV3 A/B) | Chuẩn bị 12 cặp unseen holdout (`pairs_cr01_holdout.json`) giữ kín cho `CR-01` | Hoàn tất `US-15` & cài đặt `US-17` (Trang *"Của tôi"*: Tin đăng + ô nhập mã của Finder + Yêu cầu nhận + Phiếu nhận) | Hoàn tất `US-16` & bắt đầu `US-18` (Dashboard thống kê tỷ lệ trao trả & quá hạn >72h) |
+| **17** | Hoàn tất `US-20` (so sánh `lightweight_v10` vs `onnx_v10`); rà soát toàn hệ thống chuẩn bị `v1.0.0` | Kiểm thử nghiệm thu toàn bộ `US-01..US-20` trên bản dựng staging/Render | Hoàn tất `US-17` & chạy test hồi quy đầu-cuối cho luồng Claim | Hoàn tất `US-18` & kiểm thử Laptop `1280×768` |
+| **18** | **Feature Freeze 17:00:** Merge sạch PR cuối của v1.0, CI xanh 100%, **gắn tag Git `v1.0.0`** | Nghiệm thu mốc `v1.0.0` | Hỗ trợ sửa lỗi nhỏ trước tag `v1.0.0` | Hỗ trợ sửa lỗi nhỏ trước tag `v1.0.0` |
+| **19** | Mở nhánh `maintenance/CR-01-...`: cài `MatchingScorerV11` + chạy đối chứng 36 frozen & 12 unseen pairs (`US-21`) | Cài phần `CR-01`: migration `expires_at`, lọc lazy & endpoint cron hết hạn 30 ngày + dọn R2 (`US-21`) | Cài phần `CR-01`: chống spam Claim (`>=3 lần` / cooldown `15 phút` → `429 Retry-After`) (`US-21`) | Viết GitHub Actions `cr01-daily-expiry.yml` + thông báo hết hạn & rà soát UI `429` (`US-21`) |
+| **20** | Hoàn thiện `tests/regression/test_cr01_regression.py` + `report-cr01-comparison.md`; Review chéo & Merge `CR-01` → **tag `v1.1.0`** | Kiểm thử toàn bộ luồng trên link Render thật sau deploy `v1.1.0` | Kiểm tra bảo mật & 0 lỗi Console trên Mobile `390px` | Kiểm tra Bàn kiểm duyệt & Dashboard trên Laptop `1280px` |
+| **21** | Đóng gói báo cáo Git/PR/TDD/Architecture/Evaluation; **Diễn tập Demo trọn vẹn** | Dẫn kịch bản Demo theo góc nhìn người dùng | Trình bày phần bảo mật Claim & FSM | Trình bày phần Bàn kiểm duyệt 2 cột & Audit Log |
 
-1. Kéo `main` mới nhất; `dotnet build` và `dotnet test` xanh.
-2. Đọc spec của **bạn** (bảng ở [sprint-plan.md](sprint-plan.md), mục Sprint 3 chi tiết) và issue tương ứng (`#103` đến `#110`).
-3. Đọc [module-map.md](../architecture/module-map.md) phần port mới (`IPlanLookup`, `IPlanTaskPort`, `IBackupStore`).
-4. Dũng đọc lại điều khoản YouTube cho câu hỏi mở OQ4 trong [ADR-0010](../adr/0010-youtube-music.md).
+## Thứ tự Cắt giảm nếu trễ trước Ngày 18
 
-## Chương trình (45 phút)
-
-| Phút | Nội dung | Ai |
-|---|---|---|
-| 0 đến 8 | Nhìn lại Sprint 2: 8/9 US đã merge; chốt ngày đóng việc tồn `#76` (US-18), `#98`, `#99` | Thịnh |
-| 8 đến 18 | Mục tiêu Sprint 3: 100% Must (US-13) + Should theo thứ tự ưu tiên; Feature Freeze chiều Ngày 18; Ngày 19 đến 21 sửa lỗi và diễn tập demo | Hiếu |
-| 18 đến 28 | Chốt port giữa Plans và Tasks (`IPlanLookup`, `IPlanTaskPort`), cấu trúc sao lưu (US-06), và OQ4 cho Nhạc YouTube (ADR-0010) | Thịnh, Dũng |
-| 28 đến 40 | Xác nhận các điểm đã chốt trong spec (bảng dưới) và thứ tự cắt giảm nếu trễ | Cả nhóm |
-| 40 đến 45 | Mỗi người chốt bước đầu tiên hôm nay | Thịnh |
-
-## Điểm cần chốt trong buổi
-
-| Điểm | Spec | Người quyết |
-|---|---|---|
-| Dùng `formatVersion: 1` theo OpenAPI (thay cho `schemaVersion` ở backlog nháp) và chuỗi xác nhận xóa `"XÓA TOÀN BỘ"` | US-06 | Thịnh, Hiếu |
-| Dải Plan trên `/lich` tải song song `GET /api/plans` ở client (không đổi schema `EventOccurrence`) | US-13 | Hiếu, Thịnh |
-| Quy tắc lặp R8 bắt buộc có `UNTIL` (≤ 2 năm) hoặc `COUNT` (≤ 200), không cho lặp vô hạn | US-14 | Hiếu, Thịnh |
-| Bổ sung trường tùy chọn `deckName` trong `ReviewCard` để hiện tên bộ khi ôn trộn | US-25 | Quang Anh, Hiếu |
-| OQ4 (ADR-0010): player luôn hiển thị ≥ 200x200px không che; tự tạm dừng khi nghỉ được, vào lại giờ học thử phát hoặc hiện nút "Phát tiếp nhạc" nếu trình duyệt chặn | US-33 | Dũng, Hiếu |
-| US-05 chỉ sửa giao diện trên `/cai-dat`, giữ nguyên API `/api/settings` đã có từ US-02; Thịnh review | US-05 | Quang Anh, Thịnh |
-
-## Thứ tự cắt giảm nếu trễ (theo scrum.md)
-
-1. Giữ bằng mọi giá: **US-18** (tồn Sprint 2, Must) và **US-13** (Plan, Must).
-2. Nếu thiếu thời gian trước Feature Freeze chiều Ngày 18, cắt theo thứ tự từ mục ưu tiên thấp nhất: US-34 → US-33/US-32 (hoặc thay bằng US-35 nếu vướng OQ4) → US-14 → US-25 → US-05 → US-06.
-3. Không mở tính năng mới sau chiều Ngày 18; dành Ngày 19 đến 21 cho sửa lỗi, kiểm thử trên link Render thật và diễn tập demo.
+1. Cắt `US-20` (ONNX đối chứng — vẫn giữ nguyên chiến lược nhẹ & báo cáo 36+12 cặp).
+2. Rút gọn biểu đồ phụ của `US-18` (giữ các thẻ KPI bắt buộc & danh sách quá hạn 72h).
+3. **Tuyệt đối không cắt:** `US-15`, `US-16`, `US-19` (36 cặp), tag `v1.0.0` và `US-21` (`CR-01` + Regression Tests).

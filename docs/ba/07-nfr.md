@@ -1,70 +1,41 @@
-# 07. Yêu cầu phi chức năng (NFR)
+# 07. Yêu cầu Phi chức năng (Non-Functional Requirements — NFR)
 
-Các mục đánh dấu **(đề xuất)** là đề xuất của nhóm kỹ thuật, chưa có trong kế hoạch gốc, cần Hiếu (PO) xác nhận. Mục còn lại lấy từ backlog và quy tắc nghiệp vụ.
+Tập hợp các tiêu chuẩn chất lượng đo lường được cho CampusFind (tương ứng mục 3.3 trong chuẩn SRS IEEE 830).
 
-## 1. Bảo mật và riêng tư
+## 1. Hiệu năng & Giới hạn Tài nguyên
 
-| Mã | Yêu cầu | Nguồn |
-|---|---|---|
-| SEC-1 | Cô lập dữ liệu: `OwnerId` chỉ lấy từ server qua `ICurrentOwner`; mọi truy vấn qua Global Query Filter; cấm `IgnoreQueryFilters` và SQL thô khi chưa có review của Thịnh. | R1 |
-| SEC-2 | Mỗi US thêm dữ liệu mới phải có integration test chứng minh hai không gian không thấy dữ liệu nhau. | R1 |
-| SEC-3 | Mã không gian ngẫu nhiên 128-bit; cookie `HttpOnly`, `Secure`, `SameSite=Lax`, hạn 1 năm. | US-02 |
-| SEC-4 | Toàn bộ truy cập qua HTTPS (Render cấp sẵn). | US-03 |
-| SEC-5 | Chuỗi kết nối và khóa chỉ nằm ở biến môi trường hoặc secret, không commit. Repo công khai; CI quét secret bằng gitleaks. | US-03, S0-05 |
-| SEC-6 | Không fetch URL do người dùng gửi: chỉ tách ID YouTube bằng regex và tự dựng URL (chống SSRF). | R10 |
-| SEC-7 | Khi khôi phục từ file JSON, bỏ qua `OwnerId` trong file và gán `OwnerId` hiện tại; giới hạn dung lượng file; ánh xạ lại mọi ID. | US-06 |
-| SEC-8 | Rate limit cho endpoint ghi và nhập hàng loạt theo IP và theo `OwnerId` (US-07, đang ở Backlog). | R9, US-07 |
-| SEC-9 | Làm sạch (sanitize) nội dung HTML của thẻ nếu cho phép định dạng. | US-22 |
-| SEC-10 | Không đưa dữ liệu cá nhân vào repo public hoặc issue. | AGENTS.md |
+| Mã | Tiêu chí | Mục tiêu đo kiểm | Cách xác minh |
+|---|---|---|---|
+| NFR-01 | Độ trễ API đọc/lọc bảng tin (`GET /api/v1/reports`) | P95 `< 300 ms` (khi container đã nóng, 1.000 bản ghi) | Integration benchmark + chỉ mục `(type, status, occurred_at DESC)` |
+| NFR-02 | Độ trễ tính điểm Matching (`S_total`) | P95 `< 250 ms` trên tối đa 200 ứng viên mở | Benchmark trong `evaluate_matching.py` trên CPU đơn luồng |
+| NFR-03 | Mức tiêu thụ RAM production trên Render Free | Ổn định `<= 220 MB RSS`, đỉnh `< 350 MB` (trần cứng `512 MB`) | `docker run --memory=512m` + kiểm thử tải đồng thời đăng nhập & upload ảnh |
+| NFR-04 | Dung lượng ảnh & băng thông di động | Ảnh nén phía client trước upload `< 600 KB`; backend cắt cứng `5 MB/ảnh` | Kiểm thử upload ảnh 8 MB từ điện thoại qua `<canvas>` & kiểm thử cắt stream 64 KB |
+| NFR-05 | Khởi động lạnh (Render Free & Neon) | Giao diện hiện banner thông báo lịch sự khi phản hồi đầu vượt `4 giây`; tự phục hồi khi DB thức | Kiểm thử mô phỏng độ trễ mạng 6s & kiểm thử `pool_pre_ping` |
 
-## 2. Hiệu năng
+## 2. Bảo mật & Quyền riêng tư (Security & Privacy)
 
-| Mã | Yêu cầu | Nguồn |
-|---|---|---|
-| PERF-1 | Lịch chỉ tải sự kiện trong khoảng đang xem (tham số `start`, `end`) và hiển thị mượt với vài trăm sự kiện. | US-11 |
-| PERF-2 | Merge vào `main` tự deploy trong dưới 10 phút. | US-03 |
-| PERF-3 | Dịch vụ free ngủ sau khoảng 15 phút không truy cập, mở lại mất khoảng 1 phút; README phải ghi rõ và nên mở link trước giờ demo vài phút. | US-03, rủi ro hosting trong kế hoạch |
-| PERF-4 | Danh sách dài (thẻ, việc) phải có phân trang hoặc giới hạn. | US-22 |
-| PERF-5 | Trần tài nguyên mỗi không gian: 5.000 thẻ, 2.000 sự kiện, 1.000 việc, 50 mục nhạc. | R9 |
-| PERF-6 | Ứng dụng chạy trên tối đa 512 MB RAM và đĩa tạm (không ghi file lên đĩa). | Giới hạn Render free |
+| Mã | Tiêu chí | Mục tiêu đo kiểm | Cách xác minh |
+|---|---|---|---|
+| NFR-06 | Mã hóa mật khẩu & Phiên đăng nhập | Argon2id (`19 MiB`, `t=2`, `p=1`); JWT `HttpOnly` + `SameSite=Lax` + CSRF token; `Secure=True` ở HTTPS | Unit test cấu hình hash + Integration test cookie flags & CSRF |
+| NFR-07 | Chống truy cập trái phép ảnh riêng tư (`orig.webp`, ảnh Claim) | Bucket R2 tắt `r2.dev` (`403` khi gọi trực tiếp); Presigned URL ảnh gốc hạn `5 phút` kèm `private, no-store`; `0` rò rỉ cho Guest/Claimant | Smoke test trực tiếp R2 + Integration test phân quyền ACL |
+| NFR-08 | Xóa metadata EXIF/GPS & chống Decompression Bomb | 100% ảnh lưu R2 sạch EXIF/GPS; từ chối ảnh `> 25 MP` hoặc sai magic bytes | Unit test đọc EXIF ảnh kết quả & ảnh giả mạo đuôi file |
+| NFR-09 | Toàn vẹn giao dịch & Chống duyệt trùng | 0 trường hợp 2 Claim cùng `APPROVED` trên 1 tin `FOUND` dưới tải đồng thời | Concurrency integration test + PostgreSQL partial unique index |
+| NFR-10 | Chính sách lưu giữ & xóa PII | Xóa ngay đối tượng R2 khi gỡ tin `REMOVED`; tự động dọn ảnh của hồ sơ `RESOLVED` sau 30 ngày (`CR-01`) | Integration test `storage_cleanup_queue` + cron test |
 
-## 3. Độ tin cậy và dữ liệu
+## 3. Độ tin cậy, Chất lượng Matching & Khả năng Bảo trì
 
-| Mã | Yêu cầu | Nguồn |
-|---|---|---|
-| REL-1 | Dữ liệu còn sau restart hoặc redeploy (DB nằm ngoài container). | US-03 |
-| REL-2 | Migration chạy khi khởi động, có khóa để không chạy trùng. | US-02, US-03 |
-| REL-3 | Thời gian lưu UTC; hiển thị theo múi giờ người dùng; ranh giới ngày học 00:00 theo múi giờ đó. | R2, R3 |
-| REL-4 | Ghi StudyLog idempotent theo `SessionKey`. | R4 |
-| REL-5 | Trang Hôm nay vẫn mở khi một widget lỗi. | US-36 |
-| REL-6 | Pomodoro chạy đúng khi đổi tab hoặc tải lại trang (tính theo mốc thời gian, không đếm tick). | US-28 |
+| Mã | Tiêu chí | Mục tiêu đo kiểm | Cách xác minh |
+|---|---|---|---|
+| NFR-11 | Chất lượng Matching trên bộ chuẩn 36 cặp (v1.0) | Mục tiêu nội bộ Precision `>= 0.80`, Recall `>= 0.80`, F1 `>= 0.80` tại ngưỡng tài liệu hóa (báo cáo trung thực số đo thật) | Chạy tự động `evaluate_matching.py` trong CI |
+| NFR-12 | Tính tái lập & Chống rò rỉ dữ liệu | Tập 36 cặp khóa cứng cho v1.0; `CR-01 v1.1` đo độc lập trên cả 36 cặp lẫn 12 cặp unseen holdout | Kiểm tra Git history & báo cáo so sánh `v1.0 vs v1.1 vs onnx` |
+| NFR-13 | Kiến trúc mô-đun & Độ phủ kiểm thử | 100% pass `tests/architecture/test_boundaries.py`; độ phủ mã nguồn `domain/` + `application/` `>= 80%` | GitHub Actions CI chặn merge khi đỏ |
+| NFR-14 | Khả năng bảo trì (Maintainability) | Đổi chiến lược Matching (`lightweight` ↔ `onnx`) hoặc Storage (`r2` ↔ `local`) chỉ cần đổi cấu hình/adapter, không sửa `domain/` | Architecture test + `US-20` + `CR-01` |
 
-## 4. Khả năng truy cập (accessibility)
+## 4. Khả năng sử dụng & Truy cập (Usability & Accessibility)
 
-| Mã | Yêu cầu | Nguồn |
-|---|---|---|
-| A11Y-1 | Mọi icon có `aria-hidden` hoặc nhãn truy cập (`aria-label`). | `docs/ux/icon-guidelines.md` (S0-10) |
-| A11Y-2 | Tương phản màu đủ ở cả chế độ sáng và tối. | US-09 |
-| A11Y-3 | Thao tác chính dùng được bằng bàn phím; ôn thẻ có phím tắt (Space, 1 đến 4). | US-24b |
-| A11Y-4 | Nhắm tới WCAG 2.1 mức AA cho các màn hình chính **(đề xuất)**. | |
-| A11Y-5 | Vùng bấm tối thiểu 44x44px, cỡ chữ nền 16px. | `docs/ux/design-tokens.md` (S0-10) |
-
-## 5. Giao diện và tương thích
-
-| Mã | Yêu cầu | Nguồn |
-|---|---|---|
-| UX-1 | Giao diện tiếng Việt. | Kế hoạch |
-| UX-2 | Thiết kế cho laptop, chiều rộng từ 1024px; không tối ưu cho điện thoại (quyết định 2026-12-07). Không làm PWA. | Kế hoạch, cập nhật theo chủ dự án |
-| UX-3 | Icon lấy từ Bootstrap Icons; không dùng emoji (CI kiểm tra). | S0-05, S0-10 |
-| UX-4 | Mọi màn hình có trạng thái trống, lỗi, đang tải. | `docs/ux/components.md` (S0-10) |
-| UX-5 | Cập nhật giao diện không tải lại trang khi thêm, sửa, xóa, tick. | US-12a, US-18 |
-| UX-6 | Trình duyệt hỗ trợ: bản mới nhất và liền trước của Chrome, Edge, Firefox, Safari (máy tính) **(đề xuất)**. | |
-
-## 6. Khả năng bảo trì
-
-| Mã | Yêu cầu | Nguồn |
-|---|---|---|
-| MNT-1 | Luật phụ thuộc hexagonal được ép bằng Architecture.Tests trong CI. | US-01 |
-| MNT-2 | Logic thuần (SM-2, Streak, ngày học, parser nhập thẻ, tách ID YouTube, mở rộng RRULE) có unit test. | R1 đến R10 |
-| MNT-3 | CI phải xanh mới merge; PR nhỏ dưới khoảng 400 dòng. | Quy trình |
-| MNT-4 | Spec, OpenAPI và ERD cập nhật cùng PR với code. | Spec-driven |
+| Mã | Tiêu chí | Mục tiêu đo kiểm | Cách xác minh |
+|---|---|---|---|
+| NFR-15 | Thiết kế Responsive | Không tràn ngang ở `390×844` (Mobile) và `1280×768` / `1440×900` (Laptop); vùng chạm di động `>= 44×44px` | Kiểm thử trình duyệt trực tiếp ở 2 kích thước |
+| NFR-16 | Chuẩn tiếp cận WCAG 2.1 AA | Tương phản văn bản `>= 4.5:1`, nút/biểu tượng `>= 3:1`; hộp thoại dùng `<dialog>`/`role="dialog"`; điều hướng bàn phím đầy đủ | `impeccable detect` + kiểm tra bàn phím & tương phản |
+| NFR-17 | Tốc độ hoàn thành tác vụ | Người nhặt đăng xong tin `FOUND` trong `< 45 giây` (2 bước, mặc định thông minh) | Diễn tập kiểm thử thực tế với thành viên đóng vai người dùng |
+| NFR-18 | Độ sạch giao diện & Nhật ký | 0 lỗi Console, 0 cảnh báo emoji (`check-no-emoji`), 0 tên enum kỹ thuật xuất hiện trên UI tiếng Việt | Script kiểm tra CI + rà soát trình duyệt |

@@ -1,65 +1,71 @@
-# Chạy StudyFlow trên máy của bạn
+# Runbook: Chạy Cục bộ & Kiểm thử (Local Development)
 
-Hai cách: bằng Docker (một lệnh, có sẵn PostgreSQL) hoặc bằng `dotnet run`. Chỉ cần PostgreSQL cục bộ; không cần tài khoản hay khóa của dịch vụ đám mây nào. **Không** ghi chuỗi kết nối hay mật khẩu vào file trong repo (repo công khai): dùng biến môi trường.
+Tài liệu hướng dẫn thiết lập môi trường chạy local cho cả 4 thành viên. **Không cần tài khoản đám mây hay khóa Cloudflare R2** để phát triển và chạy toàn bộ kiểm thử tự động.
 
-## Cần có
+## 1. Yêu cầu môi trường
 
-- .NET SDK 10 (xem `global.json`)
-- Docker Desktop (cách 1, và để chạy integration test nhanh nhất)
-- Công cụ cục bộ của repo: `dotnet tool restore` (cài `dotnet-ef` và `libman` đúng phiên bản, không cài global)
+- Python `3.12+` (khuyến nghị `venv` hoặc `uv`)
+- Node.js `22+` và `npm`
+- Docker Desktop (chạy PostgreSQL 16 cục bộ; dùng cổng `5433` nếu cổng `5432` đã bị chiếm trên Windows)
 
-## Cách 1: Docker (khuyên dùng)
+## 2. Khởi chạy nhanh (Full Stack Local)
 
-Từ thư mục gốc repo:
+1. Tạo file `.env` cục bộ từ `.env.example` (tuyệt đối không commit `.env` lên Git):
+   - `APP_ENV=local`
+   - `COOKIE_SECURE=false`
+   - `STORAGE_BACKEND=local` (lưu ảnh vào thư mục tạm bỏ qua bởi `.gitignore`)
+   - `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5433/campusfind`
+   - `JWT_SECRET_KEY=dev-only-secret-change-in-production-32bytes`
+2. Khởi động PostgreSQL local:
+   ```powershell
+   docker compose -f ci-cd/docker/docker-compose.yml up -d postgres
+   ```
+3. Cài đặt Backend, chạy migration và seed dữ liệu mẫu (8 danh mục, 8 khu vực, 1 Moderator + 2 Student demo):
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -e "backend[dev]"
+   alembic -c backend/alembic.ini upgrade head
+   python -m backend.app.seed
+   uvicorn app.main:app --app-dir backend --reload --port 8000
+   ```
+4. Khởi chạy Frontend (Vite tự proxy `/api` sang `http://localhost:8000` để giữ chung origin cookie):
+   ```powershell
+   npm --prefix frontend install
+   npm --prefix frontend run dev
+   ```
+5. Mở trình duyệt tại `http://localhost:5173`, kiểm tra sức khỏe API tại `http://localhost:8000/health/ready`.
 
-```bash
-docker compose -f ci-cd/docker/docker-compose.yml up --build
+## 3. Lệnh Kiểm thử Bắt buộc trước khi mở PR
+
+```powershell
+# 1. Unit, Integration & Architecture Boundary Tests
+pytest backend/tests
+
+# 2. Frontend lint, test & production build
+npm --prefix frontend run lint
+npm --prefix frontend test
+npm --prefix frontend run build
+
+# 3. Kiểm tra hợp đồng OpenAPI 3.1
+npx --yes @redocly/cli@2.87.0 lint docs/api/openapi.yaml
+
+# 4. Kiểm tra không emoji trong UI và tài liệu
+pwsh -File ci-cd/scripts/check-no-emoji.ps1
+
+# 5. Chạy đánh giá Matching 36 cặp (từ Sprint 3)
+python -m backend.evaluation.evaluate_matching --dataset backend/evaluation/dataset/pairs_v1.json
 ```
 
-- Web: http://localhost:5080 (kiểm tra sống: http://localhost:5080/health)
-- PostgreSQL: `127.0.0.1:5432`, database `studyflow`, người dùng `postgres`. Mật khẩu mặc định chỉ dùng cục bộ; muốn đổi, đặt biến `POSTGRES_PASSWORD` trước khi chạy.
-- Dữ liệu nằm trong volume `studyflow-pgdata` nên **còn nguyên sau khi tắt và bật lại** container.
+## 4. Kiểm thử Kết nối Cloudflare R2 Cục bộ (Tùy chọn)
 
-Tắt: `docker compose -f ci-cd/docker/docker-compose.yml down`. Xóa luôn dữ liệu (không hoàn tác): thêm `-v`.
+- Lưu cấu hình R2 riêng tư trong tệp bị `.gitignore` chặn (ví dụ `.env.campusfind.local`), đặt `STORAGE_BACKEND=r2`.
+- Không bao giờ in hoặc commit `R2_ACCESS_KEY_ID` hay `R2_SECRET_ACCESS_KEY`.
 
-Container chạy bằng người dùng không phải root và có `HEALTHCHECK` gọi `/health`. Xem trạng thái: `docker ps` (cột STATUS ghi `healthy`).
+## 5. Cài đặt gói Đối chứng ONNX (Tùy chọn cho `US-20`)
 
-### Tạo bảng trong database
-
-Ứng dụng **tự migrate khi khởi động** ([US-02](../specs/US-02-anonymous-space.md)): bảng được tạo hoặc cập nhật trước khi nhận request, và hai bản chạy cùng lúc trên một database là an toàn (khóa migration của EF Core). Tắt bằng cấu hình `Database:MigrateOnStartup=false` (biến môi trường `Database__MigrateOnStartup=false`). Migrate lỗi, kể cả thiếu `ConnectionStrings__Default`, thì tiến trình dừng và log nêu lý do (không in chuỗi kết nối). Không cần chạy `dotnet ef database update` bằng tay nữa.
-
-## Cách 2: `dotnet run`
-
-Cần một PostgreSQL đang chạy (ví dụ chỉ bật `db` của compose: `docker compose -f ci-cd/docker/docker-compose.yml up -d db`), rồi đặt `ConnectionStrings__Default` như trên và:
-
-```bash
-dotnet run --project src/StudyFlow.Web
+Chỉ cài trên máy cá nhân hoặc job CI riêng — **không thêm vào `Dockerfile` production**:
+```powershell
+pip install -e "backend[eval-onnx]"
+python -m backend.evaluation.evaluate_matching --dataset backend/evaluation/dataset/pairs_v1.json --scorer onnx_v10
 ```
-
-Mở http://localhost:5080. Cần đặt `ConnectionStrings__Default`: ứng dụng migrate khi khởi động và mọi trang đều tìm hoặc tạo không gian ẩn danh trong database, nên thiếu chuỗi kết nối thì ứng dụng dừng ngay lúc khởi động. Cookie `studyflow_owner` có cờ `Secure` ngoài môi trường `Development`; Chrome, Edge, Firefox vẫn nhận trên `http://localhost`, còn Safari thì không (dùng `dotnet run` ở `Development`).
-
-## Chạy test
-
-```bash
-dotnet build
-ConnectionStrings__Default="Host=localhost;Port=5432;Database=studyflow;Username=postgres;Password=<mật khẩu>" dotnet test
-```
-
-Integration test tự tạo một database riêng cho mỗi lớp test (tên `studyflow_it_...`), chạy migration thật rồi xóa; không đụng dữ liệu trong database `studyflow` của bạn. Chưa đặt `ConnectionStrings__Default` thì các test cần database sẽ báo lỗi rõ ràng; Domain.Tests, Application.Tests và Architecture.Tests không cần database.
-
-## Thêm migration (khi bạn thêm hoặc đổi bảng)
-
-```bash
-dotnet ef migrations add <TenMigration> --project src/StudyFlow.Infrastructure --startup-project src/StudyFlow.Web --output-dir Persistence/Migrations
-```
-
-Một PR một migration, dán nhãn `migration`, **không sửa migration đã merge**. Quy ước đầy đủ: [hexagonal-guide.md](../architecture/hexagonal-guide.md), mục "Phần nền dùng chung".
-
-## Sự cố thường gặp
-
-| Triệu chứng | Cách xử lý |
-|---|---|
-| `port is already allocated` ở 5432 hoặc 5080 | Máy đang chạy PostgreSQL hoặc web khác. Tắt nó, hoặc đổi cổng bên trái trong `ports:` của compose |
-| Ứng dụng dừng ngay khi khởi động | Thiếu hoặc sai `ConnectionStrings__Default`, hoặc migrate lỗi: đọc log (không chứa chuỗi kết nối) |
-| Integration test báo thiếu `ConnectionStrings__Default` | Đặt biến môi trường như mục "Chạy test" |
-| `docker compose` không kết nối được Docker | Mở Docker Desktop và đợi nó khởi động xong |

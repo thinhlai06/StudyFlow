@@ -1,88 +1,39 @@
-# Hướng dẫn icon
+# Quy chuẩn Biểu tượng (Icon Guidelines)
 
-Chỉ dùng **Bootstrap Icons**, **cấm emoji** (xem [ADR-0007](../adr/0007-bootstrap-icons-no-emoji.md)). CI quét emoji trong `src/` và `docs/ux/`. Token màu: [design-tokens.md](design-tokens.md).
+CampusFind sử dụng duy nhất bộ **`lucide-react`** với nét vẽ đồng nhất `strokeWidth={1.75}` và **cấm tuyệt đối emoji** trong toàn bộ giao diện, thông báo, API message và tài liệu (kiểm tra tự động bởi CI).
 
-## Cách dùng
+## 1. Kích thước & Khả năng tiếp cận
 
-- Chèn icon bằng **icon TagHelper** của dự án (`StudyFlow.Web.TagHelpers.IconTagHelper`, S0-12): `<icon name="calendar3" />`. Thêm `size="20"` để đặt cỡ px, `label="Xóa môn"` cho icon đứng một mình (không có `label` thì icon là trang trí và bị ẩn khỏi trình đọc màn hình). Không viết `<i class="bi ...">` rải rác và không dán SVG tự vẽ.
-- Thư viện nằm trong `wwwroot` (vendored, quản lý bằng LibMan), không tải từ CDN.
-- Chọn icon theo **bảng dưới đây** để mọi module nhất quán. Cần icon chưa có trong bảng: chọn tên từ Bootstrap Icons, thêm một dòng vào bảng trong cùng PR.
+- Trong nút, badge hoặc nhãn nội tuyến: `16px` (`size={16}`).
+- Thanh điều hướng di động / công cụ chính: `20px` (`size={20}`).
+- Trạng thái trống (empty state): `32px` (`size={32}`, màu `--cf-ink-muted`).
+- Biểu tượng đi kèm chữ luôn đặt `aria-hidden="true"`. Nút chỉ có biểu tượng bắt buộc có `aria-label` tiếng Việt rõ ràng (ví dụ `"Đóng hộp thoại"`, `"Xóa tìm kiếm"`, `"Thông báo"`).
 
-## Quy tắc
+## 2. Ánh xạ Biểu tượng theo Danh mục Đồ vật (8 Danh mục)
 
-| Mục | Quy tắc |
-|---|---|
-| Kích thước | 16px trong chữ và badge; 20px trong menu và nút; 24px cho nút icon đơn; 32px trở lên chỉ cho trạng thái trống và khối nhấn mạnh |
-| Màu | Mặc định `currentColor`, kế thừa màu chữ. Không đặt màu riêng cho icon trừ icon trạng thái (thành công, cảnh báo, lỗi) và streak |
-| Kiểu | Dùng bản **outline** (không có hậu tố `-fill`) cho điều hướng và nút; bản `-fill` chỉ để biểu thị đang bật (ví dụ ngôi sao đã chọn, nút phát) |
-| Trang trí | Icon đi kèm chữ: `aria-hidden="true"` |
-| Chỉ có icon (nút không chữ) | Bắt buộc có `aria-label` bằng tiếng Việt và `title` (tooltip). Vùng chạm tối thiểu 44x44px |
-| Khoảng cách | Icon và chữ cách nhau 8px (`gap-2`) |
-| Không dùng icon làm tín hiệu duy nhất | Trạng thái quá hạn, lỗi phải có chữ kèm theo |
-
-## Điều hướng chính (sidebar)
-
-
-| Mục | Tên hiển thị | Icon Bootstrap Icons |
+| Mã danh mục (`code`) | Tên tiếng Việt | Biểu tượng Lucide |
 |---|---|---|
-| Hôm nay | Hôm nay | `house` |
-| Lịch | Lịch | `calendar3` |
-| Plan | Plan | `flag` |
-| Việc | Việc | `check2-square` |
-| Thẻ | Thẻ | `card-text` |
-| Tập trung | Tập trung | `stopwatch` |
-| Môn học | Môn học | `journal-text` |
-| Cài đặt | Cài đặt | `gear` |
+| `ELECTRONICS` | Thiết bị điện tử | `Smartphone` / `Headphones` |
+| `WALLET_MONEY` | Ví & Tiền mặt | `Wallet` |
+| `DOCUMENTS_CARDS` | Giấy tờ & Thẻ sinh viên | `IdCard` |
+| `KEYS` | Chìa khóa & Thẻ từ | `KeyRound` |
+| `BAGS_BACKPACKS` | Ba lô & Túi xách | `Backpack` |
+| `BOOKS_STATIONERY` | Sách vở & Dụng cụ học tập | `BookOpen` |
+| `CLOTHING_ACCESSORIES` | Đồ cá nhân & Phụ kiện | `Watch` / `CupSoda` |
+| `OTHER` | Đồ vật khác | `Package` |
 
-## Hành động chung
+## 3. Ánh xạ Biểu tượng Nghiệp vụ & Bảo mật
 
-| Hành động | Icon | Ghi chú |
+| Ngữ cảnh | Biểu tượng Lucide | Ghi chú |
 |---|---|---|
-| Thêm | `plus-lg` | Nút "Thêm ..." luôn có chữ kèm |
-| Sửa | `pencil` | |
-| Xóa | `trash3` | Luôn qua hộp xác nhận |
-| Đóng | `x-lg` | Nút đóng modal, toast |
-| Lưu, xong | `check-lg` | |
-| Quay lại | `chevron-left` | |
-| Trước, sau (lịch, phân trang) | `chevron-left`, `chevron-right` | |
-| Thêm tùy chọn | `three-dots` | Menu thao tác của một dòng |
-| Tìm kiếm | `search` | |
-| Tải về, sao lưu | `download` | |
-| Khôi phục, tải lên | `upload` | |
-| Làm mới, thử lại | `arrow-repeat` | |
-| Thông tin | `info-circle` | |
-| Cảnh báo | `exclamation-triangle` | |
-| Lỗi | `x-circle` | |
-| Thành công | `check-circle` | |
-| Sáng, tối | `sun`, `moon-stars` | US-09 |
-
-## Theo tính năng
-
-| Tính năng | Icon | Ghi chú |
-|---|---|---|
-| Streak | `fire` | Màu cam của streak, kèm số ngày bằng chữ |
-| Mục tiêu phút học | `bullseye` | |
-| Pomodoro, đồng hồ | `stopwatch` | |
-| Phát, tạm dừng, bỏ qua | `play-fill`, `pause-fill`, `skip-end-fill` | Dạng `-fill` vì là điều khiển trạng thái |
-| Đặt lại | `arrow-counterclockwise` | |
-| Nhắc nhở | `bell` | US-31 |
-| Việc quá hạn | `exclamation-circle` | Kèm nhãn chữ "Quá hạn" |
-| Hạn việc | `clock` | |
-| Ưu tiên | `flag` (cao: có màu) | Kèm chữ Cao, Vừa, Thấp |
-| Bộ thẻ | `collection` | |
-| Thẻ ghi nhớ | `card-text` | |
-| Hiện đáp án | `eye` | |
-| Nhạc | `music-note-beamed` | |
-| Lặp lịch hàng tuần | `repeat` | |
-| Đính kèm môn | `bookmark` | Chấm màu môn thay cho icon khi có màu |
-| Sao lưu và khôi phục | `download`, `upload` | |
-| Xóa toàn bộ dữ liệu | `trash3` | Màu lỗi, có xác nhận gõ chữ |
-| Logo ứng dụng | `book` | Trong ô vuông bo 9px nền primary, icon màu `--sf-on-primary` |
-| Ô icon của thẻ chỉ số | `stopwatch`, `fire`, `check2-square`, `card-text` | Ô 36px bo 10px, nền nhẹ và icon màu nét của trạng thái ([components.md](components.md)) |
-| Ô icon của bộ thẻ | `card-text` | Ô 44px nền `--sf-primary-tint`, icon `--sf-primary` |
-| Dấu tick của việc xong | `check-lg` | Nét dày 3px, trong ô 24px |
-| Ngày tháng trước, sau | `chevron-left`, `chevron-right` | Nút vuông 40px đến 44px |
-
-## Trạng thái trống
-
-Dùng icon 32 đến 48px màu `--sf-muted`, một dòng tiêu đề, một dòng gợi ý và một nút hành động. Ví dụ: Việc trống `check2-square`; Thẻ trống `collection`; Lịch trống `calendar3`; Nhạc trống `music-note-beamed`.
+| Bảo vệ riêng tư / Ảnh đã che mờ | `ShieldCheck` / `Shield` | Dùng trên logo, banner riêng tư và lớp phủ `blur.webp` |
+| Ghi chú bí mật / Két xác minh | `KeyRound` / `Lock` | Dùng cho `secret_verification_note` và trạng thái khóa che mờ |
+| Gửi tại Quầy CTSV (`DROPPED_AT_DESK`) | `Building2` | Thể hiện độ tin cậy của điểm lưu giữ chính thức |
+| Người nhặt tạm giữ (`HELD_BY_FINDER`) | `UserCheck` | Thể hiện cá nhân đang giữ tạm |
+| Khu vực khuôn viên | `MapPin` | Kèm tên khu vực |
+| Gợi ý khớp thông minh | `ScanSearch` | Không dùng biểu tượng `Sparkles` kiểu AI-slop |
+| So sánh ảnh song song (Moderator) | `Columns2` / `Maximize2` | Nút mở Lightbox 2 khung |
+| Nhật ký kiểm toán (Audit Log) | `ScrollText` | Mở hộp thoại lịch sử kiểm duyệt |
+| Xác nhận hoàn tất bàn giao | `BadgeCheck` | Trạng thái `RESOLVED` / `HANDED_OVER` |
+| Cảnh báo nhận vơ / PII / Xung đột `409` | `AlertTriangle` | Đi kèm chữ tiếng Việt cụ thể, không chỉ dùng màu |
+| Khởi động lạnh (Cold-Start) | `Loader2` (`animate-spin`) | Dừng xoay khi `prefers-reduced-motion: reduce` |

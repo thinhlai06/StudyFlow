@@ -1,0 +1,64 @@
+/api/v1/reports/{reportId}/matches:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ReportId
+  get:
+    tags: [Matching]
+    summary: Lấy danh sách gợi ý khớp xếp hạng cao nhất (tối đa 10 mục trên ngưỡng 0.55)
+    operationId: listMatchesForReport
+    responses:
+      '200':
+        description: Danh sách gợi ý khớp (Sinh viên nhận phân tầng & bậc 10%; Moderator nhận thêm điểm thực — R3).
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/matching.yaml#/MatchListResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+
+/api/v1/reports/{reportId}/matches/recompute:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ReportId
+  post:
+    tags: [Matching]
+    summary: Tính lại danh sách gợi ý khớp cho báo cáo
+    operationId: recomputeMatchesForReport
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    responses:
+      '200':
+        description: Đã tính lại và trả danh sách gợi ý mới nhất.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/matching.yaml#/MatchListResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+
+/api/v1/matches/{matchId}/dismiss:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/MatchId
+  post:
+    tags: [Matching]
+    summary: Ẩn một gợi ý khớp ("Không phải đồ của tôi")
+    operationId: dismissMatchCandidate
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    responses:
+      '204':
+        description: Đã ẩn gợi ý khỏi danh sách của chủ tin LOST.
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound

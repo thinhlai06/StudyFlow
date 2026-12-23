@@ -1,84 +1,40 @@
-# 03. Phạm vi và ngoài phạm vi
+# 03. Phạm vi & Ngoài phạm vi (Scope & Non-Goals)
 
-Phạm vi theo MoSCoW lấy từ backlog (xem [04-user-stories.md](04-user-stories.md)). Thời gian làm là Sprint 0 (setup) cộng 3 Sprint x 7 ngày = 21 ngày, 4 người, mỗi người 3 giờ mỗi ngày.
+## 1. Phân loại phạm vi theo MoSCoW (Phiên bản v1.0 & Bảo trì CR-01)
 
-## Must: 17 US (19 dòng), 49 SP
+### Must Have (Bắt buộc hoàn thành — 17 US, 58 SP)
+1. **Nền tảng & Hạ tầng (`US-01`, `US-02`):** Khung Hexagonal DAG 4 tầng, CI tự động, kiểm thử biên giới kiến trúc, triển khai 1 container Render + Neon PostgreSQL + Cloudflare R2 Private; đăng ký/đăng nhập Email + Password (`Argon2id` 19 MiB), JWT Cookie `HttpOnly`, bảo vệ CSRF, phân quyền 2 vai trò (`USER`, `MODERATOR`).
+2. **Danh mục & Báo cáo Lost/Found (`US-03` đến `US-07`):** 8 danh mục đồ vật + 8 khu vực khuôn viên kèm ma trận khoảng cách (và tùy chọn *"Không nhớ rõ khu vực"*); CRUD báo cáo `LOST` và `FOUND`; nén ảnh trên trình duyệt, xóa EXIF/GPS trên server, làm mờ bắt buộc cho 3 nhóm nhạy cảm (`ELECTRONICS`, `WALLET_MONEY`, `DOCUMENTS_CARDS`), che MSSV trên thẻ sinh viên nhưng giữ tên hiển thị để chủ thẻ tự nhận diện; tìm kiếm & lọc công khai (cả Guest và User) không dấu/có dấu; xem chi tiết phân tầng riêng tư và nút *"Tôi nhặt được món này"*.
+3. **Giao diện Responsive chuẩn Ký Gửi Khuôn Viên (`US-08`):** Khung Mobile `390px` + Laptop `1280px–1440px`, thanh Chuỗi Lưu Giữ 4 chặng, trạng thái skeleton và banner Render Cold-Start.
+4. **Matching đa tín hiệu & Đánh giá ≥ 30 cặp (`US-09`, `US-10`, `US-19`):** Bộ chấm điểm lai thuần Python + `numpy` + `Pillow` + `imagehash` (TF-IDF tiếng Việt + Center-HSV + 32-dim Sobel HOG-lite + Calibrated pHash + Ngữ cảnh + Dynamic Weighting + Low-Text Gate); hiển thị phân tầng tin cậy + vạch phân rã bậc 10% cho sinh viên (điểm thực cho Moderator); bộ **36 cặp gán nhãn có ảnh thật không PII** + script tự động xuất báo cáo Precision/Recall/F1/Recall@5/MRR.
+5. **Thông báo In-App & Quy trình Xác minh Kín (`US-11` đến `US-16`):** Trung tâm thông báo In-App; gửi/bổ sung/rút Claim bằng chứng riêng tư; Bàn làm việc Kiểm duyệt viên 2 cột nhóm theo món đồ `FOUND`, Lightbox so sánh ảnh song song, cảnh báo nhận vơ chéo tin `LOST`, khóa giao dịch ACID + `PARTIAL UNIQUE INDEX` chống duyệt trùng, trạng thái `ON_HOLD` bảo toàn `pre_hold_status`, mã bàn giao 6 ký tự 2 bên (`handover_code`), xác nhận bàn giao đóng đồng thời `FOUND` và `LOST`, thu hồi duyệt (`Revoke`) và gỡ tin vi phạm (`Removed`) kèm Audit Log.
+6. **Bảo trì & Kiểm thử hồi quy (`US-21` / `CR-01`):** Yêu cầu thay đổi chính thức sau tag `v1.0.0` (hết hạn tin quá 30 ngày + dọn ảnh R2, chống spam Claim `429`, Matching v1.1 + 12 cặp unseen holdout) kèm bộ Regression Test Suite xanh 100%.
 
-Cam kết phải xong. Điều kiện tối thiểu để đạt: US-01, 02, 03, 24a/b, 27, 28 chạy trên link thật và cả 4 thành viên có PR được merge.
+### Should Have (Mục tiêu hoàn thiện Sprint 3 — 4 US, 10 SP)
+- `US-17`: Trang cá nhân theo dõi tập trung tin đã đăng, yêu cầu nhận đồ và phiếu nhận đồ (`handover_code`) + nhập mã bàn giao cho người nhặt giữ đồ.
+- `US-18`: Dashboard thống kê tổng quan cho Kiểm duyệt viên (tỉ lệ trao trả thành công, hàng đợi quá hạn 24h/72h, phân bố theo khu vực/danh mục).
+- `US-20`: Chiến lược ảnh ONNX (`MobileNetV3-Small`, gói cài phụ `.[eval-onnx]` chạy local/CI) để lập bảng so sánh đối chứng A/B với chiến lược gọn nhẹ trong báo cáo đánh giá.
 
-- US-01 Nền tảng dự án (3 SP, Sprint 0, Thịnh (SM))
-- US-02 Không gian ẩn danh (3 SP, Sprint 1, Thịnh (SM))
-- US-03 Deploy Docker (Render + Neon) (3 SP, Sprint 1, Thịnh (SM))
-- US-04 Môn học (2 SP, Sprint 1, Thịnh (SM))
-- US-11 Xem lịch Ngày/Tuần/Tháng (2 SP, Sprint 1, Hiếu (PO))
-- US-12a Sự kiện CRUD bằng form (3 SP, Sprint 1, Hiếu (PO))
-- US-12b Kéo thả và cảnh báo trùng giờ (2 SP, Sprint 2, Hiếu (PO))
-- US-13 Plan (kế hoạch học) (3 SP, Sprint 3, Hiếu (PO))
-- US-17 Danh sách việc (2 SP, Sprint 2, Dũng (Dev))
-- US-18 Việc cần làm (3 SP, Sprint 2, Dũng (Dev))
-- US-21 Bộ thẻ (2 SP, Sprint 1, Quang Anh (Dev))
-- US-22 Thẻ CRUD (3 SP, Sprint 1, Quang Anh (Dev))
-- US-23 Nhập thẻ hàng loạt (2 SP, Sprint 2, Quang Anh (Dev))
-- US-24a Bộ lập lịch SM-2 (2 SP, Sprint 2, Thịnh (SM))
-- US-24b Phiên ôn thẻ (3 SP, Sprint 2, Quang Anh (Dev))
-- US-27 StudyLog (nhật ký học chung) (2 SP, Sprint 1, Dũng (Dev))
-- US-28 Pomodoro (3 SP, Sprint 1, Dũng (Dev))
-- US-36 Trang Hôm nay (3 SP, Sprint 2, Hiếu (PO))
-- US-37 Streak (3 SP, Sprint 2, Thịnh (SM))
+### Could Have / Backlog v1.2 (Ngoài cam kết 21 ngày)
+- Gửi email thật qua adapter HTTP (Resend/Brevo) gắn vào cổng `IEmailSender` đã chuẩn bị sẵn.
+- Nút *"Báo sự cố bàn giao"* 1 trường ghi chú trên Claim `APPROVED` khi người nhặt hẹn nhưng không phản hồi.
+- Xác thực email khi đăng ký và luồng quên mật khẩu.
+- Giao diện quản trị `ADMIN` chỉnh sửa động danh mục, đồ thị khu vực và cấp quyền Kiểm duyệt viên.
+- Tự động gợi ý danh mục/màu sắc bằng AI ngay lúc tải ảnh lên.
 
-## Should đã xếp Sprint: 8 dòng, 18 SP
+## 2. Ngoài phạm vi cứng (Explicit Non-Goals)
 
-Mục tiêu kéo giãn, cắt theo thứ tự cắt giảm bên dưới nếu trễ.
+- **Không phát triển ứng dụng di động native (Flutter / iOS / Android):** Dùng Responsive Web để cả 4 thành viên tập trung một bộ mã nguồn thống nhất và triển khai tức thì.
+- **Không xây dựng chat thời gian thực (WebSocket) giữa người mất và người nhặt:** Tránh giao dịch ngoài kiểm duyệt, lộ danh tính hoặc lừa đảo đòi tiền chuộc.
+- **Không tích hợp bản đồ GPS / Google Maps:** Dùng mô hình 8 khu vực khuôn viên chuẩn hóa có đồ thị khoảng cách ổn định, không cần API trả phí và bảo vệ quyền riêng tư vị trí.
+- **Không xử lý tiền thưởng hậu tạ, thanh toán hay giao vận bên thứ ba.**
+- **Không tích hợp SSO thực tế của một trường cụ thể** (chỉ cung cấp biến môi trường `ALLOWED_EMAIL_DOMAINS` để bật giới hạn đuôi email khi cần).
 
-- US-05 Cài đặt cá nhân (2 SP, Sprint 3, Quang Anh (Dev))
-- US-06 Sao lưu và khôi phục (3 SP, Sprint 3, Thịnh (SM))
-- US-09 Giao diện Sáng/Tối (2 SP, Sprint 2, Thịnh (SM))
-- US-14 Lặp lịch hàng tuần (3 SP, Sprint 3, Hiếu (PO))
-- US-25 Ôn tất cả đến hạn (2 SP, Sprint 3, Quang Anh (Dev))
-- US-32 Thư viện nhạc (2 SP, Sprint 3, Dũng (Dev))
-- US-33 Trình phát nhạc (3 SP, Sprint 3, Dũng (Dev))
-- US-34 Playlist gợi ý (1 SP, Sprint 3, Dũng (Dev))
+## 3. Phản mục tiêu (Anti-Goals — Coi là thất bại dù hệ thống chạy được)
 
-## Should còn trong Backlog: 9 dòng, 20 SP
-
-- US-07 Giới hạn tài nguyên và chống lạm dụng (2 SP, Backlog, Thịnh (SM))
-- US-08 Dữ liệu mẫu và hướng dẫn nhanh (2 SP, Backlog, Quang Anh (Dev))
-- US-15 Hạn việc hiện trên lịch (2 SP, Backlog, Hiếu (PO))
-- US-19 Xem gộp và lọc việc (2 SP, Backlog, Dũng (Dev))
-- US-29 Timer và Stopwatch (2 SP, Backlog, Dũng (Dev))
-- US-30 Đồng hồ thu gọn ở mọi trang (2 SP, Backlog, Dũng (Dev))
-- US-31 Nhắc nhở (2 SP, Backlog, Dũng (Dev))
-- US-38 Tổng quan tuần (KPI) (3 SP, Backlog, Hiếu (PO))
-- US-39 Biểu đồ giờ học (3 SP, Backlog, Hiếu (PO))
-
-## Could (Backlog): 6 dòng, 11 SP
-
-- US-10 Mã chuyển máy (2 SP, Backlog, Thịnh (SM))
-- US-16 Xuất lịch .ics (2 SP, Backlog, Hiếu (PO))
-- US-20 Việc con (checklist) (2 SP, Backlog, Dũng (Dev))
-- US-26 Hoàn tác câu trả lời (1 SP, Backlog, Quang Anh (Dev))
-- US-35 Âm thanh nền có sẵn (2 SP, Backlog, Dũng (Dev))
-- US-40 Thêm nhanh (phím tắt N) (2 SP, Backlog, Thịnh (SM))
-
-## Ngoài phạm vi trong 3 tuần (non-goals)
-
-| Hạng mục | Thay thế hoặc ghi chú |
-|---|---|
-| Tự động xếp lịch | Người dùng tự lập plan và tự xếp lịch. |
-| Tài khoản, đăng nhập, đồng bộ tự động | Thay bằng Sao lưu/Khôi phục JSON (US-06) và mã chuyển máy (US-10, Could). |
-| PWA, app di động, giao diện tối ưu cho điện thoại (quyết định 2026-12-07: chỉ làm web cho laptop), nhắc khi đã đóng trang | Nhắc nhở chỉ hoạt động khi trang đang mở (US-31). |
-| Tìm bài hát trong ứng dụng | Quota YouTube Data API quá thấp; thay bằng dán link (US-32). |
-| GPA, ghi chú nhanh, đính kèm tài liệu | Không thuộc vòng lặp cốt lõi. |
-| Ngoại lệ từng buổi của lịch lặp | US-14 chỉ hỗ trợ sửa hoặc xóa cả chuỗi (R8). |
-| Nhạc chạy xuyên trang | Trình phát chỉ ở trang Tập trung vì ứng dụng MVC tải lại trang khi điều hướng (R10). |
-
-## Thứ tự cắt giảm khi trễ (cắt từ trên xuống)
-
-| Bậc | Hạng mục cắt | Hậu quả hoặc thay thế | Điều kiện kích hoạt |
-|---|---|---|---|
-| 1 | US-34 Playlist gợi ý (1 SP) và US-25 Ôn tất cả (2 SP) | Người dùng tự dán link; ôn từng bộ. | Cuối Sprint 2 mà Must của Sprint 2 chưa xong 100%. |
-| 2 | US-05 Cài đặt cá nhân (2 SP) | Dùng giá trị mặc định (60 phút, ngưỡng 10 phút, múi giờ tự nhận). | Đầu Sprint 3 còn nợ Must. |
-| 3 | US-32 và US-33 Nhạc YouTube (5 SP) | Bỏ trình phát; có thể thay bằng US-35 âm thanh có sẵn. Cũng là bậc cắt nếu điều khoản YouTube không cho phép. | Ngày 15 chưa xong Plan, hoặc điều khoản rủi ro. |
-| 4 | US-14 Lặp hàng tuần (3 SP) | Nhập thời khóa biểu thủ công. | Ngày 17 chưa có bản chạy. |
-| 5 | US-06 Sao lưu/Khôi phục (3 SP) | Ghi rõ trong giao diện: xóa cookie là mất dữ liệu. | Ngày 18 (Feature Freeze) chưa xong. |
-| 6 | Đơn giản hóa Must: bỏ US-12b (kéo thả); US-13 bỏ dải thời hạn trên lịch | Giữ giá trị cốt lõi, giảm thao tác. Tuyệt đối không cắt US-01, 02, 03, 24a/b, 27, 28. | Must trễ quá 3 SP ở Ngày 14. |
+1. **AG1 – Lộ tài nguyên riêng tư:** Người không có quyền xem được ảnh gốc `orig.webp` của tin `FOUND` nhạy cảm/đang che mờ, đọc `secret_verification_note`, đọc số MSSV/CCCD đầy đủ, đọc số tủ lưu trữ nội bộ, hoặc nhìn thấy `handover_code` khi không phải chủ sở hữu đã được duyệt.
+2. **AG2 – Tràn RAM Render Free (`>512 MB`):** Cài đặt thư viện nặng (`torch`, `tensorflow`, `opencv`, `scikit-learn`) vào container production làm container bị OOM-kill.
+3. **AG3 – Mất ảnh hoặc tồn đọng ảnh PII mồ côi:** Lưu ảnh lên đĩa tạm Render thay vì Cloudflare R2, hoặc gỡ tin vi phạm nhưng không xóa ảnh trên R2.
+4. **AG4 – Duyệt trùng 2 Claim hoặc hỏng trạng thái FSM:** Thiếu khóa hàng `SELECT ... FOR UPDATE` hoặc thiếu `PARTIAL UNIQUE INDEX` dưới DB.
+5. **AG5 – Số liệu đánh giá Matching thiếu trung thực/rò rỉ tập test:** Tự điền số Precision/Recall bằng tay hoặc tinh chỉnh `CR-01` rồi báo cáo cải thiện chỉ trên cùng 36 cặp đã dùng để dò lỗi.
+6. **AG6 – Lộ bí mật trên kho Git công khai:** Đẩy khóa Cloudflare R2, JWT secret hoặc chuỗi kết nối Neon lên Git.

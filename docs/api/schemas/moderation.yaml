@@ -1,0 +1,271 @@
+ModerationQueueItem:
+  type: object
+  required:
+    - foundReportId
+    - caseCode
+    - title
+    - categoryName
+    - status
+    - pendingClaimCount
+    - totalClaimCount
+    - oldestWaitingAt
+    - isOverdue
+  properties:
+    foundReportId:
+      type: string
+      format: uuid
+    caseCode:
+      type: string
+    title:
+      type: string
+    categoryName:
+      type: string
+    zoneName:
+      type: [string, 'null']
+    handoverMode:
+      $ref: ./reports.yaml#/HandoverMode
+    status:
+      $ref: ./reports.yaml#/ReportStatus
+    pendingClaimCount:
+      type: integer
+    totalClaimCount:
+      type: integer
+    oldestWaitingAt:
+      type: string
+      format: date-time
+    isOverdue:
+      type: boolean
+
+ModerationQueueResponse:
+  type: object
+  required: [items, meta]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/ModerationQueueItem'
+    meta:
+      $ref: ./common.yaml#/PageMeta
+
+ModeratorClaimDossier:
+  type: object
+  description: Dữ liệu 1 Claim trên bàn làm việc Kiểm duyệt viên (KHÔNG chứa handoverCode — R6).
+  required:
+    - id
+    - claimantId
+    - claimantName
+    - claimantEmail
+    - claimantPastRejections
+    - status
+    - proofText
+    - evidencePhotos
+    - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    claimantId:
+      type: string
+      format: uuid
+    claimantName:
+      type: string
+    claimantEmail:
+      type: string
+      format: email
+    claimantAccountCreatedAt:
+      type: string
+      format: date-time
+    claimantPastRejections:
+      type: integer
+    status:
+      $ref: ./claims.yaml#/ClaimStatus
+    preHoldStatus:
+      type: [string, 'null']
+    proofText:
+      type: string
+    moderatorNote:
+      type: [string, 'null']
+    linkedLostReportId:
+      type: [string, 'null']
+      format: uuid
+    linkedLostCaseCode:
+      type: [string, 'null']
+    linkedLostCreatedBeforeFound:
+      type: boolean
+    linkedMatchBreakdown:
+      oneOf:
+        - $ref: ./matching.yaml#/ModeratorMatchBreakdown
+        - type: 'null'
+    poachingAlert:
+      type: [string, 'null']
+      description: Cảnh báo đỏ nếu tồn tại tin LOST khớp cao của người khác nhưng Claimant không phải chủ tin LOST đó (R3).
+    evidencePhotos:
+      type: array
+      items:
+        $ref: ./claims.yaml#/ClaimEvidencePhoto
+    handoverExpiresAt:
+      type: [string, 'null']
+      format: date-time
+    handoverAttempts:
+      type: integer
+    createdAt:
+      type: string
+      format: date-time
+
+ModeratorCaseDetailResponse:
+  type: object
+  required:
+    - id
+    - caseCode
+    - status
+    - title
+    - categoryName
+    - handoverMode
+    - finderName
+    - images
+    - claims
+    - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseCode:
+      type: string
+    status:
+      $ref: ./reports.yaml#/ReportStatus
+    title:
+      type: string
+    publicDescription:
+      type: string
+    categoryName:
+      type: string
+    zoneName:
+      type: [string, 'null']
+    occurredAt:
+      type: string
+      format: date-time
+    handoverMode:
+      $ref: ./reports.yaml#/HandoverMode
+    deskName:
+      type: [string, 'null']
+    deskLockerDetail:
+      type: [string, 'null']
+    finderName:
+      type: string
+    finderEmail:
+      type: string
+    finderContactInfo:
+      type: [string, 'null']
+    secretVerificationNote:
+      type: [string, 'null']
+    images:
+      type: array
+      items:
+        type: object
+        required: [id, sortOrder]
+        properties:
+          id:
+            type: string
+            format: uuid
+          sortOrder:
+            type: integer
+    claims:
+      type: array
+      items:
+        $ref: '#/ModeratorClaimDossier'
+    createdAt:
+      type: string
+      format: date-time
+
+ApproveClaimRequest:
+  type: object
+  properties:
+    note:
+      type: [string, 'null']
+      maxLength: 500
+
+ModerationReasonRequest:
+  type: object
+  required: [reason]
+  properties:
+    reason:
+      type: string
+      minLength: 10
+      maxLength: 1000
+
+AuditLogEntry:
+  type: object
+  required: [id, actorName, actorRole, action, reason, createdAt]
+  properties:
+    id:
+      type: string
+      format: uuid
+    actorName:
+      type: string
+    actorRole:
+      type: string
+    action:
+      type: string
+    reason:
+      type: [string, 'null']
+    createdAt:
+      type: string
+      format: date-time
+
+AuditLogListResponse:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/AuditLogEntry'
+
+ModeratorDashboardResponse:
+  type: object
+  required:
+    - openReportsCount
+    - pendingClaimsCount
+    - awaitingHandoverCount
+    - overdueHandoverCount
+    - resolvedReportsCount
+    - recoveryRatePercent
+    - byCategory
+    - byZone
+  properties:
+    openReportsCount:
+      type: integer
+    pendingClaimsCount:
+      type: integer
+    awaitingHandoverCount:
+      type: integer
+    overdueHandoverCount:
+      type: integer
+    resolvedReportsCount:
+      type: integer
+    recoveryRatePercent:
+      type: number
+    byCategory:
+      type: array
+      items:
+        type: object
+        required: [code, name, count]
+        properties:
+          code:
+            type: string
+          name:
+            type: string
+          count:
+            type: integer
+    byZone:
+      type: array
+      items:
+        type: object
+        required: [code, name, count]
+        properties:
+          code:
+            type: string
+          name:
+            type: string
+          count:
+            type: integer

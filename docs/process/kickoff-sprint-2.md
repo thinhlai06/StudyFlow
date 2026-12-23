@@ -1,43 +1,21 @@
-# Kickoff và Sprint Planning 2
+# Kickoff Sprint 2 (Ngày 8 – 14): Matching Đa tín hiệu, Claim Kín & Kiểm duyệt 2 Cột
 
-Chương trình khởi động Sprint 2 (Ngày 8, 45 phút, cả 4 người; Thịnh chủ trì, Hiếu trình bày ưu tiên và AC). Kế hoạch: [sprint-plan.md](sprint-plan.md). Nghi thức chung: [scrum.md](scrum.md).
+## Mục tiêu Sprint 2
 
-## Mục tiêu của buổi
+Hoàn thiện "bộ não" và quy trình bảo vệ riêng tư lõi của CampusFind: tự động xếp hạng gợi ý khớp đa tín hiệu (Văn bản tiếng Việt + Đặc trưng ảnh + Ngữ cảnh), thông báo In-App khi có khớp hoặc đổi trạng thái, nộp/bổ sung/rút Claim bằng chứng kín, và vận hành Bàn làm việc Kiểm duyệt viên 2 cột kèm Lightbox, khóa ACID `ON_HOLD` và mã bàn giao 6 ký tự.
 
-- Mỗi người biết việc của mình, đã đọc spec và issue, biết mình đang chặn ai và chờ ai.
-- Chốt những điểm spec đề xuất cần người xác nhận.
+## Kế hoạch theo Ngày
 
-## Chuẩn bị trước buổi (khoảng 30 phút, mỗi người)
+| Ngày | Thịnh (SM) | Hiếu (PO) | Quang Anh | Dũng |
+|---|---|---|---|---|
+| **8** | Triển khai `matching/domain/` thuần Python: chuẩn hóa `đ->d`, TF-IDF, Center-HSV, HOG-lite 32d, pHash (`US-09`) | Sửa lỗi nhỏ tồn từ S1 (nếu có); phối hợp nối `IImageFeaturePort` khi upload ảnh | Chốt `claims/ports.py` + viết migration bảng `claims`, `claim_evidence_images` kèm 2 partial unique index (`US-12`, `US-14`) | Triển khai `notifications` (bảng, API đọc/đánh dấu đọc, Chuông In-App polling 60s tab visible — `US-11`) |
+| **9** | Nối `ReportPublishedEvent` -> `IMatchingService`, `Low-Text Gate`, `Dynamic Weighting` (`US-09`) | Chụp đợt 1 (12 ảnh thật đa phông nền không PII) cho bộ đánh giá `US-19` | Hoàn tất backend `US-12` (gửi/bổ sung/rút Claim, chặn self-claim, ACL ảnh Claim) | Hoàn tất `US-11`; bắt đầu backend `GET /moderation/queue` (nhóm theo món `FOUND`) & case detail (`US-13`) |
+| **10** | Hoàn tất `US-09` (kèm test không Oracle leakage) | Chụp đợt 2 (12 ảnh thật + Hard-Negative cùng mặt bàn) & nén WebP `<80 KB` | Giao diện Modal Claim kín + Proof Coach + upload 2 ảnh (`US-12`) | Hoàn tất API `request-info`, `reject`, `audit-logs` & cảnh báo tin `LOST` trùng (`US-13`) |
+| **11** | Check-in giữa Sprint; xây API & UI Gợi ý khớp giải thích bậc 10% (`US-10`) | Soạn nháp 36 cặp JSON (`pairs_v1.json`) đúng phân bổ 14/12/10 + `background_corpus.json` | Cài đặt `approve_claim` với khóa `SELECT FOR UPDATE`, `ON_HOLD` (`pre_hold_status`) & mã 6 ký tự Crockford (`US-14`) | Dựng Bàn làm việc Moderator 2 cột (`1280px+`) + Lightbox so sánh song song + Audit Dialog (`US-13`) |
+| **12–13** | Hoàn tất `US-10` (Thước đo 10 vạch, nút Dismiss & gửi Claim nhanh); review concurrency test `US-14` | Rà soát 0 PII & 0 EXIF toàn bộ ảnh `US-19`; test luồng ghép khớp đầu-cuối | Hoàn tất `US-14` (kèm test 2 Moderator duyệt song song -> 1 thắng, 1 nhận `409`; test không lộ mã cho Mod) | Hoàn tất `US-13` (modal cảnh báo chưa xem Claim cạnh tranh, không enum kỹ thuật) |
+| **14** | Sprint Review trên Render thật; Retrospective | Nghiệm thu `US-09..US-14` theo AC | Kiểm thử trình duyệt Mobile `390px` (Claim + Phiếu nhận) | Kiểm thử trình duyệt Laptop `1280×768` (Bàn kiểm duyệt 2 cột) |
 
-1. Kéo `main` mới nhất; `dotnet build` và `dotnet test` xanh.
-2. Đọc spec của **bạn** (bảng ở [sprint-plan.md](sprint-plan.md), mục Sprint 2 chi tiết) và issue tương ứng.
-3. Đọc quy ước widget ở [US-36](../specs/US-36-today.md) nếu US của bạn có widget (US-18, US-24b, US-37).
-4. Đọc [module-map.md](../architecture/module-map.md) phần port mới.
+## Điểm kiểm tra Go / No-Go Cuối Sprint 2
 
-## Chương trình (45 phút)
-
-| Phút | Nội dung | Ai |
-|---|---|---|
-| 0 đến 8 | Nhìn lại Sprint 1: đã demo gì, việc tồn (issue #67 đến #70 và số đo US-03) | Thịnh |
-| 8 đến 18 | Mục tiêu Sprint 2: "một ngày học trọn vẹn" trên link thật; AC từng US và phần không làm | Hiếu |
-| 18 đến 28 | Phụ thuộc và việc nền: khung Hôm nay, `Sm2Scheduler`, danh sách việc; quy ước widget | Thịnh |
-| 28 đến 40 | Các điểm cần chốt (bảng dưới), xác nhận người nhận | Cả nhóm |
-| 40 đến 45 | Mỗi người nói bước đầu tiên hôm nay | Thịnh |
-
-## Điểm cần chốt trong buổi
-
-Các quyết định dưới đây đã viết vào spec dưới dạng đề xuất. Không đồng ý thì sửa spec trước khi code (theo [dor-dod.md](dor-dod.md), mục "Sửa spec sau khi đã giao việc").
-
-| Điểm | Spec | Người quyết |
-|---|---|---|
-| Số thẻ của phiên ôn không lưu vào `StudyLogs` mà lấy từ `ReviewLogs` (backlog ghi "ghi phút học và số thẻ vào StudyLog") | US-24b | Hiếu |
-| Easy luôn dài hơn Good ít nhất 1 ngày (bổ sung R6) | US-24a | Thịnh, Hiếu |
-| Trang Hôm nay chưa có biểu đồ 7 ngày và chưa làm `GET /api/today` | US-36 | Hiếu |
-| Nút Sáng/Tối đặt ở đáy sidebar (backlog ghi "ở Header") | US-09 | Hiếu |
-| Danh sách mặc định xóa được; xóa hết thì tạo lại | US-17 | Dũng, Hiếu |
-| Bộ lọc Hôm nay, Quá hạn trên trang Việc để US-19 | US-18 | Hiếu |
-| Sự kiện cả ngày không tính trùng giờ | US-12b | Hiếu |
-
-## Quy ước làm việc
-
-Giữ như Sprint 1 ([kickoff-sprint-1.md](kickoff-sprint-1.md), mục "Quy ước làm việc trong Sprint"). Nhắc lại: PR dưới khoảng 400 dòng (US lớn thì tách nhiều PR), test viết trước, không thêm dòng ghi công AI.
+- Test đồng thời 2 yêu cầu `approve` chạy xanh 100% trên PostgreSQL thật (`1 × 200`, `1 × 409`).
+- Bộ 24 ảnh thật đa phông nền (đã sạch EXIF/PII) sẵn sàng trong nhánh chuẩn bị cho `US-19` đầu Sprint 3.

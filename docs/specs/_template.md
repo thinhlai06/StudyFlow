@@ -1,63 +1,50 @@
-# US-xx: Tên user story
-
-<!-- Đổi tên file thành US-xx-ten-ngan.md (tiếng Anh, chữ thường, gạch nối). Xóa các comment khi viết xong. -->
+# US-xx: Tên User Story
 
 | Mục | Giá trị |
 |---|---|
-| Module | <!-- Platform / Subjects / Calendar / Plans / Tasks / Cards / Focus / Music / Today --> |
-| Ưu tiên | <!-- Must / Should / Could --> |
-| Story point | <!-- 1 / 2 / 3 / 5 --> |
-| Sprint | <!-- Sprint 1 / 2 / 3 --> |
-| Người phụ trách | <!-- GitHub username --> |
-| Issue | #<!-- số --> |
-| Phụ thuộc | <!-- US hoặc task phải xong trước --> |
+| Module | `platform` / `auth` / `reports` / `matching` / `claims` / `moderation` / `notifications` / `evaluation` |
+| Ưu tiên | Must / Should / Could |
+| Story point | 2 / 3 / 4 / 5 |
+| Sprint | Sprint 1 / 2 / 3 |
+| Phụ trách | Thịnh / Hiếu / Quang Anh / Dũng |
+| Phụ thuộc | Các US hoặc port phải chốt trước |
 
 ## Bối cảnh
 
-<!-- Vì sao cần tính năng này? Người dùng đang gặp vấn đề gì? Tối đa vài câu. -->
+Mô tả ngắn gọn vấn đề người dùng/hệ thống đang gặp và lý do cần tính năng này.
 
 ## User story
 
-Là học sinh, tôi muốn ... để ...
+Là <vai trò>, tôi muốn ... để ...
 
 ## Tiêu chí chấp nhận (AC)
-
-<!-- Mỗi AC kiểm thử được trên trình duyệt, viết dạng Given/When/Then. Đánh số để PR tick từng mục. -->
 
 1. **Given** ... **When** ... **Then** ...
 2. **Given** ... **When** ... **Then** ...
 
-## API
+## Hợp đồng API
 
-<!-- Endpoint, request, response, mã lỗi. Phải khớp docs/api/paths/{module}.yaml.
-     Không có OwnerId trong request. Lỗi dạng ProblemDetails. Thời gian ISO 8601 UTC.
-     Nếu chỉ là trang MVC không có API thì ghi "Không có API". -->
+Khớp `docs/api/paths/{module}.yaml`. Không nhận `userId`/`role` từ client; lỗi chuẩn RFC 9457 `ProblemDetails`; thời gian ISO 8601 UTC.
 
 | Method | Đường dẫn | Mô tả |
 |---|---|---|
 | | | |
 
-## Dữ liệu
+## Dữ liệu & Luật áp dụng
 
-<!-- Bảng, cột, ràng buộc, index (OwnerId đứng đầu), hành vi xóa. Phải khớp docs/data/erd.md.
-     Có migration thì ghi rõ và gắn label "migration" cho PR. -->
+- Bảng / cột / index liên quan (khớp `docs/data/data-dictionary.md`).
+- Quy tắc nghiệp vụ áp dụng từ `docs/ba/05-business-rules.md` (`R1–R12`).
 
-## Giao diện
+## Giao diện (Hệ Thị Giác Ký Gửi Khuôn Viên)
 
-<!-- Màn hình, thành phần, trạng thái trống / lỗi / loading, phím tắt.
-     Icon lấy từ Bootstrap Icons, không emoji. Trỏ tới mục tương ứng trong docs/ux/ui-ux-spec.md. -->
+Trỏ tới mục tương ứng trong `docs/ux/ui-ux-spec.md`; tuân thủ Lucide Icons (0 emoji), không `border-left` trang trí, không kicker in hoa, không lộ tên enum kỹ thuật.
 
-## Kiểm thử
+## Kiểm thử (TDD — Viết trước khi code)
 
-<!-- Liệt kê test cần viết TRƯỚC khi code. -->
-
-- Unit test (Domain): 
-- Test use case với port giả (Application): 
-- Integration test hai không gian ẩn danh (nếu có dữ liệu mới): 
-- Kiểm tra tay trên trình duyệt: 
+- Unit test (`domain` / `application` với port giả):
+- Integration test (PostgreSQL / RBAC / ACL riêng tư):
+- Kiểm thử trình duyệt (Mobile `390×844` & Laptop `1280×768`):
 
 ## Ngoài phạm vi
 
-<!-- Những gì cố ý KHÔNG làm trong US này để tránh làm lan. -->
-
--
+- Liệt kê rõ những gì cố ý không làm trong US này.

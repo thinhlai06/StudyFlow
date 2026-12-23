@@ -1,0 +1,228 @@
+/api/v1/moderation/queue:
+  get:
+    tags: [Moderation]
+    summary: Hàng đợi xác minh nhóm theo món đồ FOUND (chỉ MODERATOR)
+    operationId: listModerationQueue
+    parameters:
+      - name: tab
+        in: query
+        schema:
+          type: string
+          enum: [PENDING_REVIEW, AWAITING_HANDOVER, NEED_MORE_INFO, COMPLETED]
+          default: PENDING_REVIEW
+      - $ref: ../common/parameters.yaml#/parameters/Page
+      - $ref: ../common/parameters.yaml#/parameters/PageSize
+    responses:
+      '200':
+        description: Danh sách món đồ FOUND sắp ưu tiên nhóm nhạy cảm và SLA quá hạn.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/moderation.yaml#/ModerationQueueResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+
+/api/v1/moderation/reports/{foundReportId}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/FoundReportId
+  get:
+    tags: [Moderation]
+    summary: Lấy hồ sơ đối chiếu 2 cột đầy đủ cho Bàn làm việc Kiểm duyệt viên
+    operationId: getModeratorCaseDetail
+    responses:
+      '200':
+        description: Hồ sơ gốc (kèm ghi chú bí mật, tủ nội bộ) và tất cả Claim cạnh tranh (KHÔNG chứa handoverCode).
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/moderation.yaml#/ModeratorCaseDetailResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+
+/api/v1/moderation/claims/{claimId}/approve:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ClaimId
+  post:
+    tags: [Moderation]
+    summary: Phê duyệt Claim (khóa ACID, sinh mã 6 ký tự, đưa Claim khác sang ON_HOLD — R5, R7)
+    operationId: approveClaim
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/moderation.yaml#/ApproveClaimRequest
+    responses:
+      '200':
+        description: Đã phê duyệt và cập nhật hồ sơ case (không lộ handoverCode).
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/moderation.yaml#/ModeratorCaseDetailResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+
+/api/v1/moderation/claims/{claimId}/request-info:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ClaimId
+  post:
+    tags: [Moderation]
+    summary: Yêu cầu Claimant bổ sung thêm bằng chứng (NEED_MORE_INFO)
+    operationId: requestMoreInfoOnClaim
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/moderation.yaml#/ModerationReasonRequest
+    responses:
+      '200':
+        description: Đã gửi yêu cầu bổ sung và ghi Nhật ký kiểm toán.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/moderation.yaml#/ModeratorCaseDetailResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+
+/api/v1/moderation/claims/{claimId}/reject:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ClaimId
+  post:
+    tags: [Moderation]
+    summary: Từ chối Claim kèm lý do bắt buộc
+    operationId: rejectClaim
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/moderation.yaml#/ModerationReasonRequest
+    responses:
+      '200':
+        description: Đã từ chối Claim và ghi Audit Log.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/moderation.yaml#/ModeratorCaseDetailResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+
+/api/v1/moderation/claims/{claimId}/revoke:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ClaimId
+  post:
+    tags: [Moderation]
+    summary: Thu hồi phê duyệt (REVOKED) và tự động khôi phục các Claim ON_HOLD về pre_hold_status (R7)
+    operationId: revokeClaimApproval
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/moderation.yaml#/ModerationReasonRequest
+    responses:
+      '200':
+        description: Đã thu hồi phê duyệt và khôi phục nguyên trạng các yêu cầu cạnh tranh.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/moderation.yaml#/ModeratorCaseDetailResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+
+/api/v1/moderation/reports/{reportId}/remove:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ReportId
+  post:
+    tags: [Moderation]
+    summary: Gỡ báo cáo vi phạm (REMOVED), chuyển Claim mở sang CANCELLED và xếp hàng đợi xóa ảnh R2 (R7, R9)
+    operationId: removeReport
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/moderation.yaml#/ModerationReasonRequest
+    responses:
+      '200':
+        description: Đã gỡ tin và ghi Nhật ký kiểm toán.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reports.yaml#/PublicReportDetail
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+
+/api/v1/moderation/reports/{reportId}/audit-logs:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ReportId
+  get:
+    tags: [Moderation]
+    summary: Xem Nhật ký kiểm toán theo thời gian của một hồ sơ
+    operationId: listReportAuditLogs
+    responses:
+      '200':
+        description: Danh sách sự kiện kiểm toán sắp theo thời gian giảm dần.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/moderation.yaml#/AuditLogListResponse
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+
+/api/v1/moderation/dashboard:
+  get:
+    tags: [Moderation]
+    summary: Thống kê tổng quan cho Kiểm duyệt viên (US-18)
+    operationId: getModeratorDashboard
+    responses:
+      '200':
+        description: Các chỉ số vận hành, tỷ lệ trao trả, hàng đợi quá hạn 72h và phân bố theo khu vực/danh mục.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/moderation.yaml#/ModeratorDashboardResponse
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden

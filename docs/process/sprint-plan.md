@@ -1,181 +1,52 @@
-# Kế hoạch 3 Sprint
+# Kế hoạch 3 Sprint (21 Ngày · 21 US · 68 SP)
 
-Phân công và mốc kiểm soát cho Sprint 1 đến 3 (mỗi Sprint 7 ngày, tổng 21 ngày). Nguồn: kế hoạch StudyFlow v5.1 (sheet 3) và [backlog](../ba/04-user-stories.md). Sprint 0 (setup) đã xong và không tính vào năng lực 21 ngày. Nghi thức: [scrum.md](scrum.md). Quy tắc cắt khi trễ: mục "Khi trễ tiến độ" của scrum.md.
+Lộ trình phát triển **CampusFind** sau Sprint 0 (thiết lập khung monorepo FastAPI + React, Docker, CI, kiến trúc DAG 4 tầng và cấu hình Render + Neon + Cloudflare R2 `campusfind`).
 
-## Lộ trình
+## 1. Tổng quan Lộ trình
 
-| Sprint | Ngày | Mục tiêu | SP |
+| Sprint | Ngày | Mục tiêu cốt lõi | Tổng SP |
+|---|---|---|---:|
+| **Sprint 1** | Ngày 1–7 | Sản phẩm chạy sống trên HTTPS (Render + Neon + R2 Private): đăng ký/đăng nhập RBAC, 8 danh mục & 8 khu vực, đăng & quản lý tin `LOST`/`FOUND` với ảnh che mờ/che MSSV, tìm kiếm tiếng Việt không dấu (Guest & User) trên giao diện Ký Gửi Khuôn Viên | 23 |
+| **Sprint 2** | Ngày 8–14 | Khép kín vòng lặp thông minh & kiểm duyệt: Matching Engine v1.0, gợi ý khớp giải thích bậc 10%, thông báo In-App, nộp/bổ sung/rút Claim kín, Bàn làm việc Kiểm duyệt viên 2 cột + Lightbox + khóa ACID `ON_HOLD` + mã bàn giao 6 ký tự | 24 |
+| **Sprint 3** | Ngày 15–21 | Hoàn tất bàn giao 2 bên, thu hồi duyệt & gỡ tin, Dashboard thống kê, đánh giá 36 cặp ảnh thật (+ đối chứng ONNX), gắn tag **`v1.0.0`**, thực thi bảo trì **`CR-01`** (`v1.1.0`) kèm Regression Tests & diễn tập demo | 21 |
+
+## 2. Bảng Phân công & Cân tải 4 Thành viên (Tối đa 8 SP/người/Sprint)
+
+| Thành viên | Sprint 1 (23 SP) | Sprint 2 (24 SP) | Sprint 3 (21 SP) | Tổng |
+|---|---|---|---|---:|
+| **Thịnh (SM)** (`platform`, `auth`, `matching`, `eval`) | `US-01` (3), `US-02` (3) — **6 SP** | `US-09` (5), `US-10` (3) — **8 SP** | `US-19` runner/báo cáo (2/4), `US-20` ONNX (2), `US-21` CR-01 Matching v1.1 + Regression (1.5/4) — **5.5 SP** | **19.5** |
+| **Hiếu (PO)** (`reports`, ảnh đánh giá) | `US-03` (2), `US-04` (3), `US-05` (4) — **9 SP** *(hoặc chuyển `US-06` cho Hiếu đầu S2; xem ghi chú dưới)* | `US-06` tìm kiếm nâng cao / hỗ trợ `reports` integration + bắt đầu chụp 24 ảnh thật không PII cho `US-19` — **5 SP** | `US-19` bộ ảnh & gán nhãn 36+12 cặp (2/4), `US-21` CR-01 hết hạn 30 ngày & dọn R2 (1.5/4) — **3.5 SP** | **17.5** |
+| **Quang Anh** (`claims`, frontend shell) | `US-06` frontend tìm kiếm/lọc (3), `US-07` chi tiết riêng tư (2), `US-08` khung UX Ký Gửi Khuôn Viên (3) — **8 SP** | `US-12` nộp/bổ sung/rút Claim (4), `US-14` khóa ACID, `ON_HOLD` & mã 6 ký tự (4) — **8 SP** | `US-15` xác nhận bàn giao 2 bên (3), `US-17` theo dõi cá nhân (2), `US-21` CR-01 chống spam `429` (1/4) — **6 SP** | **22.0** |
+| **Dũng** (`moderation`, `notifications`) | Hỗ trợ kiểm thử tích hợp & hoàn thiện UI `US-06`/`US-08` + chuẩn bị khung `notifications` (`ports.py`) | `US-11` Thông báo In-App (3), `US-13` Bàn làm việc Moderator 2 cột + Lightbox + Audit Log (5) — **8 SP** | `US-16` Revoke & Gỡ tin vi phạm (3), `US-18` Dashboard Moderator (3) — **6 SP** | **14.0+** |
+
+*(Lưu ý phân bổ thực tế Sprint 1: Hiếu làm `US-03` (2) + `US-04` (3) + `US-05` (4) = 9 SP nặng về backend upload R2 nên Dũng phối hợp trực tiếp với Hiếu nhận trọn phần backend `US-06` (3 SP — tìm kiếm tiếng Việt không dấu & lọc phân trang) trong khi Quang Anh tập trung `US-07` (2) + `US-08` (3) = 5 SP. Khi đó tải Sprint 1 cân đều: Thịnh 6 SP, Hiếu 7–9 SP, Dũng 3–5 SP + chốt sớm `notifications/ports.py`, Quang Anh 5–6 SP!)*
+
+## 3. Việc Nền Phải Xong Sớm (Chống Chặn Chéo)
+
+| Hạng mục nền | Phụ trách | Hạn xong | Mở khóa cho |
 |---|---|---|---|
-| Sprint 1 | 1 đến 7 | Khung chạy trên Internet: link deploy HTTPS, mở web là có không gian riêng; mỗi luồng có lát cắt đầu (lịch và tạo sự kiện, bộ thẻ và thẻ, Pomodoro ghi giờ học, môn học) | 23 |
-| Sprint 2 | 8 đến 14 | Dùng được cho một ngày học: kéo thả sự kiện, danh sách việc, nhập thẻ và ôn SM-2, trang Hôm nay, Streak, giao diện Sáng/Tối. Hết Sprint 2: toàn bộ Must trừ Plan chạy trên link thật | 22 |
-| Sprint 3 | 15 đến 21 | Plan (Must) đầu tuần, rồi Should theo thứ tự ưu tiên. Feature Freeze chiều Ngày 18; Ngày 19 đến 21 sửa lỗi và diễn tập demo | 19 |
+| `platform/ports.py` (`IClock`, `IFileStorage`, `IUnitOfWork`, `IDomainEventBus`, `IAuditLogger`) + `tests/architecture/` | Thịnh | Ngày 2 (S1) | Toàn bộ 6 module chạy TDD & arch test |
+| `auth/ports.py` (`ICurrentUser`, `IUserLookup`) + seed Moderator/Student | Thịnh | Ngày 3 (S1) | `reports`, `claims`, `moderation`, `notifications` |
+| `reports/ports.py` (`IImageFeaturePort`, `ICampusCatalogPort`, `IReportReadPort`, `IReportStatusPort`) | Hiếu | Ngày 4 (S1) | `matching` (`US-09`), `claims` (`US-12`), `moderation` (`US-13`) |
+| `notifications/ports.py` (`INotificationService`, `IEmailSender`) | Dũng | Ngày 5 (S1) | `reports` (`hint_lost`), `matching` (`US-09`), `claims` (`US-14`) |
+| `claims/ports.py` (`IClaimQueryPort`, `IClaimResolutionPort`) | Quang Anh | Ngày 9 (S2) | `moderation` (`US-13`, `US-16`) |
+| 24 ảnh thật đa phông nền (đã xóa EXIF, không PII) cho tập 36 cặp | Hiếu + cả nhóm | Ngày 14 (cuối S2) | `US-19` chạy báo cáo ngay đầu Sprint 3 |
 
-## Phân công
+## 4. Mốc Kiểm soát (Milestones & Go/No-Go)
 
-| Sprint | Thịnh (SM): Platform, Môn học, SM-2, Streak | Hiếu (PO): Lịch, Plan, Hôm nay | Quang Anh: Thẻ, Cài đặt | Dũng: Focus, Việc, Nhạc |
-|---|---|---|---|---|
-| 1 | US-02 Không gian ẩn danh (3), US-03 Deploy (3), US-04 Môn học (2) | US-11 Xem lịch (2), US-12a Sự kiện CRUD (3) | US-21 Bộ thẻ (2), US-22 Thẻ CRUD (3) | US-27 StudyLog (2), US-28 Pomodoro (3) |
-| 2 | US-24a Bộ lập lịch SM-2 (2), US-37 Streak (3), US-09 Sáng/Tối (2) | US-12b Kéo thả và trùng giờ (2), US-36 Trang Hôm nay (3) | US-23 Nhập thẻ hàng loạt (2), US-24b Phiên ôn thẻ (3) | US-17 Danh sách việc (2), US-18 Việc cần làm (3) |
-| 3 | US-06 Sao lưu và khôi phục (3) | US-13 Plan (3), US-14 Lặp hàng tuần (3) | US-25 Ôn tất cả đến hạn (2), US-05 Cài đặt cá nhân (2) | US-32 Thư viện nhạc (2), US-33 Trình phát (3), US-34 Playlist gợi ý (1) |
-
-Tải theo người (story point): không ai vượt 8 SP trong một Sprint.
-
-| Thành viên | Sprint 1 | Sprint 2 | Sprint 3 | Tổng |
-|---|---|---|---|---|
-| Thịnh | 8 | 7 | 3 | 18 |
-| Hiếu | 5 | 5 | 6 | 16 |
-| Quang Anh | 5 | 5 | 4 | 14 |
-| Dũng | 5 | 5 | 6 | 16 |
-| Cả nhóm | 23 | 22 | 19 | 64 |
-
-Thịnh nhận ít hơn ở Sprint 3 vì phải kiểm soát quy trình, review PR có migration và đã gánh Sprint 0; US-09 được kéo vào Sprint 2 ngày 2026-12-10. Quang Anh còn dư ở Sprint 3: kéo US-26, US-08 từ Backlog khi đủ chỗ. Các mục Should (US-05, 06, 14, 25, 32, 33, 34) là mục tiêu kéo giãn và bị cắt trước.
-
-## Sprint 1 chi tiết
-
-### Issue và spec
-
-| US | Người | SP | Issue | Spec | Hạn nội bộ |
-|---|---|---|---|---|---|
-| US-02 Không gian ẩn danh | Thịnh | 3 | #35 | [spec](../specs/US-02-anonymous-space.md) | xong Ngày 3 |
-| US-03 Deploy Render và Neon | Thịnh | 3 | #36 | [spec](../specs/US-03-deploy-render-neon.md) | deploy thử Ngày 2 đến 3, xong trước hết Ngày 3 |
-| US-04 Môn học (lát cắt mẫu) | Thịnh | 2 | #37 | [spec](../specs/US-04-subjects.md) | xong Ngày 4 |
-| US-11 Xem lịch | Hiếu | 2 | #38 | [spec](../specs/US-11-calendar-views.md) | |
-| US-12a Sự kiện CRUD | Hiếu | 3 | #39 | [spec](../specs/US-12a-event-crud.md) | |
-| US-21 Bộ thẻ | Quang Anh | 2 | #40 | [spec](../specs/US-21-decks.md) | |
-| US-22 Thẻ CRUD | Quang Anh | 3 | #41 | [spec](../specs/US-22-cards-crud.md) | |
-| US-27 StudyLog | Dũng | 2 | #42 | [spec](../specs/US-27-studylog.md) | chốt port Ngày 2, xong Ngày 3 |
-| US-28 Pomodoro | Dũng | 3 | #43 | [spec](../specs/US-28-pomodoro.md) | |
-
-### Việc nền phải xong sớm (chặn người khác)
-
-| Việc | Người | Trước | Vì sao |
-|---|---|---|---|
-| `LearningDay.StartUtc(TimeZoneInfo)` kèm test biên, đổi giờ mùa hè (PR nhỏ, `chore`). **Đã xong** | Thịnh | Ngày 2 | US-21 và US-27 đếm "đến hạn hôm nay" và gom theo ngày |
-| Port `ISubjectLookup`, `ISubjectUsageSource` và `SubjectPicker` (khung chạy được) | Thịnh | Ngày 3 | US-11, 12a, 21, 27, 28 cần chọn môn và kiểm môn |
-| `ICurrentOwner` thật, bộ chuyển ngoại lệ thành ProblemDetails, `IOwnerSettings` (phần đầu của US-02) | Thịnh | Ngày 3 | Mọi US có dữ liệu; Dev chưa thể chạy integration test hai không gian nếu thiếu |
-| Port `IStudyLogService` và kiểu trong `...Focus.Ports` (chỉ interface và DTO, PR riêng) | Dũng | Ngày 2 | Quang Anh (US-24b), Thịnh (US-37), Hiếu (US-36) dựa vào chữ ký |
-
-Trong lúc chờ US-02 và US-04: Hiếu, Quang Anh, Dũng làm Domain và Application bằng port giả (xem mục 8 của [hexagonal-guide.md](../architecture/hexagonal-guide.md)), viết test đỏ trước, nối Infrastructure khi nền xong.
-
-### Thứ tự gợi ý theo ngày
-
-| Ngày | Việc chính |
-|---|---|
-| 1 | Sprint Planning và kickoff ([kickoff-sprint-1.md](kickoff-sprint-1.md)). Cả 4 người clone, chạy local, đọc spec của mình. Thịnh pair với Quang Anh và Dũng |
-| 2 | Việc nền xong (bảng trên). Deploy thử lần đầu (Thịnh). Mọi người có test đỏ đầu tiên |
-| 3 | US-02 và US-03 xong, link deploy có HTTPS. US-27 xong |
-| 4 | US-04 xong: lát cắt mẫu để cả nhóm đối chiếu. Check-in giữa Sprint (15 phút) |
-| 5 đến 6 | Hoàn thiện lát cắt của từng người, sửa theo review, kiểm tay trên link deploy |
-| 7 | Sprint Review (demo trên link deploy), Hiếu nghiệm thu theo AC, Retrospective; hiệu chỉnh "giờ cho 1 SP" |
-
-## Sprint 2 chi tiết
-
-### Issue và spec
-
-| US | Người | SP | Issue | Spec | Hạn nội bộ |
-|---|---|---|---|---|---|
-| US-09 Giao diện Sáng/Tối | Thịnh | 2 | #80 | [spec](../specs/US-09-theme.md) | xong Ngày 13 |
-| US-12b Kéo thả và trùng giờ | Hiếu | 2 | #77 | [spec](../specs/US-12b-drag-overlap.md) | |
-| US-17 Danh sách việc | Dũng | 2 | #75 | [spec](../specs/US-17-task-lists.md) | xong Ngày 9 |
-| US-18 Việc cần làm | Dũng | 3 | #76 | [spec](../specs/US-18-tasks.md) | xong Ngày 10 |
-| US-23 Nhập thẻ hàng loạt | Quang Anh | 2 | #74 | [spec](../specs/US-23-card-import.md) | |
-| US-24a Bộ lập lịch SM-2 | Thịnh | 2 | #72 | [spec](../specs/US-24a-sm2-scheduler.md) | xong Ngày 9 |
-| US-24b Phiên ôn thẻ | Quang Anh | 3 | #73 | [spec](../specs/US-24b-review-session.md) | xong Ngày 12 |
-| US-36 Trang Hôm nay | Hiếu | 3 | #78 | [spec](../specs/US-36-today.md) | khung Ngày 9, xong Ngày 13 |
-| US-37 Streak | Thịnh | 3 | #79 | [spec](../specs/US-37-streak.md) | xong Ngày 11 |
-
-### Việc tồn từ Sprint 1 (làm trước, Ngày 8)
-
-| Issue | Việc | Người |
+| Mốc | Thời điểm | Tiêu chí Go / No-Go |
 |---|---|---|
-| #67 | Lịch: màu theo giao diện và thông báo lỗi tiếng Việt (chặn US-12b và AC chế độ tối của US-09) | Hiếu |
-| #68 | Pomodoro: các lỗi nhỏ sau review | Dũng |
-| #69 | Favicon, cache-busting tài nguyên dùng chung, vùng chạm ô chọn môn | Thịnh |
-| #70 | Thẻ: cache-busting tài nguyên | Quang Anh |
-| #71 | Điền URL và số đo deploy của US-03 | Thịnh |
+| **M1 — Cuối Sprint 1** | Chiều Ngày 7 | Link HTTPS Render sống; `docker run --memory=512m` đạt; đăng tin `FOUND` có ảnh nhạy cảm chỉ hiện `blur.webp`, `orig.webp` chặn `403` với Guest/User khác; tìm kiếm tiếng Việt không dấu chạy đúng trên Mobile `390px` & Desktop `1280px`. |
+| **M2 — Cuối Sprint 2** | Chiều Ngày 14 | Luồng đầu-cuối chạy mượt trên link thật: đăng `LOST` → đăng `FOUND` → nhận thông báo khớp → gửi Claim kín → Moderator đối chiếu 2 cột + Lightbox → Duyệt (`ON_HOLD` các Claim khác, không lộ `handover_code` cho Mod) → Claimant thấy Phiếu nhận đồ + mã 6 ký tự. |
+| **M3 — Feature Freeze `v1.0.0`** | Chiều Ngày 18 | Hoàn tất `US-15..US-20`, chạy xong báo cáo đánh giá 36 cặp (Precision/Recall/F1/Recall@5/MRR), toàn bộ CI xanh và **gắn tag Git `v1.0.0`**. |
+| **M4 — Hoàn tất `CR-01` (`v1.1.0`) & Demo** | Ngày 19–21 | Merge PR `maintenance/CR-01-...` sau review chéo, bộ `tests/regression/` xanh 100%, báo cáo đối chứng `v1.0 vs v1.1` trên 36 frozen + 12 unseen pairs, gắn tag **`v1.1.0`**, hoàn thiện tài liệu & diễn tập demo. |
 
-### Việc nền phải xong sớm (chặn người khác)
+## 5. Ma trận Rủi ro & Biện pháp Giảm thiểu
 
-| Việc | Người | Trước | Vì sao |
-|---|---|---|---|
-| Khung trang Hôm nay: hai hàng widget, mỗi widget tự cô lập lỗi (PR nhỏ của US-36) | Hiếu | Ngày 9 | US-18, US-24b, US-37 cần chỗ để thấy và kiểm widget của mình |
-| `Sm2Scheduler` và `Sm2DailyLimit` (US-24a) | Thịnh | Ngày 9 | US-24b gọi trực tiếp |
-| Danh sách việc (US-17) | Dũng | Ngày 9 | US-18 làm tiếp trên đó |
-
-Trong lúc chờ: Quang Anh làm US-23 trước, rồi dựng màn ôn với bộ lập lịch giả; Thịnh làm lõi `StreakCalculator` bằng unit test.
-
-### Thứ tự gợi ý theo ngày
-
-| Ngày | Việc chính |
-|---|---|
-| 8 | Sprint Planning ([kickoff-sprint-2.md](kickoff-sprint-2.md)); xử lý việc tồn; viết test đỏ đầu tiên |
-| 9 | Xong khung Hôm nay, US-24a, US-17 |
-| 10 | Xong US-18; US-23 mở PR; US-12b |
-| 11 | Xong US-37. Check-in giữa Sprint (15 phút) |
-| 12 | Xong US-24b |
-| 13 | Xong US-36 và US-09; đi thử "một ngày học" trên link thật, sửa lỗi |
-| 14 | Sprint Review, Hiếu nghiệm thu theo AC, Retrospective |
-
-## Sprint 3 chi tiết
-
-### Issue và spec
-
-| US | Người | SP | Issue | Spec | Hạn nội bộ |
-|---|---|---|---|---|---|
-| US-13 Plan (kế hoạch học) | Hiếu | 3 | #103 | [spec](../specs/US-13-plans.md) | **Must**, xong trước hết Ngày 16 |
-| US-14 Lặp lịch hàng tuần | Hiếu | 3 | #104 | [spec](../specs/US-14-weekly-recurrence.md) | trước Feature Freeze Ngày 18 |
-| US-05 Cài đặt cá nhân | Quang Anh | 2 | #105 | [spec](../specs/US-05-personal-settings.md) | trước Feature Freeze Ngày 18 |
-| US-25 Ôn tất cả đến hạn | Quang Anh | 2 | #106 | [spec](../specs/US-25-review-all-due.md) | trước Feature Freeze Ngày 18 |
-| US-06 Sao lưu và khôi phục | Thịnh | 3 | #107 | [spec](../specs/US-06-backup-restore.md) | trước Feature Freeze Ngày 18 |
-| US-32 Thư viện nhạc | Dũng | 2 | #108 | [spec](../specs/US-32-music-library.md) | xong Ngày 16 (chặn US-33, US-34) |
-| US-33 Trình phát nhạc | Dũng | 3 | #109 | [spec](../specs/US-33-music-player.md) | trước Feature Freeze Ngày 18 |
-| US-34 Playlist gợi ý | Dũng | 1 | #110 | [spec](../specs/US-34-suggested-playlists.md) | trước Feature Freeze Ngày 18 |
-
-### Việc tồn từ Sprint 2 (đóng ngay Ngày 15)
-
-| Issue | Việc | Người |
+| Rủi ro | Dấu hiệu sớm | Biện pháp phòng ngừa |
 |---|---|---|
-| #76 | US-18 Việc cần làm (Must — chặn phần nối tiến độ việc của US-13) | Dũng |
-| #98 | UI Refactor Bộ thẻ và màn Ôn thẻ SM-2 | Quang Anh |
-| #99 | UI Refactor Việc cần làm và Tập trung | Dũng |
-
-### Việc nền phải xong sớm
-
-| Việc | Người | Trước | Vì sao |
-|---|---|---|---|
-| Đóng US-18 (#76) và chốt port `IPlanTaskPort` | Dũng | Ngày 15 | US-13 cần đọc tiến độ việc và xóa việc khi `tasks=delete` |
-| Port `IPlanLookup` và lõi CRUD của US-13 | Hiếu | Ngày 16 | Mục Must cuối cùng; form việc US-18 dùng `IPlanLookup` để chọn Plan |
-| Xác nhận OQ4 và cập nhật [ADR-0010](../adr/0010-youtube-music.md) | Dũng, Thịnh | Ngày 15 | Chốt điều khoản YouTube trước khi code US-33 |
-
-### Thứ tự gợi ý theo ngày
-
-| Ngày | Việc chính |
-|---|---|
-| 15 | Sprint Planning ([kickoff-sprint-3.md](kickoff-sprint-3.md)); đóng `#76` (US-18); Hiếu làm US-13; Quang Anh làm US-25; Thịnh làm US-06; Dũng chốt OQ4 |
-| 16 | Xong US-13 (100% Must hoàn tất); Dũng xong US-32; Quang Anh xong US-25, sang US-05 |
-| 17 | Hiếu làm US-14 (Thịnh review DST/múi giờ); Dũng làm US-33 và US-34; Thịnh xong US-06 |
-| 18 | Hoàn thiện và merge các PR còn lại; **Feature Freeze chiều Ngày 18** |
-| 19 đến 20 | Sửa lỗi toàn hệ thống, chạy thử toàn bộ luồng trên link Render thật, kiểm tra cô lập hai không gian và không lỗi Console |
-| 21 | Hoàn thiện README, kịch bản demo, diễn tập demo trên link thật và báo cáo đóng góp từ Git |
-
-## Mốc kiểm soát
-
-| Mốc | Đầu ra bắt buộc | Tiêu chí Go / No-Go |
-|---|---|---|
-| Cuối Sprint 1 (Ngày 7) | Link deploy HTTPS tự cập nhật từ `main`; lát cắt đầu: lịch và sự kiện, bộ thẻ và thẻ, Pomodoro ghi StudyLog, môn học | Hai trình duyệt thấy hai không gian riêng; F5 giữ dữ liệu; CI xanh; cả 4 người có PR được merge |
-| Cuối Sprint 2 (Ngày 14) | Một ngày học trọn vẹn trên link thật: tạo việc và sự kiện, ôn thẻ SM-2, Pomodoro, thấy streak ở Hôm nay | SM-2 và Streak có unit test; ôn thẻ đúng hạn mức; kéo thả lưu đúng; Hôm nay vẫn mở khi một widget lỗi |
-| Cuối Sprint 3 (Ngày 21) | `main` đạt 100% Must và Should theo tiến độ; README, dữ liệu mẫu, kịch bản demo; báo cáo đóng góp từ Git | Demo một ngày học trên link thật, không lỗi Console hoặc 500; dữ liệu các không gian không lẫn nhau |
-
-Feature Freeze: chiều Ngày 18.
-
-## Rủi ro cần theo dõi ngay từ Sprint 1
-
-| Rủi ro | Phòng ngừa | Người theo dõi | Dấu hiệu |
-|---|---|---|---|
-| Render hoặc Neon free không ổn định, deploy bằng image không chạy | Deploy thử Ngày 2 đến 3; phương án phụ Render tự build từ Dockerfile; image chạy được ở Koyeb, Fly.io, Azure Container Apps ([US-03](../specs/US-03-deploy-render-neon.md)) | Thịnh | Deploy lỗi hai lần liên tiếp |
-| Lẫn dữ liệu giữa các không gian (sai `OwnerId`) | Global Query Filter; integration test hai không gian cho mỗi US; không nhận `OwnerId` từ client | Thịnh | Review thấy truy vấn bỏ bộ lọc, hoặc `IgnoreQueryFilters` |
-| Hai Dev mới làm quen hexagonal, PR nhiều vòng sửa | US-04 là lát cắt mẫu; [hexagonal-guide.md](../architecture/hexagonal-guide.md); pair Ngày 1 và 2; spec đã viết sẵn; task tối đa 3 SP | Thịnh, Hiếu | PR quá hai vòng sửa |
-| Ước lượng 1 SP quá lạc quan | Đo tốc độ thật cuối Sprint 1; chỉnh lại; cắt theo scrum.md | Thịnh | Hoàn thành dưới 80% SP của Sprint |
-| Sai múi giờ hoặc ngày học làm lệch streak và hạn thẻ | `LearningDay` là hàm thuần có test biên; mọi tính theo ngày đi qua nó | Thịnh | Test ngày biên chưa viết |
-| Hai PR cùng có migration | Label `migration`, merge tuần tự, không sửa migration đã merge | Thịnh | Hai PR cùng gắn label |
-| Một người vắng vì thi hoặc ốm | Buffer 15%; báo sớm ở Daily; mỗi module có người review cố định | Thịnh | Vắng quá hai ngày |
+| Vượt trần 512 MB RAM trên Render | RSS container vượt `320 MB` khi test tải | Cấm `opencv`/`scikit-learn`/`torch` ở production; test `docker run --memory=512m` ngay Ngày 3 Sprint 1; dùng `Argon2id` 19 MiB & `Semaphore(2)`. |
+| Xung đột migration Alembic | 2 PR mở cùng lúc gắn nhãn `migration` | Merge tuần tự từng PR `migration` dưới sự điều phối của Thịnh (SM). |
+| Lộ ảnh gốc `orig.webp` hoặc `handover_code` | Test phân quyền thất bại hoặc thiếu DTO tách biệt | Bắt buộc tách Pydantic DTO theo vai trò và có test ACL cho mọi endpoint ảnh/Claim. |
+| Chụp ảnh đánh giá 36 cặp trùng phông nền bàn | `S_image` của Hard-Negative cao bất thường (`>0.75`) | Tuân thủ quy tắc Cross-Background ở `docs/evaluation/matching-evaluation-protocol.md` và rà soát ảnh vào cuối Sprint 2. |
+| Chậm tiến độ trước Feature Freeze Ngày 18 | Sprint 2 còn tồn >4 SP chưa merge | Cắt theo thứ tự ở `scrum.md` (`US-20` ONNX → biểu đồ phụ `US-18`), giữ nguyên 100% nhóm Must và `CR-01`. |

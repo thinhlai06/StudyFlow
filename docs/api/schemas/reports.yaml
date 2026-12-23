@@ -1,0 +1,173 @@
+ReportType:
+  type: string
+  enum: [LOST, FOUND]
+
+ReportStatus:
+  type: string
+  enum: [OPEN, UNDER_VERIFICATION, AWAITING_HANDOVER, RESOLVED, CLOSED, REMOVED]
+
+HandoverMode:
+  type: string
+  enum: [DROPPED_AT_DESK, HELD_BY_FINDER]
+
+CategoryItem:
+  type: object
+  required: [code, name, forceBlurFound, sortOrder]
+  properties:
+    code:
+      type: string
+      example: ELECTRONICS
+    name:
+      type: string
+      example: Thiết bị điện tử
+    forceBlurFound:
+      type: boolean
+    sortOrder:
+      type: integer
+
+CampusZoneItem:
+  type: object
+  required: [code, name, sortOrder, adjacentZoneCodes]
+  properties:
+    code:
+      type: string
+      example: LIBRARY
+    name:
+      type: string
+      example: Thư viện Trung tâm
+    sortOrder:
+      type: integer
+    adjacentZoneCodes:
+      type: array
+      items:
+        type: string
+
+PublicReportImage:
+  type: object
+  required: [id, isBlurred, previewUrl, sortOrder]
+  properties:
+    id:
+      type: string
+      format: uuid
+    isBlurred:
+      type: boolean
+    previewUrl:
+      type: string
+      format: uri
+    sortOrder:
+      type: integer
+
+PublicReportCard:
+  type: object
+  required:
+    - id
+    - caseCode
+    - type
+    - status
+    - categoryCode
+    - categoryName
+    - title
+    - occurredAt
+    - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseCode:
+      type: string
+      example: FND-0142
+    type:
+      $ref: '#/ReportType'
+    status:
+      $ref: '#/ReportStatus'
+    categoryCode:
+      type: string
+    categoryName:
+      type: string
+    zoneCode:
+      type: [string, 'null']
+    zoneName:
+      type: [string, 'null']
+    title:
+      type: string
+    maskedIdentifier:
+      type: [string, 'null']
+      example: "***044"
+    handoverMode:
+      oneOf:
+        - $ref: '#/HandoverMode'
+        - type: 'null'
+    thumbnail:
+      oneOf:
+        - $ref: '#/PublicReportImage'
+        - type: 'null'
+    occurredAt:
+      type: string
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+
+PublicReportDetail:
+  allOf:
+    - $ref: '#/PublicReportCard'
+    - type: object
+      required: [publicDescription, images, isOwner]
+      properties:
+        publicDescription:
+          type: string
+        images:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/PublicReportImage'
+        isOwner:
+          type: boolean
+        canSubmitClaim:
+          type: boolean
+        ownerSecretVerificationNote:
+          type: [string, 'null']
+          description: Chỉ trả về khi `isOwner=true` trên tin `FOUND`.
+        ownerPrivateProofNote:
+          type: [string, 'null']
+          description: Chỉ trả về khi `isOwner=true` trên tin `LOST`.
+
+PublicReportListResponse:
+  type: object
+  required: [items, meta]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/PublicReportCard'
+    meta:
+      $ref: ./common.yaml#/PageMeta
+
+UpdateReportRequest:
+  type: object
+  properties:
+    title:
+      type: string
+      minLength: 5
+      maxLength: 160
+    publicDescription:
+      type: string
+      maxLength: 2000
+    zoneCode:
+      type: [string, 'null']
+    maskedIdentifier:
+      type: [string, 'null']
+      maxLength: 40
+    occurredAt:
+      type: string
+      format: date-time
+    secretVerificationNote:
+      type: [string, 'null']
+      maxLength: 1000
+      description: Chỉ được sửa khi tin FOUND vẫn đang ở trạng thái OPEN (R7).
+    privateProofNote:
+      type: [string, 'null']
+      maxLength: 1000
+    blurPublicPhoto:
+      type: boolean
+      description: Chỉ cho đổi nếu danh mục không bắt buộc che mờ (R2) và tin đang OPEN.
