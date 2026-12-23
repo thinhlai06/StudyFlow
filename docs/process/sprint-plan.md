@@ -2,16 +2,17 @@
 
 Lộ trình phát triển **CampusFind** gồm **18 Must (61 SP) + 3 Should (7 SP) = 21 User Stories (68 SP)** sau bước chuẩn bị Sprint 0.
 
-## 0. Tiền điều kiện Sprint 0 (`S0-01..S0-04` · 1–2 ngày · 0 SP)
+## 0. Tiền điều kiện Sprint 0 (`S0-01..S0-05` · 1–2 ngày · 0 SP)
 
-Sprint 0 tách bạch rõ với `US-01` (3 SP ở Sprint 1) để tránh trùng lặp công việc:
+Sprint 0 tách bạch rõ với `US-01` (3 SP ở Sprint 1) để tránh trùng lặp công việc, phân bổ đều 5 task theo tỷ lệ **Thịnh 40% (`2/5`), Hiếu 20% (`1/5`), Dũng 20% (`1/5`), Quang Anh 20% (`1/5`)**:
 
-| Mã | Công việc Sprint 0 (Hạ tầng & Quản trị kho mã) | Phụ trách | Tiêu chí hoàn tất (Exit Criteria) |
-|---|---|---|---|
-| `S0-01` | Hợp nhất nhánh `docs/campusfind-foundation` vào `main`, dọn tài liệu dự án cũ | Thịnh + Hiếu | `main` chứa trọn bộ `AGENTS.md` + `docs/` vượt qua Redocly & zero-emoji |
-| `S0-02` | Bật Branch Protection trên `main`, tạo PR/Issue template & 21 GitHub Issues (`#n`) | Thịnh + Hiếu | Cấm push trực tiếp `main`, đủ 21 issue gán nhãn Sprint/Module/Owner |
-| `S0-03` | Cấp phát Render Web Service, Neon PostgreSQL & Cloudflare R2 `campusfind` (tắt `r2.dev`) | Thịnh | Biến môi trường sẵn sàng trên Render; kiểm thử R2 Private thành công |
-| `S0-04` | Dựng khung thư mục rỗng `backend/` + `frontend/` (`pyproject.toml`, `package.json`, CI skeleton) | Thịnh + Quang Anh | `pytest` và `npm run build` chạy xanh trên bộ khung rỗng |
+| Mã | Issue | Công việc Sprint 0 (Dọn mã cũ, Hạ tầng & Khung rỗng) | Phụ trách | Tiêu chí hoàn tất (Exit Criteria) |
+|---|---|---|---|---|
+| `S0-01` | `#145` | Loại bỏ toàn bộ mã nguồn dự án `.NET 10` cũ khỏi `main` | Thịnh (`@thinhlai06`) | Không còn `.sln`, `.csproj`, `src/`, `tests/`, `design-system/` cũ trên `main` |
+| `S0-02` | `#146` | Hợp nhất nhánh `docs/campusfind-foundation` vào `main` & cập nhật `README.md`, `CLAUDE.md`, hướng dẫn AI | Hiếu (`@dtc235140044`) | `main` chứa trọn bộ 89 tệp tài liệu CampusFind xanh Redocly & `0` emoji |
+| `S0-03` | `#147` | Cập nhật `.github` templates, `CODEOWNERS`, Branch Protection & tạo 21 GitHub Issues (`US-01..US-21`) | Dũng (`@phamdungx1303-dev`) | Cấm push trực tiếp `main`, đủ 21 issue gắn Milestone/Label/Assignee |
+| `S0-04` | `#148` | Cấp phát Neon PostgreSQL `campusfind`, Cloudflare R2 Private (tắt `r2.dev`), Render Free 512 MB & `.env.example` | Thịnh (`@thinhlai06`) | Biến môi trường sẵn sàng trên Render; gọi trực tiếp R2 trả `403`, không lộ secret |
+| `S0-05` | `#149` | Dựng khung Monorepo rỗng `backend/` (FastAPI) + `frontend/` (React) + Docker 512 MB & CI GitHub Actions | Quang Anh (`@dangquanganh-0909`) | `pytest`, `npm lint/test/build`, `redocly lint`, `check-no-emoji` & `docker build` xanh |
 
 *(Bắt đầu từ Sprint 1, **`US-01` (3 SP)** cài đặt mã nguồn thực tế cho `platform/ports.py`, `R2FileStorage`/`LocalDiskStorage`, migration `audit_logs` + `storage_cleanup_queue`, `/health`, `/health/ready`, SPA routing, `test_boundaries.py` và smoke test `docker run --memory=512m` trên Render.)*
 

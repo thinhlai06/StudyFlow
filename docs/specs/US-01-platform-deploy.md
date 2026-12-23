@@ -7,7 +7,7 @@
 | Story point | 3 |
 | Sprint | Sprint 1 |
 | Phụ trách | Thịnh |
-| Phụ thuộc | Tiền điều kiện Sprint 0 (`S0-01..S0-04`) |
+| Phụ thuộc | Tiền điều kiện Sprint 0 (`S0-01..S0-05` / `#145..#149`) |
 
 ## Bối cảnh
 
