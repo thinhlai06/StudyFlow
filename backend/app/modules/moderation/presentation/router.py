@@ -1,3 +1,5 @@
+import hmac
+from threading import Lock
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -5,6 +7,23 @@ from fastapi import APIRouter, Body, FastAPI, HTTPException, Query, Request, Res
 
 Tab = Literal["PENDING_REVIEW", "NEED_MORE_INFO", "AWAITING_HANDOVER", "COMPLETED"]
 Payload = Annotated[dict | None, Body()]
+
+
+def register_expiry(app: FastAPI, secret, session):
+    # One worker per deployment. Serialize overlapping retries through post-commit I/O.
+    running = Lock()
+
+    @app.post("/api/v1/internal/cron/expire-reports")
+    def expire_reports(request: Request):
+        if not secret or not secret.get_secret_value().strip():
+            raise HTTPException(503)
+        headers = request.headers.getlist("X-Cron-Secret")
+        if len(headers) != 1 or not hmac.compare_digest(
+            headers[0].encode(), secret.get_secret_value().encode()
+        ):
+            raise HTTPException(403)
+        with running, session() as service:
+            return service.run()
 
 
 def register_moderation(app: FastAPI):

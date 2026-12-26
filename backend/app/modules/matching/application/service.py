@@ -26,6 +26,8 @@ from ..ports import ModeratorMatchHint
 
 
 def active(report):
+    if report.expired:
+        return False
     return report.status == "OPEN" or (
         report.type == "FOUND" and report.status == "UNDER_VERIFICATION"
     )
@@ -90,11 +92,13 @@ class MatchingService:
     def get_top_matches_for_moderator(self, found_report_id):
         return [
             ModeratorMatchHint(*row)
-            for row in self.repo.moderator_pairs(found_report_id)
+            for row in self.repo.moderator_pairs(found_report_id, self.clock.now_utc())
         ]
 
     def get_match_for_pair(self, lost_report_id, found_report_id):
-        rows = self.repo.moderator_pairs(found_report_id, lost_report_id)
+        rows = self.repo.moderator_pairs(
+            found_report_id, self.clock.now_utc(), lost_report_id
+        )
         return ModeratorMatchHint(*rows[0]) if rows else None
 
     def recompute(self, report_id, user):

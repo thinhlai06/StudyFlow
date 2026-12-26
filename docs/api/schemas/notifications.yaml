@@ -12,6 +12,7 @@ NotificationType:
     - CLAIM_REVOKED
     - HANDOVER_COMPLETED
     - REPORT_REMOVED
+    - REPORT_EXPIRED
 
 NotificationItem:
   type: object

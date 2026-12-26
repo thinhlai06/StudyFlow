@@ -13,6 +13,7 @@ __all__ = [
     "ICampusCatalogPort",
     "IClaimParticipationPort",
     "IImageFeaturePort",
+    "IReportExpiryPort",
     "IReportReadPort",
     "IReportStatusPort",
     "ITextFeaturePort",
@@ -75,6 +76,7 @@ class MatchingCandidateReport:
     updated_at: datetime
     text_term_counts: dict[str, int]
     images: tuple[ImageFeatureVector, ...]
+    expired: bool = False
 
 
 @dataclass(frozen=True)
@@ -160,6 +162,12 @@ class IReportReadPort(Protocol):
     def linked_lost_reports(self, report_ids: list[UUID]) -> dict[UUID, LinkedLost]: ...
     def list_report_image_r2_keys(self, report_id: UUID) -> list[str]: ...
     def get_dashboard_report_stats(self) -> DashboardReportStats: ...
+
+
+class IReportExpiryPort(Protocol):
+    def lock_due(self, now: datetime, cutoff: datetime) -> list: ...
+    def close(self, ident: UUID, status: str, now: datetime) -> None: ...
+    def detach_media(self, ids: list[UUID], now: datetime) -> list[str]: ...
 
 
 class IReportStatusPort(Protocol):

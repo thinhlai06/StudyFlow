@@ -1,12 +1,11 @@
 openapi: 3.1.0
 info:
   title: CampusFind API
-  version: 1.0.0
-  summary: Hợp đồng API JSON v1.0 của ứng dụng CampusFind – Smart Campus Lost and Found.
+  version: 1.1.0
+  summary: Hợp đồng API JSON v1.1 của ứng dụng CampusFind – Smart Campus Lost and Found.
   description: |
-    Hợp đồng OpenAPI 3.1 cho toàn bộ User Stories v1.0 (US-01 đến US-20).
-    Các bổ sung của Yêu cầu bảo trì `CR-01` (endpoint cron hết hạn 30 ngày và phản hồi `429` chống spam Claim)
-    được đặc tả rạch ròi trong `docs/maintenance/CR-01-antispam-expiry-matching-v11.md` và cập nhật vào đây khi triển khai `US-21`.
+    Giữ hợp đồng v1.0 và bổ sung các thay đổi của CR-01 (US-21).
+    Tác vụ nội bộ dùng khóa riêng, không xác thực qua cookie.
 
     **Xác thực & Quyền riêng tư.**
     - Access Token (15 phút) và Refresh Token (7 ngày) lưu trong cookie `HttpOnly`, `SameSite=Lax`.
@@ -42,6 +41,10 @@ security:
   - accessCookie: []
 components:
   securitySchemes:
+    cronSecret:
+      type: apiKey
+      in: header
+      name: X-Cron-Secret
     accessCookie:
       type: apiKey
       in: cookie
@@ -58,6 +61,8 @@ components:
       name: X-CSRF-Token
       description: Double-submit CSRF token khớp cookie `csrf_token` trên mọi yêu cầu ghi đã đăng nhập.
 paths:
+  "/api/v1/internal/cron/expire-reports":
+    $ref: ./paths/moderation.yaml#/~1api~1v1~1internal~1cron~1expire-reports
   "/health":
     $ref: ./paths/platform.yaml#/~1health
   "/health/ready":
