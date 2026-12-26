@@ -29,7 +29,21 @@ project.lock.json
 .idea/
 *.swp
 
+# ===== Python / CampusFind =====
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage.*
+htmlcov/
+/backend/.local_storage/
+*.onnx
+
 # ===== Node / frontend tooling =====
+/frontend/dist/
 node_modules/
 npm-debug.log*
 yarn-debug.log*

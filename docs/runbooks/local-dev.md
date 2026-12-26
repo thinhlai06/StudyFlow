@@ -1,6 +1,6 @@
 # Runbook: Chạy Cục bộ & Kiểm thử (Local Development)
 
-Tài liệu hướng dẫn thiết lập môi trường chạy local cho cả 4 thành viên. **Không cần tài khoản đám mây hay khóa Cloudflare R2** để phát triển và chạy toàn bộ kiểm thử tự động.
+Tài liệu hướng dẫn thiết lập môi trường chạy local cho người phát triển. **Không cần tài khoản đám mây hay khóa Cloudflare R2** để phát triển và chạy toàn bộ kiểm thử tự động.
 
 ## 1. Yêu cầu môi trường
 
@@ -16,8 +16,8 @@ Tài liệu hướng dẫn thiết lập môi trường chạy local cho cả 4 
    - `ALLOWED_ORIGINS=http://localhost:5173,http://localhost:8000` *(cho phép kiểm tra CSRF `Origin` qua Vite proxy)*
    - `STORAGE_BACKEND=local`
    - `LOCAL_STORAGE_DIR=backend/.local_storage` *(đã được chặn trong `.gitignore`)*
-   - `DATABASE_URL` — Địa chỉ PostgreSQL cục bộ theo cấu hình Docker Compose. Không dùng Neon khi chạy kiểm thử.
-   - `JWT_SECRET` — Tạo khóa ngẫu nhiên riêng trên máy, tối thiểu 32 byte.
+   - `DATABASE_URL` — Điền địa chỉ PostgreSQL cục bộ theo cấu hình Docker Compose (cổng `5433` trên máy chủ). Để trống `DATABASE_DIRECT_URL` khi dùng chung kết nối này cho Alembic. Không dùng Neon khi chạy kiểm thử.
+   - `JWT_SECRET_KEY` — Tạo khóa ngẫu nhiên riêng trên máy, tối thiểu 32 byte.
    - `SEED_MODERATOR_EMAIL=mod@campusfind.local`
    - `SEED_MODERATOR_PASSWORD` — Mật khẩu riêng cho tài khoản kiểm duyệt thử nghiệm trên máy.
 2. Khởi động PostgreSQL local:
