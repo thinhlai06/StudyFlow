@@ -1,4 +1,4 @@
-import { csrf, session } from '../auth/client'
+import { apiClient } from '../../shared/apiClient'
 
 export type Photo = { id: string, previewUrl: string }
 export type Lost = {
@@ -20,19 +20,10 @@ export function vietnamTime(instant: string) {
   return new Date(Date.parse(instant) + 7 * 3600000).toISOString().slice(0, 16)
 }
 
-export function loginRequired() {
-  location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search))
-}
-
 export async function reportRequest(path: string, method = 'GET', body?: FormData | object): Promise<Lost> {
-  if (method !== 'GET' && !await session()) {
-    loginRequired()
-    throw new Error('Phiên đăng nhập đã hết hạn.')
-  }
   const headers = new Headers()
-  if (method !== 'GET') headers.set('X-CSRF-Token', csrf() ?? '')
   if (body && !(body instanceof FormData)) headers.set('Content-Type', 'application/json')
-  const response = await fetch('/api/v1/reports' + path, {
+  const response = await apiClient('/api/v1/reports' + path, {
     method, headers, body: body instanceof FormData ? body : JSON.stringify(body),
   })
   if (response.ok) return response.json()

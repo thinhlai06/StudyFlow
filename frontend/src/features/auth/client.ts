@@ -1,3 +1,5 @@
+import { apiClient, csrf, SessionEnded } from '../../shared/apiClient'
+
 export type Profile = {
   id: string
   email: string
@@ -7,7 +9,6 @@ export type Profile = {
 }
 
 const root = '/api/v1/auth/'
-export const csrf = () => document.cookie.split('; ').find(item => item.startsWith('csrf_token='))?.slice(11)
 let pending: Promise<Profile | null> | undefined
 
 export function session() {
@@ -16,26 +17,26 @@ export function session() {
 }
 
 async function loadSession(): Promise<Profile | null> {
-  const token = csrf()
-  if (!token) return null
-  let response = await fetch(root + 'me')
-  if (response.status === 401) {
-    response = await fetch(root + 'refresh', { method: 'POST', headers: { 'X-CSRF-Token': token } })
+  if (!csrf()) return null
+  try {
+    const response = await apiClient(root + 'me')
+    if (!response.ok) throw new Error('Chưa thể kiểm tra phiên đăng nhập.')
+    return response.json()
+  } catch (error) {
+    if (error instanceof SessionEnded) return null
+    throw error
   }
-  if (response.status === 401) return null
-  if (!response.ok) throw new Error('Chưa thể kiểm tra phiên đăng nhập.')
-  return response.json()
 }
 
 export async function signOut() {
-  const response = await fetch(root + 'logout', {
+  const response = await apiClient(root + 'logout', {
     method: 'POST', headers: { 'X-CSRF-Token': csrf() ?? '' },
   })
   if (!response.ok && response.status !== 401) throw new Error('Chưa thể đăng xuất. Vui lòng thử lại.')
 }
 
 export async function submitCredentials(register: boolean, fields: FormData) {
-  const response = await fetch(root + (register ? 'register' : 'login'), {
+  const response = await apiClient(root + (register ? 'register' : 'login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(Object.fromEntries(fields)),

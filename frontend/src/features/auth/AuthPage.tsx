@@ -1,26 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Backpack, Eye, EyeOff, Info, KeyRound, LockKeyhole, Mail,
   MapPin, ShieldCheck, UserRound } from 'lucide-react'
-import { returnPath, session, signOut, submitCredentials, type Profile } from './client'
+import { returnPath, submitCredentials } from './client'
 import './auth.css'
-
-export function AccountLinks() {
-  const [user, setUser] = useState<Profile | null>(null)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    session().then(setUser).catch(() => setError('Chưa thể kiểm tra phiên đăng nhập.'))
-  }, [])
-  return <nav className="auth-links" aria-label="Tài khoản">
-    {user ? <>
-      <span>{user.fullName}</span>
-      <button onClick={() => {
-        setError('')
-        signOut().then(() => setUser(null)).catch(() => setError('Chưa thể đăng xuất. Vui lòng thử lại.'))
-      }}>Đăng xuất</button>
-    </> : <><a href="/login">Đăng nhập</a><a href="/register">Đăng ký</a></>}
-    {error && <p role="alert">{error}</p>}
-  </nav>
-}
 
 function CampusArt() {
   return <aside className="auth-story" aria-hidden="true">

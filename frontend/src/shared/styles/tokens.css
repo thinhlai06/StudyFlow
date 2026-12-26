@@ -76,3 +76,7 @@
 html { caret-color: var(--cf-shell); scrollbar-color: var(--cf-rule-strong) transparent; }
 a { text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--cf-focus); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

@@ -1,12 +1,5 @@
 .lost-page, .lost-page * { box-sizing: border-box; }
 .lost-page svg { stroke-width: 1.75; flex-shrink: 0; }
-.lost-page .auth-bar a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: 8px;
-  font-weight: 700;
-}
 .lost-page main { margin: auto; max-width: 1080px; padding: 36px 40px 60px; }
 .lost-page h1 { font-size: clamp(24px, 3vw, 32px); color: var(--cf-shell); letter-spacing: -.035em; margin: 0; }
 .lost-intro { margin: 6px 0 0; color: var(--cf-ink-2); }
@@ -23,13 +16,6 @@
 .lost-field label, .lost-field strong { font-size: 15px; font-weight: 700; }
 .lost-field label svg { vertical-align: -2px; }
 .lost-field small { font-size: 13px; color: var(--cf-ink-2); }
-.lost-field small.lost-private {
-  padding: 12px;
-  border: 1px solid var(--cf-indigo-rule);
-  border-radius: var(--cf-radius-control);
-  background: var(--cf-indigo-bg);
-  color: var(--cf-indigo-ink-2);
-}
 .lost-field input:not([type=file],[type=checkbox]), .lost-field textarea {
   display: block;
   width: 100%;
@@ -59,7 +45,7 @@
 .lost-images { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .lost-images > * { position: relative; width: min(128px, 30%); aspect-ratio: 1; }
 .lost-images img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--cf-radius-control); }
-.lost-images button {
+.lost-images > div > button {
   display: grid;
   place-items: center;
   position: absolute;
@@ -88,7 +74,7 @@
 .lost-add input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .lost-add:focus-within { outline: 2px solid var(--cf-focus); outline-offset: 2px; }
 .lost-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; border-top: 1px solid var(--cf-rule); padding-top: 20px; }
-.lost-actions button, .lost-confirm button, .lost-result a, .lost-alert button, .report-start {
+.lost-actions button, .lost-confirm button, .lost-result a, .lost-alert button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -103,8 +89,8 @@
   text-decoration: none;
   cursor: pointer;
 }
-.lost-actions .lost-save, .report-start, .lost-confirm button:last-child { background: var(--cf-teal); color: white; }
-.lost-actions .lost-save:hover, .report-start:hover { background: var(--cf-teal-hover); }
+.lost-actions .lost-save, .lost-confirm button:last-child { background: var(--cf-teal); color: white; }
+.lost-actions .lost-save:hover, .lost-confirm button:last-child:hover { background: var(--cf-teal-hover); }
 .lost-confirm button { margin-right: 12px; }
 .lost-actions button:disabled { opacity: .65; cursor: progress; }
 .lost-result { overflow-wrap: anywhere; }

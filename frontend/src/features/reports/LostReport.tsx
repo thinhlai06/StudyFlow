@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { AlertTriangle, ArrowLeft, Check, ImagePlus, LockKeyhole, ShieldCheck, X } from 'lucide-react'
-import { session } from '../auth/client'
+import { Check, ImagePlus, LockKeyhole, X } from 'lucide-react'
+import { AccessibleDialog, BlurredPrivacyImage, NoticeBanner } from '../../shared/components'
 import { CatalogFields, useCatalog, type Catalog } from './CatalogFields'
-import { compressPhoto, loginRequired, reportRequest, vietnamTime, type Lost } from './reportClient'
+import { compressPhoto, reportRequest, vietnamTime, type Lost } from './reportClient'
 import './lost.css'
 
 export function ReportTitle({ category, initial = '' }: { category: string, initial?: string }) {
@@ -22,21 +22,20 @@ export function ReportTitle({ category, initial = '' }: { category: string, init
 export function PiiGuardTextarea({ initial }: { initial: string }) {
   const [text, setText] = useState(initial)
   const [confirmed, setConfirmed] = useState(false)
-  const sensitive = /[0-9]{8,12}/.test(text)
+  const sensitive = /[0-9]{8,12}|\b(mssv|cccd|cmnd|stk)\b/i.test(text)
   return <div className="lost-field">
     <label htmlFor="public-description">Mô tả công khai</label>
     <textarea name="publicDescription" id="public-description" rows={4} maxLength={2000}
       placeholder="Màu sắc, hình dáng, nơi bạn có thể đã để quên…" value={text}
       onChange={e => { setText(e.target.value); setConfirmed(false) }} />
-    {sensitive && <div role="alert" className="lost-alert">
-      <AlertTriangle size={18} aria-hidden="true" />
-      <div>Dãy số này có thể là số điện thoại hoặc mã sinh viên. Hãy xóa thông tin riêng tư.
+    {sensitive && <NoticeBanner tone="rust">
+      <div>Nội dung có thể chứa thông tin cá nhân. Hãy xóa số điện thoại, mã sinh viên hoặc số tài khoản.
         <label className="lost-checkbox">
           <input required type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />
           Tôi xác nhận đây là thông tin có thể công khai
         </label>
       </div>
-    </div>}
+    </NoticeBanner>}
   </div>
 }
 
@@ -50,9 +49,6 @@ export function LostReport({ id }: { id?: string }) {
   useEffect(() => {
     let active = true
     async function load() {
-      const user = await session()
-      if (!active) return
-      if (!user) return loginRequired()
       const item = id ? await reportRequest('/' + id) : null
       if (item && (!item.isOwner || item.type !== 'LOST')) throw new Error('Bạn không thể sửa tin này.')
       if (active) setInitial(item)
@@ -61,10 +57,6 @@ export function LostReport({ id }: { id?: string }) {
     return () => { active = false }
   }, [id])
   return <div className="lost-page">
-    <header className="auth-bar">
-      <a className="auth-brand" href="/"><ShieldCheck size={24} aria-hidden="true" />CampusFind</a>
-      <a href="/"><ArrowLeft size={16} aria-hidden="true" />Bảng tin</a>
-    </header>
     <main>
       {error || failure ? <div role="alert" className="lost-alert">{error || failure}
         <button onClick={error ? () => location.reload() : retry}>Thử lại</button>
@@ -172,7 +164,7 @@ function LostForm({ catalog, initial }: { catalog: Catalog, initial: Lost | null
       <div className="lost-column">
         <div className="lost-field">
           <label htmlFor="proof"><LockKeyhole size={16} aria-hidden="true" /> Ghi chú chứng minh riêng</label>
-          <small className="lost-private">Chỉ bạn xem được phần này. Ghi lại dấu hiệu riêng như vết xước hoặc vật bên trong túi.</small>
+          <NoticeBanner tone="indigo">Chỉ bạn xem được phần này. Ghi lại dấu hiệu riêng như vết xước hoặc vật bên trong túi.</NoticeBanner>
           <textarea id="proof" name="privateProofNote" rows={4} maxLength={1000}
             defaultValue={initial?.ownerDetails?.privateProofNote ?? ''} />
         </div>
@@ -181,7 +173,8 @@ function LostForm({ catalog, initial }: { catalog: Catalog, initial: Lost | null
           <small>JPEG, PNG hoặc WebP. Tránh chụp thông tin cá nhân.{item && ' Thay đổi ảnh được lưu ngay.'}</small>
           <div className="lost-images">
             {existing.map((p,i) => <div key={p.id}>
-              <img src={p.previewUrl} alt={'Ảnh ' + (i + 1)} />
+              <BlurredPrivacyImage previewUrl={p.previewUrl} isBlurred={false} alt={'Ảnh ' + (i + 1)}
+                renew={async () => (await reportRequest(path)).images.find(img => img.id === p.id)?.previewUrl ?? ''} />
               <button type="button" disabled={busy} aria-label={'Xóa ảnh ' + (i + 1)}
                 onClick={() => run(async () => {
                   setItem(await reportRequest(path + '/images/' + p.id, 'DELETE'))
@@ -205,7 +198,7 @@ function LostForm({ catalog, initial }: { catalog: Catalog, initial: Lost | null
         </div>
       </div>
     </div>
-    {error && <p className="lost-alert" role="alert">{error}</p>}
+    {error && !resolution && <p className="lost-alert" role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     <div className="lost-actions">
       <button className="lost-save" disabled={busy || !!resolution} type="submit">
@@ -216,11 +209,13 @@ function LostForm({ catalog, initial }: { catalog: Catalog, initial: Lost | null
         <button type="button" disabled={busy} onClick={() => setResolution('CLOSED')}>Đóng tin</button>
       </>}
     </div>
-    {resolution && <div className="lost-confirm">
+    {resolution && <AccessibleDialog title="Xác nhận thay đổi" onDismiss={() => setResolution('')}>
+      <div className="lost-confirm">
+      {error && <NoticeBanner tone="rust">{error}</NoticeBanner>}
       <p>{resolution === 'RESOLVED' ? 'Xác nhận đã tìm thấy đồ?' : 'Đóng và ẩn tin khỏi bảng tin?'} Bạn sẽ không thể sửa tin này nữa.</p>
       <button type="button" disabled={busy} onClick={() => setResolution('')}>Quay lại</button>
       <button type="button" disabled={busy} onClick={() => run(async () =>
         setItem(await reportRequest(path + '/close', 'POST', { resolution })))}>Xác nhận</button>
-    </div>}
+    </div></AccessibleDialog>}
   </form>
 }
