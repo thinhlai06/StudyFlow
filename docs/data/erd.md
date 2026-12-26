@@ -206,3 +206,5 @@ US-10 đọc cặp gợi ý từ hai phía và kiểm tra trạng thái của c�
 US-12 tạo `claims` và `claim_evidence_images`. Một yêu cầu tham chiếu một tin nhặt và có thể liên kết một tin mất của người nộp. Hai vị trí ảnh dùng chung cho mọi lần gửi. Rút yêu cầu tạm giữ đồng thời xóa trạng thái trước tạm giữ. Hai chỉ mục duy nhất có điều kiện bảo vệ quyền nhận đồ và ngăn yêu cầu trùng.
 
 US-13 dùng các liên kết hiện có giữa báo cáo, yêu cầu, ảnh, người dùng và cặp khớp. Mỗi quyết định trên yêu cầu ghi cả mã yêu cầu và mã tin nhặt trong nhật ký. Không thêm bảng hay cột.
+
+US-14 dùng chỉ mục duy nhất có điều kiện của US-12 cùng khóa dòng tin nhặt để chỉ duyệt một người. Giao dịch cập nhật yêu cầu, tin, thông báo và nhật ký. Phiếu được dựng khi đọc từ yêu cầu đã duyệt và nơi giữ đồ, không lưu thêm bảng.

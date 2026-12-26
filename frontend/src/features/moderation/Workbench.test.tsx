@@ -14,7 +14,7 @@ const proof={id:'a',claimantName:'Hà An',claimantPastRejections:0,claimantAccou
 const item={id,caseCode:'FND-007',title:'Chìa khóa',categoryName:'Chìa khóa',status:'UNDER_VERIFICATION',
   createdAt:date,occurredAt:date,secretVerificationNote:'Chìa đồng xước',handoverMode:'DROPPED_AT_DESK',
   images:[{id:'original',origUrl:'/original'}],auditLogCount:1,claims:[proof,{...proof,id:'b',claimantName:'Bình',evidencePhotos:[]}]}
-function visit(path:string) {
+function visit(path:string, stale=false) {
   history.replaceState(null,'',path)
   document.cookie='csrf_token=test; Path=/'
   const api=vi.fn(async (url:string, init: RequestInit={})=>{
@@ -23,6 +23,11 @@ function visit(path:string) {
     if(url.includes('/moderation/queue')) return Response.json({items:[{...item,foundReportId:id,pendingClaimCount:2,totalClaimCount:2,isOverdue:true,oldestWaitingAt:date}],meta:{page:1,totalPages:1,totalItems:1}})
     if(url.endsWith('/audit-logs'))return Response.json({items:[{id:'x',actorName:'Cán bộ',actorRole:'MODERATOR',action:'REQUEST_MORE_INFO',entityType:'CLAIM',targetSummary:'Hà An',reason:'Màu gì?',createdAt:date}]})
     if(url.endsWith('/reports/'+id))return Response.json(item)
+    if(url.endsWith('/claims/a/approve') && init.method==='POST' && new Headers(init.headers).get('X-CSRF-Token')==='test'){
+      if(stale)return new Response(null,{status:409})
+      return Response.json({...item,status:'AWAITING_HANDOVER',claims:[
+        {...proof,status:'APPROVED'},{...item.claims[1],status:'ON_HOLD'}]})
+    }
     if(url.endsWith('/claims/a/request-info') && new Headers(init.headers).get('X-CSRF-Token')==='test' &&
       JSON.parse(String(init.body)).reason==='Mô tả kỹ hơn về móc khóa?')return Response.json({...item,claims:[{...proof,status:'NEED_MORE_INFO'}]})
     throw Error()
@@ -71,4 +76,31 @@ test('requires a private question and refreshes the case on success',async()=>{
   fireEvent.click(button)
   await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull())
   expect(screen.getByText('Chờ bổ sung bằng chứng')).toBeTruthy()
+})
+
+test('names unseen competitors before approval and refreshes custody without the code',async()=>{
+  visit('/moderation/reports/'+id)
+  const approve = await screen.findByRole('button',{name:'Phê duyệt trao trả'})
+  fireEvent.click(approve)
+  expect(screen.getByRole('dialog').textContent).toMatch(/chưa xem.*Bình/i)
+  fireEvent.click(screen.getByRole('button',{name:'Quay lại xem'}))
+  expect(screen.getByRole('button',{name:/Bình/}).getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(screen.getByRole('button',{name:/Hà An/}))
+  fireEvent.click(screen.getByRole('button',{name:'Phê duyệt trao trả'}))
+  expect(screen.getByRole('dialog').textContent).not.toMatch(/chưa xem/i)
+  expect(screen.getByRole('dialog').textContent).toMatch(/tạm giữ.*Bình/i)
+  fireEvent.click(screen.getByRole('button',{name:'Xác nhận phê duyệt'}))
+  await screen.findByText('Đã phê duyệt — Chờ nhận đồ')
+  expect(screen.getByText('Chờ trao trả').getAttribute('aria-current')).toBe('step')
+  expect(screen.queryByText('Phê duyệt trao trả')).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:/Bình/}))
+  expect(screen.getByText('Tạm giữ')).toBeTruthy()
+})
+
+test('requests a fresh case after a concurrent approval',async()=>{
+  visit('/moderation/reports/'+id,true)
+  fireEvent.click(await screen.findByRole('button',{name:'Phê duyệt trao trả'}))
+  fireEvent.click(screen.getByRole('button',{name:'Xác nhận phê duyệt'}))
+  await screen.findByRole('button',{name:'Tải lại trạng thái'})
+  expect(screen.getByRole('dialog').textContent).toMatch(/đã thay đổi/i)
 })

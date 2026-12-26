@@ -142,9 +142,35 @@ class Claims:
             self.work.commit()
         return result
 
-    def detail(self, actor, ident):
+    def _pickup_slip(self, row):
+        details = self.cards.pickup_details(row.found_report_id)
+        slip = {
+            "handoverMode": details.handover_mode,
+            "handoverCode": row.handover_code,
+            "handoverExpiresAt": instant(row.handover_expires_at),
+        }
+        if details.handover_mode == "DROPPED_AT_DESK":
+            slip["deskName"] = details.desk_name
+        else:
+            finder = self.users.get_by_id(details.reporter_id)
+            slip.update(
+                finderDisplayName=finder.full_name,
+                finderContactInfo=details.finder_contact_info,
+                preferredMeetupNote=details.preferred_meetup_note,
+            )
+        return slip
+
+    def detail(self, actor, ident, *, include_slip=False):
         row = self.repo.get(ident)
         policy.require_owner(row, actor)
+        slip = None
+        if (
+            include_slip
+            and row.status == "APPROVED"
+            and row.handover_code
+            and row.handover_expires_at
+        ):
+            slip = self._pickup_slip(row)
         return {
             "id": ident,
             "foundReport": self.cards.claim_card(row.found_report_id),
@@ -157,7 +183,7 @@ class Claims:
             ],
             "handoverAttempts": row.handover_attempts,
             "isHandoverLocked": row.handover_attempts >= 5,
-            "pickupSlip": None,
+            "pickupSlip": slip,
             "createdAt": instant(row.created_at),
             "updatedAt": instant(row.updated_at),
         }

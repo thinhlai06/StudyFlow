@@ -15,7 +15,7 @@ const proof = 'Có ba chiếc chìa và một móc hình cá voi màu tím'
 const original = {id:claim,status:'NEED_MORE_INFO',proofText:proof,foundReport:report,lostReportId:lost,
   evidencePhotos:[],moderatorNote:'Trên móc có khắc chữ gì?'}
 
-function mount(existing=false, fail=false, saved=original) {
+function mount(existing=false, fail=false, saved: object=original) {
   document.cookie = 'csrf_token=test; Path=/'
   history.replaceState(null,'','/reports/' + id + (existing ? '?claimId='+claim : '?foundReportId='+id+'&lostReportId='+lost))
   const api=vi.fn(async (path: string, init:RequestInit={}) => {
@@ -39,6 +39,39 @@ function mount(existing=false, fail=false, saved=original) {
   render(<ReportDetail id={id} />)
   return api
 }
+const approved = {...original,status:'APPROVED',pickupSlip:{
+  handoverMode:'DROPPED_AT_DESK',deskName:'Quầy thư viện',handoverCode:'K7M49P',
+  handoverExpiresAt:'2099-01-01T19:15:00Z'}}
+
+test('displays a desk pickup slip in Vietnam time and copies only the code',async()=>{
+  const writeText=vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal('navigator',{clipboard:{writeText}})
+  mount(true,false,approved)
+  await screen.findByText('K7M 49P')
+  expect(screen.getByText('Quầy thư viện')).toBeTruthy()
+  expect(screen.getByText(/02:15.*02\/01\/2099/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'Sao chép mã'}))
+  await screen.findByText('Đã sao chép mã')
+  expect(writeText).toHaveBeenCalledWith('K7M49P')
+})
+
+test('shows the direct meetup and warns against messaging the code',async()=>{
+  vi.stubGlobal('navigator',{clipboard:{writeText:async()=>{throw Error()}}})
+  mount(true,false,{...approved,pickupSlip:{...approved.pickupSlip,handoverMode:'HELD_BY_FINDER',
+    finderDisplayName:'Hà An',finderContactInfo:'Liên hệ tại sảnh',preferredMeetupNote:'Thứ tư'}})
+  await screen.findByText('Liên hệ tại sảnh')
+  expect(screen.getByText('Thứ tư')).toBeTruthy()
+  expect(screen.getByText(/Zalo/)).toBeTruthy()
+  expect(screen.queryByText('Quầy thư viện')).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:'Sao chép mã'}))
+  await screen.findByText(/không thể sao chép/i)
+})
+
+test('does not offer to copy a locked pickup code',async()=>{
+  mount(true,false,{...approved,isHandoverLocked:true})
+  await screen.findByText(/mã đã bị khóa/i)
+  expect(screen.queryByRole('button',{name:'Sao chép mã'})).toBeNull()
+})
 afterEach(()=>{
   cleanup()
   vi.unstubAllGlobals()

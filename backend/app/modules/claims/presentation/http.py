@@ -82,7 +82,7 @@ def register_claims(app: FastAPI, image_route):
         user = viewer(request)
         private(response)
         with app.state.claim_session() as service:
-            return service.detail(user.id, claim_id)
+            return service.detail(user.id, claim_id, include_slip=user.role == "USER")
 
     @app.get(ROOT + "/evidence/{image_id}/url")
     def evidence(claim_id: UUID, image_id: UUID, request: Request, response: Response):

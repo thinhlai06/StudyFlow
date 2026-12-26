@@ -95,7 +95,17 @@ class LinkedLost:
     reporter_id: UUID
 
 
+@dataclass(frozen=True)
+class PickupDetails:
+    reporter_id: UUID
+    handover_mode: str
+    desk_name: str | None
+    finder_contact_info: str | None
+    preferred_meetup_note: str | None
+
+
 class IReportReadPort(Protocol):
+    def pickup_details(self, report_id: UUID) -> PickupDetails: ...
     def reporter_id(self, report_id: UUID) -> UUID: ...
     def claim_card(self, report_id: UUID) -> dict: ...
     def get_report_summary(self, report_id: UUID) -> MatchingCandidateReport | None: ...

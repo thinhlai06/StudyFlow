@@ -19,7 +19,8 @@ class ClaimRepository:
     def get(self, ident, *, lock=False):
         statement = """
             SELECT id,found_report_id,lost_report_id,claimant_id,status,proof_text,
-                   moderator_note,reviewed_by_id,handover_attempts,created_at,updated_at
+                   moderator_note,reviewed_by_id,handover_attempts,created_at,updated_at,
+                   handover_code,handover_expires_at
             FROM claims WHERE id=:id
         """
         if lock:

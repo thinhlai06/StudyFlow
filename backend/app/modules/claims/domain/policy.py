@@ -1,3 +1,4 @@
+import secrets
 from datetime import timedelta, timezone
 
 from app.modules.platform.ports import (
@@ -8,6 +9,26 @@ from app.modules.platform.ports import (
 )
 
 ICT = timezone(timedelta(hours=7))
+ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def approval(found_status, claim_status, now):
+    if found_status != "UNDER_VERIFICATION" or claim_status not in (
+        "PENDING",
+        "NEED_MORE_INFO",
+    ):
+        raise ConflictError("Hồ sơ đã thay đổi.", code="CLAIM_STATE")
+    return "".join(secrets.choice(ALPHABET) for _ in range(6)), now + timedelta(
+        hours=72
+    )
+
+
+def approval_note(note):
+    if note is None:
+        return None
+    if not isinstance(note, str) or len(note) > 500 or "\x00" in note:
+        raise DomainError("Ghi chú tối đa 500 ký tự.", code="INVALID_NOTE")
+    return note.strip() or None
 
 
 def validate(value: str, count: int, extra: bool = False) -> str:

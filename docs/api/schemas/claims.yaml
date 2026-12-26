@@ -26,7 +26,29 @@ ClaimEvidencePhoto:
 
 PickupSlipInfo:
   type: object
-  description: Chỉ trả về cho chính Claimant khi Claim ở trạng thái APPROVED (R2, R6).
+  description: Chỉ trả cho chính người nộp được duyệt theo R2 và R6. Nhận ở quầy chỉ có tên quầy. Gặp người nhặt chỉ có tên, liên hệ và lời hẹn, không trả ngăn tủ.
+  additionalProperties: false
+  oneOf:
+    - required: [deskName]
+      properties:
+        handoverMode:
+          const: DROPPED_AT_DESK
+        deskName:
+          type: string
+        finderDisplayName: false
+        finderContactInfo: false
+        preferredMeetupNote: false
+    - required: [finderDisplayName, finderContactInfo, preferredMeetupNote]
+      properties:
+        handoverMode:
+          const: HELD_BY_FINDER
+        finderDisplayName:
+          type: string
+        preferredMeetupNote:
+          type: [string, 'null']
+        finderContactInfo:
+          type: string
+        deskName: false
   required: [handoverCode, handoverExpiresAt, handoverMode]
   properties:
     handoverCode:

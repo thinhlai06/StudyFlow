@@ -38,6 +38,10 @@ Là kiểm duyệt viên, tôi muốn phê duyệt một Claim duy nhất cho m�
 
 ## Dữ liệu & Luật áp dụng
 
+- Ghi chú phê duyệt là tùy chọn, tối đa 500 ký tự. Lưu ghi chú trong nhật ký kiểm duyệt, không thay thế câu hỏi trước đó và không đưa vào thông báo. Không lưu mã vào nhật ký hay đường dẫn.
+- Người nhận mở phiếu tại `/reports/{foundReportId}?claimId={claimId}`. Nếu người nhặt đang giữ đồ, thông báo cho họ dẫn đến tin đã đăng. Phiếu chỉ trả trong hồ sơ cá nhân của người nộp có vai trò người dùng, không trả mã cho tài khoản kiểm duyệt kể cả khi kiêm người nộp.
+- Nếu hai yêu cầu duyệt cùng đến, giao dịch lấy được khóa trước quyết định. Giao dịch còn lại đọc lại trạng thái sau khi lấy khóa và trả 409, không gửi thêm thông báo. Giao diện yêu cầu tải lại trạng thái.
+
 - Bảng `claims`, `reports`, `audit_logs`, `notifications`; giữ sạch DAG (`claims` Tầng 3 không import `moderation` Tầng 4). Thực thi `R2`, `R5`, `R6`, `R7`.
 
 ## Giao diện

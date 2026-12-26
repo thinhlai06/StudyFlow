@@ -45,6 +45,13 @@ def register_moderation(app: FastAPI):
         with open_board(request, response) as service:
             return service.audit_logs(report_id)
 
+    @router.post("/claims/{claim_id}/approve")
+    def approve(
+        claim_id: UUID, request: Request, response: Response, payload: Payload = None
+    ):
+        with open_board(request, response) as service:
+            return service.approve(claim_id, (payload or {}).get("note"))
+
     @router.post("/claims/{claim_id}/request-info")
     def ask(
         claim_id: UUID, request: Request, response: Response, payload: Payload = None
