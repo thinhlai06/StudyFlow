@@ -14,70 +14,33 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  DOTNET_NOLOGO: true
-  DOTNET_CLI_TELEMETRY_OPTOUT: true
-
 jobs:
-  # Ten job (name) chinh la ten check bat buoc trong branch protection cua main.
+  # Keep the required check name until the new build pipeline lands in S0-05.
   build-test:
     name: Build and test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    services:
-      # Postgres cho integration test. Dung cho integration test (AppDbContext + migration, S0-11).
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: studyflow_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 10.0.x
-      - name: Restore
-        run: dotnet restore
-      - name: Build
-        run: dotnet build --no-restore --configuration Release
-      - name: Test (unit, architecture, integration)
-        env:
-          # Thong tin DB test cuc bo cua service container, khong phai bi mat.
-          ConnectionStrings__Default: Host=localhost;Port=5432;Database=studyflow_test;Username=postgres;Password=postgres
-        run: dotnet test --no-build --configuration Release
-
-  docker-build:
-    name: Docker build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - name: Build image
-        run: docker build -f ci-cd/docker/Dockerfile -t studyflow:ci .
-      - name: Run image and check /health
+      - name: Reject legacy project and source files
         run: |
-          # Khong co database o buoc nay; US-02: mac dinh ung dung tu migrate va dung neu khong ket noi duoc DB.
-          docker run -d --name studyflow-ci -p 8080:8080 -e Database__MigrateOnStartup=false studyflow:ci
-          for i in $(seq 1 30); do
-            if curl -fsS http://localhost:8080/health; then echo; echo "OK"; exit 0; fi
-            sleep 2
-          done
-          docker logs studyflow-ci
-          echo "Container khong tra loi /health" >&2
-          exit 1
-      - name: Container runs as non-root
+          legacy_files=$(git ls-files -- ':(icase)*.sln' ':(icase)*.csproj' ':(icase)*.cs' ':(icase)*.cshtml')
+          if [[ -n "$legacy_files" ]]; then
+            echo "Unexpected legacy files in the repository:" >&2
+            echo "$legacy_files" >&2
+            exit 1
+          fi
+      - name: Check removal of the legacy project and deployment files
         run: |
-          uid=$(docker exec studyflow-ci id -u)
-          echo "uid=$uid"
-          test "$uid" != "0"
+          legacy_paths=$(git ls-files -- src/ tests/ design-system/ \
+            Directory.Build.props Directory.Packages.props global.json dotnet-tools.json \
+            ci-cd/render/render.yaml ci-cd/docker/Dockerfile \
+            ci-cd/docker/docker-compose.yml ci-cd/scripts/smoke-test.sh)
+          if [[ -n "$legacy_paths" ]]; then
+            echo "Legacy project or deployment files are still tracked:" >&2
+            echo "$legacy_paths" >&2
+            exit 1
+          fi
 
   no-emoji:
     name: No emoji
@@ -85,8 +48,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - name: Check no emoji in src/ and docs/ux/
-        run: bash ci-cd/scripts/check-no-emoji.sh
+      - name: Check no emoji in UI documentation
+        run: bash ci-cd/scripts/check-no-emoji.sh docs/ux
 
   openapi-lint:
     name: OpenAPI lint
@@ -94,14 +57,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      # Job luon chay de check bat buoc khong bi treo o trang thai pending. Chi lint khi hop dong da ton tai (S0-09).
       - name: Lint docs/api/openapi.yaml
-        run: |
-          if [ ! -f docs/api/openapi.yaml ]; then
-            echo "docs/api/openapi.yaml chua ton tai (tao o S0-09), bo qua."
-            exit 0
-          fi
-          npx --yes @redocly/cli@2.87.0 lint docs/api/openapi.yaml
+        run: npx --yes @redocly/cli@2.87.0 lint docs/api/openapi.yaml
 
   secret-scan:
     name: Secret scan

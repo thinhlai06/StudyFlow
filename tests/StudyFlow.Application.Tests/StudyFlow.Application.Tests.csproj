@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\StudyFlow.Application\StudyFlow.Application.csproj" />
-    <ProjectReference Include="..\..\src\StudyFlow.Domain\StudyFlow.Domain.csproj" />
-  </ItemGroup>
-
-</Project>
