@@ -51,10 +51,12 @@ CampusFind dùng lại Render Free, dự án Neon Free chạy [PostgreSQL 18](..
 | `R2_BUCKET_NAME` | `campusfind` | Khi `r2` |
 | `R2_REGION` | `auto` | Khi `r2` |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | R2 API Token (xoay vòng định kỳ, tắt `r2.dev`) | Khi `r2` |
-| `MATCH_THRESHOLD` | `0.55` (v1.0) | Có mặc định |
-| `MATCH_SCORER_VERSION` | `v1.0` (đổi sang `v1.1` khi kích hoạt `CR-01`) | Có mặc định |
+| `MATCH_THRESHOLD` | `0.55` cho cả hai bộ chấm, cố định trong miền nghiệp vụ | Không đọc từ môi trường |
+| `MATCH_SCORER_VERSION` | `v1.0` hoặc `v1.1`, đọc khi khởi động tiến trình | Có mặc định |
 | `MATCH_IMAGE_STRATEGY` | `lightweight` (prod) \| `onnx` (local/CI đối chứng `US-20`) | Có mặc định |
 | `SEED_MODERATOR_EMAIL` / `SEED_MODERATOR_PASSWORD` | Tài khoản Kiểm duyệt viên khởi tạo qua `python -m app.seed` (fail-closed ở `production`) | Khi chạy seed |
 | `CRON_SECRET` | Chuỗi bí mật cho GitHub Actions cron (`CR-01`, fail-closed `503` nếu thiếu) | Từ `CR-01` |
+
+Lịch GitHub Actions chỉ chạy khi biến kho `CAMPUSFIND_CRON_ENABLED` bằng `true`. Dùng [quy trình vận hành](../runbooks/deploy.md) sau khi nghiệm thu môi trường đích.
 
 Chi tiết từng bước cài đặt và xử lý sự cố xem tại [docs/runbooks/deploy.md](../runbooks/deploy.md).

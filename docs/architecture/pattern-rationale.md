@@ -20,11 +20,11 @@ Tài liệu này giải thích rõ **vì sao CampusFind chọn kiến trúc và 
 
 ### Pattern 2: Strategy Pattern (Matching Engine đa tín hiệu)
 - **Vấn đề:** Đề bài yêu cầu kết hợp Text + Image + Context và có tùy chọn pretrained image embeddings, trong khi Render Free giới hạn 512 MB RAM và `CR-01` cần nâng cấp thuật toán Matching v1.1 mà vẫn giữ được bản v1.0 để đối chứng trên cùng bộ dữ liệu.
-- **Cách áp dụng:** Tách giao diện `IMatchScorer` (cùng các chiến lược con `ITextScorer`, `IImageScorer`, `IContextScorer`):
+- **Cách áp dụng:** Hai phiên bản cùng thực hiện `IMatchScorer`. Mỗi phiên bản khởi tạo `TextFeatures` từ từ điển tương ứng. Phần ảnh dùng `IImageScorer`, phần ngữ cảnh dùng chung hàm `context_score`.
   - `LightweightImageScorer` (Center-HSV + 32-dim Sobel HOG-lite + Calibrated pHash) cho production 512 MB RAM.
   - `OnnxImageScorer` (MobileNetV3-Small ONNX) cho bài toán đối chứng `US-20`.
   - `MatchingScorerV10` vs `MatchingScorerV11` (thêm phạt xung đột hãng/màu và từ điển mở rộng trong `CR-01`).
-- **Giá trị đo được:** Chạy so sánh trực tiếp `v1.0` vs `v1.1` vs `onnx` bằng một lệnh CLI duy nhất; không tạo câu lệnh `if/else` chằng chịt.
+- **Giá trị đo được:** [Báo cáo CR-01](../evaluation/report-cr01-comparison.md) tính lại hai bộ chấm gọn nhẹ và đọc số đo ONNX từ bản lưu US-20 đã xác minh. Trên 36 cặp gốc, F1 tăng từ 0,6842 lên 0,7429. Ứng dụng vẫn chạy được khi không cài ONNX.
 
 ### Pattern 3: Finite State Machine (State Pattern / Explicit Transition Table)
 - **Vấn đề:** Vòng đời báo cáo `FOUND` (`OPEN → UNDER_VERIFICATION → AWAITING_HANDOVER → RESOLVED/CLOSED/REMOVED`) và `Claim` (10 trạng thái gồm `ON_HOLD` bảo toàn `pre_hold_status`, `REVOKED`, `CANCELLED`, `AUTO_CLOSED`) có nhiều trường hợp biên dễ sinh lỗi dữ liệu mồ côi hoặc cho phép thao tác trái luật.

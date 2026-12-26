@@ -5,7 +5,7 @@
 | Mã CR | `CR-01` (ánh xạ `US-21`, 4 SP) |
 | Ngày lập | 2026-12-23 *(bản kế hoạch đã duyệt; thực thi sau mốc tag `v1.0.0`)* |
 | Phiên bản gốc → Đích | `v1.0.0` → `v1.1.0` |
-| Trạng thái | Đã duyệt kế hoạch (triển khai trên nhánh phát hành `maintenance/CR-01-...` sau khi gắn tag `v1.0.0`) |
+| Trạng thái | Đã tích hợp bốn phần trên nhánh bảo trì và xác minh bằng CI. Nghiệm thu hạ tầng theo #148. |
 | Chủ trì & Phối hợp | **Thịnh (DRI — 1.5 SP: Matching v1.1 + Regression Suite)**, Hiếu (1.0 SP: Hết hạn 30 ngày + dọn R2 + 12 holdout), Quang Anh (1.0 SP: Chống spam Claim `429`), Dũng (0.5 SP: Cron workflow + thông báo `REPORT_EXPIRED` + UI `429`) |
 
 ## 1. Nguồn kích hoạt & Vấn đề cần giải quyết sau `v1.0.0`
@@ -19,7 +19,7 @@ Sau khi hoàn thiện `v1.0.0` và chạy báo cáo thực nghiệm Matching tr�
 
 ### Thay đổi 1: Tự động hết hạn tin `OPEN` quá 30 ngày & Dọn ảnh R2 Idempotent (`moderation` điều phối `reports` + `claims` + `notifications` + `platform`)
 - **Migration mới (`alembic`):**
-  - Thêm cột `reports.expires_at TIMESTAMPTZ NULL` (mặc định `created_at + 30 ngày` cho tin mới; backfill cho tin `OPEN` hiện có) và cột `reports.media_purged_at TIMESTAMPTZ NULL` (bảo đảm cron dọn R2 idempotent tuyệt đối).
+  - Thêm cột `reports.expires_at TIMESTAMPTZ NULL` (mặc định `created_at + 30 ngày` cho tin mới; backfill cho tin `OPEN` hiện có) và cột `reports.media_purged_at TIMESTAMPTZ NULL` (đánh dấu đã đưa vào hàng đợi, không đồng nghĩa với đã xóa thành công trên R2).
   - Thêm chỉ mục `idx_reports_expires (status, expires_at)` và `idx_reports_media_purge (status, resolved_at, updated_at) WHERE media_purged_at IS NULL`.
   - Cập nhật ràng buộc `CHECK` của `notifications.type` bổ sung **`REPORT_EXPIRED`** và `audit_logs.action` bổ sung **`EXPIRE_REPORTS_CRON`**.
 - **Lọc lazy tức thì:** Truy vấn bảng tin công khai và ứng viên Matching thêm điều kiện `(expires_at IS NULL OR expires_at > now_utc)`.
@@ -44,7 +44,7 @@ Sau khi hoàn thiện `v1.0.0` và chạy báo cáo thực nghiệm Matching tr�
 ### Thay đổi 3: Nâng cấp Matching v1.1 (`matching` + `evaluation`)
 - Tạo chiến lược `MatchingScorerV11` kế thừa `IMatchScorer` (giữ nguyên `MatchingScorerV10` để đối chứng):
   1. **Trích xuất thuộc tính hãng & màu công khai có phân cấp màu:**
-     - Màu chuẩn hóa kèm **quan hệ tương thích phân cấp** để tránh phạt oan mô tả tổng quát (như cặp `P-01` `"ốp xanh rêu"` vs `"ốp silicon màu xanh"`): `"xanh"` tương thích với cả `"xanh dương"` và `"xanh lá/rêu"`; `"xám"` tương thích với `"bạc"`.
+     - Màu chuẩn hóa kèm **quan hệ tương thích phân cấp** để tránh phạt oan mô tả tổng quát (như ví dụ độc lập `"ốp xanh rêu"` vs `"ốp silicon màu xanh"`): `"xanh"` tương thích với cả `"xanh dương"` và `"xanh lá/rêu"`; `"xám"` tương thích với `"bạc"`.
      - Nhóm hãng phổ biến (`apple/airpods/iphone`, `samsung`, `sony`, `dell`, `asus`, `casio`, `lock&lock`, `honda`, `yamaha`).
   2. **Phạt xung đột tường minh phẳng `-0.20` (áp sau Low-Text Gate):**
      - Với màu và hãng, dùng kiểm tra tập rời nhau có phân cấp: chỉ coi là xung đột khi cả 2 phía đều nêu rõ thuộc tính (`A != ∅ && B != ∅`) và không có phần tử tương thích chung (`compatible(A, B) == ∅`).
@@ -56,10 +56,10 @@ Sau khi hoàn thiện `v1.0.0` và chạy báo cáo thực nghiệm Matching tr�
 
 | Hạng mục | Tác động | Tương thích ngược & Hoàn tác |
 |---|---|---|
-| Cơ sở dữ liệu | 1 migration cộng thêm `reports.expires_at`, `reports.media_purged_at`, 3 index và mở rộng `CHECK` (`REPORT_EXPIRED`, `EXPIRE_REPORTS_CRON`) | Hoàn toàn tương thích ngược với dữ liệu `v1.0.0`; hoàn tác bằng `alembic downgrade -1` hoặc đặt `CRON_SECRET` trống. |
+| Cơ sở dữ liệu | 1 migration cộng thêm `reports.expires_at`, `reports.media_purged_at`, 3 index và mở rộng `CHECK` (`REPORT_EXPIRED`, `EXPIRE_REPORTS_CRON`) | Tắt lịch và để trống `CRON_SECRET` để dừng tác vụ. Ưu tiên giữ lược đồ đã mở rộng khi lùi ứng dụng. Hạ migration làm mất hai cột thời hạn và không khôi phục ảnh đã xóa. Bản ghi cũ được giữ nhưng ràng buộc v1.0 có thể chặn cập nhật thông báo hết hạn. |
 | API OpenAPI | Bổ sung 1 endpoint nội bộ `/api/v1/internal/cron/expire-reports`, bổ sung enum `REPORT_EXPIRED` vào `NotificationType` và mã lỗi `429` (`CLAIM_*`) trên `POST /claims` | Không đổi hay xóa bất kỳ trường dữ liệu/chữ ký hiện có nào của `v1.0.0`. |
 | Quy tắc Nghiệp vụ | Mở rộng `R5` (khóa `expire-reports`), `R8` (`MatchingScorerV11`), `R9` (`RESOLVED/CLOSED + 30d` gồm cả `claim_evidence_images`), `R12` (DB-backed Claim `429`) | Giữ nguyên toàn bộ bất biến bảo mật & FSM của `v1.0.0`. |
-| Matching | Bật bằng cấu hình `MATCH_SCORER_VERSION=v1.1` | Hoàn tác tức thì về `v1.0` bằng đổi biến môi trường `MATCH_SCORER_VERSION=v1.0` không cần deploy lại. |
+| Matching | Bật bằng cấu hình `MATCH_SCORER_VERSION=v1.1` | Đặt `MATCH_SCORER_VERSION=v1.0` rồi khởi động lại tiến trình để đọc cấu hình. Không cần xây lại ảnh Docker. Tính lại gợi ý cho các tin cũ vì kết quả được lọc theo phiên bản. |
 | Frontend | `BlindProofClaimModal` hiển thị đếm ngược `Retry-After` khi `429`; `NotificationPopover` hiển thị biểu tượng `Clock` cho `REPORT_EXPIRED` | Không làm thay đổi luồng hợp lệ của `v1.0.0`. |
 
 ## 4. Bộ Kiểm thử Hồi quy Bắt buộc (`backend/tests/regression/test_cr01_regression.py`)
@@ -74,11 +74,25 @@ Mọi kiểm thử sau phải chạy **XANH 100%** sau khi áp dụng `CR-01`:
 7. `test_cr01_cron_auth_fail_closed_503_and_403`: Thiếu `CRON_SECRET` trả `503`; sai `X-Cron-Secret` trả `403`.
 8. `test_cr01_30day_expiry_lazy_and_cron_idempotent`: Tin quá 30 ngày biến mất ngay khỏi feed/Matching, cron chạy 2 lần liên tiếp không gửi trùng `REPORT_EXPIRED` và không xếp hàng trùng `storage_cleanup_queue` (nhờ `media_purged_at`), dọn cả `report_images` lẫn `claim_evidence_images`.
 9. `test_cr01_claim_antispam_returns_429_with_retry_after`: Gửi quá 3 lần nhận `429 CLAIM_MAX_ATTEMPTS_REACHED`; gửi trong 15 phút nhận `429 CLAIM_COOLDOWN_ACTIVE` kèm header `Retry-After`.
-10. `test_cr01_matching_v11_reduces_hard_negative_fp_without_hurting_recall`: Xác nhận `v1.1` giảm False Positive xung đột màu/hãng trên 12 cặp unseen holdout mà không làm tụt Recall trên 36 cặp frozen (kể cả `P-01` `"xanh rêu"` vs `"xanh"`).
+10. `test_cr01_matching_v11_reduces_hard_negative_fp_without_hurting_recall`: Xác nhận `v1.1` giảm False Positive xung đột màu/hãng trên 12 cặp unseen holdout mà không làm tụt Recall trên 36 cặp frozen (kể cả `P-01`, ba lô hình cún). Kiểm tra riêng ví dụ ốp xanh rêu trong `test_attributes_after_gate`.
 
-## 5. Bằng chứng Xác minh (Hoàn thiện khi đóng PR `CR-01` → tag `v1.1.0`)
+## 5. Bằng chứng xác minh
 
-- **Nhánh & Sub-PRs:** `maintenance/CR-01-antispam-expiry-matching-v11` (liên kết sub-PR `CR-01a`, `CR-01b`, `CR-01c`, `CR-01d` kèm kết quả tự rà soát từng PR).
-- **Kết quả CI:** Link chạy GitHub Actions xanh 100% (`pytest backend/tests`, `tests/regression/`, `tests/architecture/`, `redocly lint`, `frontend build/test`, `check-no-emoji`).
-- **Kết quả Benchmark đối chứng:** Tệp `docs/evaluation/report-cr01-comparison.md` (xuất từ CLI ở `US-21`: bảng `v1.0` vs `v1.1` trên 36 frozen + 12 unseen + Stratified 5-fold CV).
-- **Tag phát hành:** `v1.0.0` (trước CR-01) → `v1.1.0` (sau khi merge CR-01).
+Từ [v1.0.0](https://github.com/thinhlai06/StudyFlow/tree/v1.0.0), bốn PR con lần lượt hợp nhất vào `maintenance/CR-01-antispam-expiry-matching-v11`. Mỗi lần đều so sánh nội dung sau hợp nhất với bản đã tự rà soát.
+
+| Phần | PR và kết quả CI | SHA đã kiểm | Nội dung tự rà soát |
+|---|---|---|---|
+| Hết hạn | [#197](https://github.com/thinhlai06/StudyFlow/pull/197) · [8/8](https://github.com/thinhlai06/StudyFlow/actions/runs/51972247496) | `dce45f7` | Chạy đồng thời hai lượt, tuần tự hóa phần xóa trong cấu hình một worker. Thử lỗi hàng đợi và hoàn tác giao dịch. |
+| Chống spam | [#198](https://github.com/thinhlai06/StudyFlow/pull/198) · [8/8](https://github.com/thinhlai06/StudyFlow/actions/runs/51973651967) | `ee6c413` | Xác nhận ưu tiên 409, biên 15 phút, đủ ba lượt và khôi phục yêu cầu tạm giữ. |
+| Ghép tin | [#199](https://github.com/thinhlai06/StudyFlow/pull/199) · [8/8](https://github.com/thinhlai06/StudyFlow/actions/runs/51975483781) | `0887242` | Khóa nhãn trước khi đo tại `23faaf9`. Kiểm tra dữ liệu riêng tư, lọc theo phiên bản, giữ số liệu gốc. |
+| Lịch và giao diện | [#200](https://github.com/thinhlai06/StudyFlow/pull/200) · [8/8](https://github.com/thinhlai06/StudyFlow/actions/runs/51977275284) | `9d7022f` | Tách lỗi giới hạn tải ảnh và gửi yêu cầu. Tái hiện lỗi phím Z trên CI, đăng ký phím trước lần vẽ đầu tiên rồi chạy lại toàn bộ kiểm tra. |
+
+### Kiểm thử và chất lượng
+
+- Bản tích hợp sau phần d đạt 332 kiểm thử backend, gồm 27 kiểm tra kiến trúc, [10 kịch bản hồi quy bắt buộc](../../backend/tests/regression/test_cr01_regression.py) và một kiểm tra cấu hình lịch riêng. Độ phủ lớp miền và ứng dụng là 98%. Có 81 kiểm thử giao diện. CI kiểm tra OpenAPI, mã nguồn, emoji, Docker 512 MB và migration trên PostgreSQL 18.
+- Chrome và axe kiểm tra biểu mẫu chờ, hết lượt và thông báo hết hạn ở 375×812, 390×844 và 1280×768. Dùng phản hồi chờ từ API cục bộ và mô phỏng hai trạng thái còn lại. Bàn kiểm duyệt được kiểm tra lại ở 390×844, 1280×768 và 1366×820. Không phát hiện lỗi console, tràn ngang hoặc vi phạm axe trong các lượt này.
+- [Đối chứng bằng CLI](../evaluation/report-cr01-comparison.md) tại ngưỡng 0,55 cho thấy ghép nhầm nhóm âm khó giảm từ 11 xuống 8 trên tập gốc và từ 6 xuống 2 trên tập giữ lại. Recall giữ ở 0,9286 và 1,0000. Precision lần lượt 0,6190 và 0,7500, còn dưới mục tiêu 0,80. Kiểm tra chéo năm phần trên 48 cặp chỉ dùng phân tích độ nhạy. Các cặp có lặp vật thể.
+
+### Phát hành và vận hành
+
+PR phát hành liên kết với [US-21](https://github.com/thinhlai06/StudyFlow/issues/172) lưu SHA và đường dẫn CI cuối. Chỉ gắn [v1.1.0](https://github.com/thinhlai06/StudyFlow/tree/v1.1.0) sau khi đối chiếu nội dung trên `main` và xác nhận CI đạt. Phạm vi là mã nguồn và kiểm thử cục bộ cùng CI. [Nghiệm thu hạ tầng #148](https://github.com/thinhlai06/StudyFlow/issues/148) tách riêng. Lịch gọi dịch vụ thật mặc định tắt theo [hướng dẫn triển khai](../runbooks/deploy.md).

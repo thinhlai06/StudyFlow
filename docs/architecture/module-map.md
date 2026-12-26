@@ -25,7 +25,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 - `IDomainEventBus`: `publish(event)`, `subscribe(event_type, handler)` *(sự kiện: `ReportPublishedEvent`, `LostReportResolvedEvent`)*
 - `IAuditLogger`: `record(actor_id: UUID | None, actor_role: str, action: str, entity_type: str, entity_id: UUID, report_id: UUID | None, reason: str | None, metadata: dict)`
 - `IAuditLogReader`: `list_by_report(report_id: UUID) -> list[AuditLogRecord]`, `count_by_report(report_id: UUID) -> int`
-- `IStorageCleanupQueue`: `enqueue(r2_keys: list[str], reason: str) -> list[UUID]`, `fetch_pending(limit: int, max_retries: int = 5)`, `mark_deleted(ids: list[UUID])`, `record_failure(id: UUID, now_utc: datetime)`
+- `IStorageCleanupQueue`: `enqueue(r2_keys: list[str], reason: str) -> list[UUID]`, `fetch_pending(limit: int, max_retries: int = 5)`, `pending_batch(after: CleanupItem | None, limit: int)`, `mark_deleted(ids: list[UUID])`, `record_failure(id: UUID, now_utc: datetime)`
 
 ### `auth/ports.py`
 - `ICurrentUser`: `get_optional() -> AuthenticatedUser | None`, `require_user() -> AuthenticatedUser`, `require_moderator() -> AuthenticatedUser`
@@ -44,7 +44,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 - `ITextFeaturePort` *(outbound port do `reports` định nghĩa, adapter từ `matching` nối ở `composition_root.py`)*: `extract_term_counts(title: str, public_description: str, masked_identifier: str | None, zone_name: str | None) -> dict[str, int]`
 - `ICampusCatalogPort`: `get_category(code)`, `get_category_affinity(c1, c2) -> float`, `get_compatible_category_codes(code) -> list[str]`, `get_zone_distance(z1, z2) -> int | None`
 - `IReportReadPort`:
-  - `get_report_summary(report_id)` và `get_report_summaries(report_ids: list[UUID]) -> dict[UUID, ReportSummary]`
+  - `get_report_summary(report_id)` và `get_report_summaries(report_ids: list[UUID]) -> dict[UUID, MatchingCandidateReport]`
   - `list_matching_candidates(target_type, compatible_category_codes, min_occurred_at, max_occurred_at, exclude_reporter_id, limit=200, *, source) -> list[MatchingCandidateReport]` *(kèm vector ảnh và `text_term_counts`, dùng tin nguồn để xếp theo khoảng cách thời gian và khóa theo thứ tự mã)*
   - `public_cards(report_ids) -> dict[UUID, dict]` trả các thẻ công khai của tin còn hoạt động.
   - `get_moderation_report_detail(report_id)`
@@ -59,11 +59,12 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
   - `mark_awaiting_handover(found_id)`
   - `mark_resolved(report_id, resolved_at)`
   - `mark_removed(report_id)` *(chấp nhận cả `LOST` và `FOUND`)*
-  - `expire_open_reports(now_utc) -> list[ExpiredReportInfo]` & `list_reports_due_for_media_purge(cutoff_utc)` / `mark_media_purged(report_ids, now_utc)` *(CR-01)*
+- `IReportExpiryPort` phục vụ `CR-01`. `lock_due(now, cutoff)` khóa các tin đến hạn theo thứ tự mã. `close(ident, status, now)` đóng tin đang mở. `detach_media(ids, now)` gỡ ảnh và ghi dấu đã xếp hàng trong cùng giao dịch.
 
 ### `matching/ports.py`
 
 - Đánh giá ngoại tuyến dùng `TextFeatures`, `compare`, `LightweightImageFeatureAdapter`, `context_score`, `image_score` và `total_score` để áp dụng cùng thuật toán v1.0.
+- `IMatchScorer` cung cấp `version`, `text_model(documents)` và `score(text, image, context, left, right)`. Hai chuỗi đối chiếu hãng và màu chỉ gồm tiêu đề và mô tả công khai. Cả ứng dụng và công cụ đánh giá dùng `MatchingScorerV10` hoặc `MatchingScorerV11`.
 - `IMatchingService`: `compute_matches_for_report(report_id)`, `get_top_matches_for_moderator(found_report_id) -> list[ModeratorMatchHint]`, `get_match_for_pair(lost_report_id, found_report_id) -> ModeratorMatchHint | None`
 
 ### `claims/ports.py`
@@ -82,7 +83,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
   - `revoke_approval(claim_id, moderator_id, reason) -> UUID` (trả mã định danh tin nhặt)
   - `cancel_all_open_claims_for_removed_report(found_id, moderator_id, reason) -> list[str]` *(trả danh sách R2 key `claim_evidence_images` cần đưa vào `storage_cleanup_queue`)*
   - `unlink_removed_lost_report(lost_id)`
-  - `collect_evidence_r2_keys_for_reports(report_ids: list[UUID]) -> list[str]` *(CR-01 dọn ảnh sau 30 ngày)*
+- `IClaimMediaPort.collect_evidence_r2_keys_for_reports(report_ids: list[UUID]) -> list[str]` khóa yêu cầu sau khi khóa tin nhặt, gỡ ảnh bằng chứng và trả các khóa để xếp hàng dọn sau 30 ngày.
 
 ## 3. Quy tắc kiểm soát tệp dùng chung & Phân quyền Router
 
