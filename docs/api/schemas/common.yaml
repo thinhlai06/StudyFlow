@@ -1,48 +1,39 @@
-# Schema dùng chung cho mọi module.
 ProblemDetails:
   type: object
-  description: Lỗi theo RFC 9457.
-  required: [title, status]
+  required:
+    - type
+    - title
+    - status
   properties:
     type:
       type: string
-      description: URI định danh loại lỗi. Mặc định about:blank.
-      examples: ["about:blank"]
+      example: https://campusfind.local/errors/conflict
     title:
       type: string
-      description: Tóm tắt lỗi, tiếng Việt, hiển thị được cho người dùng.
+      example: Xung đột trạng thái xử lý
     status:
       type: integer
-      description: Mã HTTP.
+      example: 409
     detail:
       type: string
-      description: Mô tả cụ thể hơn.
-    instance:
+      example: Món đồ này vừa được Kiểm duyệt viên khác cập nhật.
+    code:
       type: string
-      description: Đường dẫn của request gây lỗi.
-    traceId:
-      type: string
-      description: Mã để tra log khi báo lỗi.
-ValidationProblemDetails:
-  allOf:
-    - $ref: '#/ProblemDetails'
-    - type: object
-      properties:
-        errors:
-          type: object
-          description: Lỗi theo từng trường, khóa là tên trường (camelCase).
-          additionalProperties:
-            type: array
-            items:
-              type: string
-ColorHex:
-  type: string
-  description: Màu dạng #RRGGBB.
-  pattern: '^#[0-9A-Fa-f]{6}$'
-  examples: ["#4F46E5"]
-PageInfo:
+      example: CLAIM_CONCURRENT_CONFLICT
+    errors:
+      type: object
+      additionalProperties:
+        type: array
+        items:
+          type: string
+
+PageMeta:
   type: object
-  required: [page, pageSize, totalItems]
+  required:
+    - page
+    - pageSize
+    - totalItems
+    - totalPages
   properties:
     page:
       type: integer
@@ -53,3 +44,38 @@ PageInfo:
     totalItems:
       type: integer
       minimum: 0
+    totalPages:
+      type: integer
+      minimum: 0
+
+PresignedUrlResponse:
+  type: object
+  required:
+    - url
+    - expiresInSeconds
+  properties:
+    url:
+      type: string
+      format: uri
+    expiresInSeconds:
+      type: integer
+      example: 300
+
+HealthResponse:
+  type: object
+  required:
+    - status
+    - demoMode
+  properties:
+    status:
+      type: string
+      enum: [ok, degraded]
+    demoMode:
+      type: boolean
+      description: "`true` khi `APP_ENV=demo` để frontend bật banner cảnh báo học thuật & điền nhanh tài khoản Sinh viên (R12)."
+    database:
+      type: string
+      enum: [ok, error]
+    storage:
+      type: string
+      enum: [r2, local, error]

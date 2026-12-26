@@ -1,65 +1,56 @@
-# 01. Product brief
+# 01. Product Brief (Tóm tắt Sản phẩm)
 
 ## Tầm nhìn
 
-**StudyFlow** là ứng dụng web giúp học sinh quản lý thời gian và ghi nhớ kiến thức. Mở link là dùng, **không đăng ký, không đăng nhập**. Mỗi trình duyệt có một không gian dữ liệu ẩn danh riêng nhờ cookie (US-02).
+**CampusFind** là ứng dụng web thông minh hỗ trợ sinh viên và cán bộ trong khuôn viên đại học tìm lại đồ thất lạc nhanh chóng thông qua **xếp hạng gợi ý khớp đa tín hiệu tiếng Việt** và **quy trình xác minh quyền sở hữu bảo vệ riêng tư có kiểm duyệt**.
 
-## Ý tưởng cốt lõi
+## Vấn đề thực tế
 
-Học sinh thường dùng nhiều công cụ rời rạc: lịch, danh sách việc, thẻ ghi nhớ kiểu Anki, đồng hồ Pomodoro, nhạc tập trung, ứng dụng đếm chuỗi ngày học. StudyFlow gom các công cụ này vào một nơi và cho chúng **dùng chung dữ liệu**: học một phiên thì tự cộng vào streak, thống kê và lịch; thẻ đến hạn hiện ngay ở trang Hôm nay.
+Tại hầu hết các trường đại học hiện nay, việc tìm đồ rơi và trả đồ nhặt được diễn ra rời rạc qua nhóm Facebook/Zalo hoặc hộp đồ tại các phòng bảo vệ:
+1. **Tin đăng trôi nhanh và không chuẩn hóa:** Mô tả tự do, thiếu phân loại khu vực/danh mục khiến người mất rất khó rà soát sau vài giờ.
+2. **Rủi ro nhận vơ và lộ dữ liệu cá nhân (PII):** Đăng ảnh gốc rõ nét của ví, điện thoại, thẻ sinh viên hoặc công khai số điện thoại tạo cơ hội cho kẻ xấu mạo nhận hoặc quấy rối.
+3. **Thiếu minh bạch chuỗi lưu giữ:** Không biết món đồ đang ở quầy nào, đã có ai xác minh hay chưa, và không có nhật ký kiểm toán khi trao trả.
 
-Nguồn dữ liệu chung đó là `StudyLog` (R4): mọi phiên học (Pomodoro, ôn thẻ, Stopwatch) ghi một dòng, và streak, KPI, biểu đồ chỉ đọc từ đây.
+## Giải pháp cốt lõi
 
-## Vòng lặp sản phẩm
+CampusFind gom trọn chuỗi nghiệp vụ thành một vòng lặp an toàn khép kín:
 
 ```
-Lên kế hoạch  →  Tập trung  →  Ghi nhớ  →  Nhìn lại
-(Lịch, Plan,     (Pomodoro,    (Thẻ SM-2)   (Streak, Hôm nay,
- To-do)           nhạc)                      thống kê)
+Đăng tin (LOST / FOUND)  →  Gợi ý khớp đa tín hiệu  →  Xác minh kín (Claim)  →  Kiểm duyệt 2 cột  →  Bàn giao mã 6 ký tự
+(Che mờ ảnh nhạy cảm,       (Text tiếng Việt + Ảnh      (Bằng chứng bí mật,     (Ảnh gốc + Ghi chú     (Xác nhận 2 bên,
+ che MSSV, ẩn liên hệ)       nhẹ + Ngữ cảnh khuôn viên)  ảnh chứng minh riêng)   bí mật vs Claim)       tự đóng tin LOST)
 ```
 
-| Giai đoạn | Tính năng | Epic |
+| Giai đoạn | Tính năng chủ chốt | Module sở hữu |
 |---|---|---|
-| Lên kế hoạch | Lịch Ngày/Tuần/Tháng, sự kiện, Plan, lặp hàng tuần, danh sách việc | E2, E3 |
-| Tập trung | Pomodoro, nhạc YouTube dán link, StudyLog | E5 |
-| Ghi nhớ | Bộ thẻ, nhập hàng loạt, ôn thẻ SM-2 với 4 mức | E4 |
-| Nhìn lại | Trang Hôm nay, Streak, thống kê tuần | E6 |
+| Tiếp nhận & Tìm kiếm | Đăng tin `LOST`/`FOUND` (<45 giây), nén ảnh client, xóa EXIF, che mờ ảnh nhạy cảm trên R2, lọc công khai | `reports`, `platform` |
+| Xếp hạng gợi ý khớp | TF-IDF tiếng Việt (có dấu & không dấu) + Center-HSV/HOG-lite/pHash + Đồ thị 8 khu vực & Thời gian | `matching`, `evaluation` |
+| Xác minh & Thông báo | Thông báo In-App khi có khớp/đổi trạng thái, gửi Claim bí mật, giữ trạng thái `ON_HOLD` khi cạnh tranh | `claims`, `notifications` |
+| Kiểm duyệt & Bàn giao | Bàn làm việc 2 cột, cảnh báo nhận vơ chéo tin `LOST`, Lightbox so sánh, mã `handover_code` 2 bên, Audit Log | `moderation`, `claims`, `platform` |
 
-Nền tảng chung (không gian ẩn danh, deploy, môn học, cài đặt, sao lưu) thuộc E1.
+## Loại ứng dụng & Thiết bị mục tiêu
 
-## Loại ứng dụng
+- **Responsive Web App** (React + Vite + TypeScript phục vụ chung trong 1 container FastAPI): tối ưu thao tác một tay cho **Mobile (`375px–390px`)** khi sinh viên chụp ảnh/tìm đồ ngoài khuôn viên, và tối ưu không gian mật độ cao cho **Laptop (`1280px–1440px`)** của Kiểm duyệt viên.
+- Giao diện và thuật toán xử lý **100% tiếng Việt** (hỗ trợ có dấu và không dấu).
+- Không dùng emoji trong giao diện hay tài liệu; sử dụng bộ biểu tượng **Lucide Icons** và hệ thị giác **Ký Gửi Khuôn Viên**.
 
-- Web app, giao diện **tiếng Việt**, thiết kế cho laptop (từ 1024px), **không** tối ưu cho điện thoại. Không làm PWA.
-- Dữ liệu ẩn danh theo cookie. Khi cookie mất thì không gian mất, thay thế bằng Sao lưu/Khôi phục JSON (US-06) và mã chuyển máy (US-10, Could).
-- Nhắc nhở chỉ hoạt động khi trang đang mở.
+## Phạm vi, Nguồn lực & Lịch trình
 
-## Phạm vi và nguồn lực
+- **21 User Stories** (**18 Must = 61 SP**, **3 Should = 7 SP** — tổng **68 SP**) trải trên **3 Sprint × 7 ngày (21 ngày)** sau Sprint 0 thiết lập khung nền (`26 SP + 23 SP + 19 SP`).
+- **4 thành viên:** Thịnh (SM/Tech Lead), Hiếu (PO/BA Lead), Quang Anh (Dev), Dũng (Dev), trung bình 3 giờ/ngày/người.
+- Feature Freeze chiều Ngày 18; Ngày 19–21 dành cho kiểm thử tích hợp, triển khai yêu cầu bảo trì **`CR-01`** trên nhánh riêng sau tag `v1.0.0` và diễn tập demo.
 
-- 40 user story (42 dòng backlog), 98 SP. Cam kết 17 US Must (49 SP). Chi tiết: [03-scope-non-goals.md](03-scope-non-goals.md), [04-user-stories.md](04-user-stories.md).
-- Sprint 0 (setup) cộng 3 Sprint x 7 ngày. 4 thành viên, mỗi người 3 giờ mỗi ngày.
+## Tiêu chí thành công (Đáp ứng trọn vẹn Rubric môn học)
 
-## Chỉ số thành công của dự án
+| Tiêu chí | Trọng số tham chiếu | Minh chứng bắt buộc |
+|---|---|---|
+| Ứng dụng chạy thực trên Internet & hoàn thành 18/18 Must | 35% | Link HTTPS Render + Neon + Cloudflare R2 Private, không lỗi Console/500 |
+| Thuật toán Matching & Báo cáo đánh giá ≥ 30 cặp | 20% | Bộ 36 cặp v1.0 (+ 12 cặp unseen cho `CR-01`), script tái lập Precision/Recall/F1 |
+| Quy trình xác minh bảo vệ riêng tư & Chất lượng kiểm thử | 20% | Kiểm thử cách ly quyền `orig.webp`, khóa duyệt trùng ACID, TDD & Architecture tests |
+| Kiến trúc, Mẫu thiết kế & Bộ tài liệu SRS/UML | 15% | Hexagonal DAG 4 tầng, Pattern Rationale, 5 sơ đồ UML, 10 ADR, OpenAPI 3.1 |
+| Quản lý Git, Code Review & Bảo trì (`CR-01` + Regression) | 10% | Lịch sử PR kèm bằng chứng tự rà soát và CI, tag `v1.0.0` → `v1.1.0`, Regression tests xanh 100% |
 
-Thang tự đánh giá nội bộ của nhóm (không phải rubric của giảng viên), 100 điểm:
+## Ràng buộc hạ tầng
 
-| Tiêu chí | Trọng số |
-|---|---|
-| Sản phẩm chạy trên link thật và hoàn thành Must | 40% |
-| Chất lượng kỹ thuật và bảo mật dữ liệu ẩn danh | 20% |
-| Trải nghiệm và thiết kế | 15% |
-| Demo và tài liệu | 15% |
-| Quy trình và đóng góp | 10% |
-
-**Điều kiện tối thiểu để "Đạt":** US-01, 02, 03, 24a/b, 27, 28 chạy trên link thật và cả 4 thành viên có PR được merge.
-
-| Mức | Dấu hiệu chính |
-|---|---|
-| Đạt | Link chạy được, vòng lặp lõi dùng được; ít nhất 12/17 US Must. |
-| Tốt | 17/17 US Must trên link thật đúng AC; Hôm nay, Streak, ôn thẻ SM-2 chạy trơn tru; test hai không gian ẩn danh, unit test SM-2 và Streak. |
-| Xuất sắc | Must cộng ít nhất 3 Should (ví dụ Sao lưu, Nhạc, Lặp lịch); không lỗi khi demo; kiến trúc hexagonal sạch. |
-
-## Ràng buộc chính
-
-- Triển khai miễn phí: Render (Web Service, Docker) và Neon (PostgreSQL). Dịch vụ ngủ sau khoảng 15 phút không truy cập, mở lại mất khoảng 1 phút (xem `docs/architecture/deployment.md`, tạo ở S0-08).
-- .NET 10 LTS, kiến trúc hexagonal, spec-driven (xem [AGENTS.md](../../AGENTS.md)).
-- Dữ liệu của người dùng phải tách biệt hoàn toàn giữa các không gian (R1).
+- **100% gói miễn phí:** 1 container Render Web Service (`512 MB RAM`, đĩa tạm ephemeral, ngủ sau 15 phút), Neon PostgreSQL (`512 MB`), Cloudflare R2 bucket `campusfind` (chế độ Private, tắt `r2.dev`, 10 GB/tháng, 0 phí băng thông).
+- Duy trì mức tiêu thụ bộ nhớ nền `~170–190 MB RSS` (trần ổn định DoD `<= 220 MB`, cảnh báo sớm `> 300 MB`, đỉnh `< 350 MB` trong trần cứng `512 MB`), không đóng gói `torch`/`opencv`/`scikit-learn` vào image production.

@@ -1,163 +1,33 @@
-# Module Platform. Không gian ẩn danh do server cấp qua cookie, không có endpoint đăng nhập (US-02).
-# Mọi đường dẫn khai báo ở openapi.yaml bằng $ref tới khóa ở đây (dấu / mã hóa thành ~1).
 /health:
   get:
+    tags: [Platform]
+    summary: Kiểm tra sống (Liveness — không truy vấn DB)
     operationId: getHealth
-    tags: [Platform]
     security: []
-    summary: Kiểm tra ứng dụng còn sống
-    description: Dùng cho health check của Render và Docker. Không cần cookie, không đụng cơ sở dữ liệu của người dùng.
     responses:
-      "200":
-        description: Ứng dụng sẵn sàng.
-        headers:
-          X-StudyFlow-Version:
-            description: Phiên bản ứng dụng đọc từ biến môi trường `APP_VERSION` (mã commit trên CD, mặc định `dev`). Có trên mọi phản hồi HTTP.
-            schema:
-              type: string
-              examples: ["dev"]
+      '200':
+        description: Dịch vụ đang chạy.
         content:
-          text/plain:
+          application/json:
             schema:
-              type: string
-              examples: ["Healthy"]
-      "503":
-        description: Ứng dụng chưa sẵn sàng.
-        content:
-          text/plain:
-            schema:
-              type: string
-/api/settings:
+              $ref: ../schemas/common.yaml#/HealthResponse
+
+/health/ready:
   get:
-    operationId: getSettings
     tags: [Platform]
-    summary: Lấy cài đặt cá nhân
+    summary: Kiểm tra sẵn sàng (Readiness — kiểm PostgreSQL & cấu hình R2)
+    operationId: getHealthReady
+    security: []
     responses:
-      "200":
-        description: Cài đặt hiện tại.
+      '200':
+        description: Sẵn sàng phục vụ.
         content:
           application/json:
             schema:
-              $ref: ../schemas/platform.yaml#/Settings
-      "401":
-        $ref: ../common/responses.yaml#/Unauthorized
-  patch:
-    operationId: updateSettings
-    tags: [Platform]
-    summary: Lưu cài đặt cá nhân (một phần hoặc toàn bộ)
-    description: Chỉ các trường có trong body được đổi. Dùng cả khi modal chào chỉ gửi tên hiển thị và khi client gửi múi giờ IANA lần đầu vào web (R2). Trang Hôm nay, Streak và Pomodoro đọc giá trị mới ngay sau khi lưu.
-    requestBody:
-      required: true
-      content:
-        application/json:
-          schema:
-            $ref: ../schemas/platform.yaml#/UpdateSettingsRequest
-    responses:
-      "200":
-        description: Cài đặt sau khi lưu.
+              $ref: ../schemas/common.yaml#/HealthResponse
+      '503':
+        description: DB hoặc Storage chưa sẵn sàng.
         content:
-          application/json:
+          application/problem+json:
             schema:
-              $ref: ../schemas/platform.yaml#/Settings
-      "400":
-        $ref: ../common/responses.yaml#/BadRequest
-      "401":
-        $ref: ../common/responses.yaml#/Unauthorized
-/api/backup:
-  get:
-    operationId: downloadBackup
-    tags: [Platform]
-    summary: Tải bản sao lưu JSON
-    description: Trả tệp đính kèm tạo trong bộ nhớ, không ghi ra đĩa.
-    responses:
-      "200":
-        description: Tệp JSON sao lưu.
-        headers:
-          Content-Disposition:
-            description: Tên tệp gợi ý, dạng attachment.
-            schema:
-              type: string
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/platform.yaml#/BackupFile
-/api/backup/status:
-  get:
-    operationId: getBackupStatus
-    tags: [Platform]
-    summary: Đếm nhanh số bản ghi dữ liệu của không gian hiện tại
-    description: Dùng cho khối trạng thái sao lưu trên Cài đặt và banner nhắc sao lưu thông minh trên trang Hôm nay. Chỉ đếm bản ghi thuộc không gian hiện tại (R1).
-    responses:
-      "200":
-        description: Số lượng bản ghi hiện có theo nhóm chính.
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/platform.yaml#/BackupStatus
-      "401":
-        $ref: ../common/responses.yaml#/Unauthorized
-/api/backup/preview:
-  post:
-    operationId: previewRestore
-    tags: [Platform]
-    summary: Kiểm tra tệp sao lưu và xem trước số bản ghi
-    description: Không ghi gì vào cơ sở dữ liệu.
-    requestBody:
-      required: true
-      content:
-        application/json:
-          schema:
-            $ref: ../schemas/platform.yaml#/BackupFile
-    responses:
-      "200":
-        description: Tệp hợp lệ.
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/platform.yaml#/RestorePreview
-      "400":
-        $ref: ../common/responses.yaml#/BadRequest
-      "422":
-        $ref: ../common/responses.yaml#/LimitExceeded
-/api/backup/restore:
-  post:
-    operationId: restoreBackup
-    tags: [Platform]
-    summary: Khôi phục từ tệp sao lưu (ghi đè)
-    description: Thay toàn bộ dữ liệu của không gian hiện tại bằng nội dung tệp. Mọi mã định danh được ánh xạ lại, không đụng dữ liệu của không gian khác. Giao diện phải hỏi xác nhận trước khi gọi.
-    requestBody:
-      required: true
-      content:
-        application/json:
-          schema:
-            $ref: ../schemas/platform.yaml#/BackupFile
-    responses:
-      "200":
-        description: Đã khôi phục.
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/platform.yaml#/RestorePreview
-      "400":
-        $ref: ../common/responses.yaml#/BadRequest
-      "422":
-        $ref: ../common/responses.yaml#/LimitExceeded
-      "429":
-        $ref: ../common/responses.yaml#/TooManyRequests
-/api/data/erase:
-  post:
-    operationId: eraseAllData
-    tags: [Platform]
-    summary: Xóa toàn bộ dữ liệu của tôi
-    description: Chỉ chạy khi chuỗi xác nhận đúng. Không thể hoàn tác.
-    requestBody:
-      required: true
-      content:
-        application/json:
-          schema:
-            $ref: ../schemas/platform.yaml#/EraseRequest
-    responses:
-      "204":
-        $ref: ../common/responses.yaml#/NoContent
-      "400":
-        $ref: ../common/responses.yaml#/BadRequest
+              $ref: ../schemas/common.yaml#/ProblemDetails

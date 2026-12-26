@@ -1,0 +1,249 @@
+/api/v1/reports/{foundReportId}/claims:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/FoundReportId
+  post:
+    tags: [Claims]
+    summary: Gửi yêu cầu nhận đồ (Claim) kèm bằng chứng bí mật và tối đa 2 ảnh chứng minh
+    description: |
+      Chặn self-claim (`403`), chặn gửi lên `LOST` hoặc `FOUND` không ở `OPEN`/`UNDER_VERIFICATION` (`409`), và chặn trùng Claim đang mở (`409` qua partial unique index R5).
+      Áp dụng giới hạn tải ảnh `20 ảnh/giờ/user` (v1.0) và mở rộng chống spam Claim (`CLAIM_MAX_ATTEMPTS_REACHED` / `CLAIM_COOLDOWN_ACTIVE` kèm `Retry-After`) ở `CR-01` (`429`).
+    operationId: submitClaim
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [proofText]
+            properties:
+              proofText:
+                type: string
+                minLength: 15
+                maxLength: 2000
+              lostReportId:
+                type: [string, 'null']
+                format: uuid
+              evidenceImages:
+                type: array
+                maxItems: 2
+                items:
+                  type: string
+                  contentMediaType: application/octet-stream
+    responses:
+      '201':
+        description: Đã tạo Claim (PENDING) và chuyển tin FOUND sang UNDER_VERIFICATION.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/claims.yaml#/ClaimDetailResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+      '429':
+        $ref: ../common/responses.yaml#/responses/TooManyRequests
+
+/api/v1/me/claims:
+  get:
+    tags: [Claims]
+    summary: Danh sách yêu cầu nhận đồ cá nhân kèm Phiếu nhận đồ nếu đã APPROVED
+    operationId: listMyClaims
+    parameters:
+      - $ref: ../common/parameters.yaml#/parameters/Page
+      - $ref: ../common/parameters.yaml#/parameters/PageSize
+    responses:
+      '200':
+        description: Danh sách Claim của người dùng hiện tại.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/claims.yaml#/ClaimListResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+
+/api/v1/me/finder-handovers:
+  get:
+    tags: [Claims]
+    summary: Danh sách bàn giao đang chờ Người nhặt nhập mã xác nhận (HELD_BY_FINDER & AWAITING_HANDOVER)
+    description: |
+      Cung cấp `claimId`, tên người nhận, hạn 72h và số lần thử cho chính Người nhặt (`found_report.reporter_id`) để gọi `POST /api/v1/claims/{claimId}/confirm-handover`.
+      Tuyệt đối không trả `handoverCode`, `proofText` hay `evidencePhotos` (R2, R6). Thuộc module `claims` (Tầng 3) để giữ sạch DAG.
+    operationId: listMyFinderHandovers
+    responses:
+      '200':
+        description: Danh sách hồ sơ đang chờ Người nhặt nhập mã bàn giao.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/claims.yaml#/FinderHandoverListResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+
+/api/v1/claims/{claimId}:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ClaimId
+  get:
+    tags: [Claims]
+    summary: Xem chi tiết một Claim của chính mình (chứa handoverCode khi APPROVED — R6)
+    operationId: getMyClaimDetail
+    responses:
+      '200':
+        description: Chi tiết Claim cá nhân.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/claims.yaml#/ClaimDetailResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+
+/api/v1/claims/{claimId}/supplement:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ClaimId
+  post:
+    tags: [Claims]
+    summary: Bổ sung bằng chứng khi Claim ở trạng thái NEED_MORE_INFO (tổng ảnh tích lũy tối đa 2)
+    description: |
+      Nối thêm `additionalProof` kèm mốc thời gian vào lịch sử bằng chứng; tổng số ảnh chứng minh tích lũy của Claim (cũ + mới) không vượt quá `2` ảnh (`400` nếu vượt).
+      Đưa Claim về `PENDING` và gửi thông báo `CLAIM_SUPPLEMENTED` cho Kiểm duyệt viên.
+    operationId: supplementClaim
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [additionalProof]
+            properties:
+              additionalProof:
+                type: string
+                minLength: 10
+                maxLength: 2000
+              evidenceImages:
+                type: array
+                maxItems: 2
+                items:
+                  type: string
+                  contentMediaType: application/octet-stream
+    responses:
+      '200':
+        description: Đã bổ sung và đưa Claim quay lại PENDING để Kiểm duyệt viên xem tiếp.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/claims.yaml#/ClaimDetailResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+      '429':
+        $ref: ../common/responses.yaml#/responses/TooManyRequests
+
+/api/v1/claims/{claimId}/withdraw:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ClaimId
+  post:
+    tags: [Claims]
+    summary: Claimant tự rút yêu cầu nhận đồ (PENDING / NEED_MORE_INFO / ON_HOLD)
+    operationId: withdrawClaim
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    responses:
+      '200':
+        description: Claim đã chuyển WITHDRAWN; tin FOUND quay về OPEN nếu hết Claim mở.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/claims.yaml#/ClaimDetailResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+
+/api/v1/claims/{claimId}/confirm-handover:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ClaimId
+  post:
+    tags: [Claims]
+    summary: Xác nhận trao trả thực tế bằng mã bàn giao 6 ký tự (chỉ Moderator hoặc Finder khi HELD_BY_FINDER — R6)
+    description: |
+      Chuẩn hóa `handoverCode` (xóa khoảng trắng/gạch ngang, chuyển chữ hoa) trước khi so bằng `hmac.compare_digest`.
+      Khi mã sai, server bắt buộc commit `handover_attempts += 1` trước khi trả `400` (còn lượt) hoặc `423 Locked` (đủ 5 lần).
+      Trả `ConfirmHandoverResponse` tối giản — tuyệt đối không lộ `proofText` hay `evidencePhotos` của Claimant cho Finder (R2).
+    operationId: confirmHandover
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/claims.yaml#/ConfirmHandoverRequest
+    responses:
+      '200':
+        description: Bàn giao hoàn tất (HANDED_OVER), đóng FOUND -> RESOLVED và LOST liên kết nếu đang OPEN.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/claims.yaml#/ConfirmHandoverResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+      '423':
+        $ref: ../common/responses.yaml#/responses/Locked
+
+/api/v1/claims/{claimId}/evidence/{imageId}/url:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/ClaimId
+    - $ref: ../common/parameters.yaml#/parameters/ImageId
+  get:
+    tags: [Claims]
+    summary: Lấy Presigned GET URL (5 phút, private no-store) cho ảnh chứng minh Claim (chỉ Claimant & Moderator — R2)
+    operationId: getClaimEvidenceImageUrl
+    responses:
+      '200':
+        description: "Presigned URL ngắn hạn kèm `Cache-Control: private, no-store`."
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/PresignedUrlResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound

@@ -1,0 +1,53 @@
+/api/v1/notifications:
+  get:
+    tags: [Notifications]
+    summary: Lấy danh sách thông báo In-App và số lượng chưa đọc
+    operationId: listMyNotifications
+    parameters:
+      - $ref: ../common/parameters.yaml#/parameters/Page
+      - $ref: ../common/parameters.yaml#/parameters/PageSize
+    responses:
+      '200':
+        description: Danh sách thông báo cá nhân.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/notifications.yaml#/NotificationListResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+
+/api/v1/notifications/{notificationId}/read:
+  parameters:
+    - $ref: ../common/parameters.yaml#/parameters/NotificationId
+  patch:
+    tags: [Notifications]
+    summary: Đánh dấu một thông báo đã đọc
+    operationId: markNotificationRead
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    responses:
+      '204':
+        description: Đã đánh dấu đọc.
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+
+/api/v1/notifications/read-all:
+  post:
+    tags: [Notifications]
+    summary: Đánh dấu tất cả thông báo chưa đọc thành đã đọc
+    operationId: markAllNotificationsRead
+    security:
+      - accessCookie: []
+        csrfHeader: []
+    responses:
+      '204':
+        description: Đã đánh dấu đọc tất cả.
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden

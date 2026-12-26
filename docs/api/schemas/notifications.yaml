@@ -1,0 +1,49 @@
+NotificationType:
+  type: string
+  description: Các loại thông báo In-App v1.0 (CR-01 bổ sung thêm `REPORT_EXPIRED`).
+  enum:
+    - MATCH_FOUND
+    - LOST_HINT_FOUND
+    - CLAIM_SUBMITTED
+    - CLAIM_SUPPLEMENTED
+    - CLAIM_NEED_MORE_INFO
+    - CLAIM_APPROVED
+    - CLAIM_REJECTED
+    - CLAIM_REVOKED
+    - HANDOVER_COMPLETED
+    - REPORT_REMOVED
+
+NotificationItem:
+  type: object
+  required: [id, type, title, message, targetUrl, isRead, createdAt]
+  properties:
+    id:
+      type: string
+      format: uuid
+    type:
+      $ref: '#/NotificationType'
+    title:
+      type: string
+    message:
+      type: string
+    targetUrl:
+      type: string
+    isRead:
+      type: boolean
+    createdAt:
+      type: string
+      format: date-time
+
+NotificationListResponse:
+  type: object
+  required: [unreadCount, items, meta]
+  properties:
+    unreadCount:
+      type: integer
+      minimum: 0
+    items:
+      type: array
+      items:
+        $ref: '#/NotificationItem'
+    meta:
+      $ref: ./common.yaml#/PageMeta

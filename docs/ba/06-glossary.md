@@ -1,57 +1,32 @@
-# 06. Thuật ngữ
+# 06. Bảng Thuật ngữ (Glossary)
 
-## Quy trình và nhóm
+Thống nhất cách gọi giữa tài liệu tiếng Việt, giao diện người dùng và mã nguồn/API tiếng Anh.
 
-| Thuật ngữ | Ý nghĩa |
-|---|---|
-| US (User Story) | Một yêu cầu viết theo mẫu "Là học sinh, tôi muốn... để...". Mã `US-xx`. |
-| AC (Acceptance Criteria) | Tiêu chí chấp nhận: điều kiện kiểm thử được trên trình duyệt để coi một US là đạt. |
-| SP (Story Point) | Đơn vị ước lượng độ lớn công việc. Không quá 5 cho một US, lớn hơn thì chẻ. |
-| MoSCoW | Mức ưu tiên: Must (phải có), Should (nên có), Could (có thì tốt). |
-| SM, PO | Scrum Master (Thịnh) và Product Owner (Hiếu). |
-| Sprint | Chu kỳ 7 ngày. Sprint 0 là giai đoạn setup trước Ngày 1. |
-| DoR, DoD | Definition of Ready (sẵn sàng làm) và Definition of Done (hoàn thành). Xem `docs/process/dor-dod.md`. |
-| ADR | Architecture Decision Record: ghi một quyết định kiến trúc. |
-| Spec | Đặc tả chi tiết của một US trong `docs/specs/`, viết trước khi code. |
-| Feature Freeze | Chiều Ngày 18: ngừng thêm tính năng, chỉ sửa lỗi. |
-
-## Sản phẩm
-
-| Thuật ngữ | Ý nghĩa |
-|---|---|
-| Không gian (owner space) | Vùng dữ liệu ẩn danh của một trình duyệt, định danh bằng mã ngẫu nhiên 128-bit lưu trong cookie. |
-| `OwnerId` | Mã của không gian. Chỉ do server cấp và đọc qua `ICurrentOwner`, không bao giờ nhận từ client (R1). |
-| Môn học (Subject) | Nhãn có tên và màu, dùng chung cho sự kiện, việc, bộ thẻ và giờ học. |
-| Sự kiện (CalendarEvent) | Một mục trên lịch, có thể lặp hàng tuần. |
-| Plan | Kế hoạch học có mục tiêu và thời hạn, gom các việc cần làm; tiến độ tính từ số việc đã xong. |
-| Danh sách việc (TaskList), việc (StudyTask) | Nhóm các việc cần làm, và một việc có hạn, độ ưu tiên, thời lượng dự kiến. |
-| Bộ thẻ (Deck), thẻ (Card) | Nhóm các thẻ ghi nhớ; một thẻ có mặt trước, mặt sau và trạng thái ôn. |
-| SM-2 | Thuật toán lặp lại ngắt quãng để tính khoảng cách ôn kế tiếp (R6). |
-| Again, Hard, Good, Easy | 4 mức đánh giá khi ôn thẻ (Grade 1 đến 4). |
-| Ease | Hệ số dễ của thẻ, ban đầu 2.5, tối thiểu 1.3. |
-| Lapse | Số lần quên thẻ (bấm Again). |
-| Hạn mức mỗi ngày | Số thẻ mới (20) và thẻ ôn (200) tối đa mỗi ngày mỗi bộ (R7). |
-| Pomodoro | Phương pháp học theo chu kỳ học và nghỉ (mặc định 25 phút học, 5 phút nghỉ). |
-| StudyLog | Nhật ký chung của mọi phiên học (R4). Nguồn duy nhất cho giờ học, streak, biểu đồ. |
-| `SessionKey` | Khóa duy nhất của một phiên học để không ghi trùng. |
-| Streak | Số ngày học liên tiếp đạt ngưỡng phút (mặc định 10), tính lại từ StudyLog (R5). |
-| Ngày học (learning day) | Ngày theo múi giờ của người dùng, ranh giới 00:00 (R3). |
-| `LearningDay.From(utc, tz)` | Hàm thuần đổi thời điểm UTC sang ngày học theo múi giờ IANA. |
-| Widget (Hôm nay) | Một `ViewComponent` do mỗi module cung cấp cho trang Hôm nay; widget lỗi thì ẩn, trang vẫn mở. |
-| RRULE | Quy tắc lặp rút gọn của sự kiện, dạng `FREQ=WEEKLY;BYDAY;UNTIL` (R8). |
-
-## Kiến trúc
-
-| Thuật ngữ | Ý nghĩa |
-|---|---|
-| Hexagonal (Ports and Adapters) | Kiến trúc đặt lõi nghiệp vụ ở giữa, giao tiếp ra ngoài qua port; adapter hiện thực port. |
-| Domain | Lõi thuần: entity, value object, logic như SM-2 và Streak. Không phụ thuộc framework. |
-| Application | Use case và port. Chỉ phụ thuộc Domain. |
-| Infrastructure | Adapter ra: EF Core, repository, đồng hồ hệ thống, HTTP client. |
-| Web | Adapter vào: controller MVC và API, view, ViewComponent, composition root. |
-| Port | Giao diện (interface) do Application định nghĩa, ví dụ `ICurrentOwner`, `IClock`, `IStudyLogService`. |
-| Port công khai | Port nằm trong namespace `...Modules.<Tên>.Ports`; là cách duy nhất để module này dùng module khác. |
-| Module | Một lát cắt theo nghiệp vụ (Platform, Subjects, Calendar, Plans, Tasks, Cards, Focus, Music, Today) nằm trong từng project. |
-| Global Query Filter | Bộ lọc EF Core tự thêm điều kiện `OwnerId` vào mọi truy vấn. |
-| Composition root | Nơi duy nhất nối các tầng với nhau (`Program.cs`). |
-| Baseline migration | Migration đầu tiên tạo sẵn toàn bộ bảng Must và Should đã xếp Sprint (task S0-11). |
+| Thuật ngữ tiếng Việt | Tên kỹ thuật / Mã nguồn | Giải nghĩa trong CampusFind |
+|---|---|---|
+| Tin báo mất | `LOST` (`ReportType.LOST`) | Báo cáo do người bị mất đồ đăng để tìm lại và nhận gợi ý khớp tự động. |
+| Tin nhặt được | `FOUND` (`ReportType.FOUND`) | Báo cáo do người nhặt được đồ (hoặc nhân viên quầy) đăng lên hệ thống. |
+| Bảo vệ riêng tư theo tầng | Tiered Blind-Proofing | Cơ chế bất đối xứng thông tin: bảng tin công khai ẩn ảnh gốc nhạy cảm, ghi chú bí mật, số tủ và liên hệ; người nhận phải tự chứng minh để Kiểm duyệt viên đối chiếu. |
+| Che mờ ảnh công khai | `blur_public_photo` / `blur.webp` / `orig.webp` | Cơ chế tạo bản ảnh thu nhỏ `400px` + `GaussianBlur(radius=28)` (`blur.webp`) hiển thị công khai và khóa ảnh gốc (`orig.webp`) chỉ cho Người nhặt và Kiểm duyệt viên. |
+| Mã nhận dạng đã che | `masked_identifier` | Phần đuôi mã sinh viên/giấy tờ đã che phần đầu (VD `***044`) để chủ thật nhận diện trên bảng tin mà không lộ full MSSV/CCCD. |
+| Gợi ý tin mất liên quan | `hint_lost_report_id` | Tham chiếu tùy chọn từ tin `FOUND` sang tin `LOST` khi người nhặt bấm *"Tôi nhặt được món này"* trên tin mất để thông báo nhanh cho người mất. |
+| Ghi chú bí mật | `secret_verification_note` | Đặc điểm nhận dạng riêng của đồ `FOUND` do người nhặt nhập, chỉ Kiểm duyệt viên và chủ tin thấy; không bao giờ đưa vào tìm kiếm hay Matching. |
+| Ghi chú chứng minh riêng | `private_proof_note` | Đặc điểm riêng của đồ `LOST` do người mất lưu kín (ẩn khỏi bảng tin công khai) để chống kẻ gian đọc tin mất rồi mạo danh Claim. |
+| Gửi tại quầy | `DROPPED_AT_DESK` | Hình thức bàn giao khi người nhặt đã gửi món đồ tại Quầy Đồ Thất Lạc / Phòng CTSV có Kiểm duyệt viên trực. |
+| Người nhặt tạm giữ | `HELD_BY_FINDER` | Hình thức bàn giao khi người nhặt giữ đồ tạm thời và chỉ mở liên hệ một chiều cho chủ đồ sau khi Kiểm duyệt viên phê duyệt. |
+| Trạng thái báo cáo | `OPEN`, `UNDER_VERIFICATION`, `AWAITING_HANDOVER`, `RESOLVED`, `CLOSED`, `REMOVED` | Vòng đời báo cáo: Đang mở → Đang đối chiếu → Chờ bàn giao → Đã trao trả / Đã tìm thấy → Đã đóng / Hết hạn → Đã gỡ vi phạm. |
+| Yêu cầu nhận đồ | `Claim` | Hồ sơ xác minh quyền sở hữu (bằng chứng văn bản + tối đa 2 ảnh chứng minh) do sinh viên gửi lên một tin `FOUND`. |
+| Trạng thái Claim | `PENDING`, `NEED_MORE_INFO`, `ON_HOLD`, `APPROVED`, `HANDED_OVER`, `REJECTED`, `WITHDRAWN`, `REVOKED`, `AUTO_CLOSED`, `CANCELLED` | Vòng đời hồ sơ xác minh từ lúc chờ duyệt, cần bổ sung, tạm giữ cạnh tranh, đã duyệt đến hoàn tất/đóng/thu hồi/hủy trung tính. |
+| Tạm giữ (khi cạnh tranh) | `ON_HOLD` (+ `pre_hold_status`) | Trạng thái bảo toàn của các Claim cạnh tranh khi một Claim khác trên cùng món `FOUND` đang `APPROVED`; tự động khôi phục về `pre_hold_status` nếu Moderator thu hồi duyệt. |
+| Mã bàn giao 6 ký tự | `handover_code` | Mã 6 ký tự thuộc bảng 31 ký tự Crockford không nhầm lẫn chỉ cấp cho Claimant đã được duyệt để trình trực tiếp tại buổi nhận đồ cho Moderator hoặc Finder nhập xác nhận hoàn tất. |
+| Thu hồi phê duyệt | `REVOKE_APPROVAL` / `REVOKED` | Thao tác của Kiểm duyệt viên hủy quyết định duyệt (do quá 72 giờ không đến hoặc sai thẻ SV), ghi nhật ký và mở lại các Claim đang `ON_HOLD`. |
+| Chuỗi lưu giữ trực tiếp | Chain-of-Custody Strip | Thanh 4 chặng (`Tiếp nhận quầy / Người nhặt tạm giữ → Đối chiếu → Chờ trao trả → Hoàn tất`) — điểm nhấn thị giác đặc trưng của hệ giao diện Ký Gửi Khuôn Viên. |
+| Trọng số động | Dynamic Weighting | Cơ chế tự điều chỉnh trọng số Matching khi thiếu ảnh (`0.70 Text + 0.30 Context`) so với khi đủ ảnh 2 phía (`0.50 Text + 0.25 Image + 0.25 Context`). |
+| Cổng văn bản tối thiểu | Low-Text Gate | Luật chặn trần điểm `<= 0.45` nếu độ tương đồng văn bản quá thấp (`S_text < 0.15`) và không có hình ảnh đủ mạnh, tránh dương tính giả cùng khu vực/ngày. |
+| Tấn công dò điểm | Oracle Attack | Hành vi kẻ xấu đăng nhiều tin `LOST` giả để dò màu sắc/đặc điểm ẩn của tin `FOUND` thông qua điểm số Matching lẻ. |
+| Khởi động lạnh | Render Cold-Start | Độ trễ ~15–45 giây ở yêu cầu đầu tiên khi dịch vụ gói Render Free tự đánh thức sau 15 phút không có truy cập. |
+| Lỗi chuẩn RFC 9457 | `ProblemDetails` (`application/problem+json`) | Định dạng phản hồi lỗi thống nhất toàn API gồm `type`, `title`, `status`, `detail`, `code`, `errors`. |
+| Cổng Thời gian & Giao dịch | `IClock` / `IUnitOfWork` | Hai port cốt lõi trong `platform/ports.py` bảo đảm logic thời gian kiểm thử được và giao dịch ACID đồng nhất. |
+| Nhật ký kiểm toán | `audit_logs` / Audit Trail | Bảng ghi chỉ thêm (append-only) lưu mọi hành động kiểm duyệt, duyệt/từ chối/thu hồi/gỡ tin kèm tác nhân, thời điểm UTC và lý do. |
+| Hàng đợi dọn tệp lưu trữ | `storage_cleanup_queue` | Bảng lưu các object key Cloudflare R2 cần xóa sau khi xóa ảnh, gỡ tin hoặc hết hạn lưu trữ PII. |
+| Yêu cầu bảo trì CR-01 | Maintenance Change Request `CR-01` | Gói thay đổi chính thức sau bản phát hành `v1.0.0` (lên `v1.1.0`), đi kèm phân tích tác động và bộ Regression Test Suite. |

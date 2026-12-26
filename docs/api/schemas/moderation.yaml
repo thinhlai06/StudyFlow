@@ -1,0 +1,405 @@
+AuditAction:
+  type: string
+  enum:
+    - APPROVE_CLAIM
+    - REQUEST_MORE_INFO
+    - REJECT_CLAIM
+    - REVOKE_APPROVAL
+    - CONFIRM_HANDOVER
+    - REMOVE_REPORT
+
+AuditActorRole:
+  type: string
+  enum: [USER, MODERATOR, SYSTEM]
+
+AuditEntityType:
+  type: string
+  enum: [REPORT, CLAIM]
+
+ModerationQueueItem:
+  type: object
+  required:
+    - foundReportId
+    - caseCode
+    - title
+    - categoryCode
+    - categoryName
+    - isSensitiveCategory
+    - handoverMode
+    - status
+    - pendingClaimCount
+    - totalClaimCount
+    - isOverdue
+  properties:
+    foundReportId:
+      type: string
+      format: uuid
+    caseCode:
+      type: string
+    title:
+      type: string
+    categoryCode:
+      type: string
+    categoryName:
+      type: string
+    isSensitiveCategory:
+      type: boolean
+    zoneName:
+      type: [string, 'null']
+    handoverMode:
+      $ref: ./reports.yaml#/HandoverMode
+    status:
+      $ref: ./reports.yaml#/ReportStatus
+    pendingClaimCount:
+      type: integer
+    totalClaimCount:
+      type: integer
+    oldestWaitingAt:
+      type: [string, 'null']
+      format: date-time
+      description: Null trên tab `COMPLETED` khi không còn Claim chờ xử lý.
+    handoverExpiresAt:
+      type: [string, 'null']
+      format: date-time
+      description: Có giá trị khi `status == AWAITING_HANDOVER`.
+    approvedClaimantName:
+      type: [string, 'null']
+    isOverdue:
+      type: boolean
+
+ModerationQueueResponse:
+  type: object
+  required: [items, meta]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/ModerationQueueItem'
+    meta:
+      $ref: ./common.yaml#/PageMeta
+
+QaHistoryEntry:
+  type: object
+  required: [actorRole, kind, content, createdAt]
+  properties:
+    actorRole:
+      $ref: ./auth.yaml#/UserRole
+    kind:
+      type: string
+      enum: [INITIAL_PROOF, QUESTION, SUPPLEMENT]
+    content:
+      type: string
+    createdAt:
+      type: string
+      format: date-time
+
+PoachingAlert:
+  type: object
+  description: Cảnh báo đỏ có cấu trúc khi tồn tại tin LOST khớp cao của người khác nhưng Claimant không phải tác giả tin LOST đó (R3).
+  required: [message, conflictingLostReportId, conflictingLostCaseCode, matchScore]
+  properties:
+    message:
+      type: string
+    conflictingLostReportId:
+      type: string
+      format: uuid
+    conflictingLostCaseCode:
+      type: string
+      example: LST-0089
+    matchScore:
+      type: number
+      minimum: 0
+      maximum: 1
+
+ModeratorEvidencePhoto:
+  type: object
+  required: [id, sortOrder, presignedUrl]
+  properties:
+    id:
+      type: string
+      format: uuid
+    sortOrder:
+      type: integer
+    presignedUrl:
+      type: string
+      format: uri
+      description: Presigned GET URL 5 phút (`private, no-store`) cho ảnh bằng chứng Claim.
+
+ModeratorClaimDossier:
+  type: object
+  description: Dữ liệu 1 Claim trên bàn làm việc Kiểm duyệt viên (KHÔNG chứa handoverCode — R6).
+  required:
+    - id
+    - claimantId
+    - claimantName
+    - claimantEmail
+    - claimantAccountCreatedAt
+    - claimantPastRejections
+    - status
+    - proofText
+    - qaHistory
+    - linkedLostCreatedBeforeFound
+    - evidencePhotos
+    - handoverAttempts
+    - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    claimantId:
+      type: string
+      format: uuid
+    claimantName:
+      type: string
+    claimantEmail:
+      type: string
+      format: email
+    claimantAccountCreatedAt:
+      type: string
+      format: date-time
+    claimantPastRejections:
+      type: integer
+    status:
+      $ref: ./claims.yaml#/ClaimStatus
+    preHoldStatus:
+      type: [string, 'null']
+      enum: [PENDING, NEED_MORE_INFO, null]
+    proofText:
+      type: string
+    qaHistory:
+      type: array
+      items:
+        $ref: '#/QaHistoryEntry'
+    moderatorNote:
+      type: [string, 'null']
+    linkedLostReportId:
+      type: [string, 'null']
+      format: uuid
+    linkedLostCaseCode:
+      type: [string, 'null']
+    linkedLostTitle:
+      type: [string, 'null']
+    linkedLostPrivateProofNote:
+      type: [string, 'null']
+      description: Ghi chú chứng minh kín người mất đã viết từ trước khi đồ được nhặt (bằng chứng xác thực mạnh).
+    linkedLostCreatedBeforeFound:
+      type: boolean
+    linkedMatchBreakdown:
+      oneOf:
+        - $ref: ./matching.yaml#/ModeratorMatchBreakdown
+        - type: 'null'
+    poachingAlert:
+      oneOf:
+        - $ref: '#/PoachingAlert'
+        - type: 'null'
+    evidencePhotos:
+      type: array
+      items:
+        $ref: '#/ModeratorEvidencePhoto'
+    handoverExpiresAt:
+      type: [string, 'null']
+      format: date-time
+    handoverAttempts:
+      type: integer
+    createdAt:
+      type: string
+      format: date-time
+
+ModeratorReportImage:
+  type: object
+  required: [id, sortOrder, origUrl]
+  properties:
+    id:
+      type: string
+      format: uuid
+    sortOrder:
+      type: integer
+    origUrl:
+      type: string
+      format: uri
+      description: Presigned GET URL 5 phút (`private, no-store`) cho ảnh gốc `orig.webp`.
+
+ModeratorCaseDetailResponse:
+  type: object
+  required:
+    - id
+    - caseCode
+    - status
+    - title
+    - publicDescription
+    - categoryCode
+    - categoryName
+    - isSensitiveCategory
+    - occurredAt
+    - handoverMode
+    - finderName
+    - finderEmail
+    - images
+    - claims
+    - auditLogCount
+    - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseCode:
+      type: string
+    status:
+      $ref: ./reports.yaml#/ReportStatus
+    title:
+      type: string
+    publicDescription:
+      type: string
+    categoryCode:
+      type: string
+    categoryName:
+      type: string
+    isSensitiveCategory:
+      type: boolean
+    maskedIdentifier:
+      type: [string, 'null']
+    zoneName:
+      type: [string, 'null']
+    occurredAt:
+      type: string
+      format: date-time
+    handoverMode:
+      $ref: ./reports.yaml#/HandoverMode
+    deskName:
+      type: [string, 'null']
+    deskLockerDetail:
+      type: [string, 'null']
+    finderName:
+      type: string
+    finderEmail:
+      type: string
+      format: email
+    finderContactInfo:
+      type: [string, 'null']
+    preferredMeetupNote:
+      type: [string, 'null']
+    secretVerificationNote:
+      type: [string, 'null']
+    images:
+      type: array
+      items:
+        $ref: '#/ModeratorReportImage'
+    claims:
+      type: array
+      items:
+        $ref: '#/ModeratorClaimDossier'
+    auditLogCount:
+      type: integer
+      minimum: 0
+    createdAt:
+      type: string
+      format: date-time
+
+ApproveClaimRequest:
+  type: object
+  properties:
+    note:
+      type: [string, 'null']
+      maxLength: 500
+
+ModerationReasonRequest:
+  type: object
+  required: [reason]
+  properties:
+    reason:
+      type: string
+      minLength: 10
+      maxLength: 1000
+
+AuditLogEntry:
+  type: object
+  required: [id, actorName, actorRole, action, entityType, entityId, reason, createdAt]
+  properties:
+    id:
+      type: string
+      format: uuid
+    actorName:
+      type: string
+    actorRole:
+      $ref: '#/AuditActorRole'
+    action:
+      $ref: '#/AuditAction'
+    entityType:
+      $ref: '#/AuditEntityType'
+    entityId:
+      type: string
+      format: uuid
+    targetSummary:
+      type: [string, 'null']
+      description: Nhãn tóm tắt đối tượng bị tác động (VD tên Claimant hoặc mã hồ sơ FND-0142) để phân biệt khi có nhiều Claim.
+    reason:
+      type: [string, 'null']
+    createdAt:
+      type: string
+      format: date-time
+
+AuditLogListResponse:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/AuditLogEntry'
+
+ModeratorDashboardResponse:
+  type: object
+  required:
+    - openReportsCount
+    - pendingClaimsCount
+    - awaitingHandoverCount
+    - overdueHandoverCount
+    - resolvedReportsCount
+    - recoveryRatePercent
+    - byCategory
+    - byZone
+  properties:
+    openReportsCount:
+      type: integer
+      description: Tổng số báo cáo (`LOST` + `FOUND`) đang ở trạng thái `OPEN` hoặc `UNDER_VERIFICATION`.
+    pendingClaimsCount:
+      type: integer
+      description: Tổng số Claim đang ở trạng thái `PENDING` hoặc `NEED_MORE_INFO` cần theo dõi.
+    awaitingHandoverCount:
+      type: integer
+      description: Tổng số báo cáo `FOUND` đang ở trạng thái `AWAITING_HANDOVER`.
+    overdueHandoverCount:
+      type: integer
+      description: Số Claim `APPROVED` đã vượt `handover_expires_at` (> 72 giờ).
+    resolvedReportsCount:
+      type: integer
+      description: Tổng số báo cáo `FOUND` đã bàn giao thành công (`status == RESOLVED`).
+    recoveryRatePercent:
+      type: number
+      description: "`resolvedFound / totalNonRemovedFound * 100` (trả `0.0` nếu mẫu số bằng 0)."
+    byCategory:
+      type: array
+      description: Phân bố theo 8 danh mục trên toàn bộ báo cáo khác `REMOVED` (`LOST` + `FOUND`).
+      items:
+        type: object
+        required: [code, name, count]
+        properties:
+          code:
+            type: string
+          name:
+            type: string
+          count:
+            type: integer
+    byZone:
+      type: array
+      description: Phân bố theo 8 khu vực trên toàn bộ báo cáo khác `REMOVED` có `zone_code IS NOT NULL`.
+      items:
+        type: object
+        required: [code, name, count]
+        properties:
+          code:
+            type: string
+          name:
+            type: string
+          count:
+            type: integer

@@ -1,102 +1,60 @@
-# Triển khai
+# Kiến trúc Triển khai & Ngân sách Tài nguyên (Deployment Architecture)
 
-Docker image chạy trên **Render** (Free Web Service), cơ sở dữ liệu **PostgreSQL trên Neon** (Free plan), CI/CD bằng **GitHub Actions**. Quyết định gốc: [ADR-0002](../adr/0002-postgresql-neon.md), [ADR-0003](../adr/0003-docker-render.md).
+CampusFind được thiết kế để vận hành ổn định, miễn phí 100% trên bộ hạ tầng sẵn có của nhóm: **Render Free + Neon Free + Cloudflare R2 (`campusfind`)**.
 
-> **Trạng thái.** Dockerfile và `docker-compose` (S0-13) đã có; quy trình CD (`cd.yml`, `smoke-test.sh`, `render.yaml`, [runbook deploy](../runbooks/deploy.md)) đã hoàn tất ở US-03. Bản chạy thật đang hoạt động tại `https://studyflow-2j33.onrender.com` (Render Free Existing Image: 0.1 CPU, 512 MB RAM, không đĩa bền vững, không SSH, không đòi thẻ). Số đo đã ghi nhận: deploy qua CD khoảng 2 phút (2026-12-10, PR #66), khởi động container khoảng 18 giây (2026-12-10, local 512 MB/0.1 CPU), cold start Render sau khi ngủ là 23,53 giây (`GET /health` trả `200`, đo ngày 2026-12-13), RAM 52 MiB lúc rảnh và 80 MiB sau tải, không OOM (2026-12-10, local 512 MB/0.1 CPU). Điều khoản free tier thay đổi theo thời gian: kiểm tra lại trên trang chính thức trước khi dựa vào con số.
+## 1. Cấu trúc Container Production (Multi-Stage Dockerfile)
 
-## Sơ đồ
+1. **Stage 1 (`node:22-alpine`):** Cài dependencies và chạy `npm run build` sinh `frontend/dist/`.
+2. **Stage 2 (`python:3.12-slim`):**
+   - Chỉ cài gói production nhẹ (`fastapi`, `uvicorn[standard]`, `sqlalchemy`, `psycopg[binary]`, `alembic`, `pydantic`, `pydantic-settings`, `boto3`, `Pillow`, `numpy`, `imagehash`, `argon2-cffi`, `PyJWT`, `python-multipart`).
+   - **Không** cài `opencv-python-headless`, `scikit-learn`, `scipy`, `torch`, `onnxruntime` trong production image.
+   - Cài đặt package nội bộ `backend/` (khai báo top-level package `app` và `evaluation` trong `backend/pyproject.toml`), chép `frontend/dist/` vào image sạch, chạy bằng user không phải root (`appuser`).
+   - Đặt biến môi trường kiểm soát RAM: `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, `MALLOC_ARENA_MAX=2`, `PYTHONDONTWRITEBYTECODE=1`, `PYTHONUNBUFFERED=1`.
 
-```mermaid
-flowchart LR
-    DEV["Thành viên"] -- "PR" --> GH["GitHub main"]
-    GH -- "CI xanh rồi merge" --> RD["Render Docker"]
-    RD -- "TLS" --> NEON[("Neon PostgreSQL")]
-    USER["Học sinh"] -- "HTTPS" --> RD
-```
+## 2. Ngân sách Bộ nhớ dưới trần 512 MB RAM (Render Free)
 
-CI (build, test, kiểm tra kiến trúc, emoji, OpenAPI lint, gitleaks) phải xanh thì mới merge vào `main`; merge vào `main` thì Render deploy (làm ở US-03).
+| Thành phần | Ước lượng RSS | Biện pháp kiểm soát |
+|---|---:|---|
+| Python 3.12 + FastAPI + Uvicorn (1 worker) + Pydantic v2 | ~55 MB | `--workers 1`, AnyIO threadpool giới hạn `8` luồng |
+| SQLAlchemy 2.0 + `psycopg[binary]` (sync) | ~25 MB | `pool_size=5`, `max_overflow=5`, không tải lazy thừa |
+| `boto3` + `botocore` | ~45 MB | Khởi tạo 1 singleton S3 client dùng chung |
+| `Pillow` + `numpy` + `imagehash` | ~40 MB | `OPENBLAS_NUM_THREADS=1`, không cài OpenCV/SciPy |
+| Đệm xử lý đồng thời (tối đa 2 ảnh WebP + 2 hash Argon2id) | ~80–110 MB | `Semaphore(2)` cho upload ảnh + `BoundedSemaphore(2)` cho Argon2id 19 MiB |
+| **Tổng dự kiến (Nền / DoD ổn định / Đỉnh tải)** | **~170–190 MB / `<= 220 MB` / `< 350 MB`** | **Cảnh báo sớm ở `> 300 MB`, còn `> 160 MB` dự phòng dưới trần `512 MB`** |
 
-Tách rõ các môi trường:
+## 3. Khởi động, Migration, Seed & Cold-Start
 
-| Môi trường | Ứng dụng | Cơ sở dữ liệu | Cần tài khoản? |
-|---|---|---|---|
-| Phát triển (mỗi thành viên) | `dotnet run --project src/StudyFlow.Web` hoặc `docker compose` | PostgreSQL local trong Docker | Không |
-| CI | runner GitHub | PostgreSQL service container | Không |
-| Thật (link cho người dùng) | Render, tự deploy khi merge vào `main` | Neon | Chỉ Thịnh quản trị |
+- **Entrypoint script (`ci-cd/docker/entrypoint.sh`):**
+  1. Thử chạy `alembic upgrade head` tối đa 3 lần (cách nhau 5 giây) để chịu được nhịp thức giấc của Neon Serverless. `alembic/env.py` ưu tiên `DATABASE_DIRECT_URL` (lùi về `DATABASE_URL` khi local/CI) và tự chuẩn hóa tiền tố `postgresql://` → `postgresql+psycopg://`.
+  2. Migration dữ liệu idempotent tự động gieo sẵn 8 `item_categories`, 8 `campus_zones` và `zone_edges`. Tài khoản khởi tạo (`MODERATOR` + demo users ở `local`/`demo`) được tạo qua lệnh riêng `python -m app.seed` (fail-closed ở `production` nếu thiếu `SEED_MODERATOR_*`).
+  3. Chạy `exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips="*"`.
+- **Health Check:**
+  - Render Health Check gọi `GET /health` (trả `200 {"status": "ok", "demoMode": <bool>}` không chạm DB để không giữ Neon thức liên tục, đồng thời cho phép SPA đọc cờ `demoMode` runtime).
+  - Kiểm tra sau deploy gọi `GET /health/ready` (chạy `SELECT 1` và kiểm tra cấu hình R2).
+- **Cơ chế lưu ảnh cục bộ (`STORAGE_BACKEND=local`):** Ghi file vào `LOCAL_STORAGE_DIR` (`backend/.local_storage`, gitignored) và đăng ký route nội bộ chỉ-khi-local `GET /api/v1/local-storage/{signed_token}` xác thực chữ ký HMAC-SHA256, thời hạn `exp` và phát đúng header `Cache-Control`. Tuyệt đối không đăng ký route này khi `STORAGE_BACKEND=r2`.
+- **Trải nghiệm ngủ 15 phút của Render Free:** Frontend hiển thị skeleton trong 4 giây đầu; nếu vượt quá 4 giây tự động hiện banner *"Máy chủ đang khởi động lại từ chế độ chờ (khoảng 15–30 giây)..."* kèm nút thử lại.
 
-Thành viên khác **không** cần tài khoản Render hay Neon: code và test trên máy mình, xem kết quả `main` ở link của Render.
+## 4. Bảng Biến môi trường Chuẩn (Đồng nhất với `docs/runbooks/deploy.md`)
 
-## Docker
-
-Đã triển khai (S0-13, cập nhật US-03): multi-stage build, image runtime `mcr.microsoft.com/dotnet/aspnet:10.0`, chạy bằng người dùng không phải root (`$APP_UID`), nhận `ARG GIT_SHA=dev` gán `ENV APP_VERSION=$GIT_SHA`, lắng nghe cổng 8080 (`PORT=8080` trên Render). `docker compose` chạy web và PostgreSQL local, có `healthcheck` gọi `/health`.
-
-Điểm cần chú ý:
-
-- Không ghi file ra đĩa. Filesystem của Render là tạm thời (không đĩa bền vững trên gói Free).
-- Migration chạy khi khởi động với biến `ConnectionStrings__Default` từ môi trường (US-02).
-- Bộ nhớ 512 MB: số đo RAM thực tế đạt 52 MiB lúc rảnh và 80 MiB sau tải (không OOM, đo ngày 2026-12-10 trên image production giới hạn 512 MB RAM và 0.1 CPU).
-
-## Biến môi trường
-
-Không commit giá trị thật. Tên biến dưới đây là dự kiến, chốt ở S0-11 và S0-13.
-
-| Biến | Dùng cho | Nơi đặt |
+| Biến môi trường | Ví dụ / Ý nghĩa | Bắt buộc ở Prod |
 |---|---|---|
-| `ConnectionStrings__Default` | Chuỗi kết nối PostgreSQL | Render (secret); local: `appsettings.Development.json` không chứa bí mật hoặc user-secrets |
-| `ASPNETCORE_ENVIRONMENT` | `Development` hoặc `Production` | Render (`Production`), compose |
-| `PORT` | Cổng lắng nghe (`8080`) | Render (`8080`) |
-| `APP_VERSION` | Mã phiên bản trả qua header `X-StudyFlow-Version` | Đặt sẵn trong image qua `ARG GIT_SHA` (mặc định `dev`) |
+| `APP_ENV` | `local` \| `demo` \| `production` | Có |
+| `DATABASE_URL` | Chuỗi Neon pooled (`sslmode=require`; tự chuẩn hóa sang `postgresql+psycopg://`) | Có |
+| `DATABASE_DIRECT_URL` | Chuỗi Neon direct cho Alembic (lùi về `DATABASE_URL` nếu không đặt) | Khuyến nghị |
+| `JWT_SECRET_KEY` | Chuỗi ngẫu nhiên `>= 32` byte | Có |
+| `COOKIE_SECURE` | `true` trên HTTPS Render, `false` khi chạy local | Có |
+| `ALLOWED_ORIGINS` | `https://<render-host>` (local: `http://localhost:5173,http://localhost:8000`) | Có |
+| `ALLOWED_EMAIL_DOMAINS` | Rỗng (mở demo) hoặc `campus.edu.vn` | Tùy chọn |
+| `STORAGE_BACKEND` | `r2` (prod) \| `local` (dev/test) | Có |
+| `LOCAL_STORAGE_DIR` | `backend/.local_storage` | Khi `local` |
+| `R2_ENDPOINT_URL` | `https://<account_id>.r2.cloudflarestorage.com` | Khi `r2` |
+| `R2_BUCKET_NAME` | `campusfind` | Khi `r2` |
+| `R2_REGION` | `auto` | Khi `r2` |
+| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | R2 API Token (xoay vòng định kỳ, tắt `r2.dev`) | Khi `r2` |
+| `MATCH_THRESHOLD` | `0.55` (v1.0) | Có mặc định |
+| `MATCH_SCORER_VERSION` | `v1.0` (đổi sang `v1.1` khi kích hoạt `CR-01`) | Có mặc định |
+| `MATCH_IMAGE_STRATEGY` | `lightweight` (prod) \| `onnx` (local/CI đối chứng `US-20`) | Có mặc định |
+| `SEED_MODERATOR_EMAIL` / `SEED_MODERATOR_PASSWORD` | Tài khoản Kiểm duyệt viên khởi tạo qua `python -m app.seed` (fail-closed ở `production`) | Khi chạy seed |
+| `CRON_SECRET` | Chuỗi bí mật cho GitHub Actions cron (`CR-01`, fail-closed `503` nếu thiếu) | Từ `CR-01` |
 
-Chuỗi kết nối Neon bắt buộc TLS (`SSL Mode=Require`). Không in chuỗi kết nối vào log, issue hay PR.
-
-## Giới hạn gói free (đọc lại ngày 2026-12-09)
-
-### Render, Free Web Service ([render.com/docs/free](https://render.com/docs/free))
-
-| Hạng mục | Giới hạn |
-|---|---|
-| Ngủ | Sau **15 phút** không có truy cập đến |
-| Thức dậy | **50 giây trở lên** (khoảng **1 phút**) |
-| Giờ chạy | **750 giờ mỗi tháng cho cả workspace**; service đang ngủ không tính giờ |
-| Hết giờ | Mọi Free web service bị tạm dừng đến đầu tháng sau (không tự tính phí) |
-| Tài nguyên | 0.1 CPU, 512 MB RAM |
-| Hạn chế | Không đĩa bền vững (filesystem tạm), 1 instance, không SSH, chặn cổng ra 25/465/587, Render có thể khởi động lại bất kỳ lúc nào |
-| Deploy bằng image | **Đã kiểm ở US-03 (bước 1.3):** gói Free chọn được với **Existing Image** (`runtime: image`), không đòi thẻ; dùng Deploy Hook kèm `imgURL` trỏ GHCR công khai |
-
-### Neon, Free plan ([neon.com/faqs/free-plan-limits-and-quotas](https://neon.com/faqs/free-plan-limits-and-quotas))
-
-| Hạng mục | Giới hạn |
-|---|---|
-| Dung lượng | 1 GB mỗi project |
-| Compute | 100 CU-giờ mỗi project mỗi tháng |
-| Tự tạm dừng | Sau 5 phút không hoạt động, kết nối lại sau vài trăm ms |
-| Băng thông ra | 5 GB mỗi project mỗi tháng |
-| Vượt giới hạn | Tạm dừng compute đến kỳ sau, hoặc lỗi khi ghi thêm khi vượt 1 GB. Không tính phí, không xóa dữ liệu |
-
-### Hệ quả
-
-1. **Cold start hai tầng**: Render ngủ sau 15 phút (thức khoảng 1 phút) và Neon ngủ sau 5 phút. **Trước buổi demo, mở link trước vài phút.**
-2. Một service chạy liên tục gần hết 750 giờ của workspace: **chỉ nên có một Free web service** trong workspace. Ping `/health` định kỳ để giữ thức sẽ tiêu hết giờ, nên không dùng.
-3. 1 GB đủ cho trần R9 (5.000 thẻ, 2.000 sự kiện, 1.000 việc, 50 mục nhạc mỗi không gian) với nhiều không gian nhỏ. Cần theo dõi dung lượng và dọn không gian bỏ hoang (US-07).
-4. Không dùng Postgres miễn phí của Render (hết hạn sau 30 ngày).
-
-## CI/CD
-
-CI (`.github/workflows/ci.yml`) chạy trên mọi PR vào `main` và mọi push lên `main`. Năm check bắt buộc: `Build and test`, `No emoji`, `OpenAPI lint`, `Secret scan`, `PR title`. Chi tiết quy trình: [git-workflow.md](../process/git-workflow.md).
-
-Deploy (`.github/workflows/cd.yml`, US-03): khi push vào `main` (hoặc chạy tay qua `workflow_dispatch`), job `build-push` build `ci-cd/docker/Dockerfile` với `GIT_SHA=${{ github.sha }}` và đẩy `ghcr.io/thinhlai06/studyflow:<sha>` cùng `:latest` lên GHCR. Job `deploy` (tự bỏ qua và giữ xanh khi chưa đặt secret/biến) gọi `RENDER_DEPLOY_HOOK_URL` kèm `imgURL` của commit, chờ `/health` trả `200` và header `X-StudyFlow-Version` khớp `github.sha`, rồi chạy `ci-cd/scripts/smoke-test.sh`. Chi tiết xem [runbook deploy](../runbooks/deploy.md).
-
-`/health` trả 200 khi ứng dụng sống; Render dùng làm health check.
-
-## Phương án dự phòng
-
-Nếu Render hoặc Neon không đáp ứng (điều khoản đổi, khó deploy bằng Docker): chuyển sang **Koyeb**, **Fly.io** hoặc **Azure Container Apps** (cùng Docker image), cơ sở dữ liệu dự phòng **Supabase Postgres free**. Vì chỉ dùng PostgreSQL chuẩn và không phụ thuộc tính năng riêng của Render hay Neon, việc chuyển chỉ là đổi biến môi trường và nơi chạy image.
-
-## Việc cần làm tiếp
-
-| Việc | Task | Trạng thái |
-|---|---|---|
-| Dockerfile, `docker-compose.yml` | S0-13 | Xong |
-| Pipeline CD (`cd.yml`), `smoke-test.sh`, `render.yaml`, runbook | US-03 | Xong phần mã & script |
-| Thiết lập tay Render/Neon, thử deploy thật, đo cold start và RAM | US-03 (Giai đoạn 5) | Xong (2026-12-10; cold start đo 2026-12-13) |
-| Xác nhận Docker hoạt động trên máy cả 4 người | S0-13 và ngày kickoff ([kickoff-sprint-1.md](../process/kickoff-sprint-1.md)) | Theo lịch nhóm |
+Chi tiết từng bước cài đặt và xử lý sự cố xem tại [docs/runbooks/deploy.md](../runbooks/deploy.md).

@@ -1,256 +1,181 @@
-# Data dictionary (PostgreSQL)
+# Từ điển Dữ liệu (PostgreSQL 16 Data Dictionary)
 
-Mô tả từng bảng: cột, kiểu, ràng buộc, index, hành vi khi xóa. Sơ đồ quan hệ: [erd.md](erd.md). Quy tắc nghiệp vụ: [05-business-rules.md](../ba/05-business-rules.md).
+Mọi khóa chính nghiệp vụ dùng `UUID` (`uuid4`), mọi mốc thời gian dùng `TIMESTAMPTZ` lưu UTC (R4), chuỗi enum kiểm tra bằng ràng buộc `CHECK` trong PostgreSQL. Migration đầu tiên bật `CREATE EXTENSION IF NOT EXISTS pg_trgm;` để tối ưu tìm kiếm tiếng Việt không dấu `search_text_ascii`.
 
-## Quy ước
+## 1. Bảng `users` (Module `auth`)
 
-| Mục | Quy ước |
-|---|---|
-| Tên | PascalCase cho bảng và cột (mặc định EF Core). SQL thô phải bọc `"..."`. |
-| Khóa chính | `Id uuid`, ứng dụng sinh bằng `Guid.CreateVersion7()`. Riêng `Owners.Id` là mã trong cookie. |
-| Cô lập (R1) | Mọi bảng trừ `Owners` có `OwnerId uuid NOT NULL`, khóa ngoại tới `Owners(Id)` `ON DELETE CASCADE`, và Global Query Filter. |
-| Cột chung | `CreatedAt`, `UpdatedAt` kiểu `timestamptz NOT NULL` (UTC). Cột `IsSample boolean` thêm khi làm US-08. |
-| Thời gian (R2) | `timestamptz`, luôn UTC. Ngày thuần (không giờ) dùng `date`. |
-| Enum | Lưu `smallint`, ánh xạ sang enum trong Domain. |
-| Màu | `char(7)`, dạng `#RRGGBB`, ràng buộc `CHECK (ColorHex ~ '^#[0-9A-Fa-f]{6}$')`. |
-| Index | Cột đầu tiên của mọi index là `OwnerId`. |
-| Cấu hình EF | Mỗi bảng một `IEntityTypeConfiguration`, không khai báo `DbSet` thủ công. |
-
-Các bảng dưới đây bỏ qua các cột chung (`Id`, `OwnerId`, `CreatedAt`, `UpdatedAt`) để đỡ lặp, trừ `Owners`.
-
-## Hạn mức dữ liệu (R9)
-
-Chặn ở tầng Application, trả lỗi ProblemDetails khi vượt.
-
-| Đối tượng | Tối đa mỗi không gian |
-|---|---|
-| Thẻ (`Cards`) | 5000 |
-| Sự kiện (`CalendarEvents`) | 2000 |
-| Việc (`StudyTasks`) | 1000 |
-| Mục nhạc (`MusicItems`) | 50 |
-
-## Hành vi khi xóa (tóm tắt)
-
-| Xóa | Ảnh hưởng |
-|---|---|
-| `Owners` | Xóa hết dữ liệu của không gian (`CASCADE`). |
-| `Subjects` | Các bản ghi tham chiếu (sự kiện, Plan, việc, bộ thẻ, StudyLog) giữ nguyên, `SubjectId` thành `NULL` (`SET NULL`). |
-| `Plans` | Sự kiện và việc của Plan giữ nguyên, `PlanId` thành `NULL` (`SET NULL`). Nếu người dùng chọn xóa cả việc trong Plan (US-13), tầng Application xóa các việc đó trước khi xóa Plan. |
-| `TaskLists` | Xóa các việc trong danh sách (`CASCADE`). |
-| `StudyTasks` | `StudyLogs.TaskId` thành `NULL` (`SET NULL`). |
-| `Decks` | Xóa thẻ của bộ (`CASCADE`), kéo theo `ReviewLogs`. |
-| `Cards` | Xóa `ReviewLogs` của thẻ (`CASCADE`). |
-
-`StudyLogs` không bao giờ bị xóa khi xóa Subject, Task hay Deck: đó là nguồn duy nhất của streak và thống kê (R4).
-
-## Điểm cần chốt trong spec
-
-Kế hoạch gốc chưa nêu các điểm sau; người làm US liên quan chốt trong spec rồi cập nhật tài liệu này:
-
-| Điểm | Gợi ý | US |
-|---|---|---|
-| Cách nhận biết danh sách việc mặc định "Việc của tôi" (không có cột `IsDefault`) | Đã chốt: tạo khi không gian chưa có danh sách nào, mã suy ra từ không gian để không tạo đôi, không thêm cột ([US-17](../specs/US-17-task-lists.md)) | US-17 |
-| Tên cookie và cách xử lý cookie hết hạn so với `Owners.LastSeenAt` | Đã chốt: cookie `studyflow_owner`, làm mới cookie và `LastSeenAt` khi cũ hơn 1 giờ ([US-02](../specs/US-02-anonymous-space.md)) | US-02 |
-| Dọn không gian bỏ hoang sau 180 ngày | Dựa vào `Owners.LastSeenAt`, có thể cần chỉ mục phụ | US-07 |
-
----
-
-## Owners (module Platform)
-
-Một dòng cho mỗi không gian ẩn danh. Không có `OwnerId`, không chịu Global Query Filter.
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `Id` | `uuid` | không | | PK. Mã 128-bit do server sinh ngẫu nhiên an toàn, lưu trong cookie (R1). |
-| `CreatedAt` | `timestamptz` | không | | |
-| `LastSeenAt` | `timestamptz` | không | | Cập nhật khi có truy cập. |
-| `TimeZone` | `varchar(64)` | không | `'Asia/Ho_Chi_Minh'` | Tên múi giờ IANA, dùng cho `LearningDay.From(utc, tz)` (R3). |
-| `DisplayName` | `varchar(50)` | có | | Tên hiển thị tùy chọn (US-05). |
-| `DailyGoalMin` | `smallint` | không | `60` | Mục tiêu phút học mỗi ngày. Khoảng cho phép: 10 đến 720 (US-05). |
-| `StreakThresholdMin` | `smallint` | không | `10` | Ngưỡng phút để tính một ngày vào streak (R5). Khoảng cho phép: 1 đến 120 (đề xuất). |
-
-Index: PK `Id`. Chỉ mục phụ trên `LastSeenAt` chỉ cần khi làm dọn dẹp không gian bỏ hoang (chưa có trong phạm vi).
-
-## Subjects (module Subjects)
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `Name` | `varchar(100)` | không | | Tên môn. |
-| `ColorHex` | `char(7)` | không | | Màu lấy từ bảng màu môn học (xem UI spec, task S0-10). |
-
-Index và ràng buộc:
-- `UNIQUE (OwnerId, Name)`: không trùng tên trong cùng không gian. So sánh không phân biệt hoa thường do tầng Application chuẩn hóa tên trước khi lưu.
-
-## CalendarEvents (module Calendar)
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `Title` | `varchar(200)` | không | | |
-| `StartUtc` | `timestamptz` | không | | |
-| `EndUtc` | `timestamptz` | không | | `CHECK (EndUtc >= StartUtc)`. |
-| `AllDay` | `boolean` | không | `false` | Sự kiện cả ngày. |
-| `SubjectId` | `uuid` | có | | FK `Subjects(Id)` `SET NULL`. |
-| `PlanId` | `uuid` | có | | FK `Plans(Id)` `SET NULL`. |
-| `Rrule` | `varchar(200)` | có | | Dạng rút gọn `FREQ=WEEKLY;BYDAY=...;UNTIL=...` (R8). `NULL` là không lặp. |
-| `Note` | `varchar(2000)` | có | | |
-
-Index:
-- `(OwnerId, StartUtc)`: truy vấn lịch theo khoảng thời gian.
-- `(OwnerId, PlanId)`.
-
-Các lần lặp của `Rrule` được **mở rộng khi đọc**, không lưu thành nhiều dòng.
-
-Quy ước sự kiện cả ngày (`AllDay = true`, "ngày trôi nổi", US-11): `StartUtc` là `00:00:00Z` của ngày bắt đầu, `EndUtc` là `00:00:00Z` của ngày **sau** ngày cuối (cận trên không tính), không đổi theo múi giờ. Client cắt 10 ký tự đầu (`YYYY-MM-DD`) khi hiển thị để sự kiện cả ngày không bị lệch ngày khi đổi múi giờ.
-
-## Plans (module Plans)
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `Name` | `varchar(100)` | không | | |
-| `Goal` | `varchar(500)` | có | | Mục tiêu của Plan. |
-| `StartDate` | `date` | không | | Ngày học theo múi giờ của chủ sở hữu. |
-| `EndDate` | `date` | không | | `CHECK (EndDate >= StartDate)`. |
-| `ColorHex` | `char(7)` | không | | |
-| `SubjectId` | `uuid` | có | | FK `Subjects(Id)` `SET NULL`. |
-
-Index: `(OwnerId, EndDate)`.
-
-Tiến độ Plan **không lưu**: bằng số `StudyTasks` có `CompletedAt` khác `NULL` chia tổng số việc có `PlanId` đó. Số ngày còn lại tính từ `EndDate` và ngày học hiện tại.
-
-## TaskLists (module Tasks)
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `Name` | `varchar(100)` | không | | |
-| `ColorHex` | `char(7)` | không | | |
-| `SortOrder` | `integer` | không | `0` | Thứ tự hiển thị. |
-
-Index: `(OwnerId, SortOrder)`.
-
-Khi chưa có danh sách nào, GET tạo "Việc của tôi" với màu đầu bảng màu môn và `SortOrder = 0`. ID lấy 16 byte đầu của `SHA-256("task-list:" + OwnerId)` để hai yêu cầu đồng thời dùng chung khóa chính. Danh sách này đổi tên, đổi màu và xóa như các danh sách khác.
-
-## StudyTasks (module Tasks)
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `ListId` | `uuid` | không | | FK `TaskLists(Id)` `CASCADE`. |
-| `Title` | `varchar(200)` | không | | |
-| `Note` | `varchar(2000)` | có | | |
-| `DueAt` | `timestamptz` | có | | Hạn hoàn thành (UTC). |
-| `Priority` | `smallint` | không | `1` | Enum: 0 Thấp, 1 Vừa, 2 Cao. |
-| `EstimateMin` | `smallint` | có | | Thời lượng dự kiến (phút), 1 đến 1440. |
-| `SubjectId` | `uuid` | có | | FK `Subjects(Id)` `SET NULL`. |
-| `PlanId` | `uuid` | có | | FK `Plans(Id)` `SET NULL`. |
-| `CompletedAt` | `timestamptz` | có | | `NULL` là chưa xong. |
-| `SortOrder` | `integer` | không | `0` | Thứ tự trong danh sách. |
-
-Index:
-- `(OwnerId, ListId, SortOrder)`.
-- `(OwnerId, DueAt)`: trang Hôm nay lấy việc đến hạn.
-- `(OwnerId, PlanId)`: tính tiến độ Plan.
-
-## Decks (module Cards)
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `Name` | `varchar(100)` | không | | |
-| `Description` | `varchar(500)` | có | | |
-| `SubjectId` | `uuid` | có | | FK `Subjects(Id)` `SET NULL`. |
-| `NewPerDay` | `smallint` | không | `20` | Số thẻ mới tối đa mỗi ngày (R7). |
-| `ReviewPerDay` | `smallint` | không | `200` | Số thẻ ôn tối đa mỗi ngày (R7). |
-
-Index: `(OwnerId, Name)`.
-
-Số liệu Mới, Đang học, Đến hạn của bộ thẻ **không lưu**, tính từ `Cards`.
-
-## Cards (module Cards)
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `DeckId` | `uuid` | không | | FK `Decks(Id)` `CASCADE`. |
-| `Front` | `varchar(2000)` | không | | Mặt trước. |
-| `Back` | `varchar(2000)` | không | | Mặt sau. |
-| `State` | `smallint` | không | `0` | Enum: 0 New, 1 Learning, 2 Review. |
-| `Ease` | `numeric(4,2)` | không | `2.50` | Hệ số dễ (SM-2), tối thiểu 1.30 (R6). |
-| `IntervalDays` | `integer` | không | `0` | Khoảng cách ôn hiện tại (ngày). |
-| `Reps` | `integer` | không | `0` | Số lần ôn thành công liên tiếp. |
-| `Lapses` | `integer` | không | `0` | Số lần quên (Again). |
-| `DueAt` | `timestamptz` | không | | Thời điểm đến hạn ôn. Thẻ mới: thời điểm tạo. |
-
-Index:
-- `(OwnerId, DeckId, DueAt)`: lấy thẻ đến hạn của một bộ.
-- `(OwnerId, State, DueAt)`: đếm thẻ đến hạn toàn không gian cho trang Hôm nay.
-
-Giới hạn: tối đa 5000 thẻ mỗi không gian (R9).
-
-## ReviewLogs (module Cards)
-
-Mỗi lần chấm một thẻ ghi một dòng, dùng cho lịch sử, thống kê ôn tập và đếm hạn mức mỗi ngày (R7). Giờ học của phiên ôn vẫn đi qua `StudyLogs` (R4). `IntervalBefore = 0` nghĩa là lượt ôn đầu của thẻ ([US-24a](../specs/US-24a-sm2-scheduler.md)).
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `CardId` | `uuid` | không | | FK `Cards(Id)` `CASCADE`. |
-| `Grade` | `smallint` | không | | 1 Again, 2 Hard, 3 Good, 4 Easy. `CHECK (Grade BETWEEN 1 AND 4)`. |
-| `ReviewedAt` | `timestamptz` | không | | |
-| `IntervalBefore` | `integer` | không | | Khoảng cách trước khi chấm (ngày). |
-| `IntervalAfter` | `integer` | không | | Khoảng cách sau khi chấm (ngày). |
-
-Index: `(OwnerId, CardId, ReviewedAt)` và `(OwnerId, ReviewedAt)`.
-
-## StudyLogs (module Focus)
-
-Nguồn duy nhất cho giờ học, streak, biểu đồ (R4). Chỉ thêm, không sửa.
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `Type` | `smallint` | không | | Enum: 0 Focus (Pomodoro, Stopwatch), 1 Review (ôn thẻ). |
-| `Minutes` | `smallint` | không | | Số phút của phiên. `CHECK (Minutes BETWEEN 1 AND 240)` (US-27). |
-| `SubjectId` | `uuid` | có | | FK `Subjects(Id)` `SET NULL`. |
-| `TaskId` | `uuid` | có | | FK `StudyTasks(Id)` `SET NULL`. Từ US-18, chỉ nhận ID việc thuộc không gian hiện tại. |
-| `EndedAtUtc` | `timestamptz` | không | | Thời điểm kết thúc phiên. Ngày học suy ra bằng `LearningDay.From(EndedAtUtc, tz)` (R3). |
-| `SessionKey` | `varchar(100)` | không | | Khóa phiên do client sinh để chống ghi trùng. |
-
-Index và ràng buộc:
-- `UNIQUE (OwnerId, SessionKey)`: ghi lại cùng phiên là idempotent, trả về bản ghi cũ (R4).
-- `(OwnerId, EndedAtUtc)`: tính streak và thống kê theo khoảng ngày.
-
-Không lưu cột "ngày học" riêng, vì múi giờ của chủ sở hữu có thể đổi (R3).
-
-## MusicItems (module Music)
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `VideoId` | `varchar(11)` | có | | ID video YouTube, trích bằng regex (R10). |
-| `PlaylistId` | `varchar(64)` | có | | ID playlist YouTube, trích bằng regex (R10). |
-| `Title` | `varchar(200)` | không | | |
-| `ThumbUrl` | `varchar(300)` | có | | URL ảnh video do máy chủ dựng từ ID hoặc ảnh playlist HTTPS từ oEmbed (chỉ i.ytimg.com và i9.ytimg.com). |
-| `SortOrder` | `integer` | không | `0` | |
-
-Ràng buộc: `CHECK ((VideoId IS NULL) <> (PlaylistId IS NULL))` (đúng một trong hai). Chỉ lưu ID, **không lưu URL do người dùng nhập** và không bao giờ tải URL đó về (R10).
-
-Index: `(OwnerId, SortOrder)`. Tối đa 50 mục mỗi không gian (R9).
-
----
-
-## Bảng thuộc Could (đề xuất, chốt lại trong spec)
-
-Chỉ tạo khi làm US tương ứng, mỗi bảng một migration riêng. Cột dưới đây là gợi ý ban đầu.
-
-### SubTasks (US-20)
-
-| Cột | Kiểu | Null | Ghi chú |
+| Cột | Kiểu | Ràng buộc | Ghi chú |
 |---|---|---|---|
-| `TaskId` | `uuid` | không | FK `StudyTasks(Id)` `CASCADE`. |
-| `Title` | `varchar(200)` | không | |
-| `IsDone` | `boolean` | không | Mặc định `false`. |
-| `SortOrder` | `integer` | không | |
+| `id` | `UUID` | `PK` | Định danh người dùng |
+| `email` | `VARCHAR(255)` | `NOT NULL, UNIQUE` | Chuẩn hóa chữ thường, trim |
+| `full_name` | `VARCHAR(120)` | `NOT NULL` | Họ tên hiển thị |
+| `password_hash` | `TEXT` | `NOT NULL` | Băm Argon2id (`19 MiB, t=2, p=1`) |
+| `role` | `VARCHAR(20)` | `NOT NULL, CHECK IN ('USER','MODERATOR')` | Vai trò RBAC (R1) |
+| `created_at` / `updated_at` | `TIMESTAMPTZ` | `NOT NULL` | UTC |
 
-### TransferCodes (US-10)
+## 2. Bảng `refresh_tokens` (Module `auth`)
 
-| Cột | Kiểu | Null | Ghi chú |
+| Cột | Kiểu | Ràng buộc | Ghi chú |
 |---|---|---|---|
-| `CodeHash` | `char(64)` | không | Băm SHA-256 của mã chuyển máy, **không lưu mã gốc**. `UNIQUE`. |
-| `ExpiresAt` | `timestamptz` | không | Mã hết hạn ngắn. |
-| `UsedAt` | `timestamptz` | có | `NULL` là chưa dùng; mã chỉ dùng một lần. |
+| `id` | `UUID` | `PK` | |
+| `user_id` | `UUID` | `FK -> users.id ON DELETE CASCADE, NOT NULL` | |
+| `family_id` | `UUID` | `NOT NULL` | Nhóm phiên dùng phát hiện reuse token |
+| `token_hash` | `VARCHAR(64)` | `NOT NULL, UNIQUE` | SHA-256 hex của refresh token |
+| `replaced_by_id` | `UUID` | `FK -> refresh_tokens.id ON DELETE SET NULL, NULL` | ID token thay thế khi xoay vòng |
+| `used_at` | `TIMESTAMPTZ` | `NULL` | Dùng kiểm tra cửa sổ ân hạn 10 giây đa tab (R1) |
+| `revoked_at` | `TIMESTAMPTZ` | `NULL` | Khác NULL khi đã đăng xuất/thu hồi |
+| `expires_at` | `TIMESTAMPTZ` | `NOT NULL` | `created_at + 7 ngày` |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL` | |
 
-Bảng này cần cách tra cứu **không theo `OwnerId`** (người dùng ở máy mới chưa có cookie), nên người làm US-10 phải xin Thịnh duyệt cách vượt Global Query Filter trước khi viết code (xem R1 trong [AGENTS.md](../../AGENTS.md)).
+- **Index:** `idx_refresh_tokens_family (family_id)`, `idx_refresh_tokens_user (user_id)`.
+
+## 3. Bảng Danh mục & Khu vực (`item_categories`, `campus_zones`, `zone_edges` — Module `reports`)
+
+*Dữ liệu tĩnh cho 3 bảng này được gieo tự động bằng **Alembic data migration idempotent** (`ON CONFLICT DO NOTHING`) để mọi môi trường Local/CI/Neon đều có sẵn ngay sau `alembic upgrade head`.*
+
+- `item_categories`: `code PK VARCHAR(40)`, `name VARCHAR(100) NOT NULL`, `force_blur_found BOOLEAN NOT NULL`, `sort_order INT NOT NULL`. Gieo 8 dòng (`ELECTRONICS`, `WALLET_MONEY`, `DOCUMENTS_CARDS` có `force_blur_found = true`; 5 danh mục còn lại `false`).
+- `campus_zones`: `code PK VARCHAR(40)`, `name VARCHAR(120) NOT NULL`, `sort_order INT NOT NULL`. Gieo 8 khu vực (`LIBRARY`, `HALL_A1`, `HALL_B1`, `LAB_C`, `CANTEEN`, `DORM`, `SPORTS`, `PARKING_GATE`).
+- `zone_edges`:
+  - `from_zone_code VARCHAR(40) NOT NULL FK -> campus_zones.code ON DELETE CASCADE`
+  - `to_zone_code VARCHAR(40) NOT NULL FK -> campus_zones.code ON DELETE CASCADE`
+  - `hop_distance INT NOT NULL CHECK (hop_distance >= 1)`
+  - `PRIMARY KEY (from_zone_code, to_zone_code)`, `CHECK (from_zone_code <> to_zone_code)`.
+  - **Quy ước lưu trữ đối xứng:** Mỗi cạnh vô hướng `(A, B)` trong đồ thị 8 khu vực lưu **đối xứng cả 2 chiều `(A, B)` và `(B, A)`** để truy vấn `WHERE from_zone_code = :z1 AND to_zone_code = :z2` đạt `O(1)` không cần `OR`. (Chi tiết đồ thị 8 khu vực ở `US-03`.)
+
+## 4. Bảng `reports` (Module `reports`)
+
+*Sinh `case_code` chống trùng dưới tải đồng thời bằng 2 PostgreSQL Sequence: `found_case_code_seq` (`'FND-' || lpad(nextval('found_case_code_seq')::text, 4, '0')`) và `lost_case_code_seq` (`'LST-' || lpad(nextval('lost_case_code_seq')::text, 4, '0')`).*
+
+| Cột | Kiểu | Ràng buộc | Ghi chú |
+|---|---|---|---|
+| `id` | `UUID` | `PK` | |
+| `case_code` | `VARCHAR(20)` | `NOT NULL, UNIQUE` | Mã dễ đọc sinh từ sequence, VD `FND-0142`, `LST-0089` |
+| `reporter_id` | `UUID` | `FK -> users.id ON DELETE RESTRICT, NOT NULL` | Chủ tin đăng (từ `ICurrentUser`) |
+| `type` | `VARCHAR(10)` | `NOT NULL, CHECK IN ('LOST','FOUND')` | Loại báo cáo |
+| `status` | `VARCHAR(25)` | `NOT NULL, CHECK IN ('OPEN','UNDER_VERIFICATION','AWAITING_HANDOVER','RESOLVED','CLOSED','REMOVED')` | Trạng thái FSM (R5, R7) |
+| `category_code` | `VARCHAR(40)` | `FK -> item_categories.code ON DELETE RESTRICT, NOT NULL` | |
+| `zone_code` | `VARCHAR(40)` | `FK -> campus_zones.code ON DELETE RESTRICT, NULL` | `NULL` = *"Không nhớ rõ khu vực"* (`C_loc = 0.50`) |
+| `title` | `VARCHAR(160)` | `NOT NULL` | Tiêu đề công khai |
+| `public_description` | `TEXT` | `NOT NULL DEFAULT ''` | Mô tả công khai (không chứa bí mật/SĐT/MSSV đầy đủ) |
+| `search_text_ascii` | `TEXT` | `NOT NULL DEFAULT ''` | Chuỗi công khai đã chuẩn hóa qua `platform/domain/text_norm.py` (`đ->d` + bỏ dấu NFD) ghép từ `title`, `public_description`, `masked_identifier`, tên khu vực — phục vụ `US-06` (không bao giờ chứa trường bí mật) |
+| `masked_identifier` | `VARCHAR(40)` | `NULL` | Gợi ý che mã cho `DOCUMENTS_CARDS`, VD `***044` (R2) |
+| `occurred_at` | `TIMESTAMPTZ` | `NOT NULL` | Thời điểm ước lượng mất/nhặt (`[now - 365d, now + 15m]`) |
+| `secret_verification_note` | `TEXT` | `NULL` | Chỉ dùng cho `FOUND`; ẩn công khai, cấm đưa vào tìm kiếm/Matching (R2, R3) |
+| `private_proof_note` | `TEXT` | `NULL` | Chỉ dùng cho `LOST`; ẩn công khai để chống mạo nhận (R3) |
+| `handover_mode` | `VARCHAR(20)` | `NULL, CHECK IN ('DROPPED_AT_DESK','HELD_BY_FINDER')` | Bắt buộc khi `type = 'FOUND'` |
+| `desk_name` | `VARCHAR(120)` | `NULL` | Tên quầy/phòng CTSV (mở cho Claimant sau duyệt) |
+| `desk_locker_detail` | `VARCHAR(120)` | `NULL` | Số tủ/ngăn nội bộ (CHỈ Moderator & chủ tin xem — R2) |
+| `finder_contact_info` | `VARCHAR(160)` | `NULL` | SĐT/Zalo người nhặt khi `HELD_BY_FINDER` (mở 1 chiều sau duyệt) |
+| `preferred_meetup_note` | `VARCHAR(200)` | `NULL` | Khung giờ & địa điểm hẹn công cộng trong trường |
+| `blur_public_photo` | `BOOLEAN` | `NOT NULL DEFAULT true` | Bắt buộc `true` nếu danh mục `force_blur_found = true` |
+| `hint_lost_report_id` | `UUID` | `FK -> reports.id ON DELETE SET NULL, NULL` | Gán khi tạo `FOUND` qua nút *"Tôi nhặt được món này"* |
+| `text_term_counts` | `JSONB` | `NULL` | Lưu sẵn tần suất Word(1,2)-gram + Char 3-gram (chỉ từ trường công khai; cập nhật qua `ITextFeaturePort`) |
+| `resolved_at` | `TIMESTAMPTZ` | `NULL` | Ghi nhận mốc chuyển sang `RESOLVED` (phục vụ thống kê & `CR-01` dọn ảnh sau 30 ngày) |
+| `created_at` / `updated_at` | `TIMESTAMPTZ` | `NOT NULL` | UTC |
+
+- **Table-level `CHECK` invariants:**
+  - `chk_reports_found_handover`: `(type = 'FOUND' AND handover_mode IS NOT NULL) OR (type = 'LOST' AND handover_mode IS NULL)`
+  - `chk_reports_lost_status`: `type <> 'LOST' OR status NOT IN ('UNDER_VERIFICATION', 'AWAITING_HANDOVER')`
+  - `chk_reports_secret_side`: `(type = 'LOST' AND secret_verification_note IS NULL) OR (type = 'FOUND' AND private_proof_note IS NULL)`
+  - `chk_reports_desk_required`: `handover_mode <> 'DROPPED_AT_DESK' OR desk_name IS NOT NULL`
+  - `chk_reports_finder_contact_required`: `handover_mode <> 'HELD_BY_FINDER' OR finder_contact_info IS NOT NULL`
+  - `chk_reports_no_self_hint`: `hint_lost_report_id IS NULL OR hint_lost_report_id <> id`
+- **Indexes:**
+  - `idx_reports_public_created (status, created_at DESC)` — tối ưu phân trang mặc định bảng tin công khai (`US-06`).
+  - `idx_reports_search_trgm` (`USING GIN (search_text_ascii gin_trgm_ops)`) — tối ưu tìm kiếm tiếng Việt không dấu/có dấu (`US-06`).
+  - `idx_reports_feed (type, status, occurred_at DESC)` — tối ưu lấy 200 ứng viên Matching và lọc ngày.
+  - `idx_reports_reporter (reporter_id, created_at DESC)` — tối ưu trang *"Của tôi"* và đếm giới hạn 10 tin `OPEN`/user.
+  - `idx_reports_category_zone (category_code, zone_code, status)` — tối ưu lọc đa tiêu chí.
+- **Delta `CR-01` (không có ở v1.0):** thêm 2 cột `expires_at TIMESTAMPTZ NULL` và `media_purged_at TIMESTAMPTZ NULL` (bảo đảm cron dọn R2 sau 30 ngày là idempotent tuyệt đối); thêm chỉ mục `idx_reports_expires (status, expires_at)` và `idx_reports_media_purge (status, resolved_at, updated_at) WHERE media_purged_at IS NULL`.
+
+## 5. Bảng `report_images` (Module `reports`)
+
+| Cột | Kiểu | Ràng buộc | Ghi chú |
+|---|---|---|---|
+| `id` | `UUID` | `PK` | |
+| `report_id` | `UUID` | `FK -> reports.id ON DELETE CASCADE, NOT NULL` | Tối đa 3 ảnh/báo cáo |
+| `orig_r2_key` | `VARCHAR(255)` | `NOT NULL` | Key R2 của `orig.webp` (đã xóa EXIF) |
+| `blur_r2_key` | `VARCHAR(255)` | `NULL` | Key R2 của `blur.webp` (`400px, r=28`, có với `FOUND`) |
+| `mime_type` | `VARCHAR(40)` | `NOT NULL DEFAULT 'image/webp'` | |
+| `byte_size` | `INT` | `NOT NULL, CHECK (byte_size > 0 AND byte_size <= 5242880)` | Kích thước tệp gốc đã nén WebP |
+| `hsv_histogram` | `JSONB` | `NULL` | Vector Center-Weighted HSV `8×4×4` (~0.6 KB); `NULL` khi chạy `NoOpImageFeatureAdapter` ở Sprint 1 và được điền đầy đủ từ `US-09` (Sprint 2) |
+| `edge_orientation_32` | `JSONB` | `NULL` | Vector 32 chiều Sobel HOG-lite chuẩn hóa L2 (tương tự `hsv_histogram`) |
+| `phash_hex` | `VARCHAR(16)` | `NULL` | Chuỗi 64-bit Perceptual Hash (tương tự `hsv_histogram`) |
+| `sort_order` | `INT` | `NOT NULL DEFAULT 0, CHECK (sort_order BETWEEN 0 AND 2)` | `0..2` |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL` | |
+
+- **Unique & Index:** `UNIQUE (report_id, sort_order)`, `idx_report_images_report (report_id, sort_order)`.
+
+## 6. Bảng `match_candidates` (Module `matching`)
+
+| Cột | Kiểu | Ràng buộc | Ghi chú |
+|---|---|---|---|
+| `id` | `UUID` | `PK` | |
+| `lost_report_id` | `UUID` | `FK -> reports.id ON DELETE CASCADE, NOT NULL` | |
+| `found_report_id` | `UUID` | `FK -> reports.id ON DELETE CASCADE, NOT NULL` | |
+| `text_score` | `DOUBLE PRECISION` | `NOT NULL, CHECK (text_score BETWEEN 0.0 AND 1.0)` | |
+| `image_score` | `DOUBLE PRECISION` | `NULL, CHECK (image_score IS NULL OR image_score BETWEEN 0.0 AND 1.0)` | `NULL` nếu thiếu ảnh |
+| `context_score` | `DOUBLE PRECISION` | `NOT NULL, CHECK (context_score BETWEEN 0.0 AND 1.0)` | |
+| `total_score` | `DOUBLE PRECISION` | `NOT NULL, CHECK (total_score BETWEEN 0.0 AND 1.0)` | |
+| `confidence_tier` | `VARCHAR(16)` | `NOT NULL, CHECK IN ('HIGH','MEDIUM','POSSIBLE')` | `>=0.80` / `[0.65,0.80)` / `[0.55,0.65)` |
+| `used_image_weight` | `BOOLEAN` | `NOT NULL` | `true` = `0.50/0.25/0.25`, `false` = `0.70/0.30` |
+| `public_reasons` | `JSONB` | `NOT NULL` | Mảng chuỗi lý do chỉ từ dữ liệu công khai (R3) |
+| `is_dismissed_by_loser` | `BOOLEAN` | `NOT NULL DEFAULT false` | Ẩn khi chủ tin `LOST` bấm *"Không phải đồ của tôi"* |
+| `scorer_version` | `VARCHAR(16)` | `NOT NULL DEFAULT 'v1.0'` | `'v1.0'` hoặc `'v1.1'` ở `CR-01` |
+| `computed_at` | `TIMESTAMPTZ` | `NOT NULL` | |
+
+- **Table-level `CHECK`, Unique & Indexes:** `CHECK (lost_report_id <> found_report_id)`, `UNIQUE (lost_report_id, found_report_id)`, `idx_match_lost_score (lost_report_id, is_dismissed_by_loser, total_score DESC)`, `idx_match_found_score (found_report_id, total_score DESC)`.
+
+## 7. Bảng `claims` & `claim_evidence_images` (Module `claims`)
+
+| Cột (`claims`) | Kiểu | Ràng buộc | Ghi chú |
+|---|---|---|---|
+| `id` | `UUID` | `PK` | |
+| `found_report_id` | `UUID` | `FK -> reports.id ON DELETE RESTRICT, NOT NULL` | Phải là `type = 'FOUND'` |
+| `lost_report_id` | `UUID` | `FK -> reports.id ON DELETE SET NULL, NULL` | Tin `LOST` liên kết của chính `claimant_id` |
+| `claimant_id` | `UUID` | `FK -> users.id ON DELETE RESTRICT, NOT NULL` | Khác `found_report.reporter_id` |
+| `status` | `VARCHAR(20)` | `NOT NULL, CHECK IN ('PENDING','NEED_MORE_INFO','ON_HOLD','APPROVED','HANDED_OVER','REJECTED','REVOKED','WITHDRAWN','AUTO_CLOSED','CANCELLED')` | Trạng thái FSM (R5, R7) |
+| `pre_hold_status` | `VARCHAR(20)` | `NULL, CHECK IN ('PENDING','NEED_MORE_INFO')` | Lưu trạng thái gốc trước khi vào `ON_HOLD` |
+| `proof_text` | `TEXT` | `NOT NULL` | Bằng chứng nhận dạng + phần bổ sung có đánh dấu thời gian |
+| `moderator_note` | `TEXT` | `NULL` | Câu hỏi bổ sung hoặc lý do từ chối/thu hồi gần nhất |
+| `handover_code` | `VARCHAR(6)` | `NULL` | Sinh khi `APPROVED` (31-char Crockford); đặt `NULL` khi `REVOKED`; chỉ trả cho `claimant_id` (R6) |
+| `handover_expires_at` | `TIMESTAMPTZ` | `NULL` | `reviewed_at + 72 giờ` |
+| `handover_attempts` | `INT` | `NOT NULL DEFAULT 0, CHECK (handover_attempts >= 0)` | Khóa ở `>= 5` lần nhập sai |
+| `reviewed_by_id` | `UUID` | `FK -> users.id ON DELETE SET NULL, NULL` | Kiểm duyệt viên ra quyết định |
+| `reviewed_at` / `handed_over_at` | `TIMESTAMPTZ` | `NULL` | |
+| `created_at` / `updated_at` | `TIMESTAMPTZ` | `NOT NULL` | |
+
+- **Table-level `CHECK` invariants:**
+  - `chk_claims_pre_hold_consistency`: `(status = 'ON_HOLD') = (pre_hold_status IS NOT NULL)`
+  - `chk_claims_distinct_reports`: `lost_report_id IS NULL OR lost_report_id <> found_report_id`
+- **Ràng buộc Partial Unique Index bắt buộc (R5 — bảo đảm AG4):**
+  ```sql
+  CREATE UNIQUE INDEX uq_claims_one_approved_per_report
+    ON claims (found_report_id)
+    WHERE status IN ('APPROVED', 'HANDED_OVER');
+
+  CREATE UNIQUE INDEX uq_claims_one_open_per_user_report
+    ON claims (found_report_id, claimant_id)
+    WHERE status IN ('PENDING', 'NEED_MORE_INFO', 'ON_HOLD', 'APPROVED');
+  ```
+- **Indexes bổ sung:**
+  - `idx_claims_found_status (found_report_id, status, created_at ASC)`
+  - `idx_claims_claimant (claimant_id, created_at DESC)`
+  - `idx_claims_lost_open (lost_report_id) WHERE lost_report_id IS NOT NULL AND status IN ('PENDING','NEED_MORE_INFO','ON_HOLD')`
+- **Delta `CR-01` (Chống spam Claim `429`):** Không thêm bảng/cột mới; truy vấn trực tiếp lịch sử bảng `claims` hỗ trợ bởi chỉ mục **`idx_claims_found_claimant_created (found_report_id, claimant_id, created_at DESC)`**.
+- **Bảng `claim_evidence_images`:**
+  - `id UUID PK`, `claim_id UUID FK -> claims.id ON DELETE CASCADE NOT NULL`, `r2_key VARCHAR(255) NOT NULL`, `mime_type VARCHAR(40) NOT NULL DEFAULT 'image/webp'`, `byte_size INT NOT NULL CHECK (byte_size > 0 AND byte_size <= 5242880)`, `sort_order INT NOT NULL CHECK (sort_order IN (0, 1))`, `created_at TIMESTAMPTZ NOT NULL`.
+  - **Unique & Index:** `UNIQUE (claim_id, sort_order)`, `idx_claim_evidence_claim (claim_id, sort_order)`.
+
+## 8. Bảng `notifications`, `audit_logs`, `storage_cleanup_queue`
+
+- **`notifications` (Module `notifications`):**
+  - `id UUID PK`, `user_id UUID FK -> users.id ON DELETE CASCADE NOT NULL`, `type VARCHAR(30) NOT NULL CHECK IN ('MATCH_FOUND','CLAIM_SUBMITTED','CLAIM_SUPPLEMENTED','CLAIM_NEED_MORE_INFO','CLAIM_APPROVED','CLAIM_REJECTED','CLAIM_REVOKED','HANDOVER_COMPLETED','REPORT_REMOVED','LOST_HINT_FOUND')` *(Delta `CR-01`: bổ sung `'REPORT_EXPIRED'`)*, `title VARCHAR(160) NOT NULL`, `message TEXT NOT NULL`, `target_url VARCHAR(255) NOT NULL`, `is_read BOOLEAN NOT NULL DEFAULT false`, `created_at TIMESTAMPTZ NOT NULL`.
+  - **Index:** `idx_notifications_user_unread (user_id, is_read, created_at DESC)`.
+- **`audit_logs` (Module `platform` — append-only):**
+  - `id UUID PK`, `actor_id UUID FK -> users.id ON DELETE RESTRICT NULL` *(chỉ `NULL` khi `actor_role = 'SYSTEM'`)*, `actor_role VARCHAR(20) NOT NULL CHECK IN ('USER','MODERATOR','SYSTEM')`, `action VARCHAR(40) NOT NULL`, `entity_type VARCHAR(20) NOT NULL CHECK IN ('REPORT','CLAIM')`, `entity_id UUID NOT NULL`, `report_id UUID FK -> reports.id ON DELETE SET NULL NULL` *(luôn điền `found_report_id` hoặc `report_id` để truy vấn trọn bộ lịch sử 1 hồ sơ)*, `reason TEXT NULL`, `metadata JSONB NOT NULL DEFAULT '{}'`, `created_at TIMESTAMPTZ NOT NULL`.
+  - **Giá trị chuẩn `AuditAction` (`CHECK` constraint):** `'APPROVE_CLAIM'`, `'REQUEST_MORE_INFO'`, `'REJECT_CLAIM'`, `'REVOKE_APPROVAL'`, `'CONFIRM_HANDOVER'`, `'REMOVE_REPORT'` *(Delta `CR-01`: `'EXPIRE_REPORTS_CRON'`)*.
+  - **Indexes:** `idx_audit_report (report_id, created_at DESC)`, `idx_audit_entity (entity_type, entity_id, created_at DESC)`.
+- **`storage_cleanup_queue` (Module `platform`):**
+  - `id UUID PK`, `r2_key VARCHAR(255) NOT NULL`, `reason VARCHAR(40) NOT NULL` (`'IMAGE_DELETED'`, `'REPORT_REMOVED'`, `'PII_30D_PURGE'`), `retry_count INT NOT NULL DEFAULT 0 CHECK (retry_count >= 0)`, `created_at TIMESTAMPTZ NOT NULL`, `last_attempt_at TIMESTAMPTZ NULL`.
+  - **Index:** `idx_cleanup_created (created_at ASC)`.

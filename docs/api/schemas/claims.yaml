@@ -1,0 +1,205 @@
+ClaimStatus:
+  type: string
+  enum:
+    - PENDING
+    - NEED_MORE_INFO
+    - ON_HOLD
+    - APPROVED
+    - HANDED_OVER
+    - REJECTED
+    - REVOKED
+    - WITHDRAWN
+    - AUTO_CLOSED
+    - CANCELLED
+
+ClaimEvidencePhoto:
+  type: object
+  required: [id, sortOrder]
+  properties:
+    id:
+      type: string
+      format: uuid
+    sortOrder:
+      type: integer
+
+PickupSlipInfo:
+  type: object
+  description: Chỉ trả về cho chính Claimant khi Claim ở trạng thái APPROVED (R2, R6).
+  required: [handoverCode, handoverExpiresAt, handoverMode]
+  properties:
+    handoverCode:
+      type: string
+      pattern: '^[A-HJ-KM-NP-Z2-9]{6}$'
+      description: Mã 6 ký tự thuộc bảng 31 ký tự Crockford không nhầm lẫn (`ABCDEFGHJKMNPQRSTUVWXYZ23456789`, bỏ `0,1,I,L,O`, `31^6` tổ hợp).
+      example: K7M49P
+    handoverExpiresAt:
+      type: string
+      format: date-time
+    handoverMode:
+      $ref: ./reports.yaml#/HandoverMode
+    deskName:
+      type: [string, 'null']
+      description: Mở tên quầy công cộng; tuyệt đối không lộ số tủ nội bộ.
+    finderDisplayName:
+      type: [string, 'null']
+    finderContactInfo:
+      type: [string, 'null']
+      description: Chỉ có khi HELD_BY_FINDER.
+    preferredMeetupNote:
+      type: [string, 'null']
+
+ClaimDetailResponse:
+  type: object
+  required:
+    - id
+    - foundReport
+    - status
+    - proofText
+    - evidencePhotos
+    - handoverAttempts
+    - isHandoverLocked
+    - createdAt
+    - updatedAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    foundReport:
+      $ref: ./reports.yaml#/PublicReportCard
+    lostReportId:
+      type: [string, 'null']
+      format: uuid
+    status:
+      $ref: '#/ClaimStatus'
+    proofText:
+      type: string
+    moderatorNote:
+      type: [string, 'null']
+    evidencePhotos:
+      type: array
+      maxItems: 2
+      items:
+        $ref: '#/ClaimEvidencePhoto'
+    handoverAttempts:
+      type: integer
+      minimum: 0
+    isHandoverLocked:
+      type: boolean
+      description: "`true` khi mã bàn giao đã bị khóa (`handoverAttempts >= 5`, R6)."
+    pickupSlip:
+      oneOf:
+        - $ref: '#/PickupSlipInfo'
+        - type: 'null'
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+
+ClaimListResponse:
+  type: object
+  required: [items, meta]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/ClaimDetailResponse'
+    meta:
+      $ref: ./common.yaml#/PageMeta
+
+FinderHandoverItem:
+  type: object
+  description: Dữ liệu tối giản cho Người nhặt (HELD_BY_FINDER) nhập mã xác nhận bàn giao — tuyệt đối không chứa handoverCode, proofText hay evidencePhotos (R2, R6).
+  required:
+    - claimId
+    - foundReportId
+    - foundCaseCode
+    - foundTitle
+    - claimantDisplayName
+    - handoverExpiresAt
+    - handoverAttempts
+    - maxHandoverAttempts
+    - isHandoverLocked
+  properties:
+    claimId:
+      type: string
+      format: uuid
+    foundReportId:
+      type: string
+      format: uuid
+    foundCaseCode:
+      type: string
+      example: FND-0142
+    foundTitle:
+      type: string
+    claimantDisplayName:
+      type: string
+    handoverExpiresAt:
+      type: string
+      format: date-time
+    handoverAttempts:
+      type: integer
+      minimum: 0
+    maxHandoverAttempts:
+      type: integer
+      example: 5
+    isHandoverLocked:
+      type: boolean
+
+FinderHandoverListResponse:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/FinderHandoverItem'
+
+ConfirmHandoverRequest:
+  type: object
+  required: [handoverCode]
+  properties:
+    handoverCode:
+      type: string
+      minLength: 6
+      maxLength: 8
+      description: Cho phép nhập khoảng trắng/gạch ngang (VD `K7M 49P`); backend tự xóa ký tự ngăn cách và chuyển chữ hoa trước khi so `hmac.compare_digest`.
+      example: K7M49P
+    verifiedStudentId:
+      type: boolean
+      default: false
+      description: Bắt buộc `true` khi xác nhận tại quầy (`DROPPED_AT_DESK`); tùy chọn khi Finder tự bàn giao (`HELD_BY_FINDER`).
+    note:
+      type: [string, 'null']
+      maxLength: 500
+
+ConfirmHandoverResponse:
+  type: object
+  description: Phản hồi tối giản an toàn riêng tư sau khi xác nhận trao trả thành công (không lộ proofText hay ảnh chứng minh của Claimant cho Finder — R2).
+  required:
+    - claimId
+    - claimStatus
+    - foundReportId
+    - foundReportStatus
+    - linkedLostReportResolved
+    - handedOverAt
+  properties:
+    claimId:
+      type: string
+      format: uuid
+    claimStatus:
+      $ref: '#/ClaimStatus'
+    foundReportId:
+      type: string
+      format: uuid
+    foundReportStatus:
+      $ref: ./reports.yaml#/ReportStatus
+    linkedLostReportId:
+      type: [string, 'null']
+      format: uuid
+    linkedLostReportResolved:
+      type: boolean
+    handedOverAt:
+      type: string
+      format: date-time

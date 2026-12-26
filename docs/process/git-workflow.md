@@ -1,62 +1,39 @@
-# Quy ước Git và Pull Request
+# Quy trình Git, Nhánh, Commit & Code Review (Git Workflow)
 
-Áp dụng cho cả 4 thành viên và mọi AI agent. Luồng: **nhánh mới → Pull Request → `main`** (GitHub flow). Không có nhánh `develop`.
+Quy ước quản lý mã nguồn nhằm đảm bảo lịch sử Git minh bạch, bằng chứng code review/refactoring rõ ràng khi phát triển cá nhân.
 
-## Nhánh
+## 1. Chiến lược Nhánh
 
-- `main` là nhánh duy nhất lâu dài, luôn chạy được. Mỗi lần merge vào `main` sẽ tự deploy lên link thật (từ US-03).
-- Mọi task tạo nhánh mới từ `main` mới nhất. Nhánh sống ngắn (1 đến 2 ngày), tự xóa sau khi merge.
+- `main`: Luôn xanh CI, luôn triển khai được lên Render. **Cấm push trực tiếp lên `main`**, cấm force-push, cấm bỏ qua CI hoặc quy tắc bảo vệ nhánh.
+- Nhánh công việc luôn tạo mới từ `main` mới nhất (sau khi `docs/campusfind-foundation` được hợp nhất ở Sprint 0), giữ mỗi PR gọn dưới `~400` dòng thay đổi (các US lớn 4–5 SP như `US-09`, `US-13` có thể tách thành 2 PR tuần tự `[US-09] (1/2) ...` và `[US-09] (2/2) ...`):
+  - Tính năng theo User Story: `feature/US-xx-short-name` (VD `feature/US-09-matching-engine`)
+  - Sửa lỗi: `fix/short-description`
+  - Việc nền / CI: `chore/S0-xx-short-name` hoặc `chore/short-name`
+  - Tái cấu trúc mã nguồn: `refactor/short-name`
+  - Tài liệu: `docs/short-name` (VD `docs/campusfind-foundation`)
+  - Bảo trì sau `v1.0.0`: nhánh phát hành ngắn hạn `maintenance/CR-01-antispam-expiry-matching-v11` nhận các sub-PR nhỏ (`maintenance/CR-01a-expiry`, `maintenance/CR-01b-antispam`, `maintenance/CR-01c-matching-v11`, `maintenance/CR-01d-cron-ui`) được tự rà soát từng phần trước khi hợp nhất vào `main`.
 
-| Loại | Mẫu tên | Ví dụ |
-|---|---|---|
-| Tính năng | `feature/US-xx-mo-ta` | `feature/US-24b-review-session` |
-| Sửa lỗi | `fix/US-xx-mo-ta` | `fix/US-28-timer-drift` |
-| Việc kỹ thuật | `chore/S0-xx-mo-ta` | `chore/S0-05-ci` |
-| Tài liệu | `docs/S0-xx-mo-ta` | `docs/S0-03-agents-md` |
+## 2. Quy ước Commit & Pull Request
 
-## Bảo vệ `main`
+- **Commit message (tiếng Anh, Conventional Commits):** `type(ID): short English description`
+  - Các `type`: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `perf`.
+  - Các `ID` hợp lệ: `US-xx`, `S0-xx`, `CR-01`, hoặc tên vùng/module (`docs`, `ci`, `deps`, `platform`, `auth`, `reports`, `matching`, `claims`, `moderation`, `notifications`, `frontend`).
+  - Bằng chứng TDD khuyến khích tách commit: `test(US-14): add failing concurrency approval tests` → `feat(US-14): implement ACID lock and ON_HOLD FSM` → `refactor(US-14): extract handover code generator`.
+- **Tiêu đề PR (tiếng Việt):** `[US-xx] ...`, `[S0-xx] ...`, `[CR-01] ...`, `[FIX] ...`, `[DOCS] ...`, `[REFACTOR] ...`, hoặc `[CHORE] ...`.
+- **Nội dung PR:** Tóm tắt vấn đề tối đa 100 từ, liên kết `Closes #<issue>`, bảng ánh xạ từng AC sang tên test/kiểm thử tay, nêu rõ các giả định hoặc phần chưa làm.
+- **Tuyệt đối không gắn `Co-Authored-By` hay bất kỳ dòng ghi công AI nào** vào commit, PR hoặc issue.
+- **Migration Alembic:**
+  - Mỗi PR chứa tối đa 1 file migration, gắn nhãn `migration`, **không bao giờ sửa file migration đã merge**.
+  - Hợp nhất tuần tự từng PR `migration` một; các PR migration đang mở sau đó phải rebase lên `main` và cập nhật `down_revision`.
+  - CI bắt buộc xác minh chỉ có đúng **1 head** (`alembic heads` trả 1 dòng) và migration vượt qua kiểm thử `alembic upgrade head` + `alembic downgrade -1 && alembic upgrade head` trên PostgreSQL trống.
 
-- Cấm push hoặc commit thẳng vào `main`, cấm force-push và xóa `main`, áp dụng cả admin.
-- Bắt buộc có PR. CI phải xanh mới merge được. Các check bắt buộc (workflow `.github/workflows/ci.yml`):
-  - `Build and test`: restore, build, unit test, architecture test, integration test (có Postgres service container)
-  - `No emoji`: không có emoji trong `src/` và `docs/ux/` (`ci-cd/scripts/check-no-emoji.sh` hoặc `.ps1`)
-  - `OpenAPI lint`: Redocly lint `docs/api/openapi.yaml` (cấu hình ở `redocly.yaml`)
-  - `Secret scan`: gitleaks quét lịch sử git
-  - `PR title`: tiêu đề có dạng `[US-xx] ...` hoặc `[S0-xx] ...`
-- CI chạy cho **mọi PR**, kể cả PR xếp chồng (base là nhánh của PR khác, không phải `main`). Khi PR nền merge và GitHub tự đổi base về `main`, kết quả CI của commit hiện tại vẫn còn hiệu lực; chỉ cần đẩy commit mới (ví dụ merge `main` vào nhánh) khi muốn chạy lại trên nền mới.
-- **Không bắt buộc approve** để merge (quy trình mang tính tương đối, chỉ CI xanh là điều kiện cứng). Vẫn nên nhờ một thành viên khác xem PR, nhất là PR có migration hoặc đụng module của người khác; người tạo PR không tự approve PR của mình.
-- **Chỉ dùng Squash merge.** Nhánh tự xóa sau khi merge.
-- Người tạo PR (hoặc AI agent làm việc cho họ) có thể squash merge khi CI xanh, nếu chủ repo đã cho phép bằng lời; AI agent không tự quyết định merge. Review sau khi merge vẫn được khuyến khích.
+## 3. Tự rà soát và phát hành
 
-## Commit
+1. Đọc toàn bộ thay đổi so với nhánh đích. Đối chiếu từng tiêu chí nghiệm thu với đặc tả và kết quả kiểm thử. Ghi rõ lỗi tìm thấy, cách sửa, kết quả kiểm tra lại và phần chưa xác minh trong PR.
+2. Với migration, `platform/`, `composition_root.py` hoặc thay đổi ảnh hưởng R1–R10 và R12, ghi thêm bằng chứng kiểm tra ranh giới module, quyền truy cập và tính toàn vẹn dữ liệu theo phạm vi thay đổi.
+3. Tác giả được tự hợp nhất PR khi làm việc một mình. Kiểm tra tất cả bước CI bắt buộc đã đạt trên đúng SHA vừa rà soát. Nếu có commit mới, rà lại thay đổi và chờ kết quả CI của SHA mới.
+4. Dùng squash merge vào `main` và xác nhận PR đã hợp nhất trước khi làm task tiếp theo. Riêng `CR-01`, áp dụng cùng quy trình cho từng PR con (`CR-01a..d`) vào nhánh bảo trì. PR phát hành phải liên kết đủ bốn PR con và có kết quả `tests/regression/` đạt 100% trước khi hợp nhất vào `main`.
 
-Định dạng: `type(ID): mô tả ngắn bằng tiếng Anh`
-
-Các `type`: `feat`, `fix`, `ui`, `refactor`, `test`, `docs`, `chore`, `ci`.
-
-Ví dụ: `feat(US-24a): add SM-2 scheduler`, `ci(S0-05): add build and test workflow`.
-
-**Không thêm `Co-Authored-By` hay bất kỳ dòng ghi công AI nào** vào commit, PR hoặc issue. Lịch sử Git dùng để đánh giá đóng góp cá nhân của từng thành viên.
-
-## Pull Request
-
-- Viết **bằng tiếng Việt**: tiêu đề, mô tả, checklist, ghi chú.
-- Tiêu đề: `[US-xx] Mô tả` hoặc `[S0-xx] Mô tả` (CI kiểm tra).
-- Điền theo [template](../../.github/PULL_REQUEST_TEMPLATE.md): ID task, mô tả issue tối đa 100 từ, thay đổi chính, checklist AC và DoD, `Closes #<số issue>`.
-- PR nhỏ, dưới khoảng 400 dòng. Review trong 24 giờ. Người review ưu tiên là chủ module liên quan (theo [CODEOWNERS](../../.github/CODEOWNERS)).
-- Có migration thì gắn label `migration`, merge tuần tự, không sửa migration đã merge.
-
-## Đồng bộ hằng ngày
-
-```
-git switch main
-git pull
-git switch <nhánh-của-bạn>
-git rebase main
-```
-
-Trước khi mở PR: rebase `main` lần cuối, chạy `dotnet build` và `dotnet test`.
-
-## Không được commit
-
-`bin/`, `obj/`, `.vs/`, file `.env*`, `appsettings.*.local.json`, chuỗi kết nối, khóa API, chứng chỉ. Repo này **public**. Công cụ quét secret (gitleaks) chặn trong CI.
+- **Tag phát hành:**
+  - **`v1.0.0`**: gắn trên `main` lúc Feature Freeze (17:00 Ngày 18) sau khi hoàn tất 100% nhóm Must (`US-01..US-16, US-19`) cùng các Should đã xong, báo cáo đánh giá 36 cặp hoàn chỉnh và CI xanh 100%.
+  - **`v1.1.0`**: gắn trên `main` sau khi hợp nhất hoàn chỉnh bảo trì `CR-01` (`US-21`), đối chứng 36 frozen + 12 unseen holdout pairs và `tests/regression/` xanh 100%.

@@ -1,0 +1,103 @@
+MatchConfidenceTier:
+  type: string
+  enum: [HIGH, MEDIUM, POSSIBLE]
+
+StudentMatchBreakdown:
+  type: object
+  description: Điểm thành phần làm tròn bậc 10% dành cho Sinh viên để chống Oracle Attack (R3).
+  required: [textBandPercent, contextBandPercent, usedImageWeight]
+  properties:
+    textBandPercent:
+      type: integer
+      minimum: 0
+      maximum: 100
+      multipleOf: 10
+      example: 80
+    imageBandPercent:
+      type: [integer, 'null']
+      minimum: 0
+      maximum: 100
+      multipleOf: 10
+      example: 90
+    contextBandPercent:
+      type: integer
+      minimum: 0
+      maximum: 100
+      multipleOf: 10
+      example: 90
+    usedImageWeight:
+      type: boolean
+
+ModeratorMatchBreakdown:
+  type: object
+  description: Điểm số thực chi tiết dành riêng cho Kiểm duyệt viên (R3).
+  required: [textScore, contextScore, totalScore, usedImageWeight]
+  properties:
+    textScore:
+      type: number
+      minimum: 0
+      maximum: 1
+    imageScore:
+      type: [number, 'null']
+      minimum: 0
+      maximum: 1
+    contextScore:
+      type: number
+      minimum: 0
+      maximum: 1
+    totalScore:
+      type: number
+      minimum: 0
+      maximum: 1
+    usedImageWeight:
+      type: boolean
+
+MatchCandidateItem:
+  type: object
+  required:
+    - id
+    - candidateReport
+    - confidenceTier
+    - publicReasons
+    - studentBreakdown
+    - computedAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    candidateReport:
+      $ref: ./reports.yaml#/PublicReportCard
+    confidenceTier:
+      $ref: '#/MatchConfidenceTier'
+    publicReasons:
+      type: array
+      items:
+        type: string
+    studentBreakdown:
+      $ref: '#/StudentMatchBreakdown'
+    moderatorBreakdown:
+      oneOf:
+        - $ref: '#/ModeratorMatchBreakdown'
+        - type: 'null'
+      description: Chỉ điền khi người gọi có vai trò MODERATOR.
+    computedAt:
+      type: string
+      format: date-time
+
+MatchListResponse:
+  type: object
+  required: [reportId, threshold, scorerVersion, items]
+  properties:
+    reportId:
+      type: string
+      format: uuid
+    threshold:
+      type: number
+      example: 0.55
+    scorerVersion:
+      type: string
+      example: v1.0
+    items:
+      type: array
+      items:
+        $ref: '#/MatchCandidateItem'

@@ -1,95 +1,80 @@
-# Bản đồ module
+# Bản đồ Module, Port Công khai & Quyền Sở hữu (Module Map)
 
-Ai sở hữu module nào, bảng nào, cung cấp port và widget nào. Chủ module là người duy nhất sửa module đó (xem [CODEOWNERS](../../.github/CODEOWNERS)); cần sửa module khác thì dừng và hỏi chủ module.
+Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để hạn chế xung đột Git và khóa ranh giới import liên module.
 
-Nguồn: kế hoạch v5.1, sheet 1 mục 2 và ghi chú kỹ thuật trong [04-user-stories.md](../ba/04-user-stories.md).
+## 1. Bảng phân công Module & Tầng DAG
 
-## Bảng module
+| Module | Tầng DAG | Chủ sở hữu (DRI) | Phụ thuộc cho phép (chỉ qua `ports.py` / `platform.domain`) | Bảng PostgreSQL sở hữu |
+|---|---|---|---|---|
+| `platform` | Tầng 0 | **Thịnh (SM)** | Không phụ thuộc module nghiệp vụ nào | `audit_logs`, `storage_cleanup_queue` |
+| `auth` | Tầng 1 | **Thịnh (SM)** | `platform` | `users`, `refresh_tokens` |
+| `notifications` | Tầng 1 | **Dũng** | `platform`, `auth.ports` *(cạnh cùng tầng duy nhất được phép)* | `notifications` |
+| `reports` | Tầng 2 | **Hiếu (PO)** *(chính: `US-04, US-05`; Quang Anh phụ trách `US-03, US-07`; Dũng phụ trách `US-06`)* | `platform`, `auth.ports`, `notifications.ports` | `item_categories`, `campus_zones`, `zone_edges`, `reports`, `report_images` |
+| `matching` | Tầng 3 | **Thịnh (SM)** | `platform`, `auth.ports`, `reports.ports`, `notifications.ports` | `match_candidates` |
+| `claims` | Tầng 3 | **Quang Anh** | `platform`, `auth.ports`, `reports.ports`, `notifications.ports` | `claims`, `claim_evidence_images` |
+| `moderation` | Tầng 4 | **Dũng** | `platform`, `auth.ports`, `reports.ports`, `matching.ports`, `claims.ports`, `notifications.ports` | Không sở hữu bảng riêng (điều phối, đọc thống kê & chạy Cron `CR-01`) |
+| `evaluation` | Ngoại tuyến | **Thịnh (DRI) + Hiếu** | `matching.domain`, `platform.domain` (chỉ chạy CLI/CI) | Không đụng DB production |
 
-| Module | Chủ | Bảng | US chính | Port công khai | Widget Hôm nay |
-|---|---|---|---|---|---|
-| Platform | Thịnh | `Owners` | US-01, 02, 03, 05, 06, 09 | `ICurrentOwner`, `IClock`, `IOwnerSettings` (đọc múi giờ, mục tiêu, ngưỡng streak; US-02) | |
-| Subjects | Thịnh | `Subjects` | US-04 | `ISubjectLookup`, `ISubjectUsageSource` (chữ ký chốt ở [US-04](../specs/US-04-subjects.md)) và `SubjectPicker` (ViewComponent dùng chung) | |
-| Calendar | Hiếu | `CalendarEvents` | US-11, 12a/b, 14, 15 | (chưa cần) | `TodayEvents` |
-| Plans | Hiếu | `Plans` | US-13 | `IPlanLookup` ([US-13](../specs/US-13-plans.md)) | |
-| Today | Hiếu | không có bảng | US-36 | | Trang ghép các widget |
-| Tasks | Dũng | `TaskLists`, `StudyTasks` | US-17, 18, 19 | `ITaskLookup` ([US-18](../specs/US-18-tasks.md)), `IPlanTaskPort` ([US-13](../specs/US-13-plans.md)) | `TodayTasks` |
-| Focus | Dũng (US-37 Streak: Thịnh) | `StudyLogs` | US-27, 28, 37 | `IStudyLogService` (chữ ký chốt ở [US-27](../specs/US-27-studylog.md)) | `GoalRing`, `StreakBadge` |
-| Music | Dũng | `MusicItems` | US-32, 33, 34 | ViewComponent `MusicPanel` nhúng theo tên ở trang `/tap-trung` ([US-32](../specs/US-32-music-library.md), [US-33](../specs/US-33-music-player.md)) | |
-| Cards | Quang Anh | `Decks`, `Cards`, `ReviewLogs` | US-21, 22, 23, 24a/b | (chưa cần) | `DueCards` |
+## 2. Danh sách Port Công khai (`<module>/ports.py`)
 
-Ghi chú:
+### `platform/ports.py` & `platform/domain/text_norm.py`
+- `platform/domain/text_norm.py` *(thuần Python, dùng chung giữa `reports` và `matching`)*: `normalize_vietnamese_ascii(text) -> str` (`NFC -> lower -> đ/d -> bỏ dấu NFD`), `tokenize_vietnamese(text) -> list[str]`.
+- `IClock`: `now_utc() -> datetime`
+- `IFileStorage`: `put_bytes(key, data, content_type)`, `delete_objects(keys)`, `presign_get(key, expires_seconds, cache_control)` *(bản local dùng HMAC-signed URL tại `/api/v1/local-storage/{signed_token}`)*
+- `IUnitOfWork`: context manager `commit()`, `rollback()`, `flush()`
+- `IDomainEventBus`: `publish(event)`, `subscribe(event_type, handler)` *(sự kiện: `ReportPublishedEvent`, `LostReportResolvedEvent`)*
+- `IAuditLogger`: `record(actor_id: UUID | None, actor_role: str, action: str, entity_type: str, entity_id: UUID, report_id: UUID | None, reason: str | None, metadata: dict)`
+- `IAuditLogReader`: `list_by_report(report_id: UUID) -> list[AuditLogRecord]`, `count_by_report(report_id: UUID) -> int`
+- `IStorageCleanupQueue`: `enqueue(r2_keys: list[str], reason: str)`, `fetch_pending(limit: int, max_retries: int = 5)`, `mark_deleted(ids: list[UUID])`, `record_failure(id: UUID, now_utc: datetime)`
 
-- Lõi thuần **SM-2** (`Sm2Scheduler`, nằm trong Domain của module Cards) và **Streak** (`StreakCalculator`, module Focus) do **Thịnh** sở hữu dù nằm trong module của người khác (CODEOWNERS). Chủ module chỉ gọi, không sửa.
-- Các port ghi "đề xuất" chưa có trong kế hoạch gốc. Người làm US liên quan chốt tên và chữ ký trong spec, rồi cập nhật bảng này.
-- Cột "chưa cần" nghĩa là hiện không module nào dùng module đó; khi có nhu cầu, thêm port vào namespace `...Modules.<Tên>.Ports`.
+### `auth/ports.py`
+- `ICurrentUser`: `get_optional() -> AuthenticatedUser | None`, `require_user() -> AuthenticatedUser`, `require_moderator() -> AuthenticatedUser`
+- `IUserLookup`: `get_by_id(user_id) -> UserSummary | None`, `get_by_ids(user_ids) -> dict[UUID, UserSummary]`, `list_moderator_ids() -> list[UUID]` *(với `UserSummary(id, email, full_name, role, created_at)`)*
 
-## Port dùng chung (đã định trong kế hoạch)
+### `notifications/ports.py`
+- `INotificationService`: `notify(user_id, notif_type, title, message, target_url)`
+- `IEmailSender`: `send(to_email, subject, body)` *(v1.0 dùng `LogEmailSender`)*
 
-| Port | Tầng | Nghĩa | Hiện thực ở |
-|---|---|---|---|
-| `ICurrentOwner` | Application, Platform | Trả `OwnerId` của request hiện tại. Nguồn duy nhất của `OwnerId` (R1). | Web (đọc cookie) |
-| `IClock` | Application, Platform | Thời điểm hiện tại (UTC), để test được. | Infrastructure (`SystemClock`) |
-| `IStudyLogService` | Application, Focus | Ghi một phiên học (idempotent theo `SessionKey`), đọc số phút theo ngày học và gom theo ngày, tuần, môn. Mọi kiểu trong chữ ký nằm ở `...Modules.Focus.Ports`. | Infrastructure |
-| `ISubjectLookup` | Application, Subjects | Kiểm một `SubjectId` có thuộc không gian hiện tại không (`ExistsAsync`, vì khóa ngoại không kiểm chủ sở hữu, R1) và tra tên, màu theo danh sách id (`GetManyAsync`). Đã chốt ở [US-04](../specs/US-04-subjects.md). | Infrastructure (`SubjectLookup`) |
-| `ISubjectUsageSource` | Application, Subjects | Mỗi module có dữ liệu gắn môn hiện thực một nguồn đếm theo môn (`Kind` = `Tasks`, `Cards` hoặc `StudyMinutes`) để Subjects hiện số việc, số thẻ, số phút mà không đọc bảng của họ. Cards (US-21), Focus (US-27), Tasks (US-18) hiện thực, đăng ký ở `AddXxxModule()` của Infrastructure. Chưa có nguồn nào thì Subjects trả 0. | Infrastructure của từng module |
-| `IOwnerSettings` | Application, Platform | Đọc múi giờ, mục tiêu phút và ngưỡng streak của không gian hiện tại (US-02). | Application (use case `OwnerSettings`, dùng `IOwnerRepository`) |
-| `ITaskLookup` | Application, Tasks | Kiểm một việc có thuộc không gian hiện tại không (`ExistsAsync`), dùng khi gắn `taskId` vào `StudyLog` ([US-18](../specs/US-18-tasks.md)). | Infrastructure |
-| `IPlanLookup` | Application, Plans | Kiểm một Plan có thuộc không gian hiện tại không (`ExistsAsync`), dùng khi gắn `planId` vào việc ([US-13](../specs/US-13-plans.md)). | Infrastructure |
-| `IPlanTaskPort` | Application, Tasks | Đếm `(done, total)` theo danh sách `PlanId` và xóa việc thuộc Plan khi `DELETE /api/plans/{id}?tasks=delete` ([US-13](../specs/US-13-plans.md)). | Infrastructure |
-| `IOwnerResolver` | Application, Platform | Tìm hoặc tạo không gian theo giá trị cookie (chỉ Web dùng, ở bộ lọc `OwnerResourceFilter`). | Application (`ResolveOwner`) |
-| Ngoại lệ dùng chung | Application, Platform | `NotFoundException` (404), `ConflictException` (409), `LimitExceededException` (422), `ValidationFailedException` (400, lỗi theo trường). Mọi module chỉ ném ngoại lệ; Web chuyển thành ProblemDetails. | Web (`ApiExceptionFilter`) |
+### `reports/ports.py`
+- `IImageFeaturePort` *(outbound port do `reports` định nghĩa; Sprint 1 gắn `NoOpImageFeatureAdapter`, từ Sprint 2 gắn `LightweightImageFeatureAdapter` từ `matching` tại `composition_root.py`)*: `extract_features(image_bytes) -> ImageFeatureVector | None`
+- `ITextFeaturePort` *(outbound port do `reports` định nghĩa, adapter từ `matching` nối ở `composition_root.py`)*: `extract_term_counts(title: str, public_description: str, masked_identifier: str | None, zone_name: str | None) -> dict[str, int]`
+- `ICampusCatalogPort`: `get_category(code)`, `get_category_affinity(c1, c2) -> float`, `get_compatible_category_codes(code) -> list[str]`, `get_zone_distance(z1, z2) -> int | None`
+- `IReportReadPort`:
+  - `get_report_summary(report_id)` và `get_report_summaries(report_ids: list[UUID]) -> dict[UUID, ReportSummary]`
+  - `list_matching_candidates(target_type, compatible_category_codes, min_occurred_at, max_occurred_at, exclude_reporter_id, limit=200) -> list[MatchingCandidateReport]` *(kèm vector ảnh & `text_term_counts`)*
+  - `get_moderation_report_detail(report_id)`
+  - `list_report_image_r2_keys(report_id) -> list[str]`
+  - `get_dashboard_report_stats() -> DashboardReportStats`
+- `IReportStatusPort`:
+  - `lock_reports_for_update(report_ids: list[UUID])` *(luôn sắp `ORDER BY id ASC`)*
+  - `mark_under_verification(found_id)`
+  - `mark_open(found_id)` *(được `claims` gọi sau khi xác nhận 0 Claim hoạt động và `status == UNDER_VERIFICATION` / khi `revoke`)*
+  - `mark_awaiting_handover(found_id)`
+  - `mark_resolved(report_id, resolved_at)`
+  - `mark_removed(report_id)` *(chấp nhận cả `LOST` và `FOUND`)*
+  - `expire_open_reports(now_utc) -> list[ExpiredReportInfo]` & `list_reports_due_for_media_purge(cutoff_utc)` / `mark_media_purged(report_ids, now_utc)` *(CR-01)*
 
-## Phụ thuộc giữa module
+### `matching/ports.py`
+- `IMatchingService`: `compute_matches_for_report(report_id)`, `get_top_matches_for_moderator(found_report_id) -> list[ModeratorMatchHint]`, `get_match_for_pair(lost_report_id, found_report_id) -> ModeratorMatchHint | None`
 
-```mermaid
-flowchart LR
-    Cards -- "ghi phiên ôn" --> Focus
-    Focus -- "kiểm việc (US-18)" --> Tasks
-    Today -- "đọc Streak, phút học" --> Focus
-    Today -- "widget" --> Calendar
-    Today -- "widget" --> Tasks
-    Today -- "widget" --> Cards
-    Plans -- "tiến độ từ việc" --> Tasks
-    Calendar -- "việc có hạn (US-15)" --> Tasks
-    Calendar -- "SubjectPicker" --> Subjects
-    Plans -- "SubjectPicker" --> Subjects
-    Tasks -- "SubjectPicker" --> Subjects
-    Cards -- "SubjectPicker" --> Subjects
-    Focus -- "SubjectPicker" --> Subjects
-```
+### `claims/ports.py`
+- `IClaimQueryPort`:
+  - `list_claims_for_found_report(found_id)`
+  - `count_past_rejections(user_id) -> int`
+  - `list_queue_grouped_by_found(status_tab, page, page_size)`
+  - `list_finder_handovers(finder_user_id) -> list[FinderHandoverItem]` *(phục vụ `GET /api/v1/me/finder-handovers` — không lộ `handover_code` hay `proof_text`)*
+  - `get_dashboard_claim_stats(now_utc) -> DashboardClaimStats`
+- `IClaimResolutionPort`:
+  - `approve_claim(claim_id, moderator_id, note)`
+  - `request_more_info(claim_id, moderator_id, question)`
+  - `reject_claim(claim_id, moderator_id, reason)`
+  - `revoke_approval(claim_id, moderator_id, reason)`
+  - `cancel_all_open_claims_for_removed_report(found_id, moderator_id, reason) -> list[str]` *(trả danh sách R2 key `claim_evidence_images` cần đưa vào `storage_cleanup_queue`)*
+  - `unlink_removed_lost_report(lost_id)`
+  - `collect_evidence_r2_keys_for_reports(report_ids: list[UUID]) -> list[str]` *(CR-01 dọn ảnh sau 30 ngày)*
 
-Ý nghĩa: mũi tên đi từ module **cần** đến module **cung cấp**. Cạnh `Cards` đến `Focus` đi qua port `IStudyLogService`; cạnh "widget" và "SubjectPicker" đi qua ViewComponent công khai (xem lưu ý bên dưới). Mọi mũi tên giữa hai module khác nhau phải đi qua port công khai hoặc ViewComponent công khai, và Architecture.Tests kiểm tra điều đó.
+## 3. Quy tắc kiểm soát tệp dùng chung & Phân quyền Router
 
-## Lưu ý về ViewComponent dùng chung
-
-Luật của Architecture.Tests chỉ cho module khác tham chiếu **kiểu C# nằm trong namespace `...Modules.<Tên>.Ports`**. Vì vậy:
-
-- Widget và SubjectPicker được gọi **theo tên trong file Razor** (`<vc:subject-picker>` hoặc `Component.InvokeAsync("TodayTasks")`), không tham chiếu class bằng C# ở module khác.
-- Nếu một module bắt buộc phải tham chiếu kiểu C# của module khác (ví dụ model của widget), kiểu đó phải nằm trong namespace `...Ports` của module cung cấp.
-- Chủ module kiểm tra bằng cách chạy Architecture.Tests; nếu luật chặn nhầm một cách dùng hợp lý, mở issue cho Thịnh thay vì lách luật.
-
-## Trang Hôm nay ghép widget
-
-Trang Hôm nay (US-36) ghép các `ViewComponent` do mỗi module cung cấp. Một widget lỗi hoặc chưa có thì **ẩn**, trang vẫn mở. Quy ước viết widget (không tham số, view đặt trong module của mình và trả bằng đường dẫn đầy đủ) ở [US-36](../specs/US-36-today.md).
-
-| Widget | Chủ | Hiển thị |
-|---|---|---|
-| `GoalRing` | Thịnh (module Focus) | Tiến độ phút học so với mục tiêu ngày |
-| `StreakBadge` | Thịnh | Chuỗi ngày học hiện tại, nhắc "còn X phút để giữ chuỗi" |
-| `TodayEvents` | Hiếu | Lịch hôm nay |
-| `TodayTasks` | Dũng | Việc hôm nay và quá hạn |
-| `DueCards` | Quang Anh | Số thẻ đến hạn, nút vào ôn |
-
-`GoalRing` và `StreakBadge` thuộc US-37 (module Focus) do Thịnh làm, nên module Focus có hai người đóng góp: Dũng (StudyLog, Pomodoro) và Thịnh (Streak). Hai phần nằm ở file riêng, không sửa chung file.
-
-## Menu
-
-Menu sidebar sinh từ `NavItem` (`StudyFlow.Application.Modules.Platform.Ports`) mà mỗi module đăng ký trong `AddXxxModule()` của Web: `services.AddSingleton(new NavItem("calendar", "Lịch", "calendar3", "/lich", 20))` (khóa, nhãn, tên Bootstrap Icons, đường dẫn, thứ tự). Module không sửa layout chung (shared layout thuộc Thịnh). View của module đặt ở `src/StudyFlow.Web/Modules/<Tên>/Views/...`; view chung ở `Views/Shared`.
-
-## Quy tắc thêm port mới
-
-1. Viết vào spec của US cần port, nêu module cung cấp và module dùng.
-2. Chủ module cung cấp đồng ý (comment trên issue).
-3. Đặt port và DTO trong `StudyFlow.Application.Modules.<Tên>.Ports`.
-4. Cập nhật bảng ở trên trong cùng PR.
+- `backend/app/composition_root.py`, `backend/app/main.py`, `ci-cd/`, `alembic/env.py` và `tests/architecture/` là các tệp dùng chung. Tác giả tự rà soát tác động lên các module liên quan và ghi kết quả trong PR.
+- **`moderation/presentation/router.py` (Tầng 4)** sở hữu toàn bộ nhóm route `/api/v1/moderation/*` (ủy quyền nghiệp vụ `approve`, `request-info`, `reject`, `revoke` sang `claims.ports.IClaimResolutionPort`) và điều phối endpoint cron `CR-01` `POST /api/v1/internal/cron/expire-reports` (để hợp lệ khi gọi đồng thời `reports`, `claims`, `notifications` và `platform` mà không vi phạm DAG).
+- Mọi PR có file migration Alembic mới phải gắn nhãn **`migration`**, vượt qua kiểm tra `alembic heads == 1` và merge tuần tự từng PR một (không sửa migration đã merge).

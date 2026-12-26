@@ -1,0 +1,109 @@
+/api/v1/auth/register:
+  post:
+    tags: [Auth]
+    summary: Đăng ký tài khoản Sinh viên/Cán bộ (USER)
+    operationId: registerUser
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth.yaml#/RegisterRequest
+    responses:
+      '201':
+        description: Đăng ký thành công, cấp cookie access_token, refresh_token và csrf_token.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/UserProfileResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
+      '429':
+        $ref: ../common/responses.yaml#/responses/TooManyRequests
+
+/api/v1/auth/login:
+  post:
+    tags: [Auth]
+    summary: Đăng nhập bằng email và mật khẩu
+    operationId: loginUser
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth.yaml#/LoginRequest
+    responses:
+      '200':
+        description: Đăng nhập thành công, thiết lập cookie HttpOnly & csrf_token mới.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/UserProfileResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '429':
+        $ref: ../common/responses.yaml#/responses/TooManyRequests
+
+/api/v1/auth/refresh:
+  post:
+    tags: [Auth]
+    summary: Xoay vòng Refresh Token bằng cookie refresh_token (có cửa sổ ân hạn 10s đa tab — R1)
+    description: |
+      Không yêu cầu `access_token` còn hạn (chỉ dùng `refresh_token` cookie + `X-CSRF-Token`).
+      Nếu token cũ bị gửi lại trong cửa sổ ân hạn `<= 10 giây` (đa tab), trả `200 OK` cấp `access_token` mới mà không thu hồi `family_id`.
+      Nếu gửi lại sau `> 10 giây`, thu hồi toàn bộ `family_id` và trả `401`.
+    operationId: refreshSession
+    security:
+      - refreshCookie: []
+        csrfHeader: []
+    responses:
+      '200':
+        description: Cấp cặp Access/Refresh cookie mới (hoặc Access cookie mới trong cửa sổ ân hạn 10s).
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/UserProfileResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+
+/api/v1/auth/logout:
+  post:
+    tags: [Auth]
+    summary: Đăng xuất và thu hồi family Refresh Token hiện tại
+    description: Chấp nhận `refresh_token` cookie (kể cả khi `access_token` đã hết hạn) hoặc `access_token` cookie kèm `X-CSRF-Token`.
+    operationId: logoutUser
+    security:
+      - refreshCookie: []
+        csrfHeader: []
+      - accessCookie: []
+        csrfHeader: []
+    responses:
+      '204':
+        description: Đã xóa cookie phiên và thu hồi token.
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
+      '403':
+        $ref: ../common/responses.yaml#/responses/Forbidden
+
+/api/v1/auth/me:
+  get:
+    tags: [Auth]
+    summary: Lấy hồ sơ tài khoản đang đăng nhập
+    operationId: getCurrentUser
+    responses:
+      '200':
+        description: Hồ sơ người dùng hiện tại.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/UserProfileResponse
+      '401':
+        $ref: ../common/responses.yaml#/responses/Unauthorized
