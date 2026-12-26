@@ -1,0 +1,32 @@
+name: campusfind
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: campusfind
+      POSTGRES_USER: campusfind
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local PostgreSQL password}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - campusfind-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campusfind -d campusfind"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build:
+      context: ../..
+      dockerfile: ci-cd/docker/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      APP_ENV: local
+      STORAGE_BACKEND: local
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  campusfind-db:

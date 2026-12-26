@@ -26,7 +26,7 @@ Các kiểm thử ban đầu gồm `backend/tests/integration/test_health_skelet
    - `JWT_SECRET_KEY` — Tạo khóa ngẫu nhiên riêng trên máy, tối thiểu 32 byte.
    - `SEED_MODERATOR_EMAIL=mod@campusfind.local`
    - `SEED_MODERATOR_PASSWORD` — Mật khẩu riêng cho tài khoản kiểm duyệt thử nghiệm trên máy.
-2. Khởi động PostgreSQL local:
+2. Đặt biến `POSTGRES_PASSWORD` trong phiên shell bằng mật khẩu chỉ dành cho PostgreSQL cục bộ. Dùng cùng mật khẩu trong `DATABASE_URL`, tên người dùng và cơ sở dữ liệu đều là `campusfind`. Giữ địa chỉ kết nối ngoài Git. Khởi động PostgreSQL cục bộ bằng lệnh sau.
    ```powershell
    docker compose -f ci-cd/docker/docker-compose.yml up -d postgres
    ```
