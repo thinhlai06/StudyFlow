@@ -118,10 +118,15 @@ def public_fields(service, report):
     }
 
 
+def private_response(response):
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers.add_vary_header("Cookie")
+
+
 def detail(service, ident, user, response):
     report, photos = service.detail(ident, user)
     owner = bool(user and report["reporter_id"] == user.id)
-    response.headers["Cache-Control"] = "private, no-store"
+    private_response(response)
     images = [preview(service, report, p) for p in photos]
     result = {
         **public_fields(service, report),
@@ -194,7 +199,7 @@ def register_reports(app: FastAPI):
             photo = next((p for p in photos if p.image_id == image_id), None)
             if not photo:
                 raise HTTPException(404)
-            response.headers["Cache-Control"] = "private, no-store"
+            private_response(response)
             return sign_photo(service, report, photo, user, variant)
 
     @uploads.post(ROOT, status_code=201)

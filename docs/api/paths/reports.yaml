@@ -211,6 +211,16 @@
     responses:
       '200':
         description: Chi tiết báo cáo an toàn theo quyền người gọi.
+        headers:
+          Cache-Control:
+            schema:
+              type: string
+              const: 'private, no-store'
+          Vary:
+            description: Phản hồi phụ thuộc cookie phiên, có thể bao gồm cả Origin.
+            schema:
+              type: string
+              example: Cookie
         content:
           application/json:
             schema:
@@ -389,6 +399,16 @@
     responses:
       '200':
         description: Presigned URL ngắn hạn (15m public, 5m private no-store cho orig).
+        headers:
+          Cache-Control:
+            schema:
+              type: string
+              const: 'private, no-store'
+          Vary:
+            description: Phản hồi phụ thuộc cookie phiên, có thể bao gồm cả Origin.
+            schema:
+              type: string
+              example: Cookie
         content:
           application/json:
             schema:
