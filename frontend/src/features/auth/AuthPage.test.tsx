@@ -57,6 +57,9 @@ test('keeps account visible with Vietnamese feedback when logout goes offline', 
   const request = vi.fn(async (path: string) => {
     if (path === '/api/v1/auth/me') return Response.json({ fullName: 'An Nguyễn' })
     if (path === '/api/v1/auth/logout') throw new TypeError('Failed to fetch')
+    if (path === '/api/v1/reports') return Response.json({
+      items: [], meta: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 },
+    })
     if (path === '/api/v1/catalog/categories') return Response.json([{ code: 'KEYS', name: 'Chìa khóa' }])
     if (path === '/api/v1/catalog/zones') return Response.json([{ code: 'DORM', name: 'Ký túc xá', adjacentZoneCodes: [] }])
     throw new Error('Unexpected request')

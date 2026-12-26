@@ -10,6 +10,51 @@ class ReportRepository:
     def __init__(self, session):
         self.db = session
 
+    def feed(self, query):
+        clauses = ["status = ANY(:statuses)"]
+        args = {
+            "statuses": list(query.statuses),
+            "limit": query.size,
+            "offset": (query.page - 1) * query.size,
+        }
+        for column, name, value in (
+            ("type =", "kind", query.kind),
+            ("category_code =", "category", query.category),
+            ("zone_code =", "zone", query.zone),
+            ("occurred_at >=", "start", query.start),
+            ("occurred_at <", "end", query.end),
+        ):
+            if value is not None:
+                clauses.append(f"{column} :{name}")
+                args[name] = value
+        for index, term in enumerate(query.terms):
+            clauses.append(f"search_text_ascii LIKE :term{index}")
+            args[f"term{index}"] = f"%{term}%"
+
+        # Count and paginate the same snapshot. Only fetch photos for the requested page.
+        statement = text(f"""
+            WITH matching AS (
+                SELECT id, created_at FROM reports WHERE {" AND ".join(clauses)}
+            ), page AS (
+                SELECT id FROM matching ORDER BY created_at DESC, id DESC
+                LIMIT :limit OFFSET :offset
+            )
+            SELECT totals.n, r.id, r.type, r.status, r.case_code, r.category_code,
+                   r.zone_code, r.title, r.public_description, r.masked_identifier,
+                   r.occurred_at, r.created_at, r.handover_mode, r.blur_public_photo,
+                   i.id AS image_id, i.sort_order, i.orig_r2_key, i.blur_r2_key
+            FROM (SELECT count(*) AS n FROM matching) totals
+            LEFT JOIN page ON true
+            LEFT JOIN reports r ON r.id = page.id
+            LEFT JOIN LATERAL (
+                SELECT id, sort_order, orig_r2_key, blur_r2_key FROM report_images
+                WHERE report_id = r.id ORDER BY sort_order LIMIT 1
+            ) i ON true
+            ORDER BY r.created_at DESC, r.id DESC
+        """)
+        rows = self.db.execute(statement, args).mappings().all()
+        return [r for r in rows if r.id is not None], rows[0]["n"]
+
     def detail(self, ident):
         # Read policy and photos from one snapshot, including reports without photos.
         rows = (
@@ -68,11 +113,11 @@ class ReportRepository:
                 masked_identifier,secret_verification_note,handover_mode,desk_name,desk_locker_detail,
                 finder_contact_info,preferred_meetup_note,hint_lost_report_id,
                 search_text_ascii,text_term_counts,created_at,updated_at)
-            VALUES (:id,:case_code,:actor,:type,'OPEN',:category_code,:zone_code,:title,
+            VALUES (:id,CAST(:case_code AS varchar),:actor,:type,'OPEN',:category_code,:zone_code,:title,
                 :public_description,:occurred_at,:private_proof_note,:blur_public_photo,
                 :masked_identifier,:secret_verification_note,:handover_mode,:desk_name,:desk_locker_detail,
                 :finder_contact_info,:preferred_meetup_note,:hint_lost_report_id,
-                :search_text_ascii,:text_term_counts,:now,:now)
+                :search_text_ascii || ' ' || lower(:case_code),:text_term_counts,:now,:now)
         """),
             {
                 **values,
@@ -93,7 +138,8 @@ class ReportRepository:
                 secret_verification_note=:secret_verification_note,handover_mode=:handover_mode,
                 desk_name=:desk_name,desk_locker_detail=:desk_locker_detail,
                 finder_contact_info=:finder_contact_info,preferred_meetup_note=:preferred_meetup_note,
-                private_proof_note=:private_proof_note,search_text_ascii=:search_text_ascii,
+                private_proof_note=:private_proof_note,
+                search_text_ascii=:search_text_ascii || ' ' || lower(case_code),
                 text_term_counts=:text_term_counts,updated_at=:now WHERE id=:id
         """),
             {

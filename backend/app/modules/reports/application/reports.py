@@ -14,6 +14,7 @@ from app.modules.platform.ports import (
     ReportPublishedEvent,
 )
 
+from ..domain.feed import FeedQuery
 from ..domain.found import check_hint
 from ..domain.lost import LimitReached, check_count, check_edit, public_fields
 
@@ -84,6 +85,16 @@ class Reports:
             images,
             text,
         )
+
+    def feed(self, params):
+        query = FeedQuery.parse(params, self.catalog)
+        rows, count = self.repo.feed(query)
+        return rows, query.terms, {
+            "page": query.page,
+            "pageSize": query.size,
+            "totalItems": count,
+            "totalPages": (count + query.size - 1) // query.size,
+        }
 
     def detail(self, ident, user):
         row, photos = self.repo.detail(ident)

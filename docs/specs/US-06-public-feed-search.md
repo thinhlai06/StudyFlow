@@ -33,10 +33,16 @@ Là khách chưa đăng nhập hoặc sinh viên, tôi muốn tìm kiếm tiến
 
 ## Dữ liệu & Luật áp dụng
 
+- `backend/app/modules/reports/domain/feed.py` chuẩn hóa và kiểm định bộ lọc. Nối trong `application/reports.py`, `infrastructure/reports.py` và `presentation/reports.py`. Migration `0006_search_case_code.py` thêm mã hồ sơ viết thường vào cuối văn bản tìm kiếm hiện có. Khi đăng và sửa, lưu mã đúng một lần. Không thêm mã vào đặc trưng so khớp.
+- Tìm từng từ theo chuỗi con không dấu. Bỏ dấu câu và khoảng trống, không coi dấu phần trăm hoặc gạch dưới là ký tự đại diện. Trích đoạn chứa từ trong mô tả mà tiêu đề không có. Lọc đến trước đầu ngày tiếp theo theo giờ Việt Nam. Khi trùng thời điểm tạo thì sắp mã định danh giảm dần. Trang vượt phạm vi trả danh sách rỗng kèm tổng.
+- Kiểm thử tại `backend/tests/unit/test_feed_policy.py` và `backend/tests/integration/test_feed.py`.
+
 - Tận dụng chỉ mục `idx_reports_public_created (status, created_at DESC)`, `idx_reports_search_trgm` (`GIN pg_trgm` trên `search_text_ascii`), `idx_reports_feed` và `idx_reports_category_zone`.
 - Tuân thủ `R2`, `R3`, `R4`, `R8` (`đ -> d`), `R11`.
 
 ## Giao diện
+
+- `frontend/src/app/App.tsx` và `App.css` cùng kiểm thử `App.test.tsx` thay màn hình tạm bằng `features/reports/PublicFeed.tsx`, `feed.css` và `PublicFeed.test.tsx`. Lưu tìm kiếm và bộ lọc trên đường dẫn để quay lại từ trang chi tiết. Thay đổi điều kiện đưa về trang đầu. Kiểm thử tích hợp trang chủ `frontend/src/features/auth/AuthPage.test.tsx` bổ sung phản hồi bảng tin rỗng khi kiểm tra đăng xuất ngoại tuyến.
 
 - Màn hình chính chuẩn **Ký Gửi Khuôn Viên** (`docs/ux/ui-ux-spec.md` mục 4.1): thanh lọc trái (Desktop) / thanh chip ngang (Mobile `375px–390px`), nút xóa tìm kiếm `X` truy cập được, đoạn trích `"Khớp mô tả: ..."` từ `matchSnippet`, checkbox `includeResolved`, phân trang, đủ trạng thái skeleton, Cold-Start và Empty State có nút `Xóa bộ lọc` + `Đăng tin báo mất`.
 

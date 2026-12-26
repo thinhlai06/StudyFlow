@@ -39,7 +39,9 @@
     tags: [Reports]
     summary: Xem, tìm kiếm (tiếng Việt có/không dấu) và lọc bảng tin công khai
     description: |
-      Sắp xếp mặc định theo `created_at DESC`.
+      Sắp xếp theo thời gian tạo rồi mã định danh giảm dần. Mặc định chỉ có tin đang mở hoặc đang xác minh.
+      Từ khóa tối đa 120 ký tự, tìm cả mã hồ sơ. Lọc đến trước đầu ngày kế tiếp theo giờ Việt Nam.
+      Trả 400 khi tham số sai định dạng, sai phạm vi, mã danh mục hoặc khu vực không tồn tại hay khoảng ngày đảo ngược.
       Tham số `dateFrom`/`dateTo` lọc trên cột `occurred_at` theo biên ngày `Asia/Ho_Chi_Minh` (`00:00:00+07:00` .. `23:59:59.999+07:00`, R4).
       Tìm kiếm `q` chỉ quét `search_text_ascii` (trường công khai), tuyệt đối không tìm trên `secret_verification_note` hay `private_proof_note` (R3).
     operationId: listPublicReports
@@ -58,11 +60,11 @@
       - name: categoryCode
         in: query
         schema:
-          type: string
+          $ref: ../schemas/reports.yaml#/CategoryItem/properties/code
       - name: zoneCode
         in: query
         schema:
-          type: string
+          $ref: ../schemas/reports.yaml#/CampusZoneItem/properties/code
       - name: includeResolved
         in: query
         description: Khi `true`, hiển thị thêm tin `AWAITING_HANDOVER` và `RESOLVED` (chỉ đọc).
