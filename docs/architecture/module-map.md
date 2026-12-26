@@ -69,6 +69,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 - `IClaimQueryPort`:
   - `require_independent(found_id, reporter_id)` chặn người tham gia xử lý hồ sơ của chính mình. Truy vấn nhóm hàng đợi chỉ đọc thông tin từ các bảng liên quan để lọc, sắp xếp và phân trang trong một lần truy vấn. Dữ liệu trả qua cổng là các đối tượng bất biến.
   - `list_claims_for_found_report(found_id)`
+  - `linked_found_ids(lost_id) -> set[UUID]` (gồm cả yêu cầu đã kết thúc để khóa đủ tin trước khi gỡ liên kết)
   - `count_past_rejections(user_id) -> int`
   - `list_queue_grouped_by_found(status_tab, page, page_size)`
   - `list_finder_handovers(finder_user_id) -> list[FinderHandoverItem]` *(phục vụ `GET /api/v1/me/finder-handovers` — không lộ `handover_code` hay `proof_text`)*
@@ -80,7 +81,6 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
   - `revoke_approval(claim_id, moderator_id, reason) -> UUID` (trả mã định danh tin nhặt)
   - `cancel_all_open_claims_for_removed_report(found_id, moderator_id, reason) -> list[str]` *(trả danh sách R2 key `claim_evidence_images` cần đưa vào `storage_cleanup_queue`)*
   - `unlink_removed_lost_report(lost_id)`
-  - `linked_found_ids(lost_id) -> set[UUID]` (gồm cả yêu cầu đã kết thúc để khóa đủ tin trước khi gỡ liên kết)
   - `collect_evidence_r2_keys_for_reports(report_ids: list[UUID]) -> list[str]` *(CR-01 dọn ảnh sau 30 ngày)*
 
 ## 3. Quy tắc kiểm soát tệp dùng chung & Phân quyền Router

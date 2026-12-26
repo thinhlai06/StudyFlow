@@ -45,7 +45,7 @@ Là kiểm duyệt viên, tôi muốn thu hồi quyết định phê duyệt đ�
 - Tuân thủ `R5`, `R7`, `R9`, `R11`.
 
 - Cả hai thao tác yêu cầu kiểm duyệt viên độc lập, CSRF hợp lệ và lý do đã bỏ khoảng trắng hai đầu. Không gửi lý do nội bộ trong thông báo. Thu hồi được cả khi mã hết hạn hoặc khóa.
-- Khi gỡ tin mất, đọc tập tin nhặt liên quan, khóa đầy đủ theo thứ tự tăng dần rồi đọc lại. Nếu phát sinh liên kết chưa khóa, kết thúc giao dịch và lấy lại toàn bộ khóa theo R5 trước khi sửa yêu cầu.
+- Khi gỡ tin mất, lấy danh sách các tin nhặt liên quan, khóa đầy đủ theo thứ tự tăng dần rồi đọc lại. Nếu phát sinh liên kết chưa khóa, kết thúc giao dịch và lấy lại toàn bộ khóa theo R5 trước khi sửa yêu cầu.
 - Gỡ tin nhặt vô hiệu hóa mã và xóa trạng thái tạm giữ trên yêu cầu bị hủy. Gỡ hàng ảnh trong giao dịch ghi hàng đợi để không ký URL mới khi xóa tệp lỗi. URL đã cấp có thể còn hiệu lực đến khi xóa thành công hoặc hết hạn.
 
 ## Giao diện
