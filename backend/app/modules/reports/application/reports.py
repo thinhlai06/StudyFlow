@@ -66,22 +66,21 @@ class Reports:
         events,
         limits,
         catalog,
-        encode,
+        prepare_image,
         images,
         text,
         delete_objects,
         cleanup_errors,
-        blur,
         notifications: INotificationService,
     ):
         self.repo, self.work, self.storage, self.queue = repo, work, storage, queue
         self.clock, self.events, self.limits = clock, events, limits
         self.delete_objects = delete_objects
         self.cleanup_errors = cleanup_errors
-        self.blur, self.notifications = blur, notifications
-        self.catalog, self.encode, self.features, self.text = (
+        self.notifications = notifications
+        self.catalog, self.prepare_image, self.features, self.text = (
             catalog,
-            encode,
+            prepare_image,
             images,
             text,
         )
@@ -113,14 +112,12 @@ class Reports:
             for stream in files:
                 photo = uuid4()
                 key = f"reports/{ident}/{photo}/orig.webp"
-                data = self.encode(stream)
-                vector = self.features.extract_features(data)
+                data, preview, vector = self.prepare_image(stream, self.features, found)
                 keys.append(key)
                 self.storage.put_bytes(key, data, "image/webp")
                 blur_key = None
                 if found:
                     blur_key = f"reports/{ident}/{photo}/blur.webp"
-                    preview = self.blur(data)
                     keys.append(blur_key)
                     self.storage.put_bytes(blur_key, preview, "image/webp")
                 images.append((photo, key, blur_key, len(data), vector))

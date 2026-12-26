@@ -1,7 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from math import exp, sqrt
-from threading import BoundedSemaphore
 
 import numpy as np
 import pytest
@@ -15,9 +14,8 @@ def features(image):
 
     out = BytesIO()
     image.save(out, "WEBP", lossless=True)
-    return LightweightImageFeatureAdapter(BoundedSemaphore(2)).extract_features(
-        out.getvalue()
-    )
+    with Image.open(BytesIO(out.getvalue())) as decoded:
+        return LightweightImageFeatureAdapter().extract_features(decoded)
 
 
 def test_solid_and_vertical_edge_hash_median_ties_and_orientation():

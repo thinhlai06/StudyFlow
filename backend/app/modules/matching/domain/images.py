@@ -1,5 +1,3 @@
-from io import BytesIO
-
 import numpy as np
 from PIL import Image
 
@@ -41,10 +39,6 @@ def edges(image: Image.Image) -> list[float]:
 
 
 class LightweightImageFeatureAdapter:
-    def __init__(self, slots):
-        self.slots = slots
-
-    def extract_features(self, image_bytes: bytes) -> ImageFeatureVector:
-        with self.slots, Image.open(BytesIO(image_bytes), formats=["WEBP"]) as image:
-            sample = image.resize((100, 100), Image.Resampling.BILINEAR)
+    def extract_features(self, image: Image.Image) -> ImageFeatureVector:
+        with image.resize((100, 100), Image.Resampling.BILINEAR) as sample:
             return ImageFeatureVector(histogram(sample), edges(sample), phash(image))

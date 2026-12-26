@@ -3,6 +3,8 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
+from PIL import Image
+
 from .domain.catalog import Category, Zone
 
 
@@ -24,7 +26,7 @@ class ImageFeatureVector:
 
 
 class IImageFeaturePort(Protocol):
-    def extract_features(self, image_bytes: bytes) -> ImageFeatureVector | None: ...
+    def extract_features(self, image: Image.Image) -> ImageFeatureVector | None: ...
 
 
 class ITextFeaturePort(Protocol):

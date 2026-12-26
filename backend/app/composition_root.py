@@ -51,11 +51,7 @@ from app.modules.platform.presentation.http import (
 from app.modules.reports.application.reports import Reports, UploadLimits
 from app.modules.reports.domain.lost import LimitReached
 from app.modules.reports.infrastructure.catalog import load_catalog
-from app.modules.reports.infrastructure.images import (
-    _SLOTS,
-    blurred,
-    webp,
-)
+from app.modules.reports.infrastructure.images import prepare_image
 from app.modules.reports.infrastructure.matching import MatchingReports
 from app.modules.reports.infrastructure.reports import ReportRepository
 from app.modules.reports.ports import ICampusCatalogPort
@@ -223,7 +219,7 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
     register_notifications(app)
 
     app.state.upload_limits = UploadLimits()
-    app.state.image_features = LightweightImageFeatureAdapter(_SLOTS)
+    app.state.image_features = LightweightImageFeatureAdapter()
     app.state.text_features = text_model()
 
     def delete_objects(keys):
@@ -249,12 +245,11 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 app.state.events,
                 app.state.upload_limits,
                 snapshot,
-                webp,
+                prepare_image,
                 app.state.image_features,
                 app.state.text_features,
                 delete_objects,
                 (OSError, SQLAlchemyError),
-                blurred,
                 notifications(db),
             )
 

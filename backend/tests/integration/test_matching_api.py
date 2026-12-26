@@ -286,3 +286,56 @@ def test_two_hundred_nearest_survive_and_ten_are_returned(clients):
             == 200
         )
     assert len(recalc(owner, lost)) == 10
+
+
+def test_found_upload_decodes_once_and_scores_clean_oriented_pixels(
+    clients, monkeypatch
+):
+    owner, _, _ = clients
+    src = Image.new("RGB", (1600, 800), "blue")
+    src.paste("red", (0, 0, 800, 800))
+    exif = Image.Exif()
+    exif[274] = 6
+    exif[270] = "remove"
+    raw = BytesIO()
+    src.save(raw, "JPEG", exif=exif)
+    opened, inputs = [], []
+    original = Image.open
+    adapter = owner.app.state.image_features
+    extract = adapter.extract_features
+
+    def track(*args, **kwargs):
+        image = original(*args, **kwargs)
+        opened.append(image.format)
+        return image
+
+    def observe(image):
+        if isinstance(image, Image.Image):
+            inputs.append(
+                (
+                    image.size,
+                    image.mode,
+                    bool(image.getexif()),
+                    image.getpixel((10, 10))[0],
+                )
+            )
+        return extract(image)
+
+    monkeypatch.setattr(Image, "open", track)
+    monkeypatch.setattr(adapter, "extract_features", observe)
+    found = publish(owner, False)
+    response = owner.post(
+        ROOT + found + "/images",
+        files=[("images", ("a.jpg", raw.getvalue(), "image/jpeg"))],
+    )
+    assert response.status_code == 200
+    assert opened == ["JPEG"]
+    assert (
+        len(inputs) == 1
+        and inputs[0][:3] == ((640, 1280), "RGB", False)
+        and inputs[0][3] > 200
+    )
+    preview = response.json()["images"][0]
+    assert preview["isBlurred"]
+    with original(BytesIO(owner.get(preview["previewUrl"]).content)) as blurred:
+        assert blurred.size == (200, 400) and not blurred.getexif()
