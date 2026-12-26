@@ -38,9 +38,13 @@ from app.modules.matching.ports import (
     OnnxImageScorer,
 )
 from app.modules.matching.presentation.http import register_matching
+from app.modules.moderation.application.expiry import Expiry
 from app.modules.moderation.application.removal import Removal
 from app.modules.moderation.application.workbench import Workbench
-from app.modules.moderation.presentation.router import register_moderation
+from app.modules.moderation.presentation.router import (
+    register_expiry,
+    register_moderation,
+)
 from app.modules.notifications.application.service import Notifications
 from app.modules.notifications.infrastructure.batch import NotificationBatch
 from app.modules.notifications.infrastructure.repository import (
@@ -306,7 +310,9 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 ClaimRepository(db),
                 SqlAlchemyUnitOfWork(db),
                 ReportRepository(db),
-                MatchingReports(db, text_model(), snapshot, storage, public_card),
+                MatchingReports(
+                    db, text_model(), snapshot, storage, public_card, app.state.clock
+                ),
                 Users(db),
                 notifications(db),
                 app.state.clock,
@@ -349,7 +355,9 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
         with Session(engine) as db:
             snapshot = load_catalog(db)
             yield MatchingService(
-                MatchingReports(db, text_model(), snapshot, storage, public_card),
+                MatchingReports(
+                    db, text_model(), snapshot, storage, public_card, app.state.clock
+                ),
                 snapshot,
                 text_model(),
                 MatchRepository(db),
@@ -390,7 +398,9 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
             work = SqlAlchemyUnitOfWork(db)
             audit = AuditRepo(db, clock)
             queries = ReviewRepository(db, actor)
-            reports = MatchingReports(db, text_model(), snapshot, storage, public_card)
+            reports = MatchingReports(
+                db, text_model(), snapshot, storage, public_card, app.state.clock
+            )
             decisions = ClaimReview(
                 queries, ReportRepository(db), audit, notifications(db), clock
             )
@@ -429,6 +439,24 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 removal,
             )
 
+    @contextmanager
+    def expiry_session():
+        if engine is None or storage is None:
+            raise HTTPException(503)
+        with Session(engine) as db:
+            clock = app.state.clock
+            yield Expiry(
+                ReportRepository(db),
+                ClaimRepository(db),
+                notifications(db),
+                AuditRepo(db, clock),
+                StorageCleanupQueue(db, clock),
+                delete_objects,
+                clock,
+                SqlAlchemyUnitOfWork(db),
+            )
+
+    register_expiry(app, config.cron_secret, expiry_session)
     app.state.moderation_session = moderation_session
     register_moderation(app)
     register_frontend(app, dist)

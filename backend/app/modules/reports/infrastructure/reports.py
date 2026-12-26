@@ -10,7 +10,34 @@ class ReportRepository:
     def __init__(self, session):
         self.db = session
 
-    def feed(self, query, *, owner=None):
+    def lock_due(self, now, cutoff):
+        return self.db.execute(
+            text("""
+            SELECT id,reporter_id,case_code,status FROM reports
+            WHERE (status='OPEN' AND expires_at<=:now)
+               OR (media_purged_at IS NULL AND (
+                   (status='CLOSED' AND updated_at<=:cutoff)
+                OR (status='RESOLVED' AND resolved_at<=:cutoff)))
+            ORDER BY id FOR UPDATE
+        """),
+            {"now": now, "cutoff": cutoff},
+        ).all()
+
+    def detach_media(self, ids, now):
+        self.db.execute(
+            text("UPDATE reports SET media_purged_at=:now WHERE id=ANY(:ids)"),
+            {"ids": ids, "now": now},
+        )
+        images = self.db.execute(
+            text("""
+            DELETE FROM report_images WHERE report_id=ANY(:ids)
+            RETURNING orig_r2_key,blur_r2_key
+        """),
+            {"ids": ids},
+        )
+        return [key for row in images for key in row if key]
+
+    def feed(self, query, now, *, owner=None):
         clauses = ["status = ANY(:statuses)"]
         args = {
             "statuses": list(query.statuses),
@@ -20,6 +47,9 @@ class ReportRepository:
         if owner is not None:
             clauses = ["reporter_id = :owner"]
             args["owner"] = owner
+        else:
+            clauses.append("(expires_at IS NULL OR expires_at > :now)")
+            args["now"] = now
         for column, name, value in (
             ("type =", "kind", query.kind),
             ("category_code =", "category", query.category),

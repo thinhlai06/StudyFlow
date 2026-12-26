@@ -10,17 +10,18 @@ class MatchRepository:
     def __init__(self, db):
         self.db = db
 
-    def moderator_pairs(self, found_id, lost_id=None):
+    def moderator_pairs(self, found_id, now, lost_id=None):
         return self.db.execute(
             text("""
             SELECT m.lost_report_id,m.text_score,m.image_score,m.context_score,m.total_score,
                 m.used_image_weight,m.confidence_tier,r.reporter_id,r.status,r.case_code
             FROM match_candidates m JOIN reports r ON r.id=m.lost_report_id
             WHERE m.found_report_id=:found AND m.is_current AND r.status<>'REMOVED'
+                AND (r.expires_at IS NULL OR r.expires_at > :now)
                 AND (CAST(:lost AS uuid) IS NULL OR m.lost_report_id=:lost)
             ORDER BY m.total_score DESC,m.lost_report_id
         """),
-            {"found": found_id, "lost": lost_id},
+            {"found": found_id, "lost": lost_id, "now": now},
         ).all()
 
     def replace(self, source, hits, now):

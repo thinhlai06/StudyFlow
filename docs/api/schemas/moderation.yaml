@@ -7,6 +7,18 @@ AuditAction:
     - REVOKE_APPROVAL
     - CONFIRM_HANDOVER
     - REMOVE_REPORT
+    - EXPIRE_REPORTS_CRON
+
+ExpiryResult:
+  type: object
+  additionalProperties: false
+  required: [expiredReportsCount, purgedReportsCount, queuedStorageKeys, deletedStorageKeys, failedStorageKeys]
+  properties:
+    expiredReportsCount: {type: integer, minimum: 0}
+    purgedReportsCount: {type: integer, minimum: 0}
+    queuedStorageKeys: {type: integer, minimum: 0}
+    deletedStorageKeys: {type: integer, minimum: 0}
+    failedStorageKeys: {type: integer, minimum: 0}
 
 AuditActorRole:
   type: string

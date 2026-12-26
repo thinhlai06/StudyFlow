@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     )
     allowed_email_domains: str = ""
     cookie_secure: bool = False
+    cron_secret: SecretStr | None = None
     jwt_secret_key: SecretStr | None = None
     seed_moderator_email: str | None = None
     seed_moderator_password: SecretStr | None = None

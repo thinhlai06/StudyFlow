@@ -10,6 +10,21 @@ class ClaimRepository:
     def __init__(self, db):
         self.db = db
 
+    def collect_evidence_r2_keys_for_reports(self, report_ids):
+        # Evidence belongs to the FOUND case, even when a different LOST was linked.
+        return list(
+            self.db.scalars(
+                text("""
+            WITH locked AS (
+                SELECT id FROM claims WHERE found_report_id=ANY(:ids) ORDER BY id FOR UPDATE
+            )
+            DELETE FROM claim_evidence_images WHERE claim_id IN (SELECT id FROM locked)
+            RETURNING r2_key
+        """),
+                {"ids": report_ids},
+            )
+        )
+
     def personal_page(self, actor, page, size):
         # Read one consistent snapshot across the page, evidence and pickup lookups.
         self.db.execute(

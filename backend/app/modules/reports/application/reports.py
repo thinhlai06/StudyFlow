@@ -90,7 +90,7 @@ class Reports:
 
     def feed(self, params, *, owner=None):
         query = FeedQuery.parse(params, self.catalog)
-        rows, count = self.repo.feed(query, owner=owner)
+        rows, count = self.repo.feed(query, self.clock.now_utc(), owner=owner)
         return (
             rows,
             query.terms,

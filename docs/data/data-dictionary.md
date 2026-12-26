@@ -74,6 +74,8 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 | `hint_lost_report_id` | `UUID` | `FK -> reports.id ON DELETE SET NULL, NULL` | Gán khi tạo `FOUND` qua nút *"Tôi nhặt được món này"* |
 | `text_term_counts` | `JSONB` | `NULL` | Lưu sẵn tần suất Word(1,2)-gram + Char 3-gram (chỉ từ trường công khai; cập nhật qua `ITextFeaturePort`) |
 | `resolved_at` | `TIMESTAMPTZ` | `NULL` | Ghi nhận mốc chuyển sang `RESOLVED` (phục vụ thống kê & `CR-01` dọn ảnh sau 30 ngày) |
+| `expires_at` | `TIMESTAMPTZ` | `NULL` | CR-01 đặt bằng thời điểm tạo cộng 720 giờ khi đăng, cập nhật bù tin đang mở. Giá trị trống không giới hạn thời gian. |
+| `media_purged_at` | `TIMESTAMPTZ` | `NULL` | Thời điểm đưa các khóa ảnh vào hàng đợi và gỡ liên kết ảnh cùng giao dịch. Trạng thái xóa thực tế theo hàng đợi. |
 | `created_at` / `updated_at` | `TIMESTAMPTZ` | `NOT NULL` | UTC |
 
 - **Table-level `CHECK` invariants:**
