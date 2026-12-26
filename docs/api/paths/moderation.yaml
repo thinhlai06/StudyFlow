@@ -8,6 +8,9 @@
       - `NEED_MORE_INFO`: `FOUND.status == UNDER_VERIFICATION`, có `0` Claim `PENDING` và có ít nhất 1 Claim `NEED_MORE_INFO` (đang chờ sinh viên bổ sung).
       - `AWAITING_HANDOVER`: `FOUND.status == AWAITING_HANDOVER` (đã duyệt 1 Claim, chờ trao trả trong 72h).
       - `COMPLETED`: `FOUND.status IN ('RESOLVED', 'CLOSED', 'REMOVED')` từng có ít nhất 1 Claim hoặc hành động kiểm duyệt.
+      Tính thời gian chờ từ lúc vào trạng thái hiện tại. Quá hạn khi vượt 24 giờ chờ duyệt, 48 giờ chờ bổ sung hoặc qua hạn bàn giao.
+      Ưu tiên danh mục nhạy cảm rồi thời gian chờ lâu nhất khi chờ duyệt. Hai tab chờ còn lại sắp theo thời điểm chờ hoặc hạn bàn giao tăng dần. Tab hoàn tất sắp theo lần cập nhật tin mới nhất.
+      Không trả các tin mà kiểm duyệt viên đang xem là người đăng hoặc đã gửi yêu cầu nhận đồ.
     operationId: listModerationQueue
     parameters:
       - name: tab
@@ -39,6 +42,7 @@
     description: |
       Trả kèm Presigned GET URL 5 phút cho ảnh gốc `orig.webp` và ảnh chứng minh Claim; phản hồi luôn kèm HTTP header `Cache-Control: private, no-store`.
       Tuyệt đối không chứa `handoverCode` (R6).
+      Không cho người đăng hoặc người nộp yêu cầu trên tin này truy cập hồ sơ, nhật ký hay thao tác kiểm duyệt (403).
     operationId: getModeratorCaseDetail
     responses:
       '200':
@@ -93,6 +97,7 @@
     tags: [Moderation]
     summary: Yêu cầu Claimant bổ sung thêm bằng chứng (chỉ hợp lệ khi Claim ở PENDING -> NEED_MORE_INFO)
     operationId: requestMoreInfoOnClaim
+    description: Chỉ hỏi hồ sơ chờ duyệt. Lý do sau khi bỏ khoảng trắng hai đầu dài 10–1000 ký tự. Ghi nhật ký, thông báo và chuyển trạng thái trong một giao dịch.
     security:
       - accessCookie: []
         csrfHeader: []
@@ -127,6 +132,7 @@
     tags: [Moderation]
     summary: Từ chối Claim kèm lý do bắt buộc (chỉ hợp lệ khi Claim ở PENDING hoặc NEED_MORE_INFO)
     operationId: rejectClaim
+    description: Từ chối yêu cầu chờ duyệt hoặc chờ bổ sung. Chỉ mở lại tin đang xác minh khi không còn yêu cầu hoạt động.
     security:
       - accessCookie: []
         csrfHeader: []

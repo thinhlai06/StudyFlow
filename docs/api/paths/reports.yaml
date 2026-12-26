@@ -383,7 +383,7 @@
     summary: Lấy Presigned GET URL cho ảnh báo cáo (variant=orig trên FOUND đang che mờ chỉ cấp cho Finder & Moderator — R2)
     description: |
       - `variant=public`: trả Presigned GET 15 phút (`public, max-age=600`). Với `LOST` trả ảnh công khai đã xóa EXIF; với `FOUND` có `blur_public_photo=true` trả `blur.webp`; với `FOUND` thuộc 5 nhóm không nhạy cảm đã tắt che mờ (`blur_public_photo=false`) trả ảnh công khai không mờ.
-      - `variant=orig`: trên `FOUND` đang `blur_public_photo=true`, chỉ cấp Presigned GET 5 phút (`Cache-Control: private, no-store`) cho `found_report.reporter_id` và `MODERATOR` (Guest trả `401`, User khác & Claimant trả `403`).
+      - `variant=orig` trên `FOUND` đang `blur_public_photo=true` chỉ cấp liên kết 5 phút (`Cache-Control: private, no-store`) cho người nhặt và kiểm duyệt viên chưa từng gửi yêu cầu trên tin đó. Khách nhận `401`. Người dùng khác và người đã gửi yêu cầu, kể cả kiểm duyệt viên, nhận `403`.
       - Khi ảnh công khai không che mờ, hai lựa chọn cùng trả liên kết công khai đã xóa siêu dữ liệu. Ẩn tin đã đóng hoặc gỡ với người ngoài.
     operationId: getReportImageUrl
     security:

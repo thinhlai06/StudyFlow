@@ -29,6 +29,9 @@ ModerationQueueItem:
     - status
     - pendingClaimCount
     - totalClaimCount
+    - oldestWaitingAt
+    - handoverExpiresAt
+    - approvedClaimantName
     - isOverdue
   properties:
     foundReportId:
@@ -138,6 +141,8 @@ ModeratorClaimDossier:
     - status
     - proofText
     - qaHistory
+    - linkedMatchBreakdown
+    - poachingAlert
     - linkedLostCreatedBeforeFound
     - evidencePhotos
     - handoverAttempts
@@ -313,7 +318,7 @@ ModerationReasonRequest:
 
 AuditLogEntry:
   type: object
-  required: [id, actorName, actorRole, action, entityType, entityId, reason, createdAt]
+  required: [id, actorName, actorRole, action, entityType, entityId, targetSummary, reason, createdAt]
   properties:
     id:
       type: string

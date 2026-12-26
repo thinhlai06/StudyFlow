@@ -1,10 +1,18 @@
 from collections import defaultdict
+from dataclasses import fields
 
 from sqlalchemy import text
 
 from app.modules.platform.ports import ConflictError
 
-from ..ports import ImageFeatureVector, MatchingCandidateReport
+from ..ports import (
+    ImageFeatureVector,
+    LinkedLost,
+    MatchingCandidateReport,
+    OriginalImage,
+    ReviewReport,
+)
+from .reports import ReportRepository
 
 
 class MatchingReports:
@@ -22,6 +30,29 @@ class MatchingReports:
 
     def get_report_summary(self, report_id):
         return self.get_report_summaries([report_id]).get(report_id)
+
+    def get_moderation_report_detail(self, report_id):
+        row, images = ReportRepository(self.db).detail(report_id)
+        return (
+            ReviewReport(
+                **{field.name: row[field.name] for field in fields(ReviewReport)}
+            ),
+            [OriginalImage(i.image_id, i.orig_r2_key, i.sort_order) for i in images],
+            self.catalog.get_category(row.category_code),
+            self.zones.get(row.zone_code),
+        )
+
+    def linked_lost_reports(self, report_ids):
+        if not report_ids:
+            return {}
+        rows = self.db.execute(
+            text("""
+            SELECT id,case_code,title,created_at,private_proof_note,reporter_id FROM reports
+            WHERE type='LOST' AND id=ANY(:ids) AND status<>'REMOVED'
+        """),
+            {"ids": report_ids},
+        )
+        return {r.id: LinkedLost(*r) for r in rows}
 
     def get_report_summaries(self, report_ids):
         reports = self.db.execute(

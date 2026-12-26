@@ -1,11 +1,58 @@
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
 
+@dataclass(frozen=True)
+class QueueGroup:
+    id: UUID
+    case_code: str
+    title: str
+    status: str
+    category_code: str
+    handover_mode: str
+    category_name: str
+    sensitive: bool
+    zone_name: str | None
+    total: int
+    pending: int
+    oldest: datetime | None
+    expires: datetime | None
+    approved_name: str | None
+
+
+@dataclass(frozen=True)
+class ReviewClaim:
+    id: UUID
+    claimant_id: UUID
+    status: str
+    pre_hold_status: str | None
+    proof_text: str
+    moderator_note: str | None
+    lost_report_id: UUID | None
+    handover_attempts: int
+    handover_expires_at: datetime | None
+    created_at: datetime
+    rejections: int
+
+
+@dataclass(frozen=True)
+class Evidence:
+    id: UUID
+    r2_key: str
+    sort_order: int
+
+
 class IClaimQueryPort(Protocol):
-    def list_claims_for_found_report(self, found_id: UUID): ...
+    def require_independent(self, found_id: UUID, reporter_id: UUID) -> None: ...
+    def list_claims_for_found_report(
+        self, found_id: UUID
+    ) -> tuple[list[ReviewClaim], dict[UUID, list[Evidence]]]: ...
     def count_past_rejections(self, user_id: UUID) -> int: ...
-    def list_queue_grouped_by_found(self, status_tab, page, page_size): ...
+    def list_queue_grouped_by_found(
+        self, status_tab, page, page_size
+    ) -> tuple[int, list[QueueGroup]]: ...
     def list_finder_handovers(self, finder_user_id: UUID): ...
     def get_dashboard_claim_stats(self, now_utc): ...
 

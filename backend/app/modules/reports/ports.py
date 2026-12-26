@@ -25,6 +25,10 @@ class ImageFeatureVector:
     phash_hex: str
 
 
+class IClaimParticipationPort(Protocol):
+    def has_claim(self, found_id: UUID, actor: UUID) -> bool: ...
+
+
 class IImageFeaturePort(Protocol):
     def extract_features(self, image: Image.Image) -> ImageFeatureVector | None: ...
 
@@ -53,6 +57,44 @@ class MatchingCandidateReport:
     images: tuple[ImageFeatureVector, ...]
 
 
+@dataclass(frozen=True)
+class OriginalImage:
+    image_id: UUID
+    orig_r2_key: str
+    sort_order: int
+
+
+@dataclass(frozen=True)
+class ReviewReport:
+    id: UUID
+    reporter_id: UUID
+    type: str
+    case_code: str
+    status: str
+    title: str
+    category_code: str
+    public_description: str
+    masked_identifier: str | None
+    occurred_at: datetime
+    created_at: datetime
+    handover_mode: str | None
+    desk_name: str | None
+    desk_locker_detail: str | None
+    finder_contact_info: str | None
+    preferred_meetup_note: str | None
+    secret_verification_note: str | None
+
+
+@dataclass(frozen=True)
+class LinkedLost:
+    id: UUID
+    case_code: str
+    title: str
+    created_at: datetime
+    private_proof_note: str | None
+    reporter_id: UUID
+
+
 class IReportReadPort(Protocol):
     def reporter_id(self, report_id: UUID) -> UUID: ...
     def claim_card(self, report_id: UUID) -> dict: ...
@@ -70,7 +112,10 @@ class IReportReadPort(Protocol):
         *,
         source: MatchingCandidateReport,
     ) -> list[MatchingCandidateReport]: ...
-    def get_moderation_report_detail(self, report_id: UUID): ...
+    def get_moderation_report_detail(
+        self, report_id: UUID
+    ) -> tuple[ReviewReport, list[OriginalImage], Category, str | None]: ...
+    def linked_lost_reports(self, report_ids: list[UUID]) -> dict[UUID, LinkedLost]: ...
     def list_report_image_r2_keys(self, report_id: UUID) -> list[str]: ...
     def get_dashboard_report_stats(self): ...
 

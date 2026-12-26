@@ -44,6 +44,11 @@ Là kiểm duyệt viên, tôi muốn mở bàn làm việc đối chiếu 2 c�
 
 ## Dữ liệu & Luật áp dụng
 
+- Tính thời gian chờ từ lần vào trạng thái hiện tại (`claims.updated_at`). Hồ sơ vừa bổ sung bắt đầu lượt chờ duyệt mới. Đúng 24 giờ, 48 giờ hoặc đúng hạn bàn giao vẫn chưa quá hạn. Xếp các tin chờ bổ sung theo thời điểm chờ tăng dần, tin chờ bàn giao theo hạn tăng dần, dùng mã định danh để ổn định phân trang.
+- Theo R2, kiểm duyệt viên là người nhặt hoặc người nộp yêu cầu của cùng tin không xét hồ sơ đó. Ẩn tin khỏi hàng đợi của họ và trả 403 cho hồ sơ, nhật ký và thao tác xét. Người nộp yêu cầu không được cấp ảnh gốc đang che mờ qua API của US-07 dù có vai trò kiểm duyệt viên. Người nhặt vẫn có quyền xem ảnh gốc của mình. Các kiểm duyệt viên khác vẫn xử lý bình thường.
+- Cảnh báo dựa trên các cặp còn hiệu lực, kể cả cặp đã ẩn khỏi danh sách gợi ý cá nhân. Chọn tin mất khớp cao nhất của người khác còn mở. Điểm và thông tin liên kết chỉ trả về bàn làm việc.
+- Lịch sử được dựng từ mốc độ dài văn bản ghi trong nhật ký mỗi lần hỏi và phần bổ sung đóng dấu giờ Việt Nam của US-12. Thông báo yêu cầu bổ sung và từ chối dẫn về `/reports/{foundReportId}?claimId={claimId}`. Nội dung lý do chỉ nằm trong hồ sơ và nhật ký, không đưa lên thông báo.
+
 - `moderation/presentation/router.py` (Tầng 4 DAG) sở hữu toàn bộ route `/api/v1/moderation/*`, gọi `reports.ports`, `claims.ports`, `matching.ports`, `platform.ports.IAuditLogReader`.
 - Tuân thủ `R1`, `R2`, `R3`, `R5`, `R6`, `R11`.
 
