@@ -1,3 +1,4 @@
+import { apiClient } from '../../shared/apiClient'
 import { useEffect, useState } from 'react'
 import { Backpack, BookOpen, IdCard, KeyRound, Package, Smartphone, Wallet, Watch,
   type LucideIcon } from 'lucide-react'
@@ -15,7 +16,7 @@ export type Catalog = { categories: Category[], zones: Zone[] }
 export type Selection = { categoryCode: string, zoneCode: string }
 
 async function read<T>(path: string, signal: AbortSignal): Promise<T[]> {
-  const response = await fetch('/api/v1/catalog/' + path, { signal })
+  const response = await apiClient('/api/v1/catalog/' + path, { signal })
   if (!response.ok) throw new Error()
   const items = await response.json()
   if (!Array.isArray(items)) throw new Error()

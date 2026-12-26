@@ -29,6 +29,9 @@ Là người dùng trên cả điện thoại và laptop, tôi muốn ứng dụ
 
 Không tạo endpoint mới; tiêu thụ `/health` (đọc `demoMode`), `/api/v1/auth/me`, `/api/v1/auth/refresh`.
 
+- `frontend/src/shared/apiClient.ts` tập trung xử lý 401. Mỗi yêu cầu chỉ được gửi lại một lần, dùng CSRF hiện hành khi ghi. Các yêu cầu xuất phát trước cùng lần làm mới dùng chung kết quả, kể cả khi phản hồi đến muộn. Riêng truy vấn hồ sơ dùng luôn hồ sơ trả về khi làm mới. Không tự gửi lại thao tác đăng nhập, đăng ký, đăng xuất hay làm mới.
+- Nếu hết phiên, bỏ trạng thái đăng nhập. Chỉ chuyển về đăng nhập với `next` nội bộ cho trang cần xác thực. Mất kết nối không đồng nghĩa hết phiên.
+
 ## Dữ liệu & Luật áp dụng
 
 - Không thay đổi DB. Tuân thủ `R1` (CSRF + single-flight refresh), `R10` (cold-start UX), `R11`.
@@ -36,6 +39,8 @@ Không tạo endpoint mới; tiêu thụ `/health` (đọc `demoMode`), `/api/v1
 ## Giao diện
 
 - Cung cấp các component dùng chung trong `frontend/src/shared/`: `AppShell`, `ChainOfCustodyStrip` (hỗ trợ `DROPPED_AT_DESK`/`HELD_BY_FINDER`/`LOST`/`CLOSED`/`REMOVED`), `NoticeBanner`, `AccessibleDialog`, `BlurredPrivacyImage`, `ColdStartBanner`, `StatusLabelMap`.
+- Các tệp `AppShell.tsx`, `components.tsx`, `StatusLabelMap.ts`, `shell.css`, `styles/tokens.css` và `shared.test.tsx` tuân theo mục 3, 5 và 6 của tài liệu giao diện. Dùng thanh dưới cho màn hình chưa đủ chỗ cho điều hướng laptop. Giữ khung riêng ở trang xác thực. Liên kết bàn giao mở `/moderation/queue?tab=AWAITING_HANDOVER`. Số gợi ý và thông báo chỉ hiện khi có dữ liệu thật.
+- Nút thử lại khi máy chủ khởi động tải lại trang, không gửi lại biểu mẫu. Khi ảnh lỗi, chỉ tự xin lại URL cùng phiên bản một lần. Nhãn trạng thái tách riêng theo nhóm để phân biệt chờ bổ sung trong hàng đợi và trong yêu cầu nhận đồ.
 
 ## Kiểm thử (TDD — Viết trước khi code)
 

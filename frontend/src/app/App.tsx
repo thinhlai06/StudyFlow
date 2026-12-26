@@ -1,24 +1,35 @@
-import { ShieldCheck } from 'lucide-react'
-import { AuthPage, AccountLinks } from '../features/auth/AuthPage'
+import { ArrowRight, Backpack, KeyRound, MapPin, Search } from 'lucide-react'
+import { AuthPage } from '../features/auth/AuthPage'
 import { CatalogPreview } from '../features/reports/CatalogFields'
 import { LostReport } from '../features/reports/LostReport'
+import { AppShell } from '../shared/AppShell'
+import { ColdStartBanner } from '../shared/components'
 import './App.css'
+
+function Home() {
+  return <main className="welcome">
+    <section className="cf-intro">
+      <div>
+        <h1>CampusFind</h1>
+        <p>Tìm và trao trả đồ thất lạc trong khuôn viên trường.</p>
+        <a className="cf-action" href="/reports/new">Tôi bị mất đồ <ArrowRight size={16} aria-hidden="true" /></a>
+      </div>
+      <div className="cf-art" aria-hidden="true">
+        <Backpack size={78} /><KeyRound size={26} /><MapPin size={28} /><Search size={28} />
+      </div>
+    </section>
+    <p role="status">Bảng tin đang được chuẩn bị. Bạn có thể xem trước danh mục và khu vực.</p>
+    <CatalogPreview />
+  </main>
+}
 
 export function App() {
   const edit = location.pathname.match(/^\/reports\/([a-f0-9-]{36})\/edit$/i)
-  if (location.pathname === '/reports/new' || edit) return <LostReport id={edit?.[1]} />
-  if (location.pathname === '/login' || location.pathname === '/register') {
-    return <AuthPage register={location.pathname === '/register'} />
-  }
-  return (
-    <main className="welcome">
-      <ShieldCheck size={32} strokeWidth={1.75} aria-hidden="true" />
-      <h1>CampusFind</h1>
-      <p>Tìm và trao trả đồ thất lạc trong khuôn viên trường.</p>
-      <p role="status">Bảng tin đang được chuẩn bị.</p>
-      <AccountLinks />
-      <a className="report-start" href="/reports/new">Tôi bị mất đồ</a>
-      <CatalogPreview />
-    </main>
-  )
+  const auth = ['/login', '/register'].includes(location.pathname)
+  return <>
+    <ColdStartBanner />
+    {auth ? <AuthPage register={location.pathname === '/register'} /> : <AppShell>
+      {location.pathname === '/reports/new' || edit ? <LostReport id={edit?.[1]} /> : <Home />}
+    </AppShell>}
+  </>
 }
