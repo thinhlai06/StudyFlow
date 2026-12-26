@@ -98,7 +98,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 | `id` | `UUID` | `PK` | |
 | `report_id` | `UUID` | `FK -> reports.id ON DELETE CASCADE, NOT NULL` | Tối đa 3 ảnh/báo cáo |
 | `orig_r2_key` | `VARCHAR(255)` | `NOT NULL` | Key R2 của `orig.webp` (đã xóa EXIF) |
-| `blur_r2_key` | `VARCHAR(255)` | `NULL` | Key R2 của `blur.webp` (`400px, r=28`, có với `FOUND`) |
+| `blur_r2_key` | `VARCHAR(255)` | `NULL` | Khóa của `blur.webp` (cạnh dài tối đa 400 px, bán kính 28). Tạo cho mọi ảnh nhặt được để có thể bật che mờ ngay khi đổi danh mục. Không có ở tin mất. |
 | `mime_type` | `VARCHAR(40)` | `NOT NULL DEFAULT 'image/webp'` | |
 | `byte_size` | `INT` | `NOT NULL, CHECK (byte_size > 0 AND byte_size <= 5242880)` | Kích thước tệp gốc đã nén WebP |
 | `hsv_histogram` | `JSONB` | `NULL` | Vector Center-Weighted HSV `8×4×4` (~0.6 KB); `NULL` khi chạy `NoOpImageFeatureAdapter` ở Sprint 1 và được điền đầy đủ từ `US-09` (Sprint 2) |

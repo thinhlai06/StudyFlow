@@ -210,6 +210,8 @@ CloseReportRequest:
 
 UpdateReportRequest:
   type: object
+  additionalProperties: false
+  minProperties: 1
   properties:
     title:
       type: string
@@ -226,6 +228,7 @@ UpdateReportRequest:
     maskedIdentifier:
       type: [string, 'null']
       maxLength: 40
+      pattern: '^\*{2,}[0-9A-Za-z]{2,4}$'
     occurredAt:
       type: string
       format: date-time

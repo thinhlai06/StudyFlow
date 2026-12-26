@@ -1,74 +1,21 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
-from secrets import token_hex
-from uuid import UUID, uuid4
+from uuid import UUID
 
 import pytest
-from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import text
 
-from app.main import create_app
 from app.modules.platform.ports import LostReportResolvedEvent, ReportPublishedEvent
 
 ROOT = "/api/v1/reports"
-ORIGIN = "http://localhost:8000"
 
 
 def photo():
     data = BytesIO()
     Image.new("RGB", (80, 40), "blue").save(data, "PNG")
     return ("images", ("item.png", data.getvalue(), "image/png"))
-
-
-@pytest.fixture
-def clients(local_settings):
-    settings = local_settings.model_copy(
-        update={
-            "allowed_origins": ORIGIN,
-            "allowed_email_domains": "",
-            "cookie_secure": False,
-            "jwt_secret_key": None,
-        }
-    )
-    app = create_app(settings)
-    users = []
-
-    def account():
-        client = TestClient(app, base_url=ORIGIN, headers={"Origin": ORIGIN})
-        email = f"{uuid4()}@example.test"
-        response = client.post(
-            "/api/v1/auth/register",
-            json={
-                "email": email,
-                "password": token_hex(12),
-                "fullName": "Hà Nguyễn",
-            },
-        )
-        assert response.status_code == 201
-        users.append(UUID(response.json()["id"]))
-        client.headers.update({"X-CSRF-Token": client.cookies["csrf_token"]})
-        return client
-
-    try:
-        yield account(), account(), TestClient(app, base_url=ORIGIN)
-    finally:
-        with app.state.engine.begin() as db:
-            if db.scalar(text("SELECT to_regclass('reports')")):
-                db.execute(
-                    text("""
-                    DELETE FROM storage_cleanup_queue WHERE split_part(r2_key,'/',2) IN (
-                        SELECT id::text FROM reports WHERE reporter_id=ANY(:users))
-                """),
-                    {"users": users},
-                )
-                db.execute(
-                    text("DELETE FROM reports WHERE reporter_id=ANY(:users)"),
-                    {"users": users},
-                )
-            db.execute(text("DELETE FROM users WHERE id=ANY(:users)"), {"users": users})
-        app.state.engine.dispose()
 
 
 @pytest.fixture

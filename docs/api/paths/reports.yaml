@@ -101,6 +101,9 @@
       Với LOST, bỏ trống zoneCode khi không nhớ khu vực. Ảnh JPEG, PNG hoặc WebP tối đa 5 MiB mỗi tệp. Không gửi thông tin liên hệ trong mô tả công khai.
       Khi `maskedIdentifier` khác rỗng, bắt buộc khớp `^\*{2,}[0-9A-Za-z]{2,4}$` và không chứa `>= 5` số liên tiếp (R2).
       Với `FOUND` thuộc 3 nhóm nhạy cảm (`forceBlurFound=true`), server cưỡng chế `blurPublicPhoto=true`.
+      Khi tạo FOUND, thiếu hình thức giữ, tên quầy hoặc liên hệ tương ứng trả 400. Nhóm nhạy cảm do người nhặt giữ cần ghi chú riêng tối thiểu 10 ký tự.
+      Chỉ nhận mã đã che trên thẻ. Không cho chuỗi từ 8 chữ số liền nhau trong tiêu đề hoặc mô tả công khai tin nhặt được.
+      Gợi ý chỉ được gắn lúc tạo. Trả 404 nếu không tìm thấy tin mất, 409 nếu sai loại hoặc không còn mở, 403 nếu tự gợi ý.
     operationId: createReport
     security:
       - accessCookie: []
@@ -129,6 +132,7 @@
               maskedIdentifier:
                 type: [string, 'null']
                 maxLength: 40
+                pattern: '^\*{2,}[0-9A-Za-z]{2,4}$'
               occurredAt:
                 type: string
                 format: date-time
@@ -179,6 +183,10 @@
         $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':
         $ref: ../common/responses.yaml#/responses/Forbidden
+      '404':
+        $ref: ../common/responses.yaml#/responses/NotFound
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
       '422':
         $ref: ../common/responses.yaml#/responses/UnprocessableEntity
       '429':
@@ -213,6 +221,7 @@
   patch:
     tags: [Reports]
     summary: Cập nhật báo cáo của chính mình (khóa trường nhạy cảm/lưu giữ khi FOUND != OPEN — R7)
+    description: Kiểm tra toàn bộ giá trị sau khi ghép với tin hiện tại. Đổi cách giữ sẽ xóa thông tin riêng của cách giữ cũ. Không cho đổi liên kết tin mất. Khóa mọi thay đổi khi tin không còn mở.
     operationId: updateReport
     security:
       - accessCookie: []
@@ -363,6 +372,7 @@
     description: |
       - `variant=public`: trả Presigned GET 15 phút (`public, max-age=600`). Với `LOST` trả ảnh công khai đã xóa EXIF; với `FOUND` có `blur_public_photo=true` trả `blur.webp`; với `FOUND` thuộc 5 nhóm không nhạy cảm đã tắt che mờ (`blur_public_photo=false`) trả ảnh công khai không mờ.
       - `variant=orig`: trên `FOUND` đang `blur_public_photo=true`, chỉ cấp Presigned GET 5 phút (`Cache-Control: private, no-store`) cho `found_report.reporter_id` và `MODERATOR` (Guest trả `401`, User khác & Claimant trả `403`).
+      - Khi ảnh công khai không che mờ, hai lựa chọn cùng trả liên kết công khai đã xóa siêu dữ liệu. Ẩn tin đã đóng hoặc gỡ với người ngoài.
     operationId: getReportImageUrl
     security:
       - {}
@@ -387,6 +397,8 @@
         $ref: ../common/responses.yaml#/responses/Forbidden
       '404':
         $ref: ../common/responses.yaml#/responses/NotFound
+      '422':
+        $ref: ../common/responses.yaml#/responses/UnprocessableEntity
 
 /api/v1/me/reports:
   get:

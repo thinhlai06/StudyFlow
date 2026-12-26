@@ -5,13 +5,16 @@ from math import ceil
 from threading import Lock
 from uuid import uuid4
 
+from app.modules.notifications.ports import INotificationService
 from app.modules.platform.ports import (
+    ConflictError,
     DomainError,
     LostReportResolvedEvent,
     NotFoundError,
     ReportPublishedEvent,
 )
 
+from ..domain.found import check_hint
 from ..domain.lost import LimitReached, check_count, check_edit, public_fields
 
 
@@ -67,11 +70,14 @@ class Reports:
         text,
         delete_objects,
         cleanup_errors,
+        blur,
+        notifications: INotificationService,
     ):
         self.repo, self.work, self.storage, self.queue = repo, work, storage, queue
         self.clock, self.events, self.limits = clock, events, limits
         self.delete_objects = delete_objects
         self.cleanup_errors = cleanup_errors
+        self.blur, self.notifications = blur, notifications
         self.catalog, self.encode, self.features, self.text = (
             catalog,
             encode,
@@ -80,15 +86,15 @@ class Reports:
         )
 
     def detail(self, ident, user):
-        row = self.repo.read(ident)
+        row, photos = self.repo.detail(ident)
         if row["status"] in {"CLOSED", "REMOVED"} and not (
             user and (user.id == row["reporter_id"] or user.role == "MODERATOR")
         ):
             raise NotFoundError("Không tìm thấy tin.", code="REPORT_NOT_FOUND")
-        return row, self.repo.photos(ident)
+        return row, photos
 
     @contextmanager
-    def upload(self, ident, files):
+    def upload(self, ident, files, found):
         keys = []
         images = []
         committed = False
@@ -100,7 +106,13 @@ class Reports:
                 vector = self.features.extract_features(data)
                 keys.append(key)
                 self.storage.put_bytes(key, data, "image/webp")
-                images.append((photo, key, len(data), vector))
+                blur_key = None
+                if found:
+                    blur_key = f"reports/{ident}/{photo}/blur.webp"
+                    preview = self.blur(data)
+                    keys.append(blur_key)
+                    self.storage.put_bytes(blur_key, preview, "image/webp")
+                images.append((photo, key, blur_key, len(data), vector))
             yield images
             committed = True
         finally:
@@ -143,11 +155,24 @@ class Reports:
         values = public_fields(data, self.catalog, self.text, now)
         self.limits.reserve(actor, now, len(files), True)
         ident = uuid4()
-        with self.upload(ident, files) as images, self.work:
+        hint = data.get("hintLostReportId")
+        values["hint_lost_report_id"] = hint
+        with self.upload(ident, files, values["type"] == "FOUND") as images, self.work:
             if self.repo.open_count_locked(actor) >= 10:
                 raise LimitReached("OPEN_REPORT_LIMIT")
+            if hint:
+                lost = self.repo.read(hint, lock=True)
+                check_hint(lost, actor)
             self.repo.create(ident, actor, values, now)
             self.repo.add(ident, images, now)
+            if hint:
+                self.notifications.notify(
+                    lost["reporter_id"],
+                    "LOST_HINT_FOUND",
+                    "Có người nhặt được đồ",
+                    f"Có tin nhặt được liên quan đến tin {lost['case_code']} của bạn. Hãy xem kỹ trước khi gửi xác minh.",
+                    f"/reports/{ident}",
+                )
             self.work.commit()
         self.events.publish(ReportPublishedEvent(ident))
         return ident
@@ -167,11 +192,12 @@ class Reports:
         if not files:
             raise DomainError("Vui lòng chọn ảnh.", code="MISSING_IMAGE")
         with self.work:
-            check_edit(self.repo.read(ident), actor)
+            row = self.repo.read(ident)
+            check_edit(row, actor)
             check_count(len(self.repo.photos(ident)) + len(files))
         now = self.clock.now_utc()
         self.limits.reserve(actor, now, len(files))
-        with self.upload(ident, files) as images, self.work:
+        with self.upload(ident, files, row["type"] == "FOUND") as images, self.work:
             check_edit(self.repo.read(ident, lock=True), actor)
             self.repo.add(ident, images, now)
             self.work.commit()
@@ -188,7 +214,12 @@ class Reports:
 
     def close(self, ident, actor, resolution):
         with self.work:
-            check_edit(self.repo.read(ident, lock=True), actor)
+            row = self.repo.read(ident, lock=True)
+            check_edit(row, actor)
+            if row["type"] == "FOUND" and resolution == "RESOLVED":
+                raise ConflictError(
+                    "Chỉ xác nhận sau khi bàn giao.", code="HANDOVER_REQUIRED"
+                )
             self.repo.close(ident, resolution, self.clock.now_utc())
             self.work.commit()
         if resolution == "RESOLVED":

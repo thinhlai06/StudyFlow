@@ -10,13 +10,15 @@ from app.modules.platform.ports import (
     tokenize_vietnamese,
 )
 
+from .found import check_public, found_fields
+
 
 class InvalidReport(DomainError):
     status = 422
 
     def __init__(self):
         super().__init__(
-            "Vui lòng kiểm tra lại thông tin báo mất.", code="INVALID_REPORT"
+            "Vui lòng kiểm tra lại thông tin báo cáo.", code="INVALID_REPORT"
         )
 
 
@@ -38,7 +40,7 @@ def validate_time(value: datetime, now: datetime) -> None:
 def check_edit(row, actor):
     if row["reporter_id"] != actor:
         raise ForbiddenError("Bạn không phải chủ tin.", code="NOT_OWNER")
-    if row["status"] != "OPEN" or row["type"] != "LOST":
+    if row["status"] != "OPEN":
         raise ConflictError("Tin đã khóa chỉnh sửa.", code="REPORT_LOCKED")
 
 
@@ -81,7 +83,41 @@ def public_fields(data, catalog, features, now, previous=None):
         validate_time(occurred, now)
     title = title.strip()
     name = zones.get(zone)
+    kind = old.get("type", data.get("type", "LOST"))
+    if kind == "FOUND":
+        check_public(title, desc)
+        extra = found_fields(data, old, catalog.get_category(category))
+    else:
+        if any(
+            data.get(field) is not None
+            for field in (
+                "maskedIdentifier",
+                "secretVerificationNote",
+                "handoverMode",
+                "deskName",
+                "deskLockerDetail",
+                "finderContactInfo",
+                "preferredMeetupNote",
+                "hintLostReportId",
+            )
+        ):
+            raise InvalidReport()
+        extra = dict.fromkeys(
+            (
+                "masked_identifier",
+                "secret_verification_note",
+                "handover_mode",
+                "desk_name",
+                "desk_locker_detail",
+                "finder_contact_info",
+                "preferred_meetup_note",
+            )
+        )
+        extra["blur_public_photo"] = False
+    mask = extra["masked_identifier"]
     return {
+        **extra,
+        "type": kind,
         "title": title,
         "category_code": category,
         "zone_code": zone,
@@ -89,9 +125,9 @@ def public_fields(data, catalog, features, now, previous=None):
         "public_description": desc,
         "occurred_at": occurred.astimezone(UTC),
         "search_text_ascii": normalize_vietnamese_ascii(
-            " ".join(filter(None, [title, desc, name]))
+            " ".join(filter(None, [title, desc, mask, name]))
         ),
-        "text_term_counts": features.extract_term_counts(title, desc, None, name),
+        "text_term_counts": features.extract_term_counts(title, desc, mask, name),
     }
 
 
