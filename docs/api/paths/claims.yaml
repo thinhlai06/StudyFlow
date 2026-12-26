@@ -5,7 +5,10 @@
     tags: [Claims]
     summary: Gửi yêu cầu nhận đồ (Claim) kèm bằng chứng bí mật và tối đa 2 ảnh chứng minh
     description: |
-      Chặn self-claim (`403`), chặn gửi lên `LOST` hoặc `FOUND` không ở `OPEN`/`UNDER_VERIFICATION` (`409`), và chặn trùng Claim đang mở (`409` qua partial unique index R5).
+      Trả 400 khi gửi lên tin mất, sai loại liên kết, sai nội dung hoặc ảnh. Trả 403 khi tự nhận đồ mình đăng hoặc liên kết tin của người khác.
+      Trả 404 nếu thiếu tin tham chiếu hoặc tin nhặt đã đóng hay bị gỡ. Trả 409 nếu tin nhặt đang chờ bàn giao hoặc đã giải quyết,
+      tin mất không còn mở hoặc người gửi đã có yêu cầu hoạt động trên cùng món đồ.
+      Mỗi ảnh tối đa 5 MiB. Thông báo cho kiểm duyệt viên, không gửi người nhặt. Phản hồi riêng tư không được lưu đệm.
       Áp dụng giới hạn tải ảnh `20 ảnh/giờ/user` (v1.0) và mở rộng chống spam Claim (`CLAIM_MAX_ATTEMPTS_REACHED` / `CLAIM_COOLDOWN_ACTIVE` kèm `Retry-After`) ở `CR-01` (`429`).
     operationId: submitClaim
     security:
@@ -95,6 +98,7 @@
     tags: [Claims]
     summary: Xem chi tiết một Claim của chính mình (chứa handoverCode khi APPROVED — R6)
     operationId: getMyClaimDetail
+    description: Chỉ người nộp xem được hồ sơ cá nhân. Kiểm duyệt viên xem qua bàn kiểm duyệt. Không lưu đệm.
     responses:
       '200':
         description: Chi tiết Claim cá nhân.
@@ -117,7 +121,8 @@
     summary: Bổ sung bằng chứng khi Claim ở trạng thái NEED_MORE_INFO (tổng ảnh tích lũy tối đa 2)
     description: |
       Nối thêm `additionalProof` kèm mốc thời gian vào lịch sử bằng chứng; tổng số ảnh chứng minh tích lũy của Claim (cũ + mới) không vượt quá `2` ảnh (`400` nếu vượt).
-      Đưa Claim về `PENDING` và gửi thông báo `CLAIM_SUPPLEMENTED` cho Kiểm duyệt viên.
+      Đưa yêu cầu về chờ duyệt. Thông báo cho người đã hỏi hoặc cho tất cả kiểm duyệt viên nếu chưa có người phụ trách.
+      Chỉ người nộp được bổ sung. Giới hạn từng ảnh và tổng lượt tải như khi tạo yêu cầu.
     operationId: supplementClaim
     security:
       - accessCookie: []
@@ -172,7 +177,7 @@
         csrfHeader: []
     responses:
       '200':
-        description: Claim đã chuyển WITHDRAWN; tin FOUND quay về OPEN nếu hết Claim mở.
+        description: Đã rút yêu cầu. Chỉ mở lại tin đang xác minh khi hết yêu cầu hoạt động. Giữ nguyên tin đang chờ bàn giao.
         content:
           application/json:
             schema:
@@ -233,6 +238,7 @@
   get:
     tags: [Claims]
     summary: Lấy Presigned GET URL (5 phút, private no-store) cho ảnh chứng minh Claim (chỉ Claimant & Moderator — R2)
+    description: Người nhặt luôn nhận 403 trên chính tin mình đăng, kể cả khi có vai trò kiểm duyệt.
     operationId: getClaimEvidenceImageUrl
     responses:
       '200':

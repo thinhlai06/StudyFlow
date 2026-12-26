@@ -102,6 +102,37 @@ class ReportRepository:
             {"id": actor},
         )
 
+    def lock_reports_for_update(self, report_ids):
+        rows = self.db.execute(
+            text("""
+            SELECT id,reporter_id,type,status FROM reports
+            WHERE id=ANY(:ids) ORDER BY id ASC FOR UPDATE
+        """),
+            {"ids": report_ids},
+        ).mappings()
+        result = {row.id: row for row in rows}
+        if len(result) != len(set(report_ids)):
+            raise NotFoundError("Không tìm thấy tin.", code="REPORT_NOT_FOUND")
+        return result
+
+    def mark_under_verification(self, found_id):
+        self.db.execute(
+            text("""
+            UPDATE reports SET status='UNDER_VERIFICATION',updated_at=now()
+            WHERE id=:id AND type='FOUND' AND status='OPEN'
+        """),
+            {"id": found_id},
+        )
+
+    def mark_open(self, found_id):
+        self.db.execute(
+            text("""
+            UPDATE reports SET status='OPEN',updated_at=now()
+            WHERE id=:id AND type='FOUND' AND status='UNDER_VERIFICATION'
+        """),
+            {"id": found_id},
+        )
+
     def create(self, ident, actor, values, now):
         if values["type"] == "FOUND":
             prefix = "FND"

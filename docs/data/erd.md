@@ -202,3 +202,5 @@ US-06 bổ sung mã hồ sơ vào dữ liệu tìm kiếm của các tin đã t�
 US-07 chỉ đọc quan hệ giữa báo cáo, người đăng và ảnh hiện có. Không cần thay đổi cấu trúc dữ liệu.
 
 US-10 đọc cặp gợi ý từ hai phía và kiểm tra trạng thái của cả hai tin. Chỉ người đăng tin mất có quyền ẩn cặp. Không thay đổi khóa, cột hay chỉ mục.
+
+US-12 tạo `claims` và `claim_evidence_images`. Một yêu cầu tham chiếu một tin nhặt và có thể liên kết một tin mất của người nộp. Hai vị trí ảnh dùng chung cho mọi lần gửi. Rút yêu cầu tạm giữ đồng thời xóa trạng thái trước tạm giữ. Hai chỉ mục duy nhất có điều kiện bảo vệ quyền nhận đồ và ngăn yêu cầu trùng.

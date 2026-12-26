@@ -22,6 +22,9 @@ from app.modules.auth.infrastructure.security import (
     local_secret,
 )
 from app.modules.auth.presentation.http import check_write, register_auth
+from app.modules.claims.application.service import Claims
+from app.modules.claims.infrastructure.repository import ClaimRepository
+from app.modules.claims.presentation.http import register_claims
 from app.modules.matching.application.service import MatchingService
 from app.modules.matching.domain.images import LightweightImageFeatureAdapter
 from app.modules.matching.domain.terms import TextFeatures
@@ -51,12 +54,13 @@ from app.modules.platform.presentation.http import (
 from app.modules.reports.application.reports import Reports, UploadLimits
 from app.modules.reports.domain.lost import LimitReached
 from app.modules.reports.infrastructure.catalog import load_catalog
-from app.modules.reports.infrastructure.images import prepare_image
+from app.modules.reports.infrastructure.images import prepare_image, webp
 from app.modules.reports.infrastructure.matching import MatchingReports
 from app.modules.reports.infrastructure.reports import ReportRepository
 from app.modules.reports.ports import ICampusCatalogPort
 from app.modules.reports.presentation.catalog import register_catalog
 from app.modules.reports.presentation.reports import (
+    ImageRoute,
     preview,
     public_fields,
     register_reports,
@@ -255,6 +259,31 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
 
     app.state.report_session = report_session
     register_reports(app)
+
+    @contextmanager
+    def claim_session():
+        if engine is None or storage is None:
+            raise HTTPException(503)
+        snapshot = catalog()
+        with Session(engine) as db:
+            yield Claims(
+                ClaimRepository(db),
+                SqlAlchemyUnitOfWork(db),
+                ReportRepository(db),
+                MatchingReports(db, text_model(), snapshot, storage, public_card),
+                Users(db),
+                notifications(db),
+                app.state.clock,
+                storage,
+                StorageCleanupQueue(db, app.state.clock),
+                app.state.upload_limits,
+                webp,
+                delete_objects,
+                (OSError, SQLAlchemyError),
+            )
+
+    app.state.claim_session = claim_session
+    register_claims(app, ImageRoute)
 
     @contextmanager
     def matching_session():

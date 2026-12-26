@@ -21,6 +21,8 @@ ClaimEvidencePhoto:
       format: uuid
     sortOrder:
       type: integer
+      minimum: 0
+      maximum: 1
 
 PickupSlipInfo:
   type: object
@@ -50,9 +52,13 @@ PickupSlipInfo:
 
 ClaimDetailResponse:
   type: object
+  description: Chỉ dành cho người nộp. Ảnh chỉ chứa mã và thứ tự. Dùng API cấp liên kết riêng để xem từng ảnh.
   required:
     - id
     - foundReport
+    - lostReportId
+    - moderatorNote
+    - pickupSlip
     - status
     - proofText
     - evidencePhotos

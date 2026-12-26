@@ -1,0 +1,106 @@
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+
+from app.modules.platform.ports import ConflictError, NotFoundError
+
+
+class ClaimRepository:
+    def __init__(self, db):
+        self.db = db
+
+    def parent(self, ident):
+        found = self.db.scalar(
+            text("SELECT found_report_id FROM claims WHERE id=:id"), {"id": ident}
+        )
+        if found is None:
+            raise NotFoundError("Không tìm thấy yêu cầu.", code="CLAIM_NOT_FOUND")
+        return found
+
+    def get(self, ident, *, lock=False):
+        statement = """
+            SELECT id,found_report_id,lost_report_id,claimant_id,status,proof_text,
+                   moderator_note,reviewed_by_id,handover_attempts,created_at,updated_at
+            FROM claims WHERE id=:id
+        """
+        if lock:
+            statement += " FOR UPDATE"
+        row = self.db.execute(text(statement), {"id": ident}).one_or_none()
+        if row is None:
+            raise NotFoundError("Không tìm thấy yêu cầu.", code="CLAIM_NOT_FOUND")
+        return row
+
+    def create(self, ident, actor, found, lost, proof, now):
+        try:
+            self.db.execute(
+                text("""
+                INSERT INTO claims(id,found_report_id,lost_report_id,claimant_id,status,proof_text,created_at,updated_at)
+                VALUES (:id,:found,:lost,:actor,'PENDING',:proof,:now,:now)
+            """),
+                {
+                    "id": ident,
+                    "found": found,
+                    "lost": lost,
+                    "actor": actor,
+                    "proof": proof,
+                    "now": now,
+                },
+            )
+        except IntegrityError as error:
+            if error.orig.diag.constraint_name != "uq_claims_one_open_per_user_report":
+                raise
+            raise ConflictError(
+                "Bạn đã gửi yêu cầu cho món đồ này.", code="ACTIVE_CLAIM"
+            ) from None
+
+    def images(self, ident):
+        return self.db.execute(
+            text("""
+            SELECT id,r2_key,sort_order FROM claim_evidence_images WHERE claim_id=:id ORDER BY sort_order
+        """),
+            {"id": ident},
+        ).all()
+
+    def add_images(self, ident, images, start, now):
+        if images:
+            self.db.execute(
+                text("""
+                INSERT INTO claim_evidence_images(id,claim_id,r2_key,byte_size,sort_order,created_at)
+                VALUES (:id,:claim,:key,:size,:position,:now)
+            """),
+                [
+                    {
+                        "id": image,
+                        "claim": ident,
+                        "key": key,
+                        "size": size,
+                        "position": i,
+                        "now": now,
+                    }
+                    for i, (image, key, size) in enumerate(images, start)
+                ],
+            )
+
+    def supplement(self, ident, proof, now):
+        self.db.execute(
+            text("""
+            UPDATE claims SET status='PENDING',proof_text=:proof,updated_at=:now WHERE id=:id
+        """),
+            {"id": ident, "proof": proof, "now": now},
+        )
+
+    def withdraw(self, ident, now):
+        self.db.execute(
+            text("""
+            UPDATE claims SET status='WITHDRAWN',pre_hold_status=NULL,updated_at=:now WHERE id=:id
+        """),
+            {"id": ident, "now": now},
+        )
+
+    def has_active(self, found_id):
+        return self.db.scalar(
+            text("""
+            SELECT EXISTS(SELECT 1 FROM claims WHERE found_report_id=:id
+                AND status IN ('PENDING','NEED_MORE_INFO','ON_HOLD','APPROVED'))
+        """),
+            {"id": found_id},
+        )
