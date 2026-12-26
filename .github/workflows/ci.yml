@@ -22,11 +22,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - name: Reject legacy .NET files
+      - name: Reject legacy project and source files
         run: |
           legacy_files=$(git ls-files -- ':(icase)*.sln' ':(icase)*.csproj' ':(icase)*.cs')
           if [[ -n "$legacy_files" ]]; then
-            echo "Unexpected .NET files in the repository:" >&2
+            echo "Unexpected legacy files in the repository:" >&2
             echo "$legacy_files" >&2
             exit 1
           fi
