@@ -115,3 +115,15 @@ test('retry of a failed write marks the inbox read', async () => {
   expect(screen.queryByText('9+')).toBeNull()
   expect(screen.queryByRole('alert')).toBeNull()
 })
+
+
+test('expired reports use a clock and Vietnamese copy',async()=>{
+  connect().mockResolvedValueOnce(Response.json({...data,items:[{
+    ...first,type:'REPORT_EXPIRED',title:'Tin của bạn đã hết hạn',targetUrl:'/me',
+  }]}))
+  render(<NotificationPopover />)
+  fireEvent.click(await screen.findByText('9+'))
+  const entry=screen.getByRole('button',{name:/Tin của bạn đã hết hạn/})
+  expect(entry.querySelector('.lucide-clock')).toBeTruthy()
+  expect(entry.textContent).not.toContain('REPORT_EXPIRED')
+})

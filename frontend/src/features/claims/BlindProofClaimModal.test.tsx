@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ReportDetail } from '../reports/ReportDetail'
 
@@ -74,6 +74,7 @@ test('does not offer to copy a locked pickup code',async()=>{
 })
 afterEach(()=>{
   cleanup()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   document.cookie='csrf_token=; Max-Age=0; Path=/'
   history.replaceState(null,'','/')
@@ -139,4 +140,48 @@ test('a held claim allows withdrawal but no supplement or new claim', async () =
   expect(screen.getByRole('button',{name:'Rút yêu cầu'})).toBeTruthy()
   expect(screen.queryByRole('button',{name:'Gửi xác minh'})).toBeNull()
   expect(screen.queryByRole('textbox')).toBeNull()
+})
+
+
+async function throttle(code:string, delay?:string) {
+  const api = mount()
+  const field = await screen.findByRole('textbox')
+  fireEvent.change(field,{target:{value:proof}})
+  const send = screen.getByRole('button',{name:'Gửi yêu cầu nhận đồ'}) as HTMLButtonElement
+  await waitFor(()=>expect(send.disabled).toBe(false))
+  api.mockResolvedValueOnce(Response.json({code},{status:429,headers:delay ? {'Retry-After':delay} : {}}))
+  vi.useFakeTimers()
+  await act(async()=>{ fireEvent.click(send) })
+  return {send,api,field:field as HTMLTextAreaElement}
+}
+
+test('counts down to manual retry without losing the linked proof',async()=>{
+  const {send,api,field} = await throttle('CLAIM_COOLDOWN_ACTIVE','61')
+  expect(screen.getByRole('timer').textContent).toContain('1 phút 01 giây')
+  expect(send.disabled).toBe(true)
+  await act(()=>vi.advanceTimersByTimeAsync(60000))
+  expect(screen.getByRole('timer').textContent).toContain('1 giây')
+  expect(send.disabled).toBe(true)
+  await act(()=>vi.advanceTimersByTimeAsync(1000))
+  expect(screen.queryByRole('timer')).toBeNull()
+  expect(field.value).toBe(proof)
+  expect(send.disabled).toBe(false)
+  expect(api.mock.calls.filter(([,init])=>init?.method==='POST')).toHaveLength(1)
+  await act(async()=>{ fireEvent.click(send) })
+  expect(screen.getByText('Chờ duyệt')).toBeTruthy()
+})
+
+test('maximum attempts locks submission without inventing a retry time',async()=>{
+  const {send,field} = await throttle('CLAIM_MAX_ATTEMPTS_REACHED')
+  expect(screen.getByRole('alert').textContent).toMatch(/đủ 3 yêu cầu/)
+  expect(screen.queryByRole('timer')).toBeNull()
+  expect(send.disabled).toBe(true)
+  expect(field.value).toBe(proof)
+})
+
+test('missing cooldown header does not imply an upload error or permanent lock',async()=>{
+  const {send} = await throttle('CLAIM_COOLDOWN_ACTIVE')
+  expect(screen.getByRole('alert').textContent).toMatch(/15 phút/)
+  expect(screen.queryByRole('timer')).toBeNull()
+  expect(send.disabled).toBe(false)
 })
