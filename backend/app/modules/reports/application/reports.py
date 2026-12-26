@@ -85,15 +85,19 @@ class Reports:
             text,
         )
 
-    def feed(self, params):
+    def feed(self, params, *, owner=None):
         query = FeedQuery.parse(params, self.catalog)
-        rows, count = self.repo.feed(query)
-        return rows, query.terms, {
-            "page": query.page,
-            "pageSize": query.size,
-            "totalItems": count,
-            "totalPages": (count + query.size - 1) // query.size,
-        }
+        rows, count = self.repo.feed(query, owner=owner)
+        return (
+            rows,
+            query.terms,
+            {
+                "page": query.page,
+                "pageSize": query.size,
+                "totalItems": count,
+                "totalPages": (count + query.size - 1) // query.size,
+            },
+        )
 
     def detail(self, ident, user):
         row, photos = self.repo.detail(ident)

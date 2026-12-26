@@ -339,3 +339,144 @@ def test_found_upload_decodes_once_and_scores_clean_oriented_pixels(
     assert preview["isBlurred"]
     with original(BytesIO(owner.get(preview["previewUrl"]).content)) as blurred:
         assert blurred.size == (200, 400) and not blurred.getexif()
+
+
+def matches(ident):
+    return ROOT + str(ident) + "/matches"
+
+
+def test_list_matches_by_role(clients):
+    owner, finder, guest = clients
+    lost = publish(owner)
+    found = publish(finder, False, True)
+    assert guest.get(matches(lost)).status_code == 401
+    assert finder.get(matches(lost)).status_code == 403
+    assert owner.get(matches(uuid4())).status_code == 404
+    with owner.app.state.engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE match_candidates SET text_score=0.65 WHERE lost_report_id=:id"
+            ),
+            {"id": lost},
+        )
+    for actor, source, target in [(owner, lost, found), (finder, found, lost)]:
+        response = actor.get(matches(source))
+        assert response.status_code == 200
+        assert "no-store" in response.headers["cache-control"]
+        body = response.json()
+        assert (body["reportId"], body["threshold"], body["scorerVersion"]) == (
+            source,
+            0.55,
+            "v1.0",
+        )
+        (item,) = body["items"]
+        assert item["candidateReport"]["id"] == target
+        assert item["moderatorBreakdown"] is None
+        assert item["studentBreakdown"]["textBandPercent"] == 70
+        assert item["studentBreakdown"]["imageBandPercent"] is None
+        assert 2 <= len(item["publicReasons"]) <= 4
+        assert item["confidenceTier"] == "HIGH"
+        if target == found:
+            assert item["candidateReport"]["thumbnail"]["isBlurred"]
+        for field in (
+            "totalScore",
+            "textScore",
+            "imageScore",
+            "contextScore",
+            "DauKiemRieng",
+            "BiMatRiengTu",
+            "QuayRieng",
+            "ownerDetails",
+            "orig.webp",
+        ):
+            assert field not in response.text
+    with owner.app.state.engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE users SET role='MODERATOR' WHERE id=(SELECT reporter_id FROM reports WHERE id=:id)"
+            ),
+            {"id": found},
+        )
+    (staff,) = finder.get(matches(lost)).json()["items"]
+    scores = staff["moderatorBreakdown"]
+    assert scores["textScore"] == 0.65 and scores["imageScore"] is None
+    assert 0.8 <= scores["totalScore"] <= 1 and 0 < scores["contextScore"] <= 1
+    assert len(notices(owner)) == 1
+
+
+def test_top_active_before_limit_and_inactive_source(clients):
+    owner, finder, _ = clients
+    seed_candidates(finder)
+    lost = publish(owner, photo=True)
+    with owner.app.state.engine.begin() as db:
+        ids = db.scalars(
+            text(
+                "SELECT found_report_id FROM match_candidates WHERE lost_report_id=:id ORDER BY total_score DESC,id LIMIT 12"
+            ),
+            {"id": lost},
+        ).all()
+        db.execute(
+            text("UPDATE reports SET status='CLOSED' WHERE id=:id"), {"id": ids[0]}
+        )
+        db.execute(
+            text(
+                "UPDATE match_candidates SET is_current=false WHERE found_report_id=:id"
+            ),
+            {"id": ids[1]},
+        )
+    response = owner.get(matches(lost))
+    assert response.status_code == 200
+    assert [i["candidateReport"]["id"] for i in response.json()["items"]] == list(
+        map(str, ids[2:])
+    )
+    assert finder.get(matches(ids[0])).json()["items"] == []
+
+
+def test_dismiss_only_lost_owner_with_csrf_is_durable(clients):
+    owner, finder, guest = clients
+    lost = publish(owner)
+    found = publish(finder, False)
+    (item,) = recalc(owner, lost)
+    url = "/api/v1/matches/" + item["id"] + "/dismiss"
+    assert guest.post(url).status_code == 401
+    assert finder.post(url).status_code == 403
+    assert owner.post(url, headers={"X-CSRF-Token": "wrong"}).status_code == 403
+    assert owner.post(f"/api/v1/matches/{uuid4()}/dismiss").status_code == 404
+    with owner.app.state.engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE users SET role='MODERATOR' WHERE id=(SELECT reporter_id FROM reports WHERE id=:id)"
+            ),
+            {"id": found},
+        )
+    assert finder.post(url).status_code == 403
+    for _ in range(2):
+        result = owner.post(url)
+        assert result.status_code == 204 and not result.content
+    assert owner.get(matches(lost)).json()["items"] == []
+    assert not recalc(finder, found)
+    assert not recalc(owner, lost)
+
+
+def test_own_reports_only_session_owner_and_paginated_history(clients):
+    owner, finder, guest = clients
+    old = publish(owner, photo=True)
+    new = publish(owner, False)
+    publish(finder)
+    url = "/api/v1/me/reports"
+    with owner.app.state.engine.begin() as db:
+        db.execute(
+            text("UPDATE reports SET status='REMOVED' WHERE id=:id"), {"id": old}
+        )
+    assert guest.get(url).status_code == 401
+    assert owner.get(url + "?pageSize=51").status_code == 400
+    for page, expected in [(1, new), (2, old)]:
+        response = owner.get(url, params={"page": page, "pageSize": 1})
+        assert (
+            response.status_code == 200
+            and "no-store" in response.headers["cache-control"]
+        )
+        assert response.json()["meta"]["totalItems"] == 2
+        (card,) = response.json()["items"]
+        assert card["id"] == expected and card["thumbnail"] is None
+        assert "ownerDetails" not in card

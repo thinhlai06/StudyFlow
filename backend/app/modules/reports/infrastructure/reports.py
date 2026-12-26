@@ -10,13 +10,16 @@ class ReportRepository:
     def __init__(self, session):
         self.db = session
 
-    def feed(self, query):
+    def feed(self, query, *, owner=None):
         clauses = ["status = ANY(:statuses)"]
         args = {
             "statuses": list(query.statuses),
             "limit": query.size,
             "offset": (query.page - 1) * query.size,
         }
+        if owner is not None:
+            clauses = ["reporter_id = :owner"]
+            args["owner"] = owner
         for column, name, value in (
             ("type =", "kind", query.kind),
             ("category_code =", "category", query.category),

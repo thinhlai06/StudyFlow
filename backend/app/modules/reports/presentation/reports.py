@@ -167,13 +167,29 @@ def register_reports(app: FastAPI):
     @app.get(ROOT)
     def feed(request: Request, response: Response):
         response.headers["Cache-Control"] = "no-store"
+        return page(request.query_params)
+
+    @app.get("/api/v1/me/reports")
+    def my_reports(request: Request, response: Response):
+        user = app.state.viewer(request)
+        if user is None:
+            raise HTTPException(401)
+        private_response(response)
+        params = {
+            k: v for k, v in request.query_params.items() if k in {"page", "pageSize"}
+        }
+        return page(params, owner=user.id)
+
+    def page(params, *, owner=None):
         with app.state.report_session() as service:
-            rows, terms, meta = service.feed(request.query_params)
+            rows, terms, meta = service.feed(params, owner=owner)
             items = [
                 {
                     **public_fields(service, row),
                     "matchSnippet": snippet(row.title, row.public_description, terms),
-                    "thumbnail": preview(service, row, row) if row.image_id else None,
+                    "thumbnail": preview(service, row, row)
+                    if row.image_id and row.status != "REMOVED"
+                    else None,
                 }
                 for row in rows
             ]

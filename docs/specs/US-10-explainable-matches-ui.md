@@ -31,6 +31,11 @@ Là sinh viên đã đăng tin báo mất (hoặc người nhặt muốn xem tin
 |---|---|---|
 | GET | `/api/v1/reports/{reportId}/matches` | Lấy danh sách gợi ý khớp có giải thích |
 | POST | `/api/v1/matches/{matchId}/dismiss` | Ẩn gợi ý không khớp (chỉ chủ tin `LOST`) |
+| GET | `/api/v1/me/reports` | Lấy các trang tin của chủ phiên để chọn tin mất đang mở hoặc tin nhặt đang mở, đang xác minh |
+
+Đọc gợi ý không tính lại. Chỉ hiển thị cặp còn hiệu lực, chưa ẩn ở cả hai chiều và có hai tin còn nhận đối chiếu. Nếu tin nguồn ngừng nhận gợi ý, danh sách rỗng. Khi bằng điểm, xếp theo mã cặp tăng dần.
+
+Thông báo mở `/matches?reportId=...`. Nếu tin không còn trong bộ chọn, báo rõ và cho chọn lại. Nút xác minh mở bước chuẩn bị trên trang tin nhặt với `foundReportId` và `lostReportId`. US-12 tiếp nhận hai mã này để kiểm tra quyền và nộp bằng chứng khi người dùng xác nhận.
 
 ## Dữ liệu & Luật áp dụng
 

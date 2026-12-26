@@ -7,6 +7,10 @@
     description: |
       Chỉ cấp quyền cho chủ báo cáo (`report.reporter_id`, áp dụng cho cả `LOST` và `FOUND`) hoặc `MODERATOR` (`403` với người dùng khác).
       Sinh viên chỉ nhận phân tầng tin cậy + điểm thành phần làm tròn `ROUND_HALF_UP` bậc 10% (`studentBreakdown`); `MODERATOR` nhận thêm `moderatorBreakdown` điểm thực (R3).
+      Chỉ hiển thị cặp chưa ẩn, còn hiệu lực, đúng phiên bản và đạt ngưỡng.
+      Xếp theo tổng điểm giảm dần, sau đó mã cặp tăng dần. Tin mất phải đang mở, tin nhặt đang mở hoặc đang xác minh.
+      Tin nguồn ngừng nhận gợi ý trả danh sách rỗng. Không tính lại hoặc gửi thông báo khi đọc.
+      Không lưu phản hồi trong bộ nhớ đệm.
     operationId: listMatchesForReport
     responses:
       '200':
@@ -61,6 +65,7 @@
     tags: [Matching]
     summary: Ẩn một gợi ý khớp ("Không phải đồ của tôi" — chỉ chủ tin LOST)
     operationId: dismissMatchCandidate
+    description: Chỉ chủ tin báo mất được ẩn. Cặp đã ẩn không xuất hiện ở cả hai chiều, kể cả sau khi tính lại. Gọi lại vẫn thành công.
     security:
       - accessCookie: []
         csrfHeader: []
