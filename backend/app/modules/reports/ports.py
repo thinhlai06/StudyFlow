@@ -1,0 +1,13 @@
+from typing import Protocol
+
+from .domain.catalog import Category, Zone
+
+
+class ICampusCatalogPort(Protocol):
+    categories: tuple[Category, ...]
+    zones: tuple[Zone, ...]
+
+    def get_category(self, code: str) -> Category | None: ...
+    def get_category_affinity(self, c1: str, c2: str) -> float: ...
+    def get_compatible_category_codes(self, code: str) -> list[str]: ...
+    def get_zone_distance(self, z1: str | None, z2: str | None) -> int | None: ...

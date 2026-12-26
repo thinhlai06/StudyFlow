@@ -54,13 +54,19 @@ test('login handles rate limiting and reveals password only on request', async (
 
 test('keeps account visible with Vietnamese feedback when logout goes offline', async () => {
   document.cookie = 'csrf_token=local-test; Path=/'
-  const request = vi.fn().mockResolvedValueOnce(Response.json({ fullName: 'An Nguyễn' }))
-    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+  const request = vi.fn(async (path: string) => {
+    if (path === '/api/v1/auth/me') return Response.json({ fullName: 'An Nguyễn' })
+    if (path === '/api/v1/auth/logout') throw new TypeError('Failed to fetch')
+    if (path === '/api/v1/catalog/categories') return Response.json([{ code: 'KEYS', name: 'Chìa khóa' }])
+    if (path === '/api/v1/catalog/zones') return Response.json([{ code: 'DORM', name: 'Ký túc xá', adjacentZoneCodes: [] }])
+    throw new Error('Unexpected request')
+  })
   vi.stubGlobal('fetch', request)
   try {
     render(<App />)
     fireEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }))
     expect((await screen.findByRole('alert')).textContent).toMatch(/Chưa thể đăng xuất/)
+    expect(request).toHaveBeenCalledWith('/api/v1/auth/logout', expect.objectContaining({ method: 'POST' }))
     expect(screen.getByText('An Nguyễn')).toBeTruthy()
   } finally {
     document.cookie = 'csrf_token=; Max-Age=0; Path=/'

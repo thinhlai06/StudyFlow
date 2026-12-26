@@ -1,5 +1,6 @@
 import { ShieldCheck } from 'lucide-react'
 import { AuthPage, AccountLinks } from '../features/auth/AuthPage'
+import { CatalogPreview } from '../features/reports/CatalogFields'
 import './App.css'
 
 export function App() {
@@ -13,6 +14,7 @@ export function App() {
       <p>Tìm và trao trả đồ thất lạc trong khuôn viên trường.</p>
       <p role="status">Bảng tin đang được chuẩn bị.</p>
       <AccountLinks />
+      <CatalogPreview />
     </main>
   )
 }

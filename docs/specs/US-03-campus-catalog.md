@@ -60,11 +60,16 @@ Là sinh viên hoặc bộ máy Matching, tôi muốn đọc danh sách danh m�
 
 ## Dữ liệu & Luật áp dụng
 
+- `0003_catalog.py` gieo 13 cạnh kề theo cả hai chiều. `LocationGraph` tính trước khoảng cách bằng BFS cho mỗi tập dữ liệu nạp từ cơ sở dữ liệu. Khoảng cách xa nhất của bản đồ chuẩn là 2. Kiểm thử đường dài 3 bước dùng đồ thị riêng. US-09 quy đổi khoảng cách thành điểm.
+- Trong `backend/app/modules/reports/`, dùng `catalog.py` ở từng lớp domain, application, infrastructure và presentation. Nối bộ đọc tại `composition_root.py`. `get_category` trả `None` khi không tìm thấy. Danh mục tương hợp gồm các mã có điểm dương, theo thứ tự hiển thị. Hai API và danh sách lân cận cùng sắp theo `sortOrder` tăng dần.
+
 - Migration tạo bảng `item_categories`, `campus_zones`, `zone_edges` (kèm `FK ON DELETE CASCADE` & `CHECK (from_zone_code <> to_zone_code)`) và gieo dữ liệu chuẩn idempotent.
 - Công bố `ICampusCatalogPort` (`get_category`, `get_category_affinity`, `get_compatible_category_codes`, `get_zone_distance`) trong `reports/ports.py`.
 - Tuân thủ `R2`, `R8`.
 
 ## Giao diện
+
+- `frontend/src/features/reports/CatalogFields.tsx` và `catalog.css` cung cấp bộ chọn dùng lại cho biểu mẫu đăng tin. Trên trang đầu có thể chọn thử để xem quy tắc che mờ và các khu liền kề. Không lưu lựa chọn thử vào cơ sở dữ liệu.
 
 - Hiển thị dạng chip chạm nhanh 1 lần trên Mobile (`375px–390px`), kèm đúng 1 biểu tượng Lucide duy nhất cho mỗi danh mục theo `docs/ux/icon-guidelines.md`.
 

@@ -36,6 +36,7 @@ Mọi khóa chính nghiệp vụ dùng `UUID` (`uuid4`), mọi mốc thời gian
 - `item_categories`: `code PK VARCHAR(40)`, `name VARCHAR(100) NOT NULL`, `force_blur_found BOOLEAN NOT NULL`, `sort_order INT NOT NULL`. Gieo 8 dòng (`ELECTRONICS`, `WALLET_MONEY`, `DOCUMENTS_CARDS` có `force_blur_found = true`; 5 danh mục còn lại `false`).
 - `campus_zones`: `code PK VARCHAR(40)`, `name VARCHAR(120) NOT NULL`, `sort_order INT NOT NULL`. Gieo 8 khu vực (`LIBRARY`, `HALL_A1`, `HALL_B1`, `LAB_C`, `CANTEEN`, `DORM`, `SPORTS`, `PARKING_GATE`).
 - `zone_edges`:
+  - Phiên bản đầu lưu 26 dòng cho 13 cạnh hai chiều, mỗi dòng cách một bước. Tính đường đi ngắn nhất bằng BFS khi nạp danh mục. Không lưu cạnh từ một khu đến chính nó hoặc mã cho khu vực không nhớ rõ.
   - `from_zone_code VARCHAR(40) NOT NULL FK -> campus_zones.code ON DELETE CASCADE`
   - `to_zone_code VARCHAR(40) NOT NULL FK -> campus_zones.code ON DELETE CASCADE`
   - `hop_distance INT NOT NULL CHECK (hop_distance >= 1)`

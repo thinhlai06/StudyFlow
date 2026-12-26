@@ -10,7 +10,8 @@ body {
   min-height: 100svh;
   padding: var(--cf-space-6);
   display: grid;
-  place-content: center;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--cf-space-2);
   text-align: center;
@@ -25,7 +26,7 @@ body {
   letter-spacing: -0.02em;
 }
 
-.welcome p { margin: 0; text-wrap: balance; }
+.welcome > p { margin: 0; text-wrap: balance; }
 .welcome [role="status"] {
   margin-top: var(--cf-space-4);
   padding-top: var(--cf-space-4);

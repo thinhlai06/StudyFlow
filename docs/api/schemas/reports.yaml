@@ -16,6 +16,7 @@ CategoryItem:
   properties:
     code:
       type: string
+      enum: [ELECTRONICS, WALLET_MONEY, DOCUMENTS_CARDS, KEYS, BAGS_BACKPACKS, BOOKS_STATIONERY, CLOTHING_ACCESSORIES, OTHER]
       example: ELECTRONICS
     name:
       type: string
@@ -24,6 +25,8 @@ CategoryItem:
       type: boolean
     sortOrder:
       type: integer
+      minimum: 1
+      maximum: 8
 
 CampusZoneItem:
   type: object
@@ -31,16 +34,20 @@ CampusZoneItem:
   properties:
     code:
       type: string
+      enum: [LIBRARY, HALL_A1, HALL_B1, LAB_C, CANTEEN, DORM, SPORTS, PARKING_GATE]
       example: LIBRARY
     name:
       type: string
       example: Thư viện Trung tâm
     sortOrder:
       type: integer
+      minimum: 1
+      maximum: 8
     adjacentZoneCodes:
       type: array
+      uniqueItems: true
       items:
-        type: string
+        $ref: '#/CampusZoneItem/properties/code'
 
 PublicReportImage:
   type: object
