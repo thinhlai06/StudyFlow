@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { Profiler } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { App } from '../../app/App'
 
@@ -14,7 +15,7 @@ const proof={id:'a',claimantName:'Hà An',claimantPastRejections:0,claimantAccou
 const item={id,caseCode:'FND-007',title:'Chìa khóa',categoryName:'Chìa khóa',status:'UNDER_VERIFICATION',
   createdAt:date,occurredAt:date,secretVerificationNote:'Chìa đồng xước',handoverMode:'DROPPED_AT_DESK',
   images:[{id:'original',origUrl:'/original'}],auditLogCount:1,claims:[proof,{...proof,id:'b',claimantName:'Bình',evidencePhotos:[]}]}
-function visit(path:string, stale=false) {
+function visit(path:string, stale=false, onCommit?:()=>void) {
   history.replaceState(null,'',path)
   document.cookie='csrf_token=test; Path=/'
   const api=vi.fn(async (url:string, init: RequestInit={})=>{
@@ -39,7 +40,7 @@ function visit(path:string, stale=false) {
     throw Error()
   })
   vi.stubGlobal('fetch',api)
-  render(<App />)
+  render(onCommit ? <Profiler id="workbench" onRender={onCommit}><App /></Profiler> : <App />)
 }
 afterEach(()=>{cleanup();vi.unstubAllGlobals();history.replaceState(null,'','/');document.cookie='csrf_token=; Max-Age=0; Path=/'})
 
@@ -149,4 +150,18 @@ test.each([true,false])('warns before removal and handles concurrent changes %s'
     expect(document.querySelector('img[src="/original"]')).toBeNull()
     expect(screen.queryByText('Phê duyệt trao trả')).toBeNull()
   }
+})
+
+
+test('accepts the first Z as soon as both comparison images are on screen', async()=>{
+  let pressed = false
+  visit('/moderation/reports/'+id, false, ()=>{
+    if (pressed || !document.querySelector('img[src="/evidence"]')) return
+    pressed = true
+    window.dispatchEvent(new KeyboardEvent('keydown',{key:'z'}))
+  })
+  await screen.findByText('Móc bạc tròn')
+  expect(pressed).toBe(true)
+  const dialog = await screen.findByRole('dialog',{name:'So sánh ảnh'})
+  expect(dialog.querySelectorAll('img')).toHaveLength(2)
 })
