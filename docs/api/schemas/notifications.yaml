@@ -24,10 +24,13 @@ NotificationItem:
       $ref: '#/NotificationType'
     title:
       type: string
+      maxLength: 160
     message:
       type: string
     targetUrl:
       type: string
+      maxLength: 255
+      description: Đường dẫn giao diện cùng nguồn, bắt đầu bằng một dấu gạch chéo.
     isRead:
       type: boolean
     createdAt:
@@ -43,6 +46,7 @@ NotificationListResponse:
       minimum: 0
     items:
       type: array
+      maxItems: 50
       items:
         $ref: '#/NotificationItem'
     meta:
