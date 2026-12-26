@@ -77,6 +77,9 @@ class IClaimResolutionPort(Protocol):
         self, found_id, moderator_id, reason
     ) -> list[str]: ...
     def unlink_removed_lost_report(self, lost_id: UUID): ...
+
+
+class IClaimMediaPort(Protocol):
     def collect_evidence_r2_keys_for_reports(
         self, report_ids: list[UUID]
     ) -> list[str]: ...

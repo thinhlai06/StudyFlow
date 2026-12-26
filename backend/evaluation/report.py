@@ -50,6 +50,7 @@ def render(
     digest: str,
     threshold: float,
     sweep: bool,
+    version: str = "v1.0",
 ) -> str:
     overall = result.group(threshold)
     ranks = {k: rank(m, k) for k, m in result.scores.items()}
@@ -66,7 +67,7 @@ def render(
         return "đạt" if ok else "chưa đạt"
 
     lines = [
-        "# Đánh giá ghép tin CampusFind v1.0",
+        f"# Đánh giá ghép tin CampusFind {version}",
         "",
         (
             f"Tại ngưỡng **{threshold:.2f}**, bộ chấm phát hiện **{overall.tp}/14** cặp đúng, "
@@ -150,6 +151,8 @@ def render(
             (
                 "Các giải thích trên là nhận xét từ dữ liệu và điểm thành phần. "
                 "CR-01 cần kiểm tra các mô tả mâu thuẫn và đo lại trên tập độc lập sau mốc v1.0.0."
+                if version == "v1.0"
+                else "Xem báo cáo CR-01 để đối chiếu với 12 cặp giữ lại."
             ),
             "",
             "## Độ trễ và bộ nhớ",
@@ -179,9 +182,11 @@ def render(
                 "Chạy `python -m evaluation.evaluate_matching --check` từ gốc kho để kiểm tra. "
                 "Dùng `python -m evaluation.evaluate_matching --sweep` để đo mới ra đầu ra chuẩn. "
                 "Xem [giao thức](matching-evaluation-protocol.md) để đối chiếu cách đo."
+                if version == "v1.0"
+                else "Chạy `python -m evaluation.evaluate_matching --scorer lightweight_v11 --sweep` để đo lại."
             ),
             "",
-            f"SHA-256 đầu vào của `lightweight_v10` là `{digest}`. Môi trường và mẫu đo gốc theo byte và nano giây được lưu dưới đây.",
+            f"SHA-256 đầu vào của `lightweight_{version.replace('.', '')}` là `{digest}`. Môi trường và mẫu đo gốc theo byte và nano giây được lưu dưới đây.",
             "",
             "```json",
             json.dumps(measurements.model_dump(), ensure_ascii=False, indent=2),

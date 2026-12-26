@@ -1,9 +1,12 @@
 from decimal import ROUND_HALF_UP, Decimal
 from math import exp, sqrt, sumprod
+from typing import Protocol
 
+from app.modules.platform.ports import normalize_vietnamese_ascii, tokenize_vietnamese
 from app.modules.reports.ports import ImageFeatureVector
 
 from .images import LightweightImageFeatureAdapter
+from .terms import TextFeatures
 
 THRESHOLD = 0.55
 VERSION = "v1.0"
@@ -47,6 +50,99 @@ def total_score(text, image, context):
     if text < 0.15 and (image is None or image < 0.4):
         return min(0.45, score)
     return score
+
+
+class IMatchScorer(Protocol):
+    version: str
+
+    def text_model(self, documents) -> TextFeatures: ...
+    def score(
+        self, text: float, image: float | None, context: float, left: str, right: str
+    ) -> float: ...
+
+
+class MatchingScorerV10:
+    version = VERSION
+
+    def text_model(self, documents):
+        return TextFeatures(documents)
+
+    def score(self, text, image, context, left, right):
+        return total_score(text, image, context)
+
+
+_BRANDS = {
+    "apple",
+    "samsung",
+    "sony",
+    "dell",
+    "asus",
+    "casio",
+    "honda",
+    "yamaha",
+    "locklock",
+}
+_COLORS = {
+    "đỏ": "red",
+    "đen": "black",
+    "trắng": "white",
+    "vàng": "yellow",
+    "cam": "orange",
+    "hồng": "pink",
+    "tím": "purple",
+    "nâu": "brown",
+    "xám": "grey",
+    "bạc": "grey",
+    "ghi": "grey",
+    "rêu": "green",
+}
+_PLAIN = {normalize_vietnamese_ascii(k): v for k, v in _COLORS.items()}
+
+
+def attributes(value: str):
+    words = tokenize_vietnamese(value)
+    plain = [normalize_vietnamese_ascii(word) for word in words]
+    colors, brands = set(), set()
+    for i, word in enumerate(plain):
+        previous = plain[i - 1] if i else ""
+        following = plain[i + 1] if i + 1 < len(plain) else ""
+        if word in _BRANDS:
+            brands.add(word)
+        elif word in {"iphone", "airpods", "airpod"}:
+            brands.add("apple")
+        elif word == following == "lock":
+            brands.add("locklock")
+        if word == "xanh":
+            if following in {"duong", "bien", "da", "navy"}:
+                colors.add("blue")
+            elif following in {"la", "reu", "luc", "ngoc", "bac"}:
+                colors.add("green")
+            else:
+                colors.update(("blue", "green"))
+        elif word == "bac" and previous == "xanh" and following == "ha":
+            continue
+        elif words[i] in _COLORS:
+            colors.add(_COLORS[words[i]])
+        elif words[i] == word and word in _PLAIN:
+            # Avoid interpreting Vietnamese homographs like "trái tim" as purple.
+            if word in {"tim", "do", "ghi"} and previous != "mau":
+                continue
+            colors.add(_PLAIN[word])
+    return colors, brands
+
+
+class MatchingScorerV11:
+    version = "v1.1"
+
+    def text_model(self, documents):
+        return TextFeatures(documents, extended=True)
+
+    def score(self, text, image, context, left, right):
+        base = total_score(text, image, context)
+        for a, b in zip(attributes(left), attributes(right), strict=True):
+            if a and b and a.isdisjoint(b):
+                return max(0.0, base - 0.20)
+        return base
 
 
 def tier(value):

@@ -1,3 +1,26 @@
+/api/v1/internal/cron/expire-reports:
+  post:
+    tags: [Moderation]
+    operationId: expireReports
+    summary: Đóng tin hết hạn và dọn ảnh đến hạn lưu trữ
+    description: |
+      Chỉ nhận khóa nội bộ, miễn CSRF. Đóng tin mở đủ 30 ngày, dọn ảnh sau
+      30 ngày kể từ khi đóng hoặc giải quyết và thử lại các lần xóa còn tồn.
+      Số khóa xóa thành công hoặc thất bại tính cả hàng đợi cũ.
+    security:
+      - cronSecret: []
+    responses:
+      "200":
+        description: Kết quả xử lý trong lần chạy này.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/moderation.yaml#/ExpiryResult
+      "403":
+        $ref: ../common/responses.yaml#/responses/Forbidden
+      "503":
+        $ref: ../common/responses.yaml#/responses/AuthUnavailable
+
 /api/v1/moderation/queue:
   get:
     tags: [Moderation]

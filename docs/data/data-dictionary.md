@@ -74,6 +74,8 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 | `hint_lost_report_id` | `UUID` | `FK -> reports.id ON DELETE SET NULL, NULL` | Gán khi tạo `FOUND` qua nút *"Tôi nhặt được món này"* |
 | `text_term_counts` | `JSONB` | `NULL` | Lưu sẵn tần suất Word(1,2)-gram + Char 3-gram (chỉ từ trường công khai; cập nhật qua `ITextFeaturePort`) |
 | `resolved_at` | `TIMESTAMPTZ` | `NULL` | Ghi nhận mốc chuyển sang `RESOLVED` (phục vụ thống kê & `CR-01` dọn ảnh sau 30 ngày) |
+| `expires_at` | `TIMESTAMPTZ` | `NULL` | CR-01 đặt bằng thời điểm tạo cộng 720 giờ khi đăng, cập nhật bù tin đang mở. Giá trị trống không giới hạn thời gian. |
+| `media_purged_at` | `TIMESTAMPTZ` | `NULL` | Thời điểm đưa các khóa ảnh vào hàng đợi và gỡ liên kết ảnh cùng giao dịch. Trạng thái xóa thực tế theo hàng đợi. |
 | `created_at` / `updated_at` | `TIMESTAMPTZ` | `NOT NULL` | UTC |
 
 - **Table-level `CHECK` invariants:**
@@ -125,7 +127,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 | `public_reasons` | `JSONB` | `NOT NULL` | Mảng chuỗi lý do chỉ từ dữ liệu công khai (R3) |
 | `is_dismissed_by_loser` | `BOOLEAN` | `NOT NULL DEFAULT false` | Chỉ chủ tin mất được đặt thành đúng. Ẩn cặp ở cả hai chiều, giữ nguyên khi tính lại và khi ẩn nhiều lần. |
 | `is_current` | `BOOLEAN` | `NOT NULL DEFAULT true` | Lần tính gần nhất vẫn xếp cặp vào nhóm đạt ngưỡng. Cặp hết hiệu lực giữ mã và cờ ẩn để tránh thông báo trùng. Khi đọc luôn kiểm tra cả trạng thái hai tin. |
-| `scorer_version` | `VARCHAR(16)` | `NOT NULL DEFAULT 'v1.0'` | `'v1.0'` hoặc `'v1.1'` ở `CR-01` |
+| `scorer_version` | `VARCHAR(16)` | `NOT NULL DEFAULT 'v1.0'` | `'v1.0'` hoặc `'v1.1'` theo `MATCH_SCORER_VERSION`. Bộ chấm ghi rõ phiên bản mỗi lần tính lại và chỉ đọc điểm cùng phiên bản. |
 | `computed_at` | `TIMESTAMPTZ` | `NOT NULL` | |
 
 - **Table-level `CHECK`, Unique & Indexes:** `CHECK (lost_report_id <> found_report_id)`, `UNIQUE (lost_report_id, found_report_id)`, `idx_match_lost_score (lost_report_id, is_dismissed_by_loser, total_score DESC)`, `idx_match_found_score (found_report_id, total_score DESC)`.
@@ -168,6 +170,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
     - Trang cá nhân lọc theo người nộp trong phiên trước khi đếm. Ưu tiên yêu cầu đã duyệt, tiếp theo sắp xếp theo `created_at DESC, id DESC` rồi mới phân trang. Không lưu bản sao phiếu nhận đồ.
   - `idx_claims_lost_open (lost_report_id) WHERE lost_report_id IS NOT NULL AND status IN ('PENDING','NEED_MORE_INFO','ON_HOLD')`
 - **Delta `CR-01` (Chống spam Claim `429`):** Không thêm bảng/cột mới; truy vấn trực tiếp lịch sử bảng `claims` hỗ trợ bởi chỉ mục **`idx_claims_found_claimant_created (found_report_id, claimant_id, created_at DESC)`**.
+  Sau khi khóa tin, đếm số dòng và lấy thời điểm tạo gần nhất của cùng người gửi trên tin đó, loại cả yêu cầu bị hủy và tự đóng. Khôi phục yêu cầu tạm giữ không tạo dòng mới hay đổi thời điểm tạo.
 - **Bảng `claim_evidence_images`:**
   - Khóa riêng `claims/{claimId}/{imageId}.webp`. Chỉ cấp liên kết 300 giây cho người nộp và kiểm duyệt viên. Không dùng khóa này trên thẻ công khai.
   - `id UUID PK`, `claim_id UUID FK -> claims.id ON DELETE CASCADE NOT NULL`, `r2_key VARCHAR(255) NOT NULL`, `mime_type VARCHAR(40) NOT NULL DEFAULT 'image/webp'`, `byte_size INT NOT NULL CHECK (byte_size > 0 AND byte_size <= 5242880)`, `sort_order INT NOT NULL CHECK (sort_order IN (0, 1))`, `created_at TIMESTAMPTZ NOT NULL`.

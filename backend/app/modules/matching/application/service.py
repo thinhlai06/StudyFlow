@@ -14,18 +14,19 @@ from app.modules.reports.ports import ICampusCatalogPort, IReportReadPort
 
 from ..domain.scorer import (
     THRESHOLD,
-    VERSION,
+    IMatchScorer,
     band,
     context_score,
     image_score,
     tier,
-    total_score,
 )
 from ..domain.terms import TextFeatures, compare
 from ..ports import ModeratorMatchHint
 
 
 def active(report):
+    if report.expired:
+        return False
     return report.status == "OPEN" or (
         report.type == "FOUND" and report.status == "UNDER_VERIFICATION"
     )
@@ -71,11 +72,13 @@ class MatchingService:
         reports: IReportReadPort,
         catalog: ICampusCatalogPort,
         model: TextFeatures,
+        scorer: IMatchScorer,
         repo,
         notifications: INotificationBatch,
         clock: IClock,
         work: IUnitOfWork,
     ):
+        self.scorer = scorer
         self.reports, self.catalog, self.model = reports, catalog, model
         self.repo, self.notifications, self.clock, self.work = (
             repo,
@@ -90,11 +93,13 @@ class MatchingService:
     def get_top_matches_for_moderator(self, found_report_id):
         return [
             ModeratorMatchHint(*row)
-            for row in self.repo.moderator_pairs(found_report_id)
+            for row in self.repo.moderator_pairs(found_report_id, self.clock.now_utc())
         ]
 
     def get_match_for_pair(self, lost_report_id, found_report_id):
-        rows = self.repo.moderator_pairs(found_report_id, lost_report_id)
+        rows = self.repo.moderator_pairs(
+            found_report_id, self.clock.now_utc(), lost_report_id
+        )
         return ModeratorMatchHint(*rows[0]) if rows else None
 
     def recompute(self, report_id, user):
@@ -121,7 +126,7 @@ class MatchingService:
                     break
         return {
             "reportId": source.id,
-            "scorerVersion": VERSION,
+            "scorerVersion": self.scorer.version,
             "threshold": THRESHOLD,
             "items": items[:10],
         }
@@ -185,7 +190,9 @@ class MatchingService:
         if context is None or not affinity:
             return None
         image = image_score(lost.images, found.images)
-        total = total_score(text, image, context)
+        total = self.scorer.score(
+            text, image, context, lost.attribute_text, found.attribute_text
+        )
         level = tier(total)
         if not level:
             return None

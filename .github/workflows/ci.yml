@@ -79,6 +79,7 @@ jobs:
       - name: Recompute the frozen matching benchmark
         run: |
           python -m evaluation.evaluate_matching --check
+          python -m evaluation.evaluate_matching --dataset backend/evaluation/dataset/pairs_v1.json --holdout backend/evaluation/dataset/pairs_cr01_holdout.json --compare-scorers lightweight_v10,lightweight_v11 --cv-folds 5 --output docs/evaluation/report-cr01-comparison.md --check
           git diff --exit-code -- backend/evaluation docs/evaluation
       - name: Validate the Alembic graph
         run: |

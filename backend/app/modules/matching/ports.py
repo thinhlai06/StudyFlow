@@ -7,7 +7,10 @@ from PIL import Image
 
 from .domain.images import LightweightImageFeatureAdapter
 from .domain.scorer import (
+    IMatchScorer,
     LightweightImageScorer,
+    MatchingScorerV10,
+    MatchingScorerV11,
     context_score,
     image_score,
     total_score,
@@ -17,9 +20,12 @@ from .infrastructure.onnx import OnnxImageScorer
 
 __all__ = [
     "IImageScorer",
+    "IMatchScorer",
     "IMatchingService",
     "LightweightImageFeatureAdapter",
     "LightweightImageScorer",
+    "MatchingScorerV10",
+    "MatchingScorerV11",
     "ModeratorMatchHint",
     "OnnxImageScorer",
     "TextFeatures",

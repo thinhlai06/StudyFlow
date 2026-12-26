@@ -190,3 +190,71 @@ def load_dataset(dataset: Path, corpus: Path):
     if sum(path.stat().st_size for path in images) >= 2_000_000:
         raise ValueError("Image budget exceeded")
     return pairs, [d.model_dump() for d in documents]
+
+
+HOLDOUT = DATASET.with_name("pairs_cr01_holdout.json")
+HOLDOUT_SHA = "2eda8e83976b8a636de2a0dbeebbab5ee10bec007a8460a24bdafe9bece383d8"
+FROZEN_SHA = "2831879e3047e693f1d1a7c8b76b6e3cdc720be3aacc214581afe9cce93f4b70"
+
+
+class HoldoutReport(Report):
+    imagePaths: list[
+        Annotated[str, Field(pattern=r"^images_cr01/[a-z0-9_]+\.webp$")]
+    ] = Field(min_length=1, max_length=1)
+
+
+class HoldoutPair(Pair):
+    lost: HoldoutReport
+    found: HoldoutReport
+
+
+class Holdout(Record):
+    datasetVersion: Literal["cr01"]
+    pairs: list[HoldoutPair] = Field(min_length=12, max_length=12)
+
+
+def load_holdout(path, corpus, frozen, frozen_dir):
+    raw = path.read_text("utf8")
+    data = Holdout.model_validate_json(raw)
+    digest = sha256(raw.encode())
+    texts = {(d["title"], d["publicDescription"]) for d in corpus}
+    texts.update(
+        (p[k]["title"], p[k]["publicDescription"])
+        for p in frozen
+        for k in ("lost", "found")
+    )
+    seen = {
+        sha256(p.read_bytes()).digest() for p in (frozen_dir / "images").glob("*.webp")
+    }
+    images = set()
+    for i, pair in enumerate(data.pairs, 1):
+        if (
+            pair.pairId != f"H-{i:02}"
+            or pair.label != int(i <= 6)
+            or pair.difficulty != ("positive" if i <= 6 else "hard_negative")
+            or not pair.hasImagesBothSides
+            or pair.lost.categoryCode != pair.found.categoryCode
+        ):
+            raise ValueError("Invalid holdout pair")
+        for report in (pair.lost, pair.found):
+            if (report.title, report.publicDescription) in texts:
+                raise ValueError("Holdout overlaps other inputs")
+            images.add(path.parent / report.imagePaths[0])
+    directory = path.parent / "images_cr01"
+    if (
+        directory.is_symlink()
+        or len(images) != 24
+        or images != set(directory.iterdir())
+        or sum(p.stat().st_size for p in images) >= 2_000_000
+    ):
+        raise ValueError("Invalid holdout gallery")
+    for image in sorted(images):
+        check_image(image)
+        key = sha256(image.read_bytes()).digest()
+        if key in seen:
+            raise ValueError("Repeated image")
+        seen.add(key)
+        digest.update(key)
+    if digest.hexdigest() != HOLDOUT_SHA:
+        raise ValueError("Holdout changed")
+    return data.model_dump()["pairs"]

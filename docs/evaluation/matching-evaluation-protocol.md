@@ -20,6 +20,14 @@ Phân bổ bắt buộc nhằm kiểm tra đồng thời độ nhạy (Recall) v
   2. Tập 12 cặp unseen holdout (`v1.0` vs `v1.1`), và
   3. **Stratified 5-fold out-of-fold cross-validation** (`seed=42`, tiêu chí chọn ngưỡng: cực đại hóa `F1`, hòa thì ưu tiên `Precision` cao hơn) trên toàn bộ 48 cặp khi kiểm chứng hiệu chỉnh ngưỡng.
 
+### Nguồn ảnh, thời điểm khóa và giới hạn của CR-01
+
+Chốt nhãn lúc `2026-12-26T16:19:09Z`, sau tag `v1.0.0` và trước khi chấm điểm. Dấu SHA-256 là `2eda8e83976b8a636de2a0dbeebbab5ee10bec007a8460a24bdafe9bece383d8`. Khởi tạo hàm băm với JSON UTF-8 chuẩn LF, sau đó nối lần lượt giá trị băm SHA-256 dạng byte của 24 WebP theo thứ tự tên tệp. Ảnh được xoay theo hướng gốc, thu nhỏ tối đa 420 px, bỏ siêu dữ liệu và nén lại. Mô tả và bối cảnh khuôn viên là giả lập.
+
+- H-01 đến H-06 dùng 12 ảnh của Nataniel Ruiz từ [DreamBooth](https://huggingface.co/datasets/google/dreambooth), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Xem [ghi công gốc](https://github.com/google/dreambooth/blob/4f887af7970a06fc0cd3adaa1d0b368547d6a1d0/dataset/references_and_licenses.txt). Tên `candleNN.webp`, `duck_toyNN.webp` và `fancy_bootNN.webp` tương ứng với `dataset/<tên thư mục>/NN.jpg` tại cùng phiên bản nguồn. Mỗi vật có bốn góc chụp, tạo hai cặp khác nền. Sáu cặp này chỉ đại diện cho ba vật.
+- H-07 đến H-12 dùng 12 khung mới từ [OCTScenes](https://huggingface.co/datasets/Yinxuan/OCTScenes/blob/05fa938bdf94461f1935b373a2cbf995aeb795be/256x256/image_256x256_00) của Yinxuan Huang, Tonglin Chen, Zhimeng Shen, Jinghao Huang, Bin Li và Xiangyang Xue, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Chỉ dùng cho đánh giá học thuật phi thương mại. Tệp `oct_XXXX_YY.webp` lấy từ `256x256/XXXX_YY.png`. Hai vật khác màu trên cùng kiểu bàn tạo một cặp âm khó. Loại vật và bối cảnh có thể trùng với bộ gốc.
+- Khóa ngưỡng 0,55 và mức phạt 0,20 trước khi đo. Không dùng kết quả 12 cặp để điều chỉnh từ điển, tham số hay nhãn. Kiểm tra chéo riêng trên 48 cặp phân tầng theo nhãn và chọn ngưỡng trên bốn phần huấn luyện trong lưới 0,35–0,75 bước 0,05. Nếu hòa cả F1 và Precision, chọn ngưỡng nhỏ nhất. Mỗi cặp chỉ được tính điểm kiểm tra một lần. Việc chia theo cặp có thể lặp vật hoặc ảnh giữa các phần nên không suy rộng sang quần thể vật thể độc lập.
+
 ## 2. Quy tắc Chọn ảnh Chống Rò rỉ Phông nền (Cross-Background Rule)
 
 Để tránh lỗi `Center-HSV` chỉ nhận diện màu mặt bàn thay vì vật thể:
@@ -56,6 +64,12 @@ Lệnh sinh báo cáo đo một lượt làm nóng rồi 21 lượt chấm 200 �
 Để xem số đo mới, chạy `python -m evaluation.evaluate_matching --sweep` hoặc dùng `--output` với một tệp riêng. Chế độ `--check` chỉ xác nhận bản lưu v1.0, kể cả khi chỉ định đường dẫn khác. Dấu SHA-256 của mẫu đo tính trên khối JSON UTF-8 gốc (LF, bỏ hai dòng đánh dấu Markdown và ký tự xuống dòng cuối). Dấu đầu vào tính trên chuỗi các giá trị băm SHA-256 dạng byte của tệp cặp, kho nền (UTF-8, LF) rồi các WebP theo thứ tự tên tệp.
 
 Với Sobel, chia hướng vô dấu thành tám khoảng nửa mở trái đóng, phải mở trên [0°, 180°). Góc 45° thuộc ô 2 và 135° thuộc ô 6 khi đếm từ 0. Gán đúng các hướng trục và đường chéo từ thành phần gradient nguyên để sai số làm tròn của hàm lượng giác trên các CPU không đẩy cạnh sang ô trước. Không thay đổi trọng số hay kích thước vector.
+
+### Vận hành CR-01
+
+Dùng `MATCH_SCORER_VERSION=v1.1` để bật, hoặc `v1.0` (mặc định) để hoàn tác. Nạp lại cấu hình khi khởi động tiến trình, không cần xây lại ảnh Docker hoặc chuyển đổi cơ sở dữ liệu. Các tần suất lưu sẵn vẫn theo v1.0. Phiên bản mới dựng lại tần suất từ trường công khai khi đọc. Cả người dùng và kiểm duyệt viên chỉ thấy điểm cùng phiên bản. Sau khi đổi cấu hình, tính lại gợi ý cho tin cũ để cập nhật điểm. Việc tính lại giữ mã cặp, trạng thái ẩn và không lặp thông báo.
+
+Chạy lệnh trong [báo cáo đối chứng](report-cr01-comparison.md) để tái tạo bảng. Thêm `--check` để so sánh toàn văn mà không ghi đè. Khi chạy riêng `--scorer lightweight_v11`, chỉ đo trên 36 cặp gốc. Dùng `--check` không kèm đối chứng để kiểm tra bản lưu v1.0.
 
 ### Đối chứng ảnh ngoại tuyến (US-20)
 

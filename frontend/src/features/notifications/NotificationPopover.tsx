@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, BadgeCheck, Bell, CheckCheck, ChevronLeft, ChevronRight, ClipboardList,
+import { AlertTriangle, BadgeCheck, Bell, CheckCheck, ChevronLeft, ChevronRight, ClipboardList, Clock,
   Info, MapPin, MessageCircleQuestion, ScanSearch, X, type LucideIcon } from 'lucide-react'
 import { apiClient } from '../../shared/apiClient'
 import { returnPath } from '../auth/client'
@@ -10,7 +10,7 @@ const icons: Record<string, LucideIcon> = {
   MATCH_FOUND: ScanSearch, LOST_HINT_FOUND: MapPin, CLAIM_SUBMITTED: ClipboardList,
   CLAIM_SUPPLEMENTED: ClipboardList, CLAIM_NEED_MORE_INFO: MessageCircleQuestion,
   CLAIM_APPROVED: BadgeCheck, CLAIM_REJECTED: Info, CLAIM_REVOKED: AlertTriangle,
-  HANDOVER_COMPLETED: BadgeCheck, REPORT_REMOVED: AlertTriangle,
+  HANDOVER_COMPLETED: BadgeCheck, REPORT_REMOVED: AlertTriangle, REPORT_EXPIRED: Clock,
 }
 const when = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit',

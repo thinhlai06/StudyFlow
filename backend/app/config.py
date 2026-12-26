@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     )
 
     app_env: Literal["local", "demo", "production"] = "local"
+    match_scorer_version: Literal["v1.0", "v1.1"] = "v1.0"
     match_image_strategy: str = "lightweight"
     onnx_model_path: Path | None = None
     allowed_origins: str = (
@@ -22,6 +23,7 @@ class Settings(BaseSettings):
     )
     allowed_email_domains: str = ""
     cookie_secure: bool = False
+    cron_secret: SecretStr | None = None
     jwt_secret_key: SecretStr | None = None
     seed_moderator_email: str | None = None
     seed_moderator_password: SecretStr | None = None

@@ -116,6 +116,20 @@ class StorageCleanupQueue:
             )
         return list(ids.values())
 
+    def pending_batch(self, after, limit):
+        cursor = "WHERE (created_at,id) > (:at,:id)" if after else ""
+        params = {"limit": limit}
+        if after:
+            params.update(at=after.created_at, id=after.id)
+        rows = self.session.execute(
+            text(f"""
+            SELECT * FROM storage_cleanup_queue {cursor}
+            ORDER BY created_at, id LIMIT :limit
+        """),
+            params,
+        )
+        return [CleanupItem(**row) for row in rows.mappings()]
+
     def fetch_pending(self, limit: int, max_retries: int = 5) -> list[CleanupItem]:
         rows = self.session.execute(
             text("""

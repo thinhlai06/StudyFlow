@@ -1,3 +1,4 @@
+import re
 from collections import Counter
 from itertools import pairwise
 from math import log, sqrt
@@ -26,8 +27,26 @@ _STOP = {
 _ALIAS = {"bóp": "ví", "bop": "vi", "mssv": "thẻsv", "balô": "balo"}
 
 
-def terms(value):
+_EXTENDED = {
+    "máy tính xách tay": "laptop",
+    "may tinh xach tay": "laptop",
+    "thẻ sinh viên": "thẻ sv",
+    "the sinh vien": "the sv",
+    "đtdđ": "điện thoại",
+    "dtdd": "dien thoai",
+    "headphone": "tai nghe",
+    "headphones": "tai nghe",
+    "căn tin": "căng tin",
+    "can tin": "cang tin",
+    "ktx": "ký túc xá",
+}
+_PHRASES = re.compile(r"\b(?:" + "|".join(_EXTENDED) + r")\b")
+
+
+def terms(value, extended=False):
     tokens = tokenize_vietnamese(value)
+    if extended:
+        tokens = _PHRASES.sub(lambda m: _EXTENDED[m[0]], " ".join(tokens)).split()
     words = []
     for word in tokens:
         if word in _STOP:
@@ -57,7 +76,8 @@ def folded(counts, fold=ascii_text):
 
 
 class TextFeatures:
-    def __init__(self, documents):
+    def __init__(self, documents, *, extended=False):
+        self.extended = extended
         exact, plain = Counter(), Counter()
         for title, description in documents:
             counts = self.extract_term_counts(title, description, None, None)
@@ -72,11 +92,11 @@ class TextFeatures:
     def extract_term_counts(
         self, title, public_description, masked_identifier, zone_name
     ):
-        counts = Counter(terms(title))
+        counts = Counter(terms(title, self.extended))
         counts.update(counts.copy())
         for value in (public_description, masked_identifier, zone_name):
             if value:
-                counts.update(terms(value))
+                counts.update(terms(value, self.extended))
         if len(counts) > 2000:
             return dict(
                 sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))[:2000]

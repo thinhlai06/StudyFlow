@@ -228,7 +228,8 @@ function Desk({initial}: {initial:Case}) {
   const proof = claim?.evidencePhotos[evidenceIndex]
   const canCompare = !removed && !!(image && proof)
   const close = () => setModal(undefined)
-  useEffect(() => {
+  // The shortcut must be active in the same commit as the evidence images.
+  useLayoutEffect(() => {
     function key(event: KeyboardEvent) {
       if (!canCompare || event.key.toLowerCase()!=='z' || event.repeat || event.ctrlKey || event.metaKey ||
           event.altKey || document.querySelector('dialog[open]') || (event.target instanceof HTMLElement &&

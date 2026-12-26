@@ -63,7 +63,9 @@ Hạn mức tham chiếu ngày 26/12/2026. Kiểm tra số đã dùng trong kỳ
 
 ## 3. Lịch chạy Tự động `CR-01` (GitHub Actions Daily Cron)
 
-Từ phiên bản `v1.1.0` (`CR-01`), thêm 2 GitHub Repository Secrets: `RENDER_BASE_URL` và `CRON_SECRET`. Workflow `.github/workflows/cr01-daily-expiry.yml` chạy lúc `02:00 ICT` (`19:00 UTC`):
+Lịch `.github/workflows/cr01-daily-expiry.yml` đặt lúc 02:00 giờ Việt Nam (19:00 UTC ngày trước). Tác vụ mặc định tắt. Chỉ sau khi nghiệm thu môi trường đích, cấu hình hai bí mật kho GitHub là `RENDER_BASE_URL` (gốc HTTPS của dịch vụ Render, không kèm đường dẫn) và `CRON_SECRET` (trùng cấu hình máy chủ). Đặt biến kho `CAMPUSFIND_CRON_ENABLED=true` khi muốn chạy. Đặt lại thành `false` để dừng. Không dùng thông tin cloud để thử ở local hoặc CI.
+
+Khi đã bật, tác vụ báo lỗi nếu thiếu cấu hình, sai địa chỉ hoặc không nhận HTTP 200. Không theo chuyển hướng. Ví dụ lệnh trên máy vận hành đã cấu hình
 ```bash
 curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 10 \
   -X POST "${RENDER_BASE_URL}/api/v1/internal/cron/expire-reports" \

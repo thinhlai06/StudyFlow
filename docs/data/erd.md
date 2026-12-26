@@ -69,6 +69,8 @@ erDiagram
         uuid hint_lost_report_id FK
         jsonb text_term_counts
         timestamptz resolved_at
+        timestamptz expires_at "CR-01"
+        timestamptz media_purged_at "CR-01"
         timestamptz created_at
         timestamptz updated_at
     }

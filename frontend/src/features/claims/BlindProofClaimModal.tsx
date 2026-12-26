@@ -28,6 +28,18 @@ const hints: Record<string,string[]> = {
 }
 
 class ClaimError extends Error {}
+class ClaimLimit extends ClaimError {
+  readonly seconds: number | null
+  constructor(seconds: number | null) {
+    super(seconds === null ? 'Bạn đã gửi đủ 3 yêu cầu cho món đồ này.' : 'Bạn cần chờ 15 phút giữa hai lần gửi yêu cầu cho cùng một món đồ.')
+    this.seconds = seconds
+  }
+}
+
+function waitLabel(seconds: number) {
+  if (seconds < 60) return seconds + ' giây'
+  return Math.floor(seconds / 60) + ' phút ' + String(seconds % 60).padStart(2, '0') + ' giây'
+}
 const errorMessage = (e: unknown) => e instanceof ClaimError ? e.message : 'Chưa thể kết nối. Vui lòng thử lại.'
 
 async function request(path: string, method = 'GET', body?: FormData): Promise<Claim> {
@@ -42,6 +54,10 @@ async function request(path: string, method = 'GET', body?: FormData): Promise<C
     429: 'Bạn đã đạt giới hạn tải ảnh.' + (seconds > 0 ? ' Thử lại sau ' + seconds + ' giây.' : ''),
   }
   const problem = await response.json().catch(() => null)
+  if (response.status === 429 && problem?.code === 'CLAIM_MAX_ATTEMPTS_REACHED') throw new ClaimLimit(null)
+  if (response.status === 429 && problem?.code === 'CLAIM_COOLDOWN_ACTIVE') {
+    throw new ClaimLimit(Number.isInteger(seconds) && seconds > 0 && seconds <= 900 ? seconds : 0)
+  }
   if (problem?.code === 'ACTIVE_CLAIM') throw new ClaimError('Bạn đã gửi yêu cầu cho món này và đang chờ xử lý.')
   if (problem?.code === 'INACTIVE_LOST') throw new ClaimError('Tin báo mất đã đóng. Hãy đổi hoặc bỏ liên kết.')
   throw new ClaimError(errors[response.status] ?? 'Chưa thể xử lý yêu cầu. Vui lòng thử lại.')
@@ -72,6 +88,23 @@ function EvidenceForm({item, linked, claim, busy, setBusy, onChange}: {
   const [proof, setProof] = useState('')
   const [files, setFiles] = useState<File[]>([])
   const [error, setError] = useState('')
+  const [limit, setLimit] = useState<ClaimLimit>()
+  const [remaining, setRemaining] = useState(0)
+  useEffect(() => {
+    if (!limit?.seconds) return
+    const until = Date.now() + limit.seconds * 1000
+    function tick() {
+      const left = Math.max(0, Math.ceil((until - Date.now()) / 1000))
+      setRemaining(left)
+      if (!left) setLimit(undefined)
+    }
+    const interval = window.setInterval(tick, 1000)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [limit])
   const minimum = claim ? 10 : 15
   const count = [...proof.trim()].length
   const level = count < 30 ? 0 : count < 90 ? 1 : 2
@@ -101,7 +134,7 @@ function EvidenceForm({item, linked, claim, busy, setBusy, onChange}: {
     finally { setBusy(false) }
   }
 
-  const blocked = busy || count < minimum || count > 2000 || invalidLink
+  const blocked = busy || limit?.seconds === null || remaining > 0 || count < minimum || count > 2000 || invalidLink
   async function submit() {
     if (blocked) return
     setBusy(true)
@@ -112,7 +145,12 @@ function EvidenceForm({item, linked, claim, busy, setBusy, onChange}: {
     for (const file of files) body.append('evidenceImages',file)
     const path = claim ? 'claims/' + claim.id + '/supplement' : 'reports/' + item.id + '/claims'
     try { onChange(await request(path,'POST',body)) }
-    catch (e) { setError(errorMessage(e)) }
+    catch (e) {
+      if (e instanceof ClaimLimit && e.seconds !== 0) {
+        setLimit(e)
+        setRemaining(e.seconds ?? 0)
+      } else setError(errorMessage(e))
+    }
     finally { setBusy(false) }
   }
 
@@ -155,6 +193,11 @@ function EvidenceForm({item, linked, claim, busy, setBusy, onChange}: {
       </label> : <span>Đã đủ 2 ảnh</span>}
     </div>
     {error && <NoticeBanner tone="rust">{error}</NoticeBanner>}
+    {limit && <NoticeBanner tone="rust">
+      {limit.seconds === null ? limit.message : <>
+        Bạn có thể gửi lại sau <strong role="timer" aria-live="off">{waitLabel(remaining)}</strong>.
+      </>}
+    </NoticeBanner>}
     <button className="cf-action" disabled={blocked} type="submit">
       <Send size={16} aria-hidden="true" />{busy ? 'Đang xử lý…' : claim ? 'Gửi bổ sung' : 'Gửi yêu cầu nhận đồ'}
     </button>

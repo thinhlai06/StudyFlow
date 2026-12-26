@@ -10,6 +10,21 @@ class ClaimRepository:
     def __init__(self, db):
         self.db = db
 
+    def collect_evidence_r2_keys_for_reports(self, report_ids):
+        # Evidence belongs to the FOUND case, even when a different LOST was linked.
+        return list(
+            self.db.scalars(
+                text("""
+            WITH locked AS (
+                SELECT id FROM claims WHERE found_report_id=ANY(:ids) ORDER BY id FOR UPDATE
+            )
+            DELETE FROM claim_evidence_images WHERE claim_id IN (SELECT id FROM locked)
+            RETURNING r2_key
+        """),
+                {"ids": report_ids},
+            )
+        )
+
     def personal_page(self, actor, page, size):
         # Read one consistent snapshot across the page, evidence and pickup lookups.
         self.db.execute(
@@ -61,6 +76,18 @@ class ClaimRepository:
         if row is None:
             raise NotFoundError("Không tìm thấy yêu cầu.", code="CLAIM_NOT_FOUND")
         return row
+
+    def history(self, found, actor):
+        # The parent report is locked until the submission commits.
+        return self.db.execute(
+            text("""
+            SELECT bool_or(status IN ('PENDING','NEED_MORE_INFO','ON_HOLD','APPROVED')),
+                   count(*),max(created_at)
+            FROM claims WHERE found_report_id=:found AND claimant_id=:actor
+              AND status NOT IN ('CANCELLED','AUTO_CLOSED')
+        """),
+            {"found": found, "actor": actor},
+        ).one()
 
     def create(self, ident, actor, found, lost, proof, now):
         try:

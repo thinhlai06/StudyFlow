@@ -20,7 +20,11 @@ from .reports import ReportRepository
 class MatchingReports:
     """Read only public text and feature vectors. Keep private storage keys inside reports."""
 
-    def __init__(self, db, model, catalog, storage, card):
+    def __init__(
+        self, db, model, catalog, storage, card, clock, *, refresh_terms=False
+    ):
+        self.refresh_terms = refresh_terms
+        self.clock = clock
         self.db, self.model, self.catalog, self.storage, self.card = (
             db,
             model,
@@ -112,7 +116,7 @@ class MatchingReports:
         reports = self.db.execute(
             text("""
             SELECT id,reporter_id,type,status,category_code,zone_code,occurred_at,updated_at,
-                   title,public_description,masked_identifier,text_term_counts
+                   title,public_description,masked_identifier,text_term_counts,expires_at
             FROM reports WHERE id=ANY(:ids)
         """),
             {"ids": report_ids},
@@ -129,17 +133,28 @@ class MatchingReports:
         ):
             images[row.report_id].append(ImageFeatureVector(*row[1:]))
         result = {}
+        now = self.clock.now_utc()
         for r in reports:
             # Sprint 1 stored unweighted unigrams. Rebuild from the same public fields.
             counts = r.text_term_counts or {}
-            if not counts or any(key.startswith("char:") for key in counts):
+            if (
+                self.refresh_terms
+                or not counts
+                or any(key.startswith("char:") for key in counts)
+            ):
                 counts = self.model.extract_term_counts(
                     r.title,
                     r.public_description,
                     r.masked_identifier,
                     self.zones.get(r.zone_code),
                 )
-            result[r.id] = MatchingCandidateReport(*r[:8], counts, tuple(images[r.id]))
+            result[r.id] = MatchingCandidateReport(
+                *r[:8],
+                counts,
+                tuple(images[r.id]),
+                r.expires_at is not None and r.expires_at <= now,
+                r.title + " " + (r.public_description or ""),
+            )
         return result
 
     def list_matching_candidates(
@@ -161,6 +176,7 @@ class MatchingReports:
                 SELECT id FROM reports
                 WHERE type=:kind AND reporter_id<>:owner AND category_code=ANY(:categories)
                   AND (status='OPEN' OR (type='FOUND' AND status='UNDER_VERIFICATION'))
+                  AND (expires_at IS NULL OR expires_at > :now)
                   AND occurred_at BETWEEN :start AND :end
                 ORDER BY abs(extract(epoch FROM occurred_at-:anchor)),id LIMIT :cap
             )
@@ -168,6 +184,7 @@ class MatchingReports:
             ORDER BY id FOR UPDATE
         """),
             {
+                "now": self.clock.now_utc(),
                 "kind": target_type,
                 "owner": exclude_reporter_id,
                 "categories": compatible_category_codes,
@@ -197,7 +214,8 @@ class MatchingReports:
         return [
             r
             for r in self.get_report_summaries(ids).values()
-            if r.category_code in compatible_category_codes
+            if not r.expired
+            and r.category_code in compatible_category_codes
             and min_occurred_at <= r.occurred_at <= max_occurred_at
         ]
 
@@ -242,8 +260,14 @@ class MatchingReports:
                 SELECT id,sort_order,orig_r2_key,blur_r2_key FROM report_images
                 WHERE report_id=r.id AND r.status NOT IN ('REMOVED','CLOSED') ORDER BY sort_order LIMIT 1
             ) i ON true
-            WHERE r.id=ANY(:ids) AND (NOT :active_only OR r.status='OPEN' OR (r.type='FOUND' AND r.status='UNDER_VERIFICATION'))
+            WHERE r.id=ANY(:ids) AND (NOT :active_only OR (
+                (r.expires_at IS NULL OR r.expires_at > :now)
+                AND (r.status='OPEN' OR (r.type='FOUND' AND r.status='UNDER_VERIFICATION'))))
         """),
-            {"ids": report_ids, "active_only": active_only},
+            {
+                "ids": report_ids,
+                "active_only": active_only,
+                "now": self.clock.now_utc(),
+            },
         ).mappings()
         return {r.id: self.card(self, r) for r in rows}
