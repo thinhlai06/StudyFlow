@@ -1,6 +1,7 @@
 import inspect
 
 import pytest
+from anyio.to_thread import current_default_thread_limiter
 from httpx import ASGITransport, AsyncClient
 
 from app.config import Settings
@@ -34,3 +35,13 @@ async def test_demo_flag_is_read_from_environment(monkeypatch):
     transport = ASGITransport(create_app())
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         assert (await client.get("/health")).json()["demoMode"] is True
+
+
+@pytest.mark.anyio
+async def test_lifespan_limits_sync_requests_and_restores_thread_budget():
+    app = create_app()
+    limiter = current_default_thread_limiter()
+    original = limiter.total_tokens
+    async with app.router.lifespan_context(app):
+        assert limiter.total_tokens == 8
+    assert limiter.total_tokens == original
