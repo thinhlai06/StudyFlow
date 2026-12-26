@@ -1,5 +1,5 @@
 name: Báo lỗi
-description: Báo một lỗi cần sửa
+description: Ghi lại lỗi có thể tái hiện trên CampusFind
 title: "[BUG] "
 labels: ["type:bug"]
 body:
@@ -7,6 +7,23 @@ body:
     attributes:
       value: |
         Không đưa dữ liệu cá nhân, chuỗi kết nối hay khóa bí mật vào issue. Repo này là public.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module liên quan
+      multiple: true
+      options:
+        - platform
+        - auth
+        - notifications
+        - reports
+        - matching
+        - claims
+        - moderation
+        - evaluation
+        - frontend
+    validations:
+      required: true
   - type: textarea
     id: summary
     attributes:
@@ -33,7 +50,7 @@ body:
     id: actual
     attributes:
       label: Kết quả thực tế
-      description: Kèm ảnh chụp màn hình hoặc lỗi trong Console nếu có.
+      description: Che thông tin cá nhân, mã bàn giao và đường dẫn ảnh riêng trước khi đính kèm bằng chứng.
     validations:
       required: true
   - type: input
@@ -46,8 +63,8 @@ body:
     attributes:
       label: Môi trường
       options:
-        - Link deploy (Render)
-        - Chạy local
+        - Bản triển khai trên Render
+        - Máy cục bộ
     validations:
       required: true
   - type: input

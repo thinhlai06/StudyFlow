@@ -1,8 +1,11 @@
-name: Setup task
-description: Task thiết lập dự án, hạ tầng hoặc tài liệu (không phải tính năng)
+name: Thiết lập dự án
+description: Chuẩn bị hạ tầng, công cụ hoặc tài liệu CampusFind
 title: "[S0-xx] "
 labels: ["type:setup"]
 body:
+  - type: markdown
+    attributes:
+      value: Không ghi thông tin đăng nhập, khóa hoặc chuỗi kết nối vào issue.
   - type: input
     id: task-id
     attributes:
@@ -10,6 +13,24 @@ body:
       placeholder: S0-xx
     validations:
       required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module liên quan
+      description: Có thể bỏ trống nếu chỉ sửa tài liệu, hạ tầng hoặc quy trình GitHub.
+      multiple: true
+      options:
+        - platform
+        - auth
+        - notifications
+        - reports
+        - matching
+        - claims
+        - moderation
+        - evaluation
+        - frontend
+    validations:
+      required: false
   - type: textarea
     id: goal
     attributes:
@@ -40,7 +61,7 @@ body:
     id: dependencies
     attributes:
       label: Phụ thuộc
-      placeholder: "#1 (S0-01)"
+      placeholder: "#145 (S0-01)"
   - type: input
     id: branch
     attributes:
