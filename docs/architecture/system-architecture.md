@@ -60,7 +60,7 @@ flowchart TB
 | Khối | Công nghệ | Vai trò & Giới hạn |
 |---|---|---|
 | Frontend (`frontend/`) | React, Vite, TypeScript, CSS Design Tokens (**Ký Gửi Khuôn Viên**), Lucide Icons | Giao diện responsive mobile-first + bàn làm việc 2 cột; gọi API tương đối `/api/v1/*` (dev qua Vite proxy). |
-| Backend (`backend/`) | Python 3.12, FastAPI, Pydantic v2, **Sync SQLAlchemy 2.0**, Alembic, `Pillow`, `numpy`, `imagehash`, `boto3`, `argon2-cffi` | Modular Monolith Hexagonal 1 tiến trình (`uvicorn --workers 1`, AnyIO threadpool `8`), nền `~170–190 MB RSS` (DoD ổn định `<= 220 MB`, đỉnh `< 350 MB`). |
+| Backend (`backend/`) | Python 3.12, FastAPI, Pydantic v2, **Sync SQLAlchemy 2.0**, Alembic, `Pillow`, `numpy`, `boto3`, `argon2-cffi` | Modular Monolith Hexagonal 1 tiến trình (`uvicorn --workers 1`, AnyIO threadpool `8`), nền `~170–190 MB RSS` (DoD ổn định `<= 220 MB`, đỉnh `< 350 MB`). |
 | PostgreSQL | Neon Free (512 MB) | Lưu toàn bộ 13 bảng nghiệp vụ, vector đặc trưng ảnh JSONB (~1 KB/ảnh), `audit_logs`, `storage_cleanup_queue`. |
 | Object Storage | Cloudflare R2 Private (`campusfind`, tắt `r2.dev`) | Lưu `orig.webp`, `blur.webp` và ảnh bằng chứng Claim; truy cập duy nhất bằng Presigned GET ngắn hạn. |
 

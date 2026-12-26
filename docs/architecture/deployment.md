@@ -6,7 +6,7 @@ CampusFind được thiết kế để vận hành ổn định, miễn phí 100
 
 1. **Stage 1 (`node:22-alpine`):** Cài dependencies và chạy `npm run build` sinh `frontend/dist/`.
 2. **Stage 2 (`python:3.12-slim`):**
-   - Chỉ cài gói production nhẹ (`fastapi`, `uvicorn[standard]`, `sqlalchemy`, `psycopg[binary]`, `alembic`, `pydantic`, `pydantic-settings`, `boto3`, `Pillow`, `numpy`, `imagehash`, `argon2-cffi`, `PyJWT`, `python-multipart`).
+   - Chỉ cài gói production nhẹ (`fastapi`, `uvicorn[standard]`, `sqlalchemy`, `psycopg[binary]`, `alembic`, `pydantic`, `pydantic-settings`, `boto3`, `Pillow`, `numpy`, `argon2-cffi`, `PyJWT`, `python-multipart`).
    - **Không** cài `opencv-python-headless`, `scikit-learn`, `scipy`, `torch`, `onnxruntime` trong production image.
    - Cài đặt package nội bộ `backend/` (khai báo top-level package `app` và `evaluation` trong `backend/pyproject.toml`), chép `frontend/dist/` vào image sạch, chạy bằng user không phải root (`appuser`).
    - Đặt biến môi trường kiểm soát RAM: `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, `MALLOC_ARENA_MAX=2`, `PYTHONDONTWRITEBYTECODE=1`, `PYTHONUNBUFFERED=1`.
@@ -18,7 +18,7 @@ CampusFind được thiết kế để vận hành ổn định, miễn phí 100
 | Python 3.12 + FastAPI + Uvicorn (1 worker) + Pydantic v2 | ~55 MB | `--workers 1`, AnyIO threadpool giới hạn `8` luồng |
 | SQLAlchemy 2.0 + `psycopg[binary]` (sync) | ~25 MB | `pool_size=5`, `max_overflow=5`, không tải lazy thừa |
 | `boto3` + `botocore` | ~45 MB | Khởi tạo 1 singleton S3 client dùng chung |
-| `Pillow` + `numpy` + `imagehash` | ~40 MB | `OPENBLAS_NUM_THREADS=1`, không cài OpenCV/SciPy |
+| `Pillow` + `numpy` | ~40 MB | `OPENBLAS_NUM_THREADS=1`, không cài OpenCV/SciPy |
 | Đệm xử lý đồng thời (tối đa 2 ảnh WebP + 2 hash Argon2id) | ~80–110 MB | `Semaphore(2)` cho upload ảnh + `BoundedSemaphore(2)` cho Argon2id 19 MiB |
 | **Tổng dự kiến (Nền / DoD ổn định / Đỉnh tải)** | **~170–190 MB / `<= 220 MB` / `< 350 MB`** | **Cảnh báo sớm ở `> 300 MB`, còn `> 160 MB` dự phòng dưới trần `512 MB`** |
 

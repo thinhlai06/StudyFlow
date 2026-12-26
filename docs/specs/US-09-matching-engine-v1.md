@@ -19,7 +19,7 @@ Là hệ thống CampusFind, tôi muốn trích xuất đặc trưng ảnh khi t
 
 ## Tiêu chí chấp nhận (AC)
 
-1. **Given** báo cáo tải ảnh lên qua `IImageFeaturePort` (nối `LightweightImageFeatureAdapter` thay cho `NoOpImageFeatureAdapter` của S1 tại `composition_root.py`) **When** trích xuất bằng `Pillow + numpy + imagehash` (0 OpenCV) **Then** sinh ra và lưu vào `report_images`: `hsv_histogram` (Center-Weighted `0.65 * center_60% + 0.35 * full` trên lưới `8×4×4 = 128` bin), `edge_orientation_32` (Sobel 2×2×8 chuẩn hóa L2) và `phash_hex` (64-bit) trong `< 50 ms/ảnh`. *(Nếu gặp ảnh cũ từ S1 có cột vector `NULL`, bộ chấm coi ảnh đó chưa có vector và tự chuyển sang trọng số thiếu ảnh.)*
+1. **Given** báo cáo tải ảnh lên qua `IImageFeaturePort` (nối `LightweightImageFeatureAdapter` thay cho `NoOpImageFeatureAdapter` của S1 tại `composition_root.py`) **When** trích xuất bằng `Pillow + numpy` (0 OpenCV) **Then** sinh ra và lưu vào `report_images`: `hsv_histogram` (Center-Weighted `0.65 * center_60% + 0.35 * full` trên lưới `8×4×4 = 128` bin), `edge_orientation_32` (Sobel 2×2×8 chuẩn hóa L2) và `phash_hex` (64-bit) trong `< 50 ms/ảnh`. *(Nếu gặp ảnh cũ từ S1 có cột vector `NULL`, bộ chấm coi ảnh đó chưa có vector và tự chuyển sang trọng số thiếu ảnh.)*
 2. **Given** 2 văn bản tiếng Việt khác dấu hoặc có từ đồng nghĩa (`"đồng hồ"`, `"dong ho"`, `"ví"`, `"bóp"`) **When** tính `S_text` (dùng hàm chuẩn hóa chung `platform/domain/text_norm.py` & `ITextFeaturePort`) **Then** đổi `đ -> d` trước NFD, bỏ stop-words báo mất/nhặt, tính `max(sim(accented), 0.95 * sim(ascii))` trên Word(1,2)-gram + Char 3-gram (`title` trọng số ×2, tối đa 2.000 term); thay đổi `secret_verification_note` hoặc `private_proof_note` **không làm đổi `S_text` hay `public_reasons`** (`R3`).
 3. **Given** cặp `LOST` ↔ `FOUND` **When** tính `S_image` và `S_context` **Then**:
    - `S_image = 0.55*CenterHSV(Histogram Intersection 8×4×4) + 0.35*EdgeOrientation32(Cosine) + 0.10*CalibratedPHash` với `CalibratedPHash = max(0.0, (1 - hamming/64 - 0.55) / 0.45)`; nhiều ảnh: `0.75*max_pair + 0.25*mean_top2` (khi `n_pairs == 1`, `mean_top2 = max_pair`).
@@ -45,6 +45,8 @@ Là hệ thống CampusFind, tôi muốn trích xuất đặc trưng ảnh khi t
 - Không có màn hình riêng (hiển thị và nút `"Tính lại gợi ý"` nằm ở `US-10`).
 
 ## Kiểm thử (TDD — Viết trước khi code)
+
+- Đối chiếu pHash theo [ADR-0011](../adr/0011-production-phash.md), cùng ảnh đầu vào và cùng thứ tự bit.
 
 - Unit test (`matching/domain/`): `đ -> d`, không tụt trần `0.707`, Center-HSV `8×4×4` Histogram Intersection, HOG-lite 32d, `CalibratedPHash`, `n_pairs == 1`, dấu `Δ = found - lost` qua ranh giới ngày `UTC+7` & biên `-14 ngày`, Low-Text Gate, Dynamic Weighting, vector `NULL` từ S1, bất biến không dùng `secret_verification_note`.
 - Integration test: đăng `LOST` rồi đăng `FOUND` khớp (cả `OPEN` và `UNDER_VERIFICATION`) → tự tạo `match_candidates` và `notifications` `MATCH_FOUND`; 2 tin cùng `reporter_id` không tự ghép; `POST /recompute` kiểm đủ `200`/`403`/`404`/`409`/`429` và bảo toàn `is_dismissed_by_loser`.
