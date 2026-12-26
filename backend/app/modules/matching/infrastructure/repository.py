@@ -3,11 +3,12 @@ from uuid import uuid4
 from psycopg.types.json import Jsonb
 from sqlalchemy import text
 
-from ..domain.scorer import THRESHOLD, VERSION
+from ..domain.scorer import THRESHOLD
 
 
 class MatchRepository:
-    def __init__(self, db):
+    def __init__(self, db, version):
+        self.version = version
         self.db = db
 
     def moderator_pairs(self, found_id, now, lost_id=None):
@@ -16,12 +17,12 @@ class MatchRepository:
             SELECT m.lost_report_id,m.text_score,m.image_score,m.context_score,m.total_score,
                 m.used_image_weight,m.confidence_tier,r.reporter_id,r.status,r.case_code
             FROM match_candidates m JOIN reports r ON r.id=m.lost_report_id
-            WHERE m.found_report_id=:found AND m.is_current AND r.status<>'REMOVED'
+            WHERE m.scorer_version=:version AND m.found_report_id=:found AND m.is_current AND r.status<>'REMOVED'
                 AND (r.expires_at IS NULL OR r.expires_at > :now)
                 AND (CAST(:lost AS uuid) IS NULL OR m.lost_report_id=:lost)
             ORDER BY m.total_score DESC,m.lost_report_id
         """),
-            {"found": found_id, "lost": lost_id, "now": now},
+            {"version": self.version, "found": found_id, "lost": lost_id, "now": now},
         ).all()
 
     def replace(self, source, hits, now):
@@ -50,7 +51,7 @@ class MatchRepository:
         """),
             {
                 "hits": Jsonb([dict(hit, id=str(i)) for i, hit in proposed.items()]),
-                "version": VERSION,
+                "version": self.version,
                 "now": now,
             },
         ).all()
@@ -91,6 +92,6 @@ class MatchRepository:
               AND total_score>=:threshold AND scorer_version=:version
             ORDER BY total_score DESC,id
         """).execution_options(yield_per=10),
-            {"source": source, "threshold": THRESHOLD, "version": VERSION},
+            {"source": source, "threshold": THRESHOLD, "version": self.version},
         ) as result:
             yield from result.partitions(10)

@@ -20,7 +20,10 @@ from .reports import ReportRepository
 class MatchingReports:
     """Read only public text and feature vectors. Keep private storage keys inside reports."""
 
-    def __init__(self, db, model, catalog, storage, card, clock):
+    def __init__(
+        self, db, model, catalog, storage, card, clock, *, refresh_terms=False
+    ):
+        self.refresh_terms = refresh_terms
         self.clock = clock
         self.db, self.model, self.catalog, self.storage, self.card = (
             db,
@@ -134,7 +137,11 @@ class MatchingReports:
         for r in reports:
             # Sprint 1 stored unweighted unigrams. Rebuild from the same public fields.
             counts = r.text_term_counts or {}
-            if not counts or any(key.startswith("char:") for key in counts):
+            if (
+                self.refresh_terms
+                or not counts
+                or any(key.startswith("char:") for key in counts)
+            ):
                 counts = self.model.extract_term_counts(
                     r.title,
                     r.public_description,
@@ -146,6 +153,7 @@ class MatchingReports:
                 counts,
                 tuple(images[r.id]),
                 r.expires_at is not None and r.expires_at <= now,
+                r.title + " " + (r.public_description or ""),
             )
         return result
 

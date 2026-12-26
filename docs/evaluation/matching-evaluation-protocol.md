@@ -65,6 +65,12 @@ Lệnh sinh báo cáo đo một lượt làm nóng rồi 21 lượt chấm 200 �
 
 Với Sobel, chia hướng vô dấu thành tám khoảng nửa mở trái đóng, phải mở trên [0°, 180°). Góc 45° thuộc ô 2 và 135° thuộc ô 6 khi đếm từ 0. Gán đúng các hướng trục và đường chéo từ thành phần gradient nguyên để sai số làm tròn của hàm lượng giác trên các CPU không đẩy cạnh sang ô trước. Không thay đổi trọng số hay kích thước vector.
 
+### Vận hành CR-01
+
+Dùng `MATCH_SCORER_VERSION=v1.1` để bật, hoặc `v1.0` (mặc định) để hoàn tác. Nạp lại cấu hình khi khởi động tiến trình, không cần xây lại ảnh Docker hoặc chuyển đổi cơ sở dữ liệu. Các tần suất lưu sẵn vẫn theo v1.0. Phiên bản mới dựng lại tần suất từ trường công khai khi đọc. Cả người dùng và kiểm duyệt viên chỉ thấy điểm cùng phiên bản. Sau khi đổi cấu hình, tính lại gợi ý cho tin cũ để cập nhật điểm. Việc tính lại giữ mã cặp, trạng thái ẩn và không lặp thông báo.
+
+Chạy lệnh trong [báo cáo đối chứng](report-cr01-comparison.md) để tái tạo bảng. Thêm `--check` để so sánh toàn văn mà không ghi đè. Khi chạy riêng `--scorer lightweight_v11`, chỉ đo trên 36 cặp gốc. Dùng `--check` không kèm đối chứng để kiểm tra bản lưu v1.0.
+
 ### Đối chứng ảnh ngoại tuyến (US-20)
 
 Cài `pip install -e "backend[eval-onnx]"` trong môi trường riêng. Tải [MobileNetV3-Small đã bỏ lớp phân loại](https://huggingface.co/t9749/mobilenetv3-small-features-onnx/tree/044b5f56cbeaad1be711b9b49d8dc6e62ca6a1d6) từ [trọng số timm](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k). Tệp `mnv3s_feat_fp16.onnx` có 3.064.598 byte, tác giả công bố giấy phép Apache-2.0. Kiểm tra SHA-256 `6808afe3c911792569f84cd40e958ab2d2e4f2c87cbd0bbefd0315a410c2ea8e`, đặt `ONNX_MODEL_PATH` trỏ tới tệp ngoài Git. Không cần tải PyTorch.

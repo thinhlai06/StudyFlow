@@ -30,11 +30,12 @@ from app.modules.claims.infrastructure.repository import ClaimRepository
 from app.modules.claims.infrastructure.review import ReviewRepository
 from app.modules.claims.presentation.http import register_claims
 from app.modules.matching.application.service import MatchingService
-from app.modules.matching.domain.terms import TextFeatures
 from app.modules.matching.infrastructure.repository import MatchRepository
 from app.modules.matching.ports import (
     IImageScorer,
     LightweightImageScorer,
+    MatchingScorerV10,
+    MatchingScorerV11,
     OnnxImageScorer,
 )
 from app.modules.matching.presentation.http import register_matching
@@ -87,11 +88,12 @@ from app.modules.reports.presentation.reports import (
 )
 
 
-@lru_cache(maxsize=1)
-def text_model():
+@lru_cache(maxsize=2)
+def text_model(version="v1.0"):
+    scorer = MatchingScorerV11() if version == "v1.1" else MatchingScorerV10()
     corpus = files("evaluation").joinpath("dataset/background_corpus.json")
     docs = json.loads(corpus.read_text(encoding="utf-8"))["documents"]
-    return TextFeatures([(doc["title"], doc["publicDescription"]) for doc in docs])
+    return scorer.text_model([(doc["title"], doc["publicDescription"]) for doc in docs])
 
 
 def public_card(service, row):
@@ -263,7 +265,14 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
         if isinstance(app.state.image_scorer, LightweightImageScorer)
         else LightweightImageScorer()
     )
+    # Persist v1.0 counts even when v1.1 is active so rollback never needs a migration.
     app.state.text_features = text_model()
+    scorer = (
+        MatchingScorerV11()
+        if config.match_scorer_version == "v1.1"
+        else MatchingScorerV10()
+    )
+    match_model = text_model(scorer.version)
 
     def delete_objects(keys):
         from botocore.exceptions import BotoCoreError, ClientError
@@ -356,11 +365,18 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
             snapshot = load_catalog(db)
             yield MatchingService(
                 MatchingReports(
-                    db, text_model(), snapshot, storage, public_card, app.state.clock
+                    db,
+                    match_model,
+                    snapshot,
+                    storage,
+                    public_card,
+                    app.state.clock,
+                    refresh_terms=scorer.version != "v1.0",
                 ),
                 snapshot,
-                text_model(),
-                MatchRepository(db),
+                match_model,
+                scorer,
+                MatchRepository(db, scorer.version),
                 NotificationBatch(db, Users(db), app.state.clock, LogEmailSender()),
                 app.state.clock,
                 SqlAlchemyUnitOfWork(db),
@@ -399,7 +415,13 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
             audit = AuditRepo(db, clock)
             queries = ReviewRepository(db, actor)
             reports = MatchingReports(
-                db, text_model(), snapshot, storage, public_card, app.state.clock
+                db,
+                match_model,
+                snapshot,
+                storage,
+                public_card,
+                app.state.clock,
+                refresh_terms=scorer.version != "v1.0",
             )
             decisions = ClaimReview(
                 queries, ReportRepository(db), audit, notifications(db), clock
@@ -407,8 +429,9 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
             matches = MatchingService(
                 reports,
                 snapshot,
-                text_model(),
-                MatchRepository(db),
+                match_model,
+                scorer,
+                MatchRepository(db, scorer.version),
                 NotificationBatch(db, users, clock, LogEmailSender()),
                 clock,
                 work,

@@ -77,6 +77,7 @@ class MatchingCandidateReport:
     text_term_counts: dict[str, int]
     images: tuple[ImageFeatureVector, ...]
     expired: bool = False
+    attribute_text: str = ""
 
 
 @dataclass(frozen=True)
