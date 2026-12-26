@@ -6,6 +6,7 @@ from sqlalchemy import text
 from app.modules.platform.ports import ConflictError
 
 from ..ports import (
+    DashboardReportStats,
     ImageFeatureVector,
     LinkedLost,
     MatchingCandidateReport,
@@ -28,6 +29,49 @@ class MatchingReports:
             card,
         )
         self.zones = {z.code: z.name for z in catalog.zones}
+
+    def get_dashboard_report_stats(self) -> DashboardReportStats:
+        # Keep report totals, distributions and the subsequent claim counts consistent.
+        self.db.execute(
+            text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        )
+        totals = self.db.execute(
+            text("""
+            SELECT count(*) FILTER (WHERE status IN ('OPEN','UNDER_VERIFICATION')),
+                   count(*) FILTER (WHERE type='FOUND' AND status='AWAITING_HANDOVER'),
+                   count(*) FILTER (WHERE type='FOUND' AND status='RESOLVED'),
+                   count(*) FILTER (WHERE type='FOUND')
+            FROM reports WHERE status <> 'REMOVED'
+        """)
+        ).one()
+        categories, zones = {}, {}
+        for category, zone, count in self.db.execute(
+            text("""
+            SELECT category_code, zone_code, count(*)
+            FROM reports WHERE status <> 'REMOVED'
+            GROUP BY GROUPING SETS ((category_code), (zone_code))
+        """)
+        ):
+            if category is not None:
+                categories[category] = count
+            elif zone is not None:
+                zones[zone] = count
+
+        def distribution(catalog, counts):
+            return [
+                {
+                    "code": item.code,
+                    "name": item.name,
+                    "count": counts.get(item.code, 0),
+                }
+                for item in catalog
+            ]
+
+        return DashboardReportStats(
+            *totals,
+            distribution(self.catalog.categories, categories),
+            distribution(self.catalog.zones, zones),
+        )
 
     def get_report_summary(self, report_id):
         return self.get_report_summaries([report_id]).get(report_id)

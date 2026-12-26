@@ -13,7 +13,7 @@ const queueUrl = '/moderation/queue'
 const tabs = Object.keys(StatusLabelMap.tab) as Tab[]
 const percent = (n: number) => (n*100).toLocaleString('vi-VN',{maximumFractionDigits:2}) + '%'
 
-function Load<T>({path, children}: {path:string, children:(result:T)=>ReactNode}) {
+export function Load<T>({path, children}: {path:string, children:(result:T)=>ReactNode}) {
   const [data,setData] = useState<T>()
   const [error,setError] = useState('')
   const [attempt,setAttempt] = useState(0)

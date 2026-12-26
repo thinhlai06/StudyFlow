@@ -1,6 +1,7 @@
 import { AuthPage } from '../features/auth/AuthPage'
 import { Tracking } from '../features/claims/Tracking'
 import { Matches } from '../features/matching/Matches'
+import { Dashboard } from '../features/moderation/Dashboard'
 import { ModerationQueue, Workbench } from '../features/moderation/Workbench'
 import { ReportDetail } from '../features/reports/ReportDetail'
 import { PublicFeed } from '../features/reports/PublicFeed'
@@ -20,6 +21,7 @@ export function App() {
       {location.pathname === '/reports/new' || edit ? <ReportEditor id={edit?.[1]} />
         : report ? <ReportDetail key={report[1]} id={report[1]} />
         : dossier ? <Workbench key={dossier[1]} id={dossier[1]} />
+        : location.pathname === '/moderation/dashboard' ? <Dashboard />
         : location.pathname === '/moderation/queue' ? <ModerationQueue />
         : location.pathname === '/me' ? <Tracking />
         : location.pathname === '/matches' ? <Matches /> : <PublicFeed />}

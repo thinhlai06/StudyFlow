@@ -355,6 +355,7 @@ AuditLogListResponse:
 
 ModeratorDashboardResponse:
   type: object
+  additionalProperties: false
   required:
     - openReportsCount
     - pendingClaimsCount
@@ -382,10 +383,14 @@ ModeratorDashboardResponse:
       description: Tổng số báo cáo `FOUND` đã bàn giao thành công (`status == RESOLVED`).
     recoveryRatePercent:
       type: number
-      description: "`resolvedFound / totalNonRemovedFound * 100` (trả `0.0` nếu mẫu số bằng 0)."
+      minimum: 0
+      maximum: 100
+      description: Tỷ lệ tin nhặt đã trao trả trên tổng tin nhặt chưa bị gỡ, tính theo phần trăm và làm tròn nửa lên một chữ số thập phân. Trả 0.0 nếu mẫu số bằng 0.
     byCategory:
       type: array
-      description: Phân bố theo 8 danh mục trên toàn bộ báo cáo khác `REMOVED` (`LOST` + `FOUND`).
+      minItems: 8
+      maxItems: 8
+      description: Mọi tin mất và nhặt chưa bị gỡ theo thứ tự danh mục, kể cả nhóm không có tin.
       items:
         type: object
         required: [code, name, count]
@@ -398,7 +403,9 @@ ModeratorDashboardResponse:
             type: integer
     byZone:
       type: array
-      description: Phân bố theo 8 khu vực trên toàn bộ báo cáo khác `REMOVED` có `zone_code IS NOT NULL`.
+      minItems: 8
+      maxItems: 8
+      description: Mọi tin mất và nhặt chưa bị gỡ có khu vực, theo thứ tự khu vực, kể cả nhóm không có tin.
       items:
         type: object
         required: [code, name, count]

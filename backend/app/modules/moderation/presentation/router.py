@@ -24,6 +24,11 @@ def register_moderation(app: FastAPI):
         response.headers.add_vary_header("Cookie")
         return app.state.moderation_session(user.id)
 
+    @router.get("/dashboard")
+    def dashboard(request: Request, response: Response):
+        with open_board(request, response) as service:
+            return service.dashboard()
+
     @router.get("/queue")
     def queue(
         request: Request,
