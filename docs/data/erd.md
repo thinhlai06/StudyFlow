@@ -185,3 +185,5 @@ erDiagram
     reports |o--o{ audit_logs : "audited_for"
     claims ||--o{ claim_evidence_images : "has_evidence"
 ```
+
+Hai quan hệ của `audit_logs` là trạng thái đích. US-01 tạo cột, US-02 thêm liên kết tới `users` và US-04 thêm liên kết tới `reports`. Mỗi khóa ngoại được tạo trong cùng migration với bảng đích.

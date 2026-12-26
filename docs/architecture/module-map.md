@@ -4,11 +4,11 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 
 ## 1. Bảng phân công Module & Tầng DAG
 
-| Module | Tầng DAG | Chủ sở hữu (DRI) | Phụ thuộc cho phép (chỉ qua `ports.py` / `platform.domain`) | Bảng PostgreSQL sở hữu |
+| Module | Tầng DAG | Chủ sở hữu (DRI) | Phụ thuộc cho phép (chỉ qua `ports.py`) | Bảng PostgreSQL sở hữu |
 |---|---|---|---|---|
 | `platform` | Tầng 0 | **Thịnh (SM)** | Không phụ thuộc module nghiệp vụ nào | `audit_logs`, `storage_cleanup_queue` |
 | `auth` | Tầng 1 | **Thịnh (SM)** | `platform` | `users`, `refresh_tokens` |
-| `notifications` | Tầng 1 | **Dũng** | `platform`, `auth.ports` *(cạnh cùng tầng duy nhất được phép)* | `notifications` |
+| `notifications` | Tầng 1 | **Dũng** | `platform`, `auth.ports.IUserLookup` *(cạnh cùng tầng duy nhất được phép)* | `notifications` |
 | `reports` | Tầng 2 | **Hiếu (PO)** *(chính: `US-04, US-05`; Quang Anh phụ trách `US-03, US-07`; Dũng phụ trách `US-06`)* | `platform`, `auth.ports`, `notifications.ports` | `item_categories`, `campus_zones`, `zone_edges`, `reports`, `report_images` |
 | `matching` | Tầng 3 | **Thịnh (SM)** | `platform`, `auth.ports`, `reports.ports`, `notifications.ports` | `match_candidates` |
 | `claims` | Tầng 3 | **Quang Anh** | `platform`, `auth.ports`, `reports.ports`, `notifications.ports` | `claims`, `claim_evidence_images` |
@@ -18,7 +18,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 ## 2. Danh sách Port Công khai (`<module>/ports.py`)
 
 ### `platform/ports.py` & `platform/domain/text_norm.py`
-- `platform/domain/text_norm.py` *(thuần Python, dùng chung giữa `reports` và `matching`)*: `normalize_vietnamese_ascii(text) -> str` (`NFC -> lower -> đ/d -> bỏ dấu NFD`), `tokenize_vietnamese(text) -> list[str]`.
+- `platform/domain/text_norm.py` *(thuần Python, xuất qua `platform.ports` để `reports` và `matching` dùng chung)*: `normalize_vietnamese_ascii(text) -> str` (`NFC -> lower -> đ/d -> bỏ dấu NFD`), `tokenize_vietnamese(text) -> list[str]`.
 - `IClock`: `now_utc() -> datetime`
 - `IFileStorage`: `put_bytes(key, data, content_type)`, `delete_objects(keys)`, `presign_get(key, expires_seconds, cache_control)` *(bản local dùng HMAC-signed URL tại `/api/v1/local-storage/{signed_token}`)*
 - `IUnitOfWork`: context manager `commit()`, `rollback()`, `flush()`

@@ -11,7 +11,8 @@ ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MALLOC_ARENA_MAX=2 \
 WORKDIR /srv
 COPY backend/ ./backend/
 RUN pip install --no-cache-dir ./backend && pip check \
-    && useradd --create-home --user-group appuser
+    && useradd --create-home --user-group appuser \
+    && install -d -o appuser -g appuser /srv/backend/.local_storage
 COPY --from=frontend /build/dist ./frontend/dist
 COPY --chmod=755 ci-cd/docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 USER appuser

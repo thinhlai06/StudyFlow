@@ -24,9 +24,46 @@
         content:
           application/json:
             schema:
-              $ref: ../schemas/common.yaml#/HealthResponse
+              $ref: ../schemas/common.yaml#/ReadyResponse
       '503':
         description: DB hoặc Storage chưa sẵn sàng.
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/common.yaml#/ProblemDetails
+
+/api/v1/local-storage/{signed_token}:
+  get:
+    tags: [Platform]
+    summary: Đọc ảnh qua liên kết tạm thời trên máy phát triển hoặc CI
+    description: Chỉ đăng ký với kho cục bộ. Chữ ký bao gồm khóa ảnh, hạn dùng và chính sách bộ nhớ đệm.
+    operationId: getLocalImage
+    security: []
+    parameters:
+      - name: signed_token
+        in: path
+        required: true
+        schema:
+          type: string
+    responses:
+      '200':
+        description: Ảnh WebP đã xử lý.
+        headers:
+          Cache-Control:
+            required: true
+            schema:
+              type: string
+              enum: ['private, no-store', 'public, max-age=600']
+        content:
+          image/webp: {}
+      '403':
+        description: Chữ ký không hợp lệ hoặc liên kết hết hạn.
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/common.yaml#/ProblemDetails
+      '404':
+        description: Ảnh không tồn tại hoặc kho cục bộ bị tắt.
         content:
           application/problem+json:
             schema:
