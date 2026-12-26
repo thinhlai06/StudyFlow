@@ -7,7 +7,7 @@ export type Profile = {
 }
 
 const root = '/api/v1/auth/'
-const csrf = () => document.cookie.split('; ').find(item => item.startsWith('csrf_token='))?.slice(11)
+export const csrf = () => document.cookie.split('; ').find(item => item.startsWith('csrf_token='))?.slice(11)
 let pending: Promise<Profile | null> | undefined
 
 export function session() {

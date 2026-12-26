@@ -1,0 +1,116 @@
+.lost-page, .lost-page * { box-sizing: border-box; }
+.lost-page svg { stroke-width: 1.75; flex-shrink: 0; }
+.lost-page .auth-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  font-weight: 700;
+}
+.lost-page main { margin: auto; max-width: 1080px; padding: 36px 40px 60px; }
+.lost-page h1 { font-size: clamp(24px, 3vw, 32px); color: var(--cf-shell); letter-spacing: -.035em; margin: 0; }
+.lost-intro { margin: 6px 0 0; color: var(--cf-ink-2); }
+.lost-page .catalog-fields {
+  margin: 26px 0;
+  padding: 24px 0;
+  border-block: 1px solid var(--cf-rule);
+}
+.lost-page .catalog-options { grid-auto-rows: auto; }
+.lost-page .catalog-options button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.lost-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(24px,5vw,64px); }
+.lost-column { display: grid; align-content: start; gap: 18px; min-width: 0; }
+.lost-field { display: grid; gap: 7px; min-width: 0; }
+.lost-field label, .lost-field strong { font-size: 15px; font-weight: 700; }
+.lost-field label svg { vertical-align: -2px; }
+.lost-field small { font-size: 13px; color: var(--cf-ink-2); }
+.lost-field small.lost-private {
+  padding: 12px;
+  border: 1px solid var(--cf-indigo-rule);
+  border-radius: var(--cf-radius-control);
+  background: var(--cf-indigo-bg);
+  color: var(--cf-indigo-ink-2);
+}
+.lost-field input:not([type=file],[type=checkbox]), .lost-field textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid var(--cf-ink-muted);
+  border-radius: var(--cf-radius-control);
+  color: var(--cf-ink);
+  background: var(--cf-surface);
+  resize: vertical;
+}
+.lost-field ::placeholder { color: var(--cf-ink-muted); }
+.lost-alert, .lost-field small.lost-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--cf-rust-ink-2);
+  background: var(--cf-rust-bg);
+  border: 1px solid var(--cf-rust-rule);
+  border-radius: var(--cf-radius-control);
+  padding: 12px;
+}
+.lost-checkbox { display: flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 6px; cursor: pointer; }
+.lost-checkbox input { flex: none; width: 20px; height: 20px; accent-color: var(--cf-teal); }
+.lost-images { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.lost-images > * { position: relative; width: min(128px, 30%); aspect-ratio: 1; }
+.lost-images img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--cf-radius-control); }
+.lost-images button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: white;
+  background: var(--cf-shell);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--cf-radius-control);
+  cursor: pointer;
+}
+.lost-images .lost-add {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  color: var(--cf-teal-ink-2);
+  background: var(--cf-teal-bg);
+  border: 1px dashed var(--cf-teal);
+  border-radius: var(--cf-radius-control);
+  font-size: 13px;
+  overflow: hidden;
+}
+.lost-add input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.lost-add:focus-within { outline: 2px solid var(--cf-focus); outline-offset: 2px; }
+.lost-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; border-top: 1px solid var(--cf-rule); padding-top: 20px; }
+.lost-actions button, .lost-confirm button, .lost-result a, .lost-alert button, .report-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--cf-teal);
+  border-radius: var(--cf-radius-control);
+  background: var(--cf-surface);
+  color: var(--cf-teal-ink-2);
+  padding: 10px 18px;
+  min-height: 46px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lost-actions .lost-save, .report-start, .lost-confirm button:last-child { background: var(--cf-teal); color: white; }
+.lost-actions .lost-save:hover, .report-start:hover { background: var(--cf-teal-hover); }
+.lost-confirm button { margin-right: 12px; }
+.lost-actions button:disabled { opacity: .65; cursor: progress; }
+.lost-result { overflow-wrap: anywhere; }
+.lost-result svg, .lost-page [role=status] { color: var(--cf-teal); }
+@media (max-width: 900px) {
+  .lost-page main { max-width: 580px; padding: 24px 20px 48px; }
+  .lost-grid { grid-template-columns: minmax(0,1fr); }
+  .lost-actions button { flex: 1 1 100%; }
+}

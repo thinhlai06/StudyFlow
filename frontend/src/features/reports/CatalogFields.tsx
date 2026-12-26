@@ -51,9 +51,10 @@ type Props = {
   value: Selection
   onChange: (next: Selection) => void
   preview?: boolean
+  allowUnknown?: boolean
 }
 
-export function CatalogFields({ catalog, value, onChange, preview }: Props) {
+export function CatalogFields({ catalog, value, onChange, preview, allowUnknown }: Props) {
   const category = catalog.categories.find(c => c.code === value.categoryCode)
   const zone = catalog.zones.find(z => z.code === value.zoneCode)
   const neighbors = catalog.zones.filter(z => zone?.adjacentZoneCodes.includes(z.code))
@@ -80,6 +81,8 @@ export function CatalogFields({ catalog, value, onChange, preview }: Props) {
         {catalog.zones.map(item =>
           <button key={item.code} type="button" aria-pressed={item === zone}
             onClick={() => onChange({ ...value, zoneCode: item.code })}>{item.name}</button>)}
+        {allowUnknown && <button type="button" aria-pressed={!value.zoneCode}
+          onClick={() => onChange({ ...value, zoneCode: '' })}>Không nhớ rõ khu vực</button>}
       </div>
       {preview && <p aria-live="polite">{zone ? 'Liền kề với ' + neighbors.map(z => z.name).join(', ') + '.'
         : 'Chọn một khu để xem các địa điểm lân cận.'}</p>}

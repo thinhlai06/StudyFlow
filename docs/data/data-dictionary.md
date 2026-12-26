@@ -45,7 +45,9 @@ Mọi khóa chính nghiệp vụ dùng `UUID` (`uuid4`), mọi mốc thời gian
 
 ## 4. Bảng `reports` (Module `reports`)
 
-*Sinh `case_code` chống trùng dưới tải đồng thời bằng 2 PostgreSQL Sequence: `found_case_code_seq` (`'FND-' || lpad(nextval('found_case_code_seq')::text, 4, '0')`) và `lost_case_code_seq` (`'LST-' || lpad(nextval('lost_case_code_seq')::text, 4, '0')`).*
+US-04 dùng ít nhất bốn chữ số cho mã hồ sơ. Từ 10000 trở đi giữ đủ chữ số của sequence. Ảnh tin mất không làm mờ. Ghi chú riêng không tham gia văn bản tìm kiếm hay tần suất từ.
+
+Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là `found_case_code_seq` và `lost_case_code_seq`. Thêm tiền tố `FND-` hoặc `LST-` sau khi đệm số 0 ở đầu nếu mã có dưới bốn chữ số.
 
 | Cột | Kiểu | Ràng buộc | Ghi chú |
 |---|---|---|---|

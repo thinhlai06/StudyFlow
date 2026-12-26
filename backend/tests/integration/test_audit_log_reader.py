@@ -31,6 +31,14 @@ def test_audit_is_scoped_and_only_persists_on_explicit_commit(session):
     """),
         {"id": actor, "email": f"{actor}@audit.test"},
     )
+    session.execute(
+        text("""
+        INSERT INTO reports(id,case_code,reporter_id,type,status,category_code,title,
+            occurred_at,created_at,updated_at)
+        VALUES (:id,:code,:user,'LOST','OPEN','KEYS','Chìa khóa',now(),now(),now())
+        """),
+        {"id": report_id, "code": f"LST-{report_id.hex[:12]}", "user": actor},
+    )
     session.commit()
     args = (
         actor,

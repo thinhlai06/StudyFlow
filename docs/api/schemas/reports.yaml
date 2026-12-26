@@ -60,7 +60,8 @@ PublicReportImage:
       type: boolean
     previewUrl:
       type: string
-      format: uri
+      format: uri-reference
+      description: URL có chữ ký, có thể là đường dẫn tương đối trên máy cục bộ.
     sortOrder:
       type: integer
 
@@ -120,8 +121,8 @@ PublicReportCard:
       type: string
       format: date-time
 
-PublicReportDetail:
-  description: Chi tiết báo cáo công khai dành cho Guest và người dùng không phải chủ tin (zero private fields — R2).
+ReportDetailFields:
+  description: Các trường hiển thị chung cho cả chủ tin và khách.
   allOf:
     - $ref: '#/PublicReportCard'
     - type: object
@@ -138,6 +139,17 @@ PublicReportDetail:
           type: boolean
         canSubmitClaim:
           type: boolean
+
+PublicReportDetail:
+  description: Phản hồi cho người xem không phải chủ tin, loại trừ dữ liệu riêng.
+  allOf:
+    - $ref: '#/ReportDetailFields'
+    - type: object
+      properties:
+        isOwner:
+          const: false
+        ownerDetails:
+          not: {}
 
 OwnerReportDetails:
   type: object
@@ -164,10 +176,12 @@ OwnerReportDetails:
 OwnerReportDetail:
   description: Chi tiết báo cáo trả riêng cho chính chủ tin (`isOwner=true`) trên GET/POST/PATCH/close/images.
   allOf:
-    - $ref: '#/PublicReportDetail'
+    - $ref: '#/ReportDetailFields'
     - type: object
       required: [ownerDetails, updatedAt]
       properties:
+        isOwner:
+          const: true
         ownerDetails:
           $ref: '#/OwnerReportDetails'
         updatedAt:
