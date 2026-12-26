@@ -60,7 +60,7 @@ Local development and CI run exclusively against local PostgreSQL and `LocalDisk
 
 Monorepo (`backend/` + `frontend/`) packaged into **one Render Free Docker container** (FastAPI serves both `/api/v1/*` and built `frontend/dist`), backed by Neon PostgreSQL and Cloudflare R2 private bucket (`campusfind`).
 
-Backend: Python 3.12+, FastAPI, **sync SQLAlchemy 2.0 (`psycopg[binary]`)** with plain `def` endpoints and AnyIO threadpool capped at `8`, Alembic, `boto3`, `Pillow`, `numpy`, `imagehash`, `argon2-cffi`. **Forbidden in production container:** `torch`, `tensorflow`, `opencv-python-headless`, `scikit-learn`, `scipy` (stay under 512 MB RAM; optional ONNX model evaluation lives strictly in `.[eval-onnx]`).
+Backend: Python 3.12+, FastAPI, **sync SQLAlchemy 2.0 (`psycopg[binary]`)** with plain `def` endpoints and AnyIO threadpool capped at `8`, Alembic, `boto3`, `Pillow`, `numpy`, `argon2-cffi`. Use Pillow and NumPy for 64-bit pHash (ADR-0011). **Forbidden in production container:** `imagehash`, `torch`, `tensorflow`, `opencv-python-headless`, `scikit-learn`, `scipy` (stay under 512 MB RAM; optional ONNX model evaluation lives strictly in `.[eval-onnx]`).
 
 Hexagonal Modular Monolith following a **strict 4-tier acyclic DAG** enforced by `tests/architecture/test_boundaries.py`:
 - **Tier 0 (`platform`):** Shared kernel (`IClock`, `IFileStorage`, `IUnitOfWork`, `IDomainEventBus`, `IAuditLogger`, `IAuditLogReader`, pure Vietnamese text normalizer `platform/domain/text_norm.py`, `audit_logs`, `storage_cleanup_queue`). Imports no business module.

@@ -11,7 +11,7 @@ Quy ước ngôn ngữ: tài liệu trong `docs/` viết bằng **tiếng Việt
 3. [process/dor-dod.md](process/dor-dod.md): Definition of Ready và Definition of Done
 4. [ba/](ba/01-product-brief.md): sản phẩm, chân dung người dùng, phạm vi, SRS & 21 User Stories, 12 quy tắc nghiệp vụ (R1–R12), NFR
 5. [uml/](uml/use-case-diagram.md): 5 mô hình UML (Use Case, Domain Class, Sequence, State Machines, Deployment)
-6. [architecture/](architecture/system-architecture.md) và [adr/](adr/0001-hexagonal-modular-monolith.md): kiến trúc Hexagonal DAG 4 tầng, lập luận Design Patterns, bảo mật riêng tư và 10 ADR
+6. [architecture/](architecture/system-architecture.md) và [adr/](adr/0001-hexagonal-modular-monolith.md): kiến trúc Hexagonal DAG 4 tầng, lập luận Design Patterns, bảo mật riêng tư và 11 ADR
 7. [data/](data/erd.md) và [api/openapi.yaml](api/openapi.yaml): ERD, từ điển dữ liệu PostgreSQL và OpenAPI 3.1
 8. [ux/](ux/ui-ux-spec.md): hệ thị giác **Ký Gửi Khuôn Viên**, design tokens, component và quy tắc icon
 9. [evaluation/](evaluation/matching-evaluation-protocol.md) và [maintenance/](maintenance/CR-01-antispam-expiry-matching-v11.md): giao thức đánh giá Matching 36+12 cặp và Yêu cầu bảo trì `CR-01`
@@ -24,7 +24,7 @@ Quy ước ngôn ngữ: tài liệu trong `docs/` viết bằng **tiếng Việt
 | [ba/01-product-brief.md](ba/01-product-brief.md) .. [07-nfr.md](ba/07-nfr.md) | Product brief, Personas, Scope (`18 Must / 3 Should`), 21 User Stories (68 SP) + Ma trận truy vết RTM (IEEE 830 SRS), Quy tắc R1–R12, Thuật ngữ, NFR, Giao diện bên ngoài & Giả định | SRS, Backlog & Estimates |
 | [uml/](uml/use-case-diagram.md) | [Use Case](uml/use-case-diagram.md), [Domain Class](uml/domain-class-diagram.md), [Sequence](uml/sequence-matching-verification.md), [State Machines](uml/state-machines.md), [Deployment](uml/deployment-diagram.md) | UML Models |
 | [architecture/](architecture/system-architecture.md) | [System Architecture C4](architecture/system-architecture.md), [Hexagonal Guide](architecture/hexagonal-guide.md), [Pattern Rationale](architecture/pattern-rationale.md), [Module Map](architecture/module-map.md), [Security & Privacy](architecture/security-privacy.md), [Deployment](architecture/deployment.md) | Architecture & Pattern Rationale, Privacy Workflow |
-| [adr/](adr/0000-template.md) | Mẫu ADR + [ADR-0001](adr/0001-hexagonal-modular-monolith.md) đến [ADR-0010](adr/0010-cr01-maintenance-boundary.md) | Architecture Decisions |
+| [adr/](adr/0000-template.md) | Mẫu ADR + [ADR-0001](adr/0001-hexagonal-modular-monolith.md) đến [ADR-0011](adr/0011-production-phash.md) | Architecture Decisions |
 | [data/](data/erd.md) | [ERD (PostgreSQL)](data/erd.md), [Từ điển dữ liệu](data/data-dictionary.md) | Data Design |
 | [api/openapi.yaml](api/openapi.yaml) | Hợp đồng OpenAPI 3.1 tách theo `paths/`, `schemas/`, `common/` (kiểm tra bằng Redocly CLI) | API Contract |
 | [ux/](ux/ui-ux-spec.md) | [UI/UX Spec](ux/ui-ux-spec.md), [Design Tokens](ux/design-tokens.md), [Components](ux/components.md), [Icon Guidelines](ux/icon-guidelines.md) | Responsive UI/UX |

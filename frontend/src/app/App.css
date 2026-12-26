@@ -1,0 +1,34 @@
+body {
+  margin: 0;
+  background: var(--cf-ground);
+  color: var(--cf-ink);
+  font: 400 0.875rem/1.55 var(--cf-font-sans);
+}
+
+.welcome {
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: var(--cf-space-6);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--cf-space-2);
+  text-align: center;
+}
+
+.welcome svg { color: var(--cf-teal); }
+.welcome h1 {
+  margin: 0;
+  color: var(--cf-shell);
+  font-size: 1.3125rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.welcome p { margin: 0; text-wrap: balance; }
+.welcome [role="status"] {
+  margin-top: var(--cf-space-4);
+  padding-top: var(--cf-space-4);
+  border-top: 1px solid var(--cf-rule);
+  color: var(--cf-ink-muted);
+}

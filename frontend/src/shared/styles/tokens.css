@@ -1,0 +1,78 @@
+@import '@fontsource/be-vietnam-pro/latin-400.css';
+@import '@fontsource/be-vietnam-pro/latin-700.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-400.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-700.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+
+:root {
+
+  --cf-ground: #F9F8F5;
+  --cf-surface: #FFFFFF;
+  --cf-tint: #F1EFE9;
+  --cf-rule: #DFDDD7;
+  --cf-rule-strong: #C5C2B8;
+
+
+  --cf-shell: #172554;
+  --cf-shell-hover: #1E3A8A;
+  --cf-shell-ink: #F8FAFC;
+  --cf-shell-muted: #CBD5E1;
+
+
+  --cf-ink: #14171F;
+  --cf-ink-2: #4A5162;
+  --cf-ink-muted: #5F6778;
+
+
+  --cf-teal: #0F766E;
+  --cf-teal-hover: #115E59;
+  --cf-teal-bg: #ECFDF5;
+  --cf-teal-ink-2: #115E59;
+  --cf-teal-rule: #99E6D8;
+
+
+  --cf-rust: #B91C1C;
+  --cf-rust-bg: #FEF2F2;
+  --cf-rust-ink-2: #991B1B;
+  --cf-rust-rule: #FECACA;
+
+
+  --cf-ochre: #92400E;
+  --cf-ochre-bg: #FEF9E7;
+  --cf-ochre-ink-2: #78350F;
+  --cf-ochre-rule: #F3D999;
+
+
+  --cf-indigo-bg: #EEF2FF;
+  --cf-indigo-ink: #1E3A8A;
+  --cf-indigo-ink-2: #312E81;
+  --cf-indigo-rule: #C7D2FE;
+
+
+  --cf-stage-bg: #1E293B;
+  --cf-stage-ink: #F8FAFC;
+
+
+  --cf-focus: #1D4ED8;
+  --cf-selection-bg: #C7D2FE;
+  --cf-selection-ink: #172554;
+
+
+  --cf-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --cf-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+
+  --cf-radius-panel: 10px;
+  --cf-radius-control: 8px;
+  --cf-radius-badge: 5px;
+  --cf-radius-pill: 9999px;
+  --cf-shadow-dialog: 0 24px 60px rgba(20, 23, 31, 0.28);
+  --cf-space-2: 8px;
+  --cf-space-4: 16px;
+  --cf-space-6: 24px;
+}
+
+::selection { background: var(--cf-selection-bg); color: var(--cf-selection-ink); }
+html { caret-color: var(--cf-shell); scrollbar-color: var(--cf-rule-strong) transparent; }
+a { text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--cf-focus); outline-offset: 2px; }

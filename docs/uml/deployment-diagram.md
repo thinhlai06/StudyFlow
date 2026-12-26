@@ -12,7 +12,7 @@ flowchart TB
         Entry["Entrypoint: alembic upgrade head (retry 3x) -> uvicorn --workers 1"]
         FastAPI["FastAPI App (Sync SQLAlchemy 2.0 + AnyIO 8 threads)"]
         Static["Tệp tĩnh React build (/assets immutable + SPA fallback no-cache)"]
-        MatchCore["Lightweight Matching (Pure Python + NumPy + Pillow + ImageHash)"]
+        MatchCore["Lightweight Matching (Pure Python + NumPy + Pillow)"]
         FastAPI --- Static
         FastAPI --- MatchCore
     end

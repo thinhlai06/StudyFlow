@@ -2,6 +2,12 @@
 
 Tài liệu hướng dẫn thiết lập môi trường chạy local cho người phát triển. **Không cần tài khoản đám mây hay khóa Cloudflare R2** để phát triển và chạy toàn bộ kiểm thử tự động.
 
+## Phạm vi khung S0-05
+
+Tại S0-05 chỉ có `GET /health` và trang khởi động Vite. Chạy hai lệnh cài đặt và khởi động của từng phần dưới đây. Chưa cần database, migration, seed hoặc R2 để kiểm tra `/health`. Kiểm tra sẵn sàng và phục vụ giao diện từ FastAPI bắt đầu ở US-01.
+
+Các kiểm thử ban đầu gồm `backend/tests/integration/test_health_skeleton.py`, `backend/tests/unit/test_config.py` và `frontend/src/app/App.test.tsx`. Vite dùng `frontend/index.html`, `src/main.tsx`, `src/app/App.tsx` và `src/app/App.css`, cấu hình qua `vite.config.ts`, `tsconfig.json` và `eslint.config.js`. Cài đặt tái lập bằng `package-lock.json`.
+
 ## 1. Yêu cầu môi trường
 
 - Python `3.12+` (khuyến nghị `venv` hoặc `uv`)
@@ -20,7 +26,7 @@ Tài liệu hướng dẫn thiết lập môi trường chạy local cho ngườ
    - `JWT_SECRET_KEY` — Tạo khóa ngẫu nhiên riêng trên máy, tối thiểu 32 byte.
    - `SEED_MODERATOR_EMAIL=mod@campusfind.local`
    - `SEED_MODERATOR_PASSWORD` — Mật khẩu riêng cho tài khoản kiểm duyệt thử nghiệm trên máy.
-2. Khởi động PostgreSQL local:
+2. Đặt biến `POSTGRES_PASSWORD` trong phiên shell bằng mật khẩu chỉ dành cho PostgreSQL cục bộ. Dùng cùng mật khẩu trong `DATABASE_URL`, tên người dùng và cơ sở dữ liệu đều là `campusfind`. Giữ địa chỉ kết nối ngoài Git. Khởi động PostgreSQL cục bộ bằng lệnh sau.
    ```powershell
    docker compose -f ci-cd/docker/docker-compose.yml up -d postgres
    ```
@@ -36,7 +42,7 @@ Tài liệu hướng dẫn thiết lập môi trường chạy local cho ngườ
    *(Cơ chế ảnh cục bộ: khi `STORAGE_BACKEND=local`, ứng dụng tự động đăng ký route nội bộ `GET /api/v1/local-storage/{signed_token}` — **KHÔNG** đăng ký khi `STORAGE_BACKEND=r2`. `LocalDiskStorage.presign_get(...)` sinh chữ ký HMAC-SHA256 kèm hạn `exp` và phản hồi đúng `Cache-Control: private, no-store` cho `orig.webp`/ảnh Claim, giúp kiểm thử ACL & hết hạn Presigned URL giống hệt Cloudflare R2.)*
 4. Khởi chạy Frontend (Vite proxy `/api` và `/health` sang `http://localhost:8000` giữ nguyên `Origin` để giữ chung cookie):
    ```powershell
-   npm --prefix frontend install
+   npm --prefix frontend ci
    npm --prefix frontend run dev
    ```
 5. Mở trình duyệt tại `http://localhost:5173`, kiểm tra sức khỏe API tại `http://localhost:8000/health/ready`.

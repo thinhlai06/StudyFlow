@@ -2,14 +2,14 @@
 .SYNOPSIS
   Kiem tra khong co emoji trong ma nguon va tai lieu giao dien (ban PowerShell cua check-no-emoji.sh).
 .PARAMETER Paths
-  Cac thu muc can quet. Mac dinh: src, docs/ux (tinh tu thu muc goc repo).
+  Cac thu muc can quet. Mac dinh: frontend/src, backend/app, docs (tinh tu thu muc goc repo).
 .NOTES
   Thoat 0 neu sach, 1 neu thay emoji. Ky tu nhu "->" (U+2192) KHONG bi coi la emoji.
   File nay chi chua ASCII: dung [char]0x... thay cho ky tu that hoac chuoi escape,
   vi PowerShell 5.1 doc file khong co BOM theo bang ma ANSI.
 #>
 param(
-    [string[]]$Paths = @('src', 'docs/ux')
+    [string[]]$Paths = @('frontend/src', 'backend/app', 'docs')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,15 +21,16 @@ $astral = '[' + [char]0xD83C + '-' + [char]0xD83E + '][' + [char]0xDC00 + '-' + 
 $bmp = '[' + [char]0x2600 + '-' + [char]0x27BF + [char]0x2B50 + [char]0x2B06 + [char]0xFE0F + [char]0x200D + ']'
 $pattern = [regex]($astral + '|' + $bmp)
 
-$textExtensions = @('.cs', '.cshtml', '.razor', '.js', '.ts', '.css', '.scss', '.html', '.json', '.md',
+$textExtensions = @('.py', '.tsx', '.jsx', '.js', '.ts', '.css', '.scss', '.html', '.json', '.md',
     '.yml', '.yaml', '.xml', '.csproj', '.props', '.txt', '.sql', '.sh', '.ps1', '.svg')
-$excludedDirs = '[\\/](bin|obj|node_modules|\.libman-cache|lib)[\\/]'
+$excludedDirs = '[\\/](__pycache__|node_modules|\.venv)[\\/]'
 
 $found = $false
 foreach ($path in $Paths) {
     $full = if ([System.IO.Path]::IsPathRooted($path)) { $path } else { Join-Path $repoRoot $path }
     if (-not (Test-Path $full -PathType Container)) {
         Write-Host "Bo qua (khong ton tai): $path"
+        $found = $true
         continue
     }
 
@@ -48,7 +49,7 @@ foreach ($path in $Paths) {
 }
 
 if ($found) {
-    Write-Host 'LOI: tim thay emoji o tren. Hay dung Bootstrap Icons (xem docs/ux/icon-guidelines.md).'
+    Write-Host 'LOI: tim thay emoji o tren. Hay dung Lucide (xem docs/ux/icon-guidelines.md).'
     exit 1
 }
 

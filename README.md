@@ -14,7 +14,23 @@ CampusFind giúp sinh viên và nhân viên trường tìm lại đồ thất l�
 
 ## Bắt đầu
 
-Kho đang ở giai đoạn chuẩn bị Sprint 0. Các luồng trên là phạm vi thiết kế. Khung ứng dụng và Docker thuộc S0-05, các tính năng được triển khai theo [kế hoạch Sprint](docs/process/sprint-plan.md).
+Sprint 0 cung cấp khung FastAPI, trang khởi động React và bộ kiểm tra CI. Các luồng nghiệp vụ ở trên thuộc [kế hoạch Sprint](docs/process/sprint-plan.md).
+
+Với Python 3.12 và Node.js 22.12 trở lên, mở hai cửa sổ dòng lệnh ở thư mục gốc. Trong môi trường Python riêng, chạy phần API bằng các lệnh sau.
+
+```sh
+python -m pip install -e "backend[dev]"
+python -m uvicorn app.main:app --port 8000
+```
+
+Ở cửa sổ thứ hai, chạy giao diện.
+
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+Mở [trang khởi động](http://localhost:5173) và kiểm tra [tình trạng API](http://localhost:5173/health). Cả hai hoạt động ngay trên máy, không cần khóa đám mây.
 
 - Đọc [quy tắc làm việc](AGENTS.md) và [mục lục tài liệu](docs/README.md) trước khi thay đổi dự án.
 - Xem [hướng dẫn chạy cục bộ](docs/runbooks/local-dev.md) để chuẩn bị PostgreSQL và lưu trữ ảnh trên máy.
