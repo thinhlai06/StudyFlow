@@ -14,12 +14,11 @@ from app.modules.reports.ports import ICampusCatalogPort, IReportReadPort
 
 from ..domain.scorer import (
     THRESHOLD,
-    VERSION,
+    IMatchScorer,
     band,
     context_score,
     image_score,
     tier,
-    total_score,
 )
 from ..domain.terms import TextFeatures, compare
 from ..ports import ModeratorMatchHint
@@ -73,11 +72,13 @@ class MatchingService:
         reports: IReportReadPort,
         catalog: ICampusCatalogPort,
         model: TextFeatures,
+        scorer: IMatchScorer,
         repo,
         notifications: INotificationBatch,
         clock: IClock,
         work: IUnitOfWork,
     ):
+        self.scorer = scorer
         self.reports, self.catalog, self.model = reports, catalog, model
         self.repo, self.notifications, self.clock, self.work = (
             repo,
@@ -125,7 +126,7 @@ class MatchingService:
                     break
         return {
             "reportId": source.id,
-            "scorerVersion": VERSION,
+            "scorerVersion": self.scorer.version,
             "threshold": THRESHOLD,
             "items": items[:10],
         }
@@ -189,7 +190,9 @@ class MatchingService:
         if context is None or not affinity:
             return None
         image = image_score(lost.images, found.images)
-        total = total_score(text, image, context)
+        total = self.scorer.score(
+            text, image, context, lost.attribute_text, found.attribute_text
+        )
         level = tier(total)
         if not level:
             return None

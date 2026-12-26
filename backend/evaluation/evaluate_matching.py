@@ -50,15 +50,37 @@ def main(argv=None):
     parser.add_argument("--dataset", type=Path, default=validation.DATASET)
     parser.add_argument("--background-corpus", type=Path, default=validation.CORPUS)
     parser.add_argument(
-        "--scorer", choices=["lightweight_v10", "onnx_v10"], default="lightweight_v10"
+        "--scorer",
+        choices=["lightweight_v10", "onnx_v10", "lightweight_v11"],
+        default="lightweight_v10",
     )
-    parser.add_argument("--compare-scorers", choices=["lightweight_v10,onnx_v10"])
+    parser.add_argument(
+        "--compare-scorers",
+        choices=["lightweight_v10,onnx_v10", "lightweight_v10,lightweight_v11"],
+    )
+    parser.add_argument("--holdout", type=Path)
+    parser.add_argument("--cv-folds", type=int, choices=[0, 5], default=0)
     parser.add_argument("--threshold", type=float, default=0.55)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--sweep", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
-    if (args.compare_scorers or args.scorer == "onnx_v10") and (
+    if args.compare_scorers == "lightweight_v10,lightweight_v11":
+        if (
+            not args.holdout
+            or args.cv_folds != 5
+            or args.sweep
+            or args.threshold != 0.55
+            or args.scorer != "lightweight_v10"
+        ):
+            parser.error("CR-01 requires --holdout and --cv-folds 5 at 0.55")
+    elif (
+        args.holdout
+        or args.cv_folds
+        or (args.scorer == "lightweight_v11" and (args.check or args.compare_scorers))
+    ):
+        parser.error("Use the CR-01 comparison for holdout, CV or v1.1 verification")
+    elif (args.compare_scorers or args.scorer == "onnx_v10") and (
         args.check or args.sweep or args.threshold != 0.55
     ):
         parser.error(
@@ -95,10 +117,14 @@ def locate_drift(previous: str, content: str):
 
 
 def run(args):
-    pairs, corpus = validation.load_dataset(args.dataset, args.background_corpus)
-    digest = validation.fingerprint(args.dataset, args.background_corpus)
     # Set before importing the scoring engine (which loads NumPy).
     os.environ["OPENBLAS_NUM_THREADS"] = os.environ["OMP_NUM_THREADS"] = "1"
+    if args.holdout:
+        from .maintenance import compare_versions
+
+        return compare_versions(args, REPORT)
+    pairs, corpus = validation.load_dataset(args.dataset, args.background_corpus)
+    digest = validation.fingerprint(args.dataset, args.background_corpus)
     if args.compare_scorers or args.scorer == "onnx_v10":
         from .comparison import compare_images
 
@@ -106,10 +132,13 @@ def run(args):
     import numpy
     import PIL
 
+    from app.modules.matching.ports import MatchingScorerV11
+
     from .benchmark import Engine
     from .report import Measurements, render
 
-    engine = Engine(pairs, corpus, args.dataset.parent)
+    strategy = MatchingScorerV11() if args.scorer == "lightweight_v11" else None
+    engine = Engine(pairs, corpus, args.dataset.parent, strategy=strategy)
     result = engine.evaluate()
     if args.check:
         previous = (args.output or REPORT).read_text("utf8")
@@ -127,7 +156,12 @@ def run(args):
             environment=environment, peak_bytes=peak_bytes(), samples_ns=samples
         )
     content = render(
-        result, measurements, digest, args.threshold, args.sweep or args.check
+        result,
+        measurements,
+        digest,
+        args.threshold,
+        args.sweep or args.check,
+        version=engine.strategy.version,
     )
     if args.check:
         from .comparison import SECTION, verify_archive

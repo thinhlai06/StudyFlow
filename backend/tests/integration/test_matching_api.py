@@ -480,3 +480,38 @@ def test_own_reports_only_session_owner_and_paginated_history(clients):
         (card,) = response.json()["items"]
         assert card["id"] == expected and card["thumbnail"] is None
         assert "ownerDetails" not in card
+
+
+@pytest.fixture
+def versioned_accounts(monkeypatch, request):
+    monkeypatch.setenv("MATCH_SCORER_VERSION", "v1.1")
+    return request.getfixturevalue("isolated_accounts")
+
+
+def test_versioned_matches_exclude_stale_rows_and_private_attributes(
+    versioned_accounts,
+):
+    account, _ = versioned_accounts
+    owner, finder = account(), account()
+    lost = publish(owner, privateProofNote="Sony đỏ riêng tư")
+    found = publish(finder, False, secretVerificationNote="Dell đen riêng tư")
+    response = owner.post(path(lost)).json()
+    assert response["scorerVersion"] == "v1.1"
+    assert len(response["items"]) == 1
+    with owner.app.state.matching_session() as service:
+        from uuid import UUID
+
+        pair = service.get_match_for_pair(UUID(lost), UUID(found))
+        assert pair.total_score > 0.99
+    with owner.app.state.engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE match_candidates SET scorer_version='v1.0' WHERE lost_report_id=:lost"
+            ),
+            {"lost": lost},
+        )
+    assert not owner.get(matches(lost)).json()["items"]
+    with owner.app.state.matching_session() as service:
+        assert not service.get_top_matches_for_moderator(UUID(found))
+    assert len(finder.post(path(found)).json()["items"]) == 1
+    assert len(notices(owner)) == 1

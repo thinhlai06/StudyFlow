@@ -1,0 +1,329 @@
+{
+  "datasetVersion": "cr01",
+  "pairs": [
+    {
+      "pairId": "H-01",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Cùng hũ nến trên đá và trên cỏ.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LIBRARY",
+        "title": "Hũ nến thơm nắp gỗ",
+        "publicDescription": "Hũ thủy tinh trắng, nắp tròn có dây kéo",
+        "occurredAt": "2026-12-10T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/candle00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LIBRARY",
+        "title": "Nhặt lọ nến thơm nắp gỗ",
+        "publicDescription": "Lọ thủy tinh mờ, có nút dây ngắn trên nắp",
+        "occurredAt": "2026-12-10T03:00:00Z",
+        "imagePaths": [
+          "images_cr01/candle03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "H-02",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Cùng vịt trên nền tối và bờ biển.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Mất vịt nhựa vàng mỏ cam",
+        "publicDescription": "Vịt đồ chơi nhỏ, mắt đen",
+        "occurredAt": "2026-12-11T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/duck_toy00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Vịt đồ chơi màu vàng mỏ cam",
+        "publicDescription": "Con vịt nhựa mắt đen bên lối đi",
+        "occurredAt": "2026-12-11T04:00:00Z",
+        "imagePaths": [
+          "images_cr01/duck_toy03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "H-03",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Cùng bốt trước tường gạch và trên cỏ.",
+      "lost": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "DORM",
+        "title": "Một chiếc bốt trắng tua rua",
+        "publicDescription": "Cổ cao, gót vuông có vân gỗ",
+        "occurredAt": "2026-12-12T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/fancy_boot00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "DORM",
+        "title": "Nhặt giày bốt trắng tua rua",
+        "publicDescription": "Chiếc bên phải có gót vuông, mũi nhọn",
+        "occurredAt": "2026-12-12T05:00:00Z",
+        "imagePaths": [
+          "images_cr01/fancy_boot03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "H-04",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Cùng hũ nến trên ghế và cỏ.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_B1",
+        "title": "Lo nen trang nap tron",
+        "publicDescription": "Nap mau nau co soi day nho",
+        "occurredAt": "2026-12-13T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/candle01.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_B1",
+        "title": "Lọ nến trắng nắp tròn",
+        "publicDescription": "Lọ thấp, nắp nâu buộc dây ở giữa",
+        "occurredAt": "2026-12-13T03:00:00Z",
+        "imagePaths": [
+          "images_cr01/candle02.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "H-05",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Cùng vịt trên thảm và mặt ghế.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "SPORTS",
+        "title": "Vịt cao su màu vàng",
+        "publicDescription": "Mắt đen hình hạt, mỏ màu cam",
+        "occurredAt": "2026-12-14T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/duck_toy01.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "SPORTS",
+        "title": "Vịt nhựa màu vàng",
+        "publicDescription": "Vịt nhỏ bằng cao su có mỏ cam",
+        "occurredAt": "2026-12-14T04:00:00Z",
+        "imagePaths": [
+          "images_cr01/duck_toy02.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "H-06",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Cùng bốt cạnh bờ nước và trên ghế.",
+      "lost": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "HALL_A1",
+        "title": "Giày ống màu kem có tua",
+        "publicDescription": "Gót vuông, dải tua dài che gót",
+        "occurredAt": "2026-12-15T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/fancy_boot01.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "HALL_A1",
+        "title": "Nhặt giày ống màu kem",
+        "publicDescription": "Tua dài một bên, đế có vân",
+        "occurredAt": "2026-12-15T05:00:00Z",
+        "imagePaths": [
+          "images_cr01/fancy_boot05.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "H-07",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Lập phương cam và bóng trắng.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LAB_C",
+        "title": "Khối đồ chơi màu cam",
+        "publicDescription": "Viên lập phương nhỏ dùng học toán",
+        "occurredAt": "2026-12-16T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_3592_08.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LAB_C",
+        "title": "Khối đồ chơi màu trắng",
+        "publicDescription": "Viên tròn nhỏ cạnh quả giả",
+        "occurredAt": "2026-12-16T03:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_4137_55.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "H-08",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Nón vàng và chóp tím.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_A1",
+        "title": "Mô hình chóp màu vàng",
+        "publicDescription": "Khối nón đáy tròn để trên bàn",
+        "occurredAt": "2026-12-17T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_4593_03.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_A1",
+        "title": "Mô hình chóp màu tím",
+        "publicDescription": "Đáy vuông, nhặt cạnh quả chuối",
+        "occurredAt": "2026-12-17T04:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_2413_40.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "H-09",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Bóng trắng và chóp tím.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LIBRARY",
+        "title": "Viên nhỏ màu trắng trên bàn",
+        "publicDescription": "Viên bi tròn trong bộ học hình",
+        "occurredAt": "2026-12-18T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_4223_24.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LIBRARY",
+        "title": "Khối nhỏ màu tím trên bàn",
+        "publicDescription": "Chóp nhọn trong bộ xếp hình",
+        "occurredAt": "2026-12-18T05:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_2477_38.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "H-10",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Nón vàng và lập phương cam.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_B1",
+        "title": "Khối gỗ màu vàng",
+        "publicDescription": "Mô hình hình nón trong bộ lắp ghép",
+        "occurredAt": "2026-12-19T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_3634_35.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_B1",
+        "title": "Khối gỗ màu cam",
+        "publicDescription": "Miếng vuông nhỏ trong bộ xếp hình",
+        "occurredAt": "2026-12-19T03:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_3660_49.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "H-11",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Lập phương cam và lăng trụ vàng.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LAB_C",
+        "title": "Miếng ghép nhỏ màu cam",
+        "publicDescription": "Hình vuông, nằm sát mép bàn",
+        "occurredAt": "2026-12-20T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_3894_32.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LAB_C",
+        "title": "Miếng ghép màu vàng",
+        "publicDescription": "Dạng mái nhà trên bàn học",
+        "occurredAt": "2026-12-20T04:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_4574_03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "H-12",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Chóp tím và lăng trụ vàng.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Đồ chơi xếp hình màu tím",
+        "publicDescription": "Khối tháp nhỏ đặt trên bàn",
+        "occurredAt": "2026-12-21T02:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_4397_25.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Đồ chơi màu vàng hình mái nhà",
+        "publicDescription": "Khối tam giác nhỏ trên bàn",
+        "occurredAt": "2026-12-21T05:00:00Z",
+        "imagePaths": [
+          "images_cr01/oct_4918_53.webp"
+        ]
+      }
+    }
+  ]
+}

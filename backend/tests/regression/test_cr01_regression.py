@@ -299,3 +299,17 @@ def test_cr01_claim_antispam_returns_429_with_retry_after(
         )
     assert post(account(), found).status_code == 201
     assert post(owner, held(finder)).status_code == 201
+
+
+def test_cr01_matching_v11_reduces_hard_negative_fp_without_hurting_recall():
+    from evaluation.maintenance import evaluate_versions, hard_fp
+    from evaluation.validation import CORPUS, DATASET, HOLDOUT
+
+    frozen, unseen = evaluate_versions(DATASET, CORPUS, HOLDOUT)
+    for before, after in (frozen, unseen):
+        assert hard_fp(after) < hard_fp(before)
+    assert frozen[1].group(0.55).recall >= frozen[0].group(0.55).recall
+    assert (
+        next(row for row in frozen[1].rows if row.pair["pairId"] == "P-01").total
+        >= 0.55
+    )

@@ -10,11 +10,11 @@ from PIL import Image
 
 from app.modules.matching.ports import (
     IImageScorer,
+    IMatchScorer,
     LightweightImageScorer,
-    TextFeatures,
+    MatchingScorerV10,
     compare,
     context_score,
-    total_score,
 )
 from app.modules.platform.ports import normalize_vietnamese_ascii
 from app.modules.reports.ports import (
@@ -79,6 +79,7 @@ class Features:
     occurred: datetime
     counts: dict[str, int]
     images: tuple
+    public_text: str
 
 
 @dataclass(frozen=True)
@@ -107,10 +108,19 @@ class Result:
 
 
 class Engine:
-    def __init__(self, pairs, corpus, directory, scorer: IImageScorer | None = None):
+    def __init__(
+        self,
+        pairs,
+        corpus,
+        directory,
+        scorer: IImageScorer | None = None,
+        *,
+        strategy: IMatchScorer | None = None,
+    ):
         self.pairs = pairs
         self.graph = LocationGraph(NEIGHBORS)
-        self.text = TextFeatures(
+        self.strategy = strategy or MatchingScorerV10()
+        self.text = self.strategy.text_model(
             [(doc["title"], doc["publicDescription"]) for doc in corpus]
         )
         self.scorer = scorer or LightweightImageScorer()
@@ -131,6 +141,7 @@ class Engine:
                 datetime.fromisoformat(report["occurredAt"]),
                 counts,
                 tuple(extract(name) for name in report["imagePaths"]),
+                report["title"] + " " + report["publicDescription"],
             )
 
         self.lost = {p["pairId"]: prepare(p["lost"]) for p in pairs}
@@ -143,7 +154,9 @@ class Engine:
         image = self.scorer.score(lost.images, found.images)
         total = None
         if context is not None and (retrieval or affinity > 0):
-            total = total_score(text, image, context)
+            total = self.strategy.score(
+                text, image, context, lost.public_text, found.public_text
+            )
         return image, context, total
 
     def evaluate(self) -> Result:
