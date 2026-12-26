@@ -6,6 +6,8 @@ Tệp dữ liệu kiểm thử được lưu dưới dạng JSON chuẩn hóa (`
 - `backend/evaluation/dataset/pairs_cr01_holdout.json` (đúng 12 cặp unseen holdout cho `CR-01`, tạo sau tag `v1.0.0`)
 - `backend/evaluation/dataset/images/*.webp` (ảnh thật nén mục tiêu `< 80 KB/ảnh`, ngưỡng CI chặn cứng `<= 100 KB/ảnh`, đã xóa EXIF, không PII)
 
+- `backend/evaluation/dataset/images_cr01/*.webp` dành riêng cho 12 cặp H-01 đến H-12 (phiên bản `cr01`). Dùng cùng lược đồ, đổi tiền tố đường dẫn thành `images_cr01/` để giữ nguyên 24 tệp và dấu kiểm thư mục gốc. 24 ảnh riêng biệt, sáu cặp dương và sáu cặp âm khó. Xem nguồn và hạn chế trong [giao thức](matching-evaluation-protocol.md).
+
 ## 1. Cấu trúc tệp `pairs_v1.json` & `pairs_cr01_holdout.json`
 
 Tệp dùng đối tượng gốc `{ "datasetVersion": "...", "pairs": [ ... ] }`:
