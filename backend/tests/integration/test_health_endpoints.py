@@ -5,6 +5,21 @@ from app.config import Settings
 from app.main import create_app
 
 
+def test_local_test_settings_read_only_loopback_from_dotenv(
+    tmp_path, monkeypatch, request
+):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    (tmp_path / ".env").write_text(
+        "DATABASE_URL=postgresql://127.0.0.1/campusfind\n"
+        "DATABASE_DIRECT_URL=postgresql://remote.invalid/remote\n"
+        "APP_ENV=production\nSTORAGE_BACKEND=r2\n"
+    )
+    settings = request.getfixturevalue("local_settings")
+    assert settings.migration_url().host == "127.0.0.1"
+    assert settings.app_env == settings.storage_backend == "local"
+
+
 def test_health_ready_with_local_postgres_and_writable_storage(local_settings):
     with TestClient(create_app(local_settings)) as client:
         response = client.get("/health/ready")

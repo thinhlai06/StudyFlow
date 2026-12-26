@@ -28,6 +28,17 @@ FRAMEWORKS = {
 
 def imports(tree, package):
     for node in ast.walk(tree):
+        # Dynamic module loading makes the dependency graph unverifiable.
+        if isinstance(node, ast.Call):
+            func = node.func
+            if (
+                isinstance(func, ast.Name)
+                and func.id in {"__import__", "import_module"}
+            ) or (
+                isinstance(func, ast.Attribute)
+                and func.attr in {"__import__", "import_module"}
+            ):
+                yield node.lineno, "importlib.import_module", None
         if isinstance(node, ast.Import):
             for name in node.names:
                 yield node.lineno, name.name, None
@@ -39,6 +50,12 @@ def imports(tree, package):
 
 def allowed(owner, layer, base, name):
     target = base + "." + name if name else base
+    if target.split(".")[0] == "backend" or target in {
+        "importlib.import_module",
+        "builtins.__import__",
+        "importlib.*",
+    }:
+        return False
     if layer in {"domain", "application"} and target.split(".")[0] in FRAMEWORKS:
         return False
     if not target.startswith("app."):
@@ -80,6 +97,15 @@ def violations(path, source):
     [
         ("reports/domain/model.py", "import sqlalchemy.orm"),
         ("reports/domain/model.py", "from pydantic import BaseModel"),
+        ("reports/ports.py", "from backend.app.modules.matching.ports import Scorer"),
+        ("reports/ports.py", "from backend import app"),
+        ("reports/ports.py", "import_module('app.modules.matching.ports')"),
+        ("reports/ports.py", "import importlib as lib\nlib.import_module(module)"),
+        (
+            "reports/ports.py",
+            "from importlib import import_module as load\nload(module)",
+        ),
+        ("reports/ports.py", "__import__('app.modules.claims')"),
         ("reports/domain/model.py", "from ..infrastructure import orm"),
         (
             "reports/application/create.py",

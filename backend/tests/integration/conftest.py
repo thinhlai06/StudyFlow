@@ -8,7 +8,9 @@ from app.config import Settings
 @pytest.fixture
 def local_settings(tmp_path):
     settings = Settings(
-        _env_file=None,
+        app_env="local",
+        r2_access_key_id=None,
+        r2_secret_access_key=None,
         local_storage_dir=tmp_path,
         storage_backend="local",
         database_direct_url=None,

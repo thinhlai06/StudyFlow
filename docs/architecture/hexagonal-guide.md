@@ -37,6 +37,7 @@ backend/
 1. **Tầng `domain/` thuần khiết 100%:** Cấm import `fastapi`, `sqlalchemy`, `boto3`, `starlette`, `psycopg` trong bất kỳ file nào thuộc `*/domain/*`. Logic FSM (`Report`, `Claim`), chuẩn hóa tiếng Việt (`đ -> d`), TF-IDF, Center-HSV/HOG-lite/pHash và `LocationGraph` đều chạy unit test trong mili-giây không cần Postgres.
 2. **Tầng `application/` chỉ phụ thuộc `domain/` và `ports.py`:** Không import ORM model hay adapter hạ tầng.
 3. **Giao tiếp liên module duy nhất qua `ports.py`:** Module A chỉ được import từ `app.modules.<B>.ports` (interface và DTO bất biến `@dataclass(frozen=True)`). Các hàm thuần của `platform.domain` được xuất lại qua `platform.ports`, không bao giờ import `domain/`, `application/` hay `infrastructure/` của module nghiệp vụ B.
+   Dùng tên gói chuẩn `app` hoặc import tương đối. Không dùng tiền tố `backend.app` hay nạp module động trong các module nghiệp vụ và nền tảng vì không thể xác minh đầy đủ quan hệ phụ thuộc khi phân tích tĩnh.
 4. **Tuân thủ DAG 4 tầng 1 chiều:**
    - `platform` (0) ← `auth`, `notifications` (1) ← `reports` (2) ← `matching`, `claims` (3) ← `moderation` (4).
    - `notifications -> auth.ports.IUserLookup` là **cạnh cùng tầng (Tầng 1 → Tầng 1) duy nhất** được phép trong `test_boundaries.py`.
