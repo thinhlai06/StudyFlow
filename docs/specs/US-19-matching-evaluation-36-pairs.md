@@ -34,9 +34,13 @@ Là nhóm phát triển và giảng viên chấm đồ án, tôi muốn chạy m
 
 ## Hợp đồng API
 
+Tệp `backend/evaluation/evaluate_matching.py` gọi `validation.py` để kiểm dữ liệu, `benchmark.py` để chấm và `report.py` để xuất Markdown. Kiểm thử `backend/tests/integration/test_evaluation_catalog.py` đối chiếu danh mục ngoại tuyến với seed. Chỉ đưa kho IDF nền vào container sản phẩm.
+
 Không tạo HTTP endpoint; chạy bằng CLI Python `python -m evaluation.evaluate_matching` và kiểm định tự động trong CI.
 
 ## Dữ liệu & Luật áp dụng
+
+- Theo quyết định dùng ảnh thật có sẵn, chọn 24 ảnh đã công bố có quyền phân phối cho bài tập. Ghi tác giả, giấy phép và bối cảnh trong [bảng nguồn](../evaluation/labelled-pairs-schema.md). Không nhận là ảnh nhóm tự chụp. Chỉ dùng trong đánh giá ngoại tuyến.
 
 - Khớp `docs/evaluation/matching-evaluation-protocol.md` và `docs/evaluation/labelled-pairs-schema.md`. Tuân thủ `R3`, `R8`.
 

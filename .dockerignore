@@ -13,7 +13,9 @@
 !backend/app/
 !backend/app/**
 !backend/evaluation/
-!backend/evaluation/**
+backend/evaluation/**
+!backend/evaluation/__init__.py
+!backend/evaluation/dataset/background_corpus.json
 !backend/alembic.ini
 !backend/alembic/
 !backend/alembic/**

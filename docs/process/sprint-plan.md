@@ -21,7 +21,7 @@ Sprint 0 tách bạch rõ với `US-01` (3 SP ở Sprint 1) để tránh trùng 
 | Sprint | Ngày | Mục tiêu cốt lõi | Tổng SP |
 |---|---|---|---:|
 | **Sprint 1** | Ngày 1–7 | Sản phẩm chạy sống trên HTTPS (Render + Neon + R2 Private): đăng ký/đăng nhập RBAC, 8 danh mục & 8 khu vực, đăng & quản lý tin `LOST`/`FOUND` với ảnh che mờ/che MSSV, tìm kiếm tiếng Việt không dấu (Guest & User), Trung tâm Thông báo In-App (`US-11` — tháo chặn `US-05` AC#6) trên giao diện Ký Gửi Khuôn Viên | 26 |
-| **Sprint 2** | Ngày 8–14 | Khép kín vòng lặp thông minh & kiểm duyệt: Matching Engine v1.0, gợi ý khớp giải thích bậc 10%, nộp/bổ sung/rút Claim kín, Bàn làm việc Kiểm duyệt viên 2 cột + Lightbox + khóa ACID `ON_HOLD` + mã bàn giao 6 ký tự; đồng thời hoàn thiện chụp 24 ảnh thật & gán nhãn 36 cặp cho `US-19` | 23 |
+| **Sprint 2** | Ngày 8–14 | Khép kín vòng lặp thông minh & kiểm duyệt: Matching Engine v1.0, gợi ý khớp giải thích bậc 10%, nộp/bổ sung/rút Claim kín, Bàn làm việc Kiểm duyệt viên 2 cột + Lightbox + khóa ACID `ON_HOLD` + mã bàn giao 6 ký tự; đồng thời hoàn thiện tuyển chọn 24 ảnh thật & gán nhãn 36 cặp cho `US-19` | 23 |
 | **Sprint 3** | Ngày 15–21 | Hoàn tất bàn giao 2 bên, thu hồi duyệt & gỡ tin, Trang cá nhân, Dashboard thống kê, chạy runner đánh giá 36 cặp (+ đối chứng ONNX), gắn tag **`v1.0.0`** chiều Ngày 18, thực thi bảo trì **`CR-01`** (`v1.1.0`) kèm 12 cặp unseen holdout & Regression Tests, diễn tập demo | 19 |
 | **Tổng** | **21 ngày** | **18 Must (61 SP) + 3 Should (7 SP) = 21 US** | **68** |
 
@@ -30,12 +30,12 @@ Sprint 0 tách bạch rõ với `US-01` (3 SP ở Sprint 1) để tránh trùng 
 | Thành viên | Sprint 1 (26 SP) | Sprint 2 (23 SP) | Sprint 3 (19 SP) | Tổng SP |
 |---|---|---|---|---:|
 | **Thịnh (SM)** (`platform`, `auth`, `matching`, `eval`) | `US-01` (3), `US-02` (3) — **6.0 SP** | `US-09` (5), `US-10` (3) — **8.0 SP** | `US-19` runner & báo cáo (2.0/4, DRI), `US-20` ONNX (2), `US-21` CR-01 Matching v1.1 + Regression (1.5/4, DRI) — **5.5 SP** | **19.5** |
-| **Hiếu (PO)** (`reports` writes, dataset 36+12, PO QA) | `US-04` (3), `US-05` (4) — **7.0 SP** | `US-19` chụp 24 ảnh thật không PII & gán nhãn 36 cặp (2.0/4) + nghiệm thu PO S1/S2 — **2.0 SP** | `US-21` CR-01 hết hạn 30 ngày, dọn R2 & 12 cặp unseen holdout (sau tag `v1.0.0`) (1.0/4) + nghiệm thu PO `v1.0.0`/`v1.1.0` — **1.0 SP** | **10.0** |
+| **Hiếu (PO)** (`reports` writes, dataset 36+12, PO QA) | `US-04` (3), `US-05` (4) — **7.0 SP** | `US-19` tuyển chọn 24 ảnh thật không PII & gán nhãn 36 cặp (2.0/4) + nghiệm thu PO S1/S2 — **2.0 SP** | `US-21` CR-01 hết hạn 30 ngày, dọn R2 & 12 cặp unseen holdout (sau tag `v1.0.0`) (1.0/4) + nghiệm thu PO `v1.0.0`/`v1.1.0` — **1.0 SP** | **10.0** |
 | **Quang Anh** (`claims`, `reports` catalog/detail, shell) | `US-03` (2), `US-07` (2), `US-08` (3) — **7.0 SP** | `US-12` (4), `US-14` (4) — **8.0 SP** | `US-15` (3), `US-17` (2), `US-21` CR-01 chống spam Claim `429` (1.0/4) — **6.0 SP** | **21.0** |
 | **Dũng** (`moderation`, `notifications`, `reports` feed) | `US-06` (3), `US-11` (3) — **6.0 SP** | `US-13` (5) — **5.0 SP** | `US-16` (3), `US-18` (3), `US-21` CR-01 GitHub Actions cron + thông báo `REPORT_EXPIRED` + UI `429` (0.5/4) — **6.5 SP** | **17.5** |
 | **Tổng cột** | **26.0 SP** | **23.0 SP** | **19.0 SP** | **68.0 SP** |
 
-*(Ghi chú cân bằng tải: Hiếu đảm nhiệm thêm công việc PO/BA xuyên suốt 3 Sprint gồm viết kịch bản kiểm thử nghiệm thu toàn bộ 21 US, chụp & kiểm duyệt PII 24 ảnh gốc + 12 ảnh holdout ngoài thực địa, và dẫn kịch bản demo — do đó tải code được giữ gọn ở S2–S3 để không vượt 3 giờ/ngày. Mọi thành viên trong mọi Sprint đều `<= 8.0 SP`.)*
+*(Ghi chú cân bằng tải: Hiếu đảm nhiệm thêm công việc PO/BA xuyên suốt 3 Sprint gồm viết kịch bản kiểm thử nghiệm thu toàn bộ 21 US, rà nguồn, giấy phép và thông tin riêng tư của 24 ảnh gốc cùng tập kiểm chứng sau phát hành, và dẫn kịch bản demo — do đó tải code được giữ gọn ở S2–S3 để không vượt 3 giờ/ngày. Mọi thành viên trong mọi Sprint đều `<= 8.0 SP`.)*
 
 ## 3. Việc Nền Phải Xong Sớm (Chống Chặn Chéo)
 

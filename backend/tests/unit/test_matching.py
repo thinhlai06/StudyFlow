@@ -36,6 +36,25 @@ def test_solid_and_vertical_edge_hash_median_ties_and_orientation():
     assert edge.edge_orientation_32 == pytest.approx(([0.5] + [0] * 7) * 4)
 
 
+def test_diagonal_edges_keep_their_bin_across_cpu_rounding(monkeypatch):
+    # At exactly 45 degrees some NumPy builds return the preceding float.
+    original = np.arctan2
+
+    def rounded_down(y, x):
+        angle = original(y, x)
+        tie = (x == y) & (x > 0)
+        angle[tie] = np.nextafter(angle[tie], -np.inf, dtype=angle.dtype)
+        return angle
+
+    monkeypatch.setattr(np, "arctan2", rounded_down)
+    y, x = np.indices((100, 100))
+    ramp = Image.fromarray((x + y).astype(np.uint8)).convert("RGB")
+    # Border replication produces off-diagonal gradients near the frame.
+    bins = np.array(features(ramp).edge_orientation_32).reshape(4, 8)
+    assert np.all(bins[:, 2] > 0.49)
+    assert np.all(bins[:, 1] < 0.02)
+
+
 def test_center_and_full_histograms_are_normalized_separately():
     image = Image.new("RGB", (100, 100), "blue")
     image.paste("red", (20, 20, 80, 80))

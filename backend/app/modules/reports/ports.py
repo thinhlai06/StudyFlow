@@ -5,7 +5,26 @@ from uuid import UUID
 
 from PIL import Image
 
-from .domain.catalog import Category, Zone
+from .domain.catalog import Category, LocationGraph, Zone, category_affinity
+
+__all__ = [
+    "Category",
+    "ICampusCatalogPort",
+    "IClaimParticipationPort",
+    "IImageFeaturePort",
+    "IReportReadPort",
+    "IReportStatusPort",
+    "ITextFeaturePort",
+    "ImageFeatureVector",
+    "LinkedLost",
+    "LocationGraph",
+    "MatchingCandidateReport",
+    "OriginalImage",
+    "PickupDetails",
+    "ReviewReport",
+    "Zone",
+    "category_affinity",
+]
 
 
 class ICampusCatalogPort(Protocol):

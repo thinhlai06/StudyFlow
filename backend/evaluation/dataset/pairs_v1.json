@@ -1,0 +1,929 @@
+{
+  "datasetVersion": "v1.0",
+  "pairs": [
+    {
+      "pairId": "P-01",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Cùng ba lô, bàn gỗ và hàng rào.",
+      "lost": {
+        "categoryCode": "BAGS_BACKPACKS",
+        "zoneCode": "LIBRARY",
+        "title": "Mất ba lô hình cún màu xám",
+        "publicDescription": "Quai xanh, mặt chó thè lưỡi hồng, quên cạnh cửa sổ",
+        "occurredAt": "2026-12-02T02:00:00Z",
+        "imagePaths": [
+          "images/backpack_dog02.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "BAGS_BACKPACKS",
+        "zoneCode": "LIBRARY",
+        "title": "Ba lô hình cún màu xám",
+        "publicDescription": "Có quai xanh và hai tai vải, thấy ở bàn đọc",
+        "occurredAt": "2026-12-02T04:00:00Z",
+        "imagePaths": [
+          "images/backpack_dog03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "P-02",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Giày viền tím, bờ nước và ghế xanh.",
+      "lost": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "SPORTS",
+        "title": "Roi giay the thao trang vien tim",
+        "publicDescription": "Giay de bang, day trang va soc vang nhat",
+        "occurredAt": "2026-12-03T03:01:00Z",
+        "imagePaths": [
+          "images/colorful_sneaker00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "SPORTS",
+        "title": "Giày thể thao trắng viền tím",
+        "publicDescription": "Đế bằng, dây trắng, sọc vàng ở thân giày",
+        "occurredAt": "2026-12-03T06:01:00Z",
+        "imagePaths": [
+          "images/colorful_sneaker03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "P-03",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Giày nhiều màu, đá và cỏ.",
+      "lost": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "HALL_A1",
+        "title": "Giày chạy bộ xanh hồng đế dày",
+        "publicDescription": "Có mảng xanh ngọc và đường lượn bên hông",
+        "occurredAt": "2026-12-04T04:02:00Z",
+        "imagePaths": [
+          "images/shiny_sneaker00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "LIBRARY",
+        "title": "Nhặt giày chạy bộ xanh hồng đế dày",
+        "publicDescription": "Thân lưới, mũi hồng, đế trắng nhiều lớp",
+        "occurredAt": "2026-12-05T05:02:00Z",
+        "imagePaths": [
+          "images/shiny_sneaker03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "P-04",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Sói bông, tảng đá và ghế.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Chó sói bông xám đeo khăn đỏ",
+        "publicDescription": "Mõm trắng và chân trắng, bé nằm sấp",
+        "occurredAt": "2026-12-05T05:03:00Z",
+        "imagePaths": [
+          "images/wolf_plushie00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Sói bông xám đeo khăn đỏ",
+        "publicDescription": "Nhặt ở quầy nước, bốn chân trắng",
+        "occurredAt": "2026-12-05T06:03:00Z",
+        "imagePaths": [
+          "images/wolf_plushie03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "P-05",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Cùng robot, bàn và đá ngoài trời.",
+      "lost": {
+        "categoryCode": "ELECTRONICS",
+        "zoneCode": "LAB_C",
+        "title": "Robot hai bánh trắng xanh",
+        "publicDescription": "Robot nhỏ có kính đen, hai bánh to",
+        "occurredAt": "2026-12-06T06:04:00Z",
+        "imagePaths": [
+          "images/robot_toy01.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "ELECTRONICS",
+        "zoneCode": "LAB_C",
+        "title": "Robot hai bánh trắng xanh",
+        "publicDescription": "Mặt kính đen, hai tay màu trắng, cạnh phòng máy",
+        "occurredAt": "2026-12-06T10:04:00Z",
+        "imagePaths": [
+          "images/robot_toy04.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "P-06",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Xe nhỏ, bờ tường và đệm.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_B1",
+        "title": "Ô tô đồ chơi đỏ vàng có ăng ten",
+        "publicDescription": "Có người lái đội mũ trắng và số một",
+        "occurredAt": "2026-12-07T07:05:00Z",
+        "imagePaths": [
+          "images/rc_car00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_B1",
+        "title": "Xe đồ chơi đỏ vàng có ăng ten",
+        "publicDescription": "Có người lái đội mũ trắng, đặt trên bục giảng",
+        "occurredAt": "2026-12-08T11:05:00Z",
+        "imagePaths": [
+          "images/rc_car03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "P-07",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": true,
+      "notes": "Cùng thú bông, ghế và cỏ.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "DORM",
+        "title": "Con lười nhồi bông nâu nhạt",
+        "publicDescription": "Mắt viền nâu, mặt tròn màu kem",
+        "occurredAt": "2026-12-08T02:06:00Z",
+        "imagePaths": [
+          "images/grey_sloth_plushie03.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Gấu bông hình con lười",
+        "publicDescription": "Mặt kem, chân dài, lông nâu nhạt",
+        "occurredAt": "2026-12-10T03:06:00Z",
+        "imagePaths": [
+          "images/grey_sloth_plushie00.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "P-08",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": false,
+      "notes": "Đồng nghĩa bóp và ví.",
+      "lost": {
+        "categoryCode": "WALLET_MONEY",
+        "zoneCode": "HALL_B1",
+        "title": "Mất bóp da đen gấp đôi",
+        "publicDescription": "Có dập hình lá, không có khóa kéo",
+        "occurredAt": "2026-12-09T03:07:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "WALLET_MONEY",
+        "zoneCode": "HALL_B1",
+        "title": "Ví da đen gấp đôi",
+        "publicDescription": "Góc ví có dập hình lá, nhặt sau giờ học",
+        "occurredAt": "2026-12-09T07:07:00Z",
+        "imagePaths": []
+      }
+    },
+    {
+      "pairId": "P-09",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": false,
+      "notes": "Thẻ mô phỏng không có tên hay mã số.",
+      "lost": {
+        "categoryCode": "DOCUMENTS_CARDS",
+        "zoneCode": "HALL_A1",
+        "title": "Roi the sv day deo xanh",
+        "publicDescription": "Bao the nhua trong vien trang",
+        "occurredAt": "2026-12-02T04:08:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "DOCUMENTS_CARDS",
+        "zoneCode": "HALL_A1",
+        "title": "Thẻ SV dây đeo xanh",
+        "publicDescription": "Bao thẻ nhựa trong viền trắng",
+        "occurredAt": "2026-12-02T05:08:00Z",
+        "imagePaths": []
+      }
+    },
+    {
+      "pairId": "P-10",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": false,
+      "notes": "Trùng dấu hiệu ở móc.",
+      "lost": {
+        "categoryCode": "KEYS",
+        "zoneCode": "PARKING_GATE",
+        "title": "Chùm chìa khóa móc quả dâu",
+        "publicDescription": "Ba chìa bạc, móc dâu màu đỏ",
+        "occurredAt": "2026-12-03T05:09:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "KEYS",
+        "zoneCode": "PARKING_GATE",
+        "title": "Nhặt chùm chìa khóa móc quả dâu",
+        "publicDescription": "Ba chìa bạc và một móc dâu đỏ",
+        "occurredAt": "2026-12-03T07:09:00Z",
+        "imagePaths": []
+      }
+    },
+    {
+      "pairId": "P-11",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": false,
+      "notes": "Cùng quyển sổ.",
+      "lost": {
+        "categoryCode": "BOOKS_STATIONERY",
+        "zoneCode": "LIBRARY",
+        "title": "Sổ tay bìa vải kẻ ô xanh",
+        "publicDescription": "Kẹp bút chì gỗ ở gáy",
+        "occurredAt": "2026-12-04T06:10:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "BOOKS_STATIONERY",
+        "zoneCode": "LIBRARY",
+        "title": "Sổ tay bìa vải kẻ ô xanh",
+        "publicDescription": "Có bút chì gỗ cài ở gáy sổ",
+        "occurredAt": "2026-12-04T11:10:00Z",
+        "imagePaths": []
+      }
+    },
+    {
+      "pairId": "P-12",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": false,
+      "notes": "Cùng bộ tai nghe, thời gian nhớ lệch ba ngày.",
+      "lost": {
+        "categoryCode": "ELECTRONICS",
+        "zoneCode": "LAB_C",
+        "title": "Tai nghe bluetooth hộp sạc tím",
+        "publicDescription": "Hộp trầy góc phải, có dây treo đen",
+        "occurredAt": "2026-12-05T07:11:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "ELECTRONICS",
+        "zoneCode": "HALL_A1",
+        "title": "Nhặt hộp sạc tím và tai nghe",
+        "publicDescription": "Dây treo đen, vết xước ở góc phải",
+        "occurredAt": "2026-12-08T10:11:00Z",
+        "imagePaths": []
+      }
+    },
+    {
+      "pairId": "P-13",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": false,
+      "notes": "Khớp hình thêu.",
+      "lost": {
+        "categoryCode": "BAGS_BACKPACKS",
+        "zoneCode": "DORM",
+        "title": "Túi tote vải thêu hoa cúc",
+        "publicDescription": "Màu kem, quai dài, hoa chỉ vàng",
+        "occurredAt": "2026-12-06T02:12:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "BAGS_BACKPACKS",
+        "zoneCode": "DORM",
+        "title": "Túi tote vải thêu hoa cúc",
+        "publicDescription": "Quai dài màu kem và hoa chỉ vàng",
+        "occurredAt": "2026-12-06T08:12:00Z",
+        "imagePaths": []
+      }
+    },
+    {
+      "pairId": "P-14",
+      "label": 1,
+      "difficulty": "positive",
+      "hasImagesBothSides": false,
+      "notes": "Cùng áo sau năm ngày.",
+      "lost": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "SPORTS",
+        "title": "Áo khoác bóng rổ số chín",
+        "publicDescription": "Áo đen tay đỏ, khóa kéo trắng",
+        "occurredAt": "2026-12-07T03:13:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "SPORTS",
+        "title": "Áo khoác bóng rổ số chín",
+        "publicDescription": "Tay đỏ khóa trắng, để ở khán đài",
+        "occurredAt": "2026-12-12T03:13:00Z",
+        "imagePaths": []
+      }
+    },
+    {
+      "pairId": "HN-01",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Hộp gỗ và khối tròn hồng trên cùng bàn.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LIBRARY",
+        "title": "Hộp nhỏ đựng đồ trên bàn",
+        "publicDescription": "Hộp gỗ vuông nắp trượt",
+        "occurredAt": "2026-12-08T04:14:00Z",
+        "imagePaths": [
+          "images/oct_0860_28.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LIBRARY",
+        "title": "Vật nhỏ màu hồng trên bàn",
+        "publicDescription": "Miếng tròn dẹt màu hồng cạnh đồ trang trí",
+        "occurredAt": "2026-12-08T06:14:00Z",
+        "imagePaths": [
+          "images/oct_2803_16.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "HN-02",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Đĩa tròn và đĩa tim cùng bàn.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Đĩa sứ nhỏ màu trắng",
+        "publicDescription": "Đĩa tròn nông, viền gợn",
+        "occurredAt": "2026-12-09T05:15:00Z",
+        "imagePaths": [
+          "images/oct_3004_48.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Đĩa sứ nhỏ màu hồng",
+        "publicDescription": "Hình trái tim trên bàn ăn",
+        "occurredAt": "2026-12-09T06:15:00Z",
+        "imagePaths": [
+          "images/oct_3705_54.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "HN-03",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Hộp gỗ và lọ cổ thắt cùng bàn.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "DORM",
+        "title": "Hộp đựng đồ nhỏ màu sáng",
+        "publicDescription": "Hộp vuông có nắp gỗ",
+        "occurredAt": "2026-12-02T06:16:00Z",
+        "imagePaths": [
+          "images/oct_0860_28.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "DORM",
+        "title": "Lọ gốm xanh nhạt",
+        "publicDescription": "Bầu tròn cổ thắt cạnh mô hình trái cây",
+        "occurredAt": "2026-12-02T09:16:00Z",
+        "imagePaths": [
+          "images/oct_0086_55.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "HN-04",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Đĩa tim và khối trụ cao cùng bàn.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_A1",
+        "title": "Đĩa màu hồng làm mô hình",
+        "publicDescription": "Dạng dẹt, hình trái tim",
+        "occurredAt": "2026-12-03T07:17:00Z",
+        "imagePaths": [
+          "images/oct_3705_54.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_A1",
+        "title": "Khối trụ màu đỏ làm mô hình",
+        "publicDescription": "Cao và thon, cạnh khối vuông",
+        "occurredAt": "2026-12-03T11:17:00Z",
+        "imagePaths": [
+          "images/oct_3440_42.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "HN-05",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Đĩa tim và đĩa vuông cùng bàn.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Đĩa nhỏ đựng gia vị",
+        "publicDescription": "Hình tim hồng nhạt",
+        "occurredAt": "2026-12-04T02:18:00Z",
+        "imagePaths": [
+          "images/oct_3705_54.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Đĩa nhỏ đựng gia vị màu vàng",
+        "publicDescription": "Có bốn góc vuông, lòng màu trắng",
+        "occurredAt": "2026-12-04T05:18:00Z",
+        "imagePaths": [
+          "images/oct_0626_16.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "HN-06",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Cốc xanh và trụ đỏ cùng bàn.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_A1",
+        "title": "Cốc cao không quai",
+        "publicDescription": "Màu xanh bạc hà",
+        "occurredAt": "2026-12-05T03:19:00Z",
+        "imagePaths": [
+          "images/oct_1829_34.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_A1",
+        "title": "Vật hình cốc cao không quai",
+        "publicDescription": "Khối màu đỏ cạnh các mẫu hình học",
+        "occurredAt": "2026-12-05T05:19:00Z",
+        "imagePaths": [
+          "images/oct_3440_42.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "HN-07",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Sói xám và gấu nâu.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LIBRARY",
+        "title": "Thú nhồi bông có phụ kiện",
+        "publicDescription": "Sói xám quấn khăn đỏ",
+        "occurredAt": "2026-12-06T04:20:00Z",
+        "imagePaths": [
+          "images/wolf_plushie00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "LIBRARY",
+        "title": "Thú nhồi bông màu nâu",
+        "publicDescription": "Gấu đội mũ xanh bên tường gạch",
+        "occurredAt": "2026-12-06T09:20:00Z",
+        "imagePaths": [
+          "images/bear_plushie04.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "HN-08",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Lười và gấu có điểm giống về màu lông.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "DORM",
+        "title": "Gấu bông nâu mặt trắng",
+        "publicDescription": "Hình con lười, tay dài",
+        "occurredAt": "2026-12-07T05:21:00Z",
+        "imagePaths": [
+          "images/grey_sloth_plushie03.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "DORM",
+        "title": "Gấu bông nâu mặt trắng đội mũ",
+        "publicDescription": "Gấu nhỏ có mũ xanh trên đầu",
+        "occurredAt": "2026-12-07T06:21:00Z",
+        "imagePaths": [
+          "images/bear_plushie04.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "HN-09",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Xe và búp bê.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Đồ chơi đỏ vàng bị quên",
+        "publicDescription": "Xe ô tô chạy pin có ăng ten",
+        "occurredAt": "2026-12-08T06:22:00Z",
+        "imagePaths": [
+          "images/rc_car00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "CANTEEN",
+        "title": "Đồ chơi đỏ vàng ở căn tin",
+        "publicDescription": "Búp bê sợi len có mắt tròn và bụng vàng",
+        "occurredAt": "2026-12-08T08:22:00Z",
+        "imagePaths": [
+          "images/monster_toy03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "HN-10",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": true,
+      "notes": "Gấu và thú len.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_B1",
+        "title": "Búp bê thú bông đội mũ xanh",
+        "publicDescription": "Gấu lông nâu dáng ngồi",
+        "occurredAt": "2026-12-09T07:23:00Z",
+        "imagePaths": [
+          "images/bear_plushie04.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_B1",
+        "title": "Búp bê thú bông mắt tròn",
+        "publicDescription": "Thân màu đỏ, bụng vàng, tay chân dài",
+        "occurredAt": "2026-12-09T09:23:00Z",
+        "imagePaths": [
+          "images/monster_toy03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "HN-11",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": false,
+      "notes": "Khác kiểu pin.",
+      "lost": {
+        "categoryCode": "ELECTRONICS",
+        "zoneCode": "LAB_C",
+        "title": "Chuột không dây màu đen",
+        "publicDescription": "Gắn pin rời, có nút đỏ bên hông",
+        "occurredAt": "2026-12-02T02:24:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "ELECTRONICS",
+        "zoneCode": "LAB_C",
+        "title": "Chuột không dây màu đen cổng sạc",
+        "publicDescription": "Pin liền, không nút hông",
+        "occurredAt": "2026-12-02T03:24:00Z",
+        "imagePaths": []
+      }
+    },
+    {
+      "pairId": "HN-12",
+      "label": 0,
+      "difficulty": "hard_negative",
+      "hasImagesBothSides": false,
+      "notes": "Hai loại ruột sổ.",
+      "lost": {
+        "categoryCode": "BOOKS_STATIONERY",
+        "zoneCode": "LIBRARY",
+        "title": "Sổ tay bìa xanh có dây chun",
+        "publicDescription": "Khổ nhỏ, kẻ ngang",
+        "occurredAt": "2026-12-03T03:25:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "BOOKS_STATIONERY",
+        "zoneCode": "LIBRARY",
+        "title": "Sổ tay bìa xanh có dây chun bản to",
+        "publicDescription": "Ruột giấy chấm, khổ lớn",
+        "occurredAt": "2026-12-03T06:25:00Z",
+        "imagePaths": []
+      }
+    },
+    {
+      "pairId": "EN-01",
+      "label": 0,
+      "difficulty": "easy_negative",
+      "hasImagesBothSides": true,
+      "notes": "Ba lô và đĩa.",
+      "lost": {
+        "categoryCode": "BAGS_BACKPACKS",
+        "zoneCode": "DORM",
+        "title": "Ba lô trẻ em tai cún",
+        "publicDescription": "Quai xanh viền trắng",
+        "occurredAt": "2026-12-04T04:26:00Z",
+        "imagePaths": [
+          "images/backpack_dog02.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "SPORTS",
+        "title": "Đĩa tròn trắng",
+        "publicDescription": "Đĩa sứ nhỏ trên bàn",
+        "occurredAt": "2026-12-04T06:26:00Z",
+        "imagePaths": [
+          "images/oct_3004_48.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "EN-02",
+      "label": 0,
+      "difficulty": "easy_negative",
+      "hasImagesBothSides": true,
+      "notes": "Giày và hộp.",
+      "lost": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "HALL_A1",
+        "title": "Giày trắng có vạch hồng",
+        "publicDescription": "Dây trắng và lót tím",
+        "occurredAt": "2026-12-05T05:27:00Z",
+        "imagePaths": [
+          "images/colorful_sneaker00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "PARKING_GATE",
+        "title": "Hộp đựng bằng gỗ sáng",
+        "publicDescription": "Khối hộp vuông có nắp",
+        "occurredAt": "2026-12-05T09:27:00Z",
+        "imagePaths": [
+          "images/oct_0860_28.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "EN-03",
+      "label": 0,
+      "difficulty": "easy_negative",
+      "hasImagesBothSides": true,
+      "notes": "Robot và đĩa vuông.",
+      "lost": {
+        "categoryCode": "ELECTRONICS",
+        "zoneCode": "LAB_C",
+        "title": "Robot trắng có hai tay",
+        "publicDescription": "Hai bánh xe màu xanh",
+        "occurredAt": "2026-12-06T06:28:00Z",
+        "imagePaths": [
+          "images/robot_toy01.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "DORM",
+        "title": "Khay vuông nhỏ",
+        "publicDescription": "Lòng men sáng màu, thành vàng",
+        "occurredAt": "2026-12-06T12:28:00Z",
+        "imagePaths": [
+          "images/oct_0626_16.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "EN-04",
+      "label": 0,
+      "difficulty": "easy_negative",
+      "hasImagesBothSides": true,
+      "notes": "Giày và bình.",
+      "lost": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "PARKING_GATE",
+        "title": "Giày chạy nhiều màu",
+        "publicDescription": "Sọc bên hông xanh da trời",
+        "occurredAt": "2026-12-07T07:29:00Z",
+        "imagePaths": [
+          "images/shiny_sneaker00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_A1",
+        "title": "Bình hoa nhỏ dáng bầu",
+        "publicDescription": "Lọ hoa miệng loe màu xanh",
+        "occurredAt": "2026-12-07T10:29:00Z",
+        "imagePaths": [
+          "images/oct_0086_55.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "EN-05",
+      "label": 0,
+      "difficulty": "easy_negative",
+      "hasImagesBothSides": true,
+      "notes": "Khác đồ và ngoài cổng thời gian.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "SPORTS",
+        "title": "Sói bông nằm sấp",
+        "publicDescription": "Khăn quàng màu đỏ ở cổ",
+        "occurredAt": "2026-12-08T02:30:00Z",
+        "imagePaths": [
+          "images/wolf_plushie00.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "DORM",
+        "title": "Thú len đỏ tay dài",
+        "publicDescription": "Hai mắt nổi trên đầu",
+        "occurredAt": "2026-11-22T01:30:00Z",
+        "imagePaths": [
+          "images/monster_toy03.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "EN-06",
+      "label": 0,
+      "difficulty": "easy_negative",
+      "hasImagesBothSides": true,
+      "notes": "Khác đồ, tin nhặt trước 15 ngày.",
+      "lost": {
+        "categoryCode": "OTHER",
+        "zoneCode": "HALL_B1",
+        "title": "Lười bông tay dài",
+        "publicDescription": "Lông màu be và mắt đen",
+        "occurredAt": "2026-12-09T03:31:00Z",
+        "imagePaths": [
+          "images/grey_sloth_plushie03.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "SPORTS",
+        "title": "Khay trái tim hồng",
+        "publicDescription": "Đồ sứ nhỏ hình trái tim",
+        "occurredAt": "2026-11-24T03:31:00Z",
+        "imagePaths": [
+          "images/oct_3705_54.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "EN-07",
+      "label": 0,
+      "difficulty": "easy_negative",
+      "hasImagesBothSides": true,
+      "notes": "Robot và mô hình.",
+      "lost": {
+        "categoryCode": "ELECTRONICS",
+        "zoneCode": "LAB_C",
+        "title": "Máy tự hành mini màu trắng",
+        "publicDescription": "Robot có hai bánh tròn",
+        "occurredAt": "2026-12-02T04:32:00Z",
+        "imagePaths": [
+          "images/robot_toy01.webp"
+        ]
+      },
+      "found": {
+        "categoryCode": "OTHER",
+        "zoneCode": "PARKING_GATE",
+        "title": "Mẫu tròn màu hồng",
+        "publicDescription": "Khối nhựa tròn dẹt dùng làm mô hình",
+        "occurredAt": "2026-12-02T10:32:00Z",
+        "imagePaths": [
+          "images/oct_2803_16.webp"
+        ]
+      }
+    },
+    {
+      "pairId": "EN-08",
+      "label": 0,
+      "difficulty": "easy_negative",
+      "hasImagesBothSides": false,
+      "notes": "Ví và chìa.",
+      "lost": {
+        "categoryCode": "WALLET_MONEY",
+        "zoneCode": "CANTEEN",
+        "title": "Ví vải thêu hoa màu đỏ",
+        "publicDescription": "Ví kéo khóa nhỏ",
+        "occurredAt": "2026-12-03T05:33:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "KEYS",
+        "zoneCode": "HALL_B1",
+        "title": "Chìa khóa xe có thẻ từ",
+        "publicDescription": "Một chìa và thẻ màu đen",
+        "occurredAt": "2026-12-03T08:33:00Z",
+        "imagePaths": []
+      }
+    },
+    {
+      "pairId": "EN-09",
+      "label": 0,
+      "difficulty": "easy_negative",
+      "hasImagesBothSides": false,
+      "notes": "Sách và áo.",
+      "lost": {
+        "categoryCode": "BOOKS_STATIONERY",
+        "zoneCode": "LIBRARY",
+        "title": "Sách học tiếng Nhật sơ cấp",
+        "publicDescription": "Bìa trắng in hoa anh đào",
+        "occurredAt": "2026-12-04T06:34:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "CLOTHING_ACCESSORIES",
+        "zoneCode": "DORM",
+        "title": "Áo thể thao cổ tròn",
+        "publicDescription": "Áo xanh tay ngắn",
+        "occurredAt": "2026-12-04T11:34:00Z",
+        "imagePaths": []
+      }
+    },
+    {
+      "pairId": "EN-10",
+      "label": 0,
+      "difficulty": "easy_negative",
+      "hasImagesBothSides": false,
+      "notes": "Thẻ mẫu và máy tính.",
+      "lost": {
+        "categoryCode": "DOCUMENTS_CARDS",
+        "zoneCode": "HALL_A1",
+        "title": "Thẻ sinh viên bao màu tím",
+        "publicDescription": "Thẻ minh họa trong túi tím",
+        "occurredAt": "2026-12-05T07:35:00Z",
+        "imagePaths": []
+      },
+      "found": {
+        "categoryCode": "ELECTRONICS",
+        "zoneCode": "LAB_C",
+        "title": "Máy tính khoa học màu xám",
+        "publicDescription": "Có nắp trượt và phím cam",
+        "occurredAt": "2026-12-05T11:35:00Z",
+        "imagePaths": []
+      }
+    }
+  ]
+}
