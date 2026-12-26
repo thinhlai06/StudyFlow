@@ -1,5 +1,6 @@
 import secrets
 from datetime import timedelta, timezone
+from math import ceil
 
 from app.modules.platform.ports import (
     ConflictError,
@@ -61,6 +62,27 @@ def check_target(actor, found, lost):
             raise DomainError("Hãy chọn một tin báo mất.", code="INVALID_LOST")
         if lost["status"] != "OPEN":
             raise ConflictError("Tin báo mất đã đóng.", code="INACTIVE_LOST")
+
+
+class SubmissionLimit(DomainError):
+    status = 429
+
+
+def check_history(active, attempts, latest, now):
+    if active:
+        raise ConflictError("Bạn đã gửi yêu cầu cho món đồ này.", code="ACTIVE_CLAIM")
+    if attempts >= 3:
+        raise SubmissionLimit(
+            "Bạn đã gửi đủ 3 yêu cầu cho món đồ này.", code="CLAIM_MAX_ATTEMPTS_REACHED"
+        )
+    if latest is not None:
+        wait = ceil((latest + timedelta(minutes=15) - now).total_seconds())
+        if wait > 0:
+            raise SubmissionLimit(
+                "Vui lòng chờ trước khi gửi lại yêu cầu.",
+                code="CLAIM_COOLDOWN_ACTIVE",
+                retry_after=wait,
+            )
 
 
 def require_owner(row, actor):

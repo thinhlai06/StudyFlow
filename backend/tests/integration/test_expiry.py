@@ -25,10 +25,13 @@ def test_concurrent_expiry_sweeps_once(headers, isolated_accounts, monkeypatch):
     owner = account()
     publish(owner)
     publish(owner, False, True)
-    update(guest, "UPDATE reports SET expires_at=now() WHERE type='LOST'")
+    now = guest.app.state.clock.now_utc()
+    monkeypatch.setattr(guest.app.state.clock, "now_utc", lambda: now)
+    update(guest, "UPDATE reports SET expires_at=:now WHERE type='LOST'", now=now)
     update(
         guest,
-        "UPDATE reports SET status='CLOSED', updated_at=now()-interval '31 days' WHERE type='FOUND'",
+        "UPDATE reports SET status='CLOSED', updated_at=:now-interval '31 days' WHERE type='FOUND'",
+        now=now,
     )
     barrier = Barrier(2)
     deleted = []
@@ -50,7 +53,7 @@ def test_concurrent_expiry_sweeps_once(headers, isolated_accounts, monkeypatch):
         "queuedStorageKeys",
         "deletedStorageKeys",
     ):
-        assert sum(r[key] for r in responses) == (2 if "Keys" in key else 1)
+        assert sum(r[key] for r in responses) == (2 if "Keys" in key else 1), key
     assert len(set(deleted)) == len(deleted) == 2
 
 
@@ -61,10 +64,13 @@ def test_enqueue_failure_rolls_back_media_and_expiry(
     owner = account()
     publish(owner)
     publish(owner, False, True)
-    update(guest, "UPDATE reports SET expires_at=now() WHERE type='LOST'")
+    now = guest.app.state.clock.now_utc()
+    monkeypatch.setattr(guest.app.state.clock, "now_utc", lambda: now)
+    update(guest, "UPDATE reports SET expires_at=:now WHERE type='LOST'", now=now)
     update(
         guest,
-        "UPDATE reports SET status='CLOSED', updated_at=now()-interval '31 days' WHERE type='FOUND'",
+        "UPDATE reports SET status='CLOSED', updated_at=:now-interval '31 days' WHERE type='FOUND'",
+        now=now,
     )
 
     def fail(*args):

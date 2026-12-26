@@ -77,6 +77,18 @@ class ClaimRepository:
             raise NotFoundError("Không tìm thấy yêu cầu.", code="CLAIM_NOT_FOUND")
         return row
 
+    def history(self, found, actor):
+        # The parent report is locked until the submission commits.
+        return self.db.execute(
+            text("""
+            SELECT bool_or(status IN ('PENDING','NEED_MORE_INFO','ON_HOLD','APPROVED')),
+                   count(*),max(created_at)
+            FROM claims WHERE found_report_id=:found AND claimant_id=:actor
+              AND status NOT IN ('CANCELLED','AUTO_CLOSED')
+        """),
+            {"found": found, "actor": actor},
+        ).one()
+
     def create(self, ident, actor, found, lost, proof, now):
         try:
             self.db.execute(
