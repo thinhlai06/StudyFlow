@@ -15,7 +15,7 @@
 /health/ready:
   get:
     tags: [Platform]
-    summary: Kiểm tra sẵn sàng (Readiness — kiểm PostgreSQL & cấu hình R2)
+    summary: Kiểm tra sẵn sàng của PostgreSQL, kho ảnh và cấu hình ký phiên
     operationId: getHealthReady
     security: []
     responses:
@@ -26,7 +26,7 @@
             schema:
               $ref: ../schemas/common.yaml#/ReadyResponse
       '503':
-        description: DB hoặc Storage chưa sẵn sàng.
+        description: Cơ sở dữ liệu, kho ảnh hoặc cấu hình ký phiên chưa sẵn sàng.
         content:
           application/problem+json:
             schema:

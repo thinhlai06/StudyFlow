@@ -23,8 +23,17 @@ def test_audit_is_scoped_and_only_persists_on_explicit_commit(session):
 
     logs = AuditRepo(session, SystemClock())
     report_id = uuid4()
+    actor = uuid4()
+    session.execute(
+        text("""
+        INSERT INTO users (id, email, full_name, password_hash, role, created_at, updated_at)
+        VALUES (:id, :email, 'Moderator', 'disabled', 'MODERATOR', now(), now())
+    """),
+        {"id": actor, "email": f"{actor}@audit.test"},
+    )
+    session.commit()
     args = (
-        uuid4(),
+        actor,
         "MODERATOR",
         "REJECT_CLAIM",
         "CLAIM",

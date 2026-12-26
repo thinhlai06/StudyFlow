@@ -23,7 +23,7 @@ Mọi khóa chính nghiệp vụ dùng `UUID` (`uuid4`), mọi mốc thời gian
 | `token_hash` | `VARCHAR(64)` | `NOT NULL, UNIQUE` | SHA-256 hex của refresh token |
 | `replaced_by_id` | `UUID` | `FK -> refresh_tokens.id ON DELETE SET NULL, NULL` | ID token thay thế khi xoay vòng |
 | `used_at` | `TIMESTAMPTZ` | `NULL` | Dùng kiểm tra cửa sổ ân hạn 10 giây đa tab (R1) |
-| `revoked_at` | `TIMESTAMPTZ` | `NULL` | Khác NULL khi đã đăng xuất/thu hồi |
+| `revoked_at` | `TIMESTAMPTZ` | `NULL` | Thời điểm xoay hoặc thu hồi. Chỉ phiên đã xoay có `replaced_by_id` và nhóm còn hiệu lực mới được hưởng ân hạn. |
 | `expires_at` | `TIMESTAMPTZ` | `NOT NULL` | `created_at + 7 ngày` |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL` | |
 

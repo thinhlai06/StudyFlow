@@ -130,6 +130,7 @@ jobs:
             -e POSTGRES_USER=campusfind -e POSTGRES_HOST_AUTH_METHOD=trust postgres:18-alpine
           docker run -d --name campusfind-ci --network campusfind-ci --memory=512m --memory-swap=512m \
             -e DATABASE_URL=postgresql://campusfind@db/campusfind -e STORAGE_BACKEND=local \
+            -e JWT_SECRET_KEY="$(openssl rand -hex 32)" \
             -e APP_ENV=demo -e PORT=8080 -p 127.0.0.1:8080:8080 campusfind:ci
           curl -fsS --retry 12 --retry-delay 2 --retry-all-errors --max-time 4 http://127.0.0.1:8080/health |
             python -c 'import json,sys; assert json.load(sys.stdin) == {"status": "ok", "demoMode": True}'
