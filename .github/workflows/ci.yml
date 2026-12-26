@@ -47,7 +47,7 @@ jobs:
           import re, tomllib
           from pathlib import Path
           deps = tomllib.loads(Path("backend/pyproject.toml").read_text())["project"]["dependencies"]
-          blocked = re.compile(r"^(torch|tensorflow|opencv|scikit[-_]learn|scipy|onnxruntime|imagehash)", re.I)
+          blocked = re.compile(r"^(torch|tensorflow|opencv|scikit[-_]learn|scipy|onnx|imagehash)", re.I)
           assert not any(blocked.match(dep.strip()) for dep in deps)
           PY
       - run: python -m pip install -e "backend[dev]"
@@ -93,7 +93,7 @@ jobs:
           from pathlib import Path
           assert os.getuid() != 0
           assert Path("frontend/dist/index.html").is_file()
-          blocked = ("torch", "tensorflow", "opencv", "scikit-learn", "scipy", "onnxruntime", "imagehash")
+          blocked = ("torch", "tensorflow", "opencv", "scikit-learn", "scipy", "onnx", "imagehash")
           packages = {d.name.lower().replace("_", "-") for d in distributions()}
           assert not any(n.startswith(blocked) for n in packages)
           PY
