@@ -104,3 +104,11 @@ class ClaimRepository:
         """),
             {"id": found_id},
         )
+
+    def has_claim(self, found_id, actor):
+        return self.db.scalar(
+            text("""
+            SELECT EXISTS(SELECT 1 FROM claims WHERE found_report_id=:id AND claimant_id=:actor)
+        """),
+            {"id": found_id, "actor": actor},
+        )

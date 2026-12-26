@@ -1,0 +1,62 @@
+from typing import Annotated, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Body, FastAPI, HTTPException, Query, Request, Response
+
+Tab = Literal["PENDING_REVIEW", "NEED_MORE_INFO", "AWAITING_HANDOVER", "COMPLETED"]
+Payload = Annotated[dict | None, Body()]
+
+
+def register_moderation(app: FastAPI):
+    router = APIRouter(prefix="/api/v1/moderation")
+
+    def open_board(request, response):
+        user = (
+            app.state.writer(request)
+            if request.method == "POST"
+            else app.state.viewer(request)
+        )
+        if user is None:
+            raise HTTPException(401)
+        if user.role != "MODERATOR":
+            raise HTTPException(403)
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers.add_vary_header("Cookie")
+        return app.state.moderation_session(user.id)
+
+    @router.get("/queue")
+    def queue(
+        request: Request,
+        response: Response,
+        tab: Tab = "PENDING_REVIEW",
+        page: Annotated[int, Query(ge=1)] = 1,
+        pageSize: Annotated[int, Query(ge=1, le=50)] = 20,
+    ):
+        with open_board(request, response) as service:
+            return service.queue(tab, page, pageSize)
+
+    @router.get("/reports/{report_id}")
+    def case(report_id: UUID, request: Request, response: Response):
+        with open_board(request, response) as service:
+            return service.case(report_id)
+
+    @router.get("/reports/{report_id}/audit-logs")
+    def audit(report_id: UUID, request: Request, response: Response):
+        with open_board(request, response) as service:
+            return service.audit_logs(report_id)
+
+    @router.post("/claims/{claim_id}/request-info")
+    def ask(
+        claim_id: UUID, request: Request, response: Response, payload: Payload = None
+    ):
+        with open_board(request, response) as service:
+            return service.decide(claim_id, (payload or {}).get("reason"), ask=True)
+
+    @router.post("/claims/{claim_id}/reject")
+    def reject(
+        claim_id: UUID, request: Request, response: Response, payload: Payload = None
+    ):
+        with open_board(request, response) as service:
+            return service.decide(claim_id, (payload or {}).get("reason"), ask=False)
+
+    app.include_router(router)

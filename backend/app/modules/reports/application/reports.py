@@ -17,6 +17,7 @@ from app.modules.platform.ports import (
 from ..domain.feed import FeedQuery
 from ..domain.found import check_hint
 from ..domain.lost import LimitReached, check_count, check_edit, public_fields
+from ..ports import IClaimParticipationPort
 
 
 class UploadLimits:
@@ -72,12 +73,14 @@ class Reports:
         delete_objects,
         cleanup_errors,
         notifications: INotificationService,
+        participation: IClaimParticipationPort,
     ):
         self.repo, self.work, self.storage, self.queue = repo, work, storage, queue
         self.clock, self.events, self.limits = clock, events, limits
         self.delete_objects = delete_objects
         self.cleanup_errors = cleanup_errors
         self.notifications = notifications
+        self.participation = participation
         self.catalog, self.prepare_image, self.features, self.text = (
             catalog,
             prepare_image,
@@ -97,6 +100,12 @@ class Reports:
                 "totalItems": count,
                 "totalPages": (count + query.size - 1) // query.size,
             },
+        )
+
+    def can_view_original(self, report, user):
+        return user.id == report["reporter_id"] or (
+            user.role == "MODERATOR"
+            and not self.participation.has_claim(report["id"], user.id)
         )
 
     def detail(self, ident, user):

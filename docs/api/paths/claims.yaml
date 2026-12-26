@@ -238,7 +238,7 @@
   get:
     tags: [Claims]
     summary: Lấy Presigned GET URL (5 phút, private no-store) cho ảnh chứng minh Claim (chỉ Claimant & Moderator — R2)
-    description: Người nhặt luôn nhận 403 trên chính tin mình đăng, kể cả khi có vai trò kiểm duyệt.
+    description: Người nhặt luôn nhận 403 trên chính tin mình đăng. Người đã nộp yêu cầu trên tin này chỉ xem được bằng chứng của chính họ, kể cả khi có vai trò kiểm duyệt.
     operationId: getClaimEvidenceImageUrl
     responses:
       '200':

@@ -37,6 +37,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 - `IEmailSender`: `send(to_email, subject, body)` *(v1.0 dùng `LogEmailSender`)*
 
 ### `reports/ports.py`
+- `IClaimParticipationPort.has_claim(found_id, actor)` kiểm tra xung đột quyền xem ảnh gốc theo R2. Cổng do `reports` định nghĩa và được nối với bộ đọc của `claims` tại `composition_root.py`. Chỉ trả về giá trị đúng hoặc sai.
 - `IImageFeaturePort` do `reports` định nghĩa, nối `LightweightImageFeatureAdapter` tại `composition_root.py` từ Sprint 2. `extract_features(image: Image.Image) -> ImageFeatureVector | None` đọc ảnh RGB đã xoay, thu nhỏ và xóa siêu dữ liệu trong phạm vi xử lý của báo cáo. Bộ trích xuất không sửa hoặc giữ ảnh sau khi trả kết quả.
 - `ITextFeaturePort` *(outbound port do `reports` định nghĩa, adapter từ `matching` nối ở `composition_root.py`)*: `extract_term_counts(title: str, public_description: str, masked_identifier: str | None, zone_name: str | None) -> dict[str, int]`
 - `ICampusCatalogPort`: `get_category(code)`, `get_category_affinity(c1, c2) -> float`, `get_compatible_category_codes(code) -> list[str]`, `get_zone_distance(z1, z2) -> int | None`
@@ -61,6 +62,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 
 ### `claims/ports.py`
 - `IClaimQueryPort`:
+  - `require_independent(found_id, reporter_id)` chặn người tham gia xử lý hồ sơ của chính mình. Truy vấn nhóm hàng đợi chỉ đọc thông tin từ các bảng liên quan để lọc, sắp xếp và phân trang trong một lần truy vấn. Dữ liệu trả qua cổng là các đối tượng bất biến.
   - `list_claims_for_found_report(found_id)`
   - `count_past_rejections(user_id) -> int`
   - `list_queue_grouped_by_found(status_tab, page, page_size)`

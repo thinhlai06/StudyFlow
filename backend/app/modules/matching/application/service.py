@@ -22,6 +22,7 @@ from ..domain.scorer import (
     total_score,
 )
 from ..domain.terms import TextFeatures, compare
+from ..ports import ModeratorMatchHint
 
 
 def active(report):
@@ -85,6 +86,16 @@ class MatchingService:
 
     def compute_matches_for_report(self, report_id):
         self._calculate(report_id, None)
+
+    def get_top_matches_for_moderator(self, found_report_id):
+        return [
+            ModeratorMatchHint(*row)
+            for row in self.repo.moderator_pairs(found_report_id)
+        ]
+
+    def get_match_for_pair(self, lost_report_id, found_report_id):
+        rows = self.repo.moderator_pairs(found_report_id, lost_report_id)
+        return ModeratorMatchHint(*rows[0]) if rows else None
 
     def recompute(self, report_id, user):
         return self._calculate(report_id, user)

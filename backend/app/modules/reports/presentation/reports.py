@@ -73,7 +73,7 @@ def sign_photo(service, report, photo, user, variant="public"):
     if private:
         if user is None:
             raise HTTPException(401)
-        if user.id != report["reporter_id"] and user.role != "MODERATOR":
+        if not service.can_view_original(report, user):
             raise HTTPException(403)
     key = (
         photo.blur_r2_key

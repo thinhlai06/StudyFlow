@@ -1,0 +1,74 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import { App } from '../../app/App'
+
+if (!HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
+}
+const id='609b81ae-5d21-4ef0-a290-303a718a6405'
+const date='2026-12-11T20:30:00Z'
+const proof={id:'a',claimantName:'Hà An',claimantPastRejections:0,claimantAccountCreatedAt:date,
+  createdAt:date,status:'PENDING',qaHistory:[{kind:'INITIAL_PROOF',content:'Móc bạc tròn',createdAt:date}],
+  evidencePhotos:[{id:'img',presignedUrl:'/evidence'}]}
+const item={id,caseCode:'FND-007',title:'Chìa khóa',categoryName:'Chìa khóa',status:'UNDER_VERIFICATION',
+  createdAt:date,occurredAt:date,secretVerificationNote:'Chìa đồng xước',handoverMode:'DROPPED_AT_DESK',
+  images:[{id:'original',origUrl:'/original'}],auditLogCount:1,claims:[proof,{...proof,id:'b',claimantName:'Bình',evidencePhotos:[]}]}
+function visit(path:string) {
+  history.replaceState(null,'',path)
+  document.cookie='csrf_token=test; Path=/'
+  const api=vi.fn(async (url:string, init: RequestInit={})=>{
+    if(url==='/health')return Response.json({demoMode:false})
+    if(url.endsWith('/auth/me'))return Response.json({role:'MODERATOR',fullName:'Cán bộ',id:'staff'})
+    if(url.includes('/moderation/queue')) return Response.json({items:[{...item,foundReportId:id,pendingClaimCount:2,totalClaimCount:2,isOverdue:true,oldestWaitingAt:date}],meta:{page:1,totalPages:1,totalItems:1}})
+    if(url.endsWith('/audit-logs'))return Response.json({items:[{id:'x',actorName:'Cán bộ',actorRole:'MODERATOR',action:'REQUEST_MORE_INFO',entityType:'CLAIM',targetSummary:'Hà An',reason:'Màu gì?',createdAt:date}]})
+    if(url.endsWith('/reports/'+id))return Response.json(item)
+    if(url.endsWith('/claims/a/request-info') && new Headers(init.headers).get('X-CSRF-Token')==='test' &&
+      JSON.parse(String(init.body)).reason==='Mô tả kỹ hơn về móc khóa?')return Response.json({...item,claims:[{...proof,status:'NEED_MORE_INFO'}]})
+    throw Error()
+  })
+  vi.stubGlobal('fetch',api)
+  render(<App />)
+}
+afterEach(()=>{cleanup();vi.unstubAllGlobals();history.replaceState(null,'','/');document.cookie='csrf_token=; Max-Age=0; Path=/'})
+
+test('links a grouped queue item and exposes four filters',async()=>{
+  visit('/moderation/queue')
+  await screen.findByText('Chìa khóa')
+  expect(document.querySelector('a[href="/moderation/reports/'+id+'"]')).toBeTruthy()
+  expect(screen.getByText('Quá hạn')).toBeTruthy()
+  expect(screen.getByText('Đã hoàn tất')).toBeTruthy()
+  expect(screen.getByText('Chờ bổ sung')).toBeTruthy()
+})
+
+test('switches evidence and zooms the selected pair without leaking enum labels',async()=>{
+  visit('/moderation/reports/'+id)
+  await screen.findByText('Móc bạc tròn')
+  fireEvent.keyDown(window,{key:'z'})
+  const dialog=screen.getByRole('dialog')
+  expect(dialog.querySelectorAll('img').length).toBe(2)
+  for(const name of ['1.6x','2.2x','1x']){
+    const button=screen.getByRole('button',{name})
+    fireEvent.click(button)
+    expect(button.getAttribute('aria-pressed')).toBe('true')
+  }
+  fireEvent(dialog,new Event('cancel'))
+  fireEvent.click(screen.getByRole('button',{name:/Bình/}))
+  expect(document.querySelector('img[src="/evidence"]')).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:/Nhật ký kiểm toán/}))
+  await screen.findByText('Màu gì?')
+  expect(screen.getByRole('dialog').textContent).toContain('03:30 · 12/12/2026')
+  expect(document.body.textContent).not.toMatch(/REQUEST_MORE_INFO|PENDING|MODERATOR|UNDER_VERIFICATION/)
+})
+
+test('requires a private question and refreshes the case on success',async()=>{
+  visit('/moderation/reports/'+id)
+  fireEvent.click(await screen.findByRole('button',{name:'Hỏi thêm bằng chứng'}))
+  expect(screen.getByRole('dialog').textContent).toMatch(/không tiết lộ/i)
+  const button=screen.getByRole('button',{name:'Gửi câu hỏi'}) as HTMLButtonElement
+  expect(button.disabled).toBe(true)
+  fireEvent.change(screen.getByRole('textbox'),{target:{value:'Mô tả kỹ hơn về móc khóa?'}})
+  fireEvent.click(button)
+  await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull())
+  expect(screen.getByText('Chờ bổ sung bằng chứng')).toBeTruthy()
+})

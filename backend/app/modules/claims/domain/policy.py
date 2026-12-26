@@ -57,3 +57,17 @@ def append_proof(original, extra, now):
 
 def reopen(status, has_active):
     return status == "UNDER_VERIFICATION" and not has_active
+
+
+def review_decision(status, ask, reason):
+    reason = reason.strip() if isinstance(reason, str) else ""
+    if not 10 <= len(reason) <= 1000 or "\x00" in reason:
+        raise DomainError("Cần nhập lý do từ 10 đến 1000 ký tự.", code="INVALID_REASON")
+    if status != "PENDING" and (ask or status != "NEED_MORE_INFO"):
+        raise ConflictError("Yêu cầu đã thay đổi.", code="CLAIM_STATE")
+    return reason
+
+
+def independent(reporter_id, moderator_id, has_claim):
+    if reporter_id == moderator_id or has_claim:
+        raise ForbiddenError("Hồ sơ cần người khác kiểm duyệt.", code="REVIEW_CONFLICT")

@@ -164,9 +164,13 @@ class Claims:
 
     def evidence(self, actor, ident, image_id):
         row = self.repo.get(ident)
-        if actor.role != "MODERATOR" or actor.id == self.cards.reporter_id(
-            row.found_report_id
-        ):
+        if actor.role == "MODERATOR" and actor.id != row.claimant_id:
+            policy.independent(
+                self.cards.reporter_id(row.found_report_id),
+                actor.id,
+                self.repo.has_claim(row.found_report_id, actor.id),
+            )
+        else:
             policy.require_owner(row, actor.id)
         image = next((i for i in self.repo.images(ident) if i.id == image_id), None)
         if image is None:

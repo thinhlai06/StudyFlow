@@ -22,14 +22,18 @@ from app.modules.auth.infrastructure.security import (
     local_secret,
 )
 from app.modules.auth.presentation.http import check_write, register_auth
+from app.modules.claims.application.review import ClaimReview
 from app.modules.claims.application.service import Claims
 from app.modules.claims.infrastructure.repository import ClaimRepository
+from app.modules.claims.infrastructure.review import ReviewRepository
 from app.modules.claims.presentation.http import register_claims
 from app.modules.matching.application.service import MatchingService
 from app.modules.matching.domain.images import LightweightImageFeatureAdapter
 from app.modules.matching.domain.terms import TextFeatures
 from app.modules.matching.infrastructure.repository import MatchRepository
 from app.modules.matching.presentation.http import register_matching
+from app.modules.moderation.application.workbench import Workbench
+from app.modules.moderation.presentation.router import register_moderation
 from app.modules.notifications.application.service import Notifications
 from app.modules.notifications.infrastructure.batch import NotificationBatch
 from app.modules.notifications.infrastructure.repository import (
@@ -39,6 +43,7 @@ from app.modules.notifications.infrastructure.repository import (
 from app.modules.notifications.presentation.http import register_notifications
 from app.modules.platform.events import DomainEventBus, ReportPublishedEvent
 from app.modules.platform.infrastructure.database import (
+    AuditRepo,
     SqlAlchemyUnitOfWork,
     StorageCleanupQueue,
     SystemClock,
@@ -255,6 +260,7 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 delete_objects,
                 (OSError, SQLAlchemyError),
                 notifications(db),
+                ClaimRepository(db),
             )
 
     app.state.report_session = report_session
@@ -321,6 +327,46 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
     app.state.matching_session = matching_session
     app.state.events.subscribe(ReportPublishedEvent, published)
     register_matching(app)
+
+    @contextmanager
+    def moderation_session(actor):
+        if engine is None or storage is None:
+            raise HTTPException(503)
+        snapshot = catalog()
+        clock = app.state.clock
+        with Session(engine) as db:
+            users = Users(db)
+            work = SqlAlchemyUnitOfWork(db)
+            audit = AuditRepo(db, clock)
+            queries = ReviewRepository(db, actor)
+            reports = MatchingReports(db, text_model(), snapshot, storage, public_card)
+            decisions = ClaimReview(
+                queries, ReportRepository(db), audit, notifications(db), clock
+            )
+            matches = MatchingService(
+                reports,
+                snapshot,
+                text_model(),
+                MatchRepository(db),
+                NotificationBatch(db, users, clock, LogEmailSender()),
+                clock,
+                work,
+            )
+            yield Workbench(
+                actor,
+                queries,
+                decisions,
+                reports,
+                users,
+                matches,
+                audit,
+                storage,
+                clock,
+                work,
+            )
+
+    app.state.moderation_session = moderation_session
+    register_moderation(app)
     register_frontend(app, dist)
 
 
