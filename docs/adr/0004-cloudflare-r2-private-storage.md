@@ -16,9 +16,9 @@ Sử dụng **Cloudflare R2** (`campusfind`) qua giao diện S3 (`boto3` chữ k
 
 | Phương án | Ưu điểm | Nhược điểm |
 |---|---|---|
-| Cloudflare R2 Private (`campusfind`) | 10 GB miễn phí, 0 phí egress, chuẩn S3 SigV4, kiểm quyền tuyệt đối bằng Presigned URL, đã test sống thành công | Cần xoay vòng token an toàn và tách upload ngoài giao dịch DB |
+| Cloudflare R2 Private (`campusfind`) | 10 GB-tháng miễn phí với Standard, 0 phí egress, chuẩn S3 SigV4, cấp URL có chữ ký sau khi kiểm quyền | Cần kiểm tra cả đường công khai lẫn quyền token và tách upload ngoài giao dịch DB |
 | Cloudinary Free | Có sẵn biến đổi ảnh URL | Khó kiểm quyền ảnh gốc riêng tư miễn phí chặt như Private S3 |
-| Lưu byte WebP trong Neon PostgreSQL | Không cần dịch vụ thứ 3 | Nhanh cạn trần 512 MB của Neon Free |
+| Lưu byte WebP trong Neon PostgreSQL | Không cần dịch vụ thứ 3 | Dùng chung 1 GB của dự án với các bảng nghiệp vụ |
 
 ## Hệ quả
 

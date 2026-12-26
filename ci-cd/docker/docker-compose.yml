@@ -1,7 +1,7 @@
 name: campusfind
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_DB: campusfind
       POSTGRES_USER: campusfind
@@ -9,7 +9,7 @@ services:
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
-      - campusfind-db:/var/lib/postgresql/data
+      - campusfind-db-18:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U campusfind -d campusfind"]
       interval: 5s
@@ -29,4 +29,4 @@ services:
         condition: service_healthy
 
 volumes:
-  campusfind-db:
+  campusfind-db-18:

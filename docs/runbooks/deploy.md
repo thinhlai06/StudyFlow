@@ -1,24 +1,34 @@
 # Runbook: Triển khai Production (Render + Neon + Cloudflare R2)
 
-Hướng dẫn từng bước triển khai **CampusFind** lên bộ hạ tầng 100% miễn phí và xử lý sự cố vận hành. Bảng biến môi trường đầy đủ đồng bộ 100% với [docs/architecture/deployment.md](../architecture/deployment.md).
+Hướng dẫn triển khai **CampusFind** trên hạ tầng sẵn có. Xem [bảng biến môi trường](../architecture/deployment.md) trước khi chuyển ứng dụng.
+
+## Kiểm tra hạn mức trước khi triển khai
+
+Hạn mức tham chiếu ngày 26/12/2026. Kiểm tra số đã dùng trong kỳ và phần dùng chung với ứng dụng khác. Nếu chưa kiểm soát được nguy cơ vượt hạn mức, dừng triển khai và tiếp tục thử với PostgreSQL cục bộ cùng `LocalDiskStorage`. Không nâng gói hay mua thêm dung lượng.
+
+| Dịch vụ | Hạn mức miễn phí | Khi vượt hạn mức |
+|---|---|---|
+| [Render Free](https://render.com/docs/free) trên Hobby | 750 giờ chạy, [5 GB truyền ra](https://render.com/docs/outbound-bandwidth) và [500 phút build Starter](https://render.com/docs/build-pipeline) mỗi tháng cho cả workspace | Hết giờ chạy thì dịch vụ Free tạm dừng. Băng thông và phút build vượt mức có thể phát sinh phí. |
+| [Neon Free](https://neon.com/docs/introduction/plans) | Mỗi dự án có 1 GB PostgreSQL, 100 CU-giờ và 5 GB truyền ra mỗi tháng. Các database dùng chung hạn mức dự án. | Hết dung lượng thì thao tác cần thêm chỗ sẽ thất bại. Hết giờ tính toán hoặc lưu lượng thì máy chủ tạm dừng. |
+| [Cloudflare R2 Standard](https://developers.cloudflare.com/r2/pricing/) | Mỗi tháng có 10 GB-tháng, 1 triệu thao tác lớp A và 10 triệu thao tác lớp B. Truyền ra miễn phí. | Phần vượt mức có thể tính phí. Lớp Infrequent Access không có hạn mức miễn phí này. |
 
 ## 1. Chuẩn bị 3 Dịch vụ Free Tier
 
 ### Bước 1: Neon PostgreSQL
-1. Tạo database mới `campusfind` trên dự án Neon hiện có (PostgreSQL 16).
+1. Dùng lại dự án Neon hiện có ([PostgreSQL 18](../adr/0012-postgresql-18.md)). Kiểm tra database riêng `campusfind`. Nếu chưa có, chỉ tạo trong dự án này sau khi được chủ kho duyệt. Giữ nguyên `neondb` của StudyFlow.
 2. Lấy 2 chuỗi kết nối (TLS `sslmode=require`):
    - `DATABASE_URL`: chuỗi **pooled** (`-pooler`) dùng cho FastAPI runtime.
    - `DATABASE_DIRECT_URL`: chuỗi **direct** (không qua PgBouncer) dùng cho `alembic upgrade head`.
    - *(Ghi chú driver: Neon sao chép chuỗi dạng `postgresql://...`; ứng dụng và `alembic/env.py` tự động chuẩn hóa tiền tố sang `postgresql+psycopg://` cho SQLAlchemy 2.0 + `psycopg[binary]` v3, và `alembic/env.py` tự lùi về `DATABASE_URL` nếu `DATABASE_DIRECT_URL` không đặt.)*
 
 ### Bước 2: Cloudflare R2 Private Bucket (`campusfind`)
-1. Tạo bucket tên `campusfind`.
-2. **Bắt buộc tắt `Public Development URL` (`r2.dev`)** để chặn tuyệt đối mọi truy cập trực tiếp không có chữ ký (`403 Forbidden`).
-3. Tạo R2 API Token quyền `Object Read & Write` giới hạn riêng cho bucket `campusfind`.
+1. Dùng lại bucket `campusfind` với lớp lưu trữ Standard.
+2. [Kiểm tra cả hai đường công khai](https://developers.cloudflare.com/r2/buckets/public-buckets/) trong Settings. Phải tắt `Public Development URL` (`r2.dev`) và không gắn tên miền công khai. Mã lỗi của API S3 không xác nhận được hai thiết lập này.
+3. Xác minh R2 API Token hiện có mang quyền `Object Read & Write` giới hạn riêng cho bucket `campusfind`.
 4. Kiểm thử kết nối: đảm bảo `PUT`, `Presigned GET` và `DELETE` trả về `200`/`204`, còn gọi thẳng URL không chữ ký trả `403`. *(Khuyến nghị xoay vòng token nếu từng dùng thử trong phiên phát triển.)*
 
 ### Bước 3: Render Web Service (Docker)
-1. Kết nối kho GitHub vào Render Web Service (gói Free, 512 MB RAM, Docker runtime trỏ tới `ci-cd/docker/Dockerfile`).
+1. Dùng lại Render Web Service Free 512 MB. Khi còn chạy image StudyFlow, giữ nguyên nguồn triển khai. Chỉ chuyển nguồn sang nhánh `main` của kho CampusFind với `ci-cd/docker/Dockerfile` sau khi kiểm tra biến môi trường, xác nhận cả hai kết nối trỏ tới `campusfind` và được chủ kho duyệt. [Thay đổi nguồn trên Render sẽ kích hoạt triển khai ngay](https://render.com/changelog/change-your-services-backing-repo-or-image-in-the-render-dashboard).
 2. Cấu hình **Health Check Path:** `/health` (không dùng `/health/ready` để tránh đánh thức Neon liên tục).
 3. Khai báo đầy đủ biến môi trường bí mật trên Render Dashboard (không ghi vào repo):
    - `APP_ENV=demo` *(chuyển sang `production` khi vận hành chính thức)*
@@ -42,10 +52,10 @@ Hướng dẫn từng bước triển khai **CampusFind** lên bộ hạ tầng 
 
 ## 2. Xác minh Sau Triển khai (Post-Deploy Smoke Checklist)
 
-1. Kiểm thử giới hạn RAM tại local trước khi đẩy bản mới:
+1. Trước khi đẩy bản mới, khởi động riêng dịch vụ `postgres` theo [hướng dẫn cục bộ](local-dev.md). Trong tệp `.env` dành cho lần thử này, đặt máy chủ của `DATABASE_URL` là `postgres` và cổng `5432` trong mạng Compose, để trống `DATABASE_DIRECT_URL`. Kiểm tra lại đích trước khi chạy vì entrypoint tự áp dụng migration. Không nạp cấu hình cloud.
    ```powershell
    docker build -f ci-cd/docker/Dockerfile -t campusfind:local .
-   docker run --rm --memory=512m -p 8000:8000 --env-file .env.campusfind.local campusfind:local
+   docker run --rm --memory=512m --network campusfind_default -p 127.0.0.1:8000:8000 --env-file .env -e APP_ENV=local -e STORAGE_BACKEND=local -e LOCAL_STORAGE_DIR=/tmp/campusfind campusfind:local
    ```
 2. Kiểm tra `GET https://<render-host>/health` (`200 ok`, xác nhận `demoMode`) và `GET https://<render-host>/health/ready` (`database=ok`, `storage=r2`).
 3. Mở trang web trên Mobile (`375px–390px`) và Laptop (`1280px`): xác nhận 0 lỗi Console, đăng tin `FOUND` có ảnh nhạy cảm, kiểm tra bảng tin chỉ hiển thị ảnh mờ (`blur.webp`), còn gọi endpoint `variant=orig` bằng Guest trả `401` và bằng tài khoản khác trả `403`.

@@ -1,6 +1,6 @@
 # Sơ đồ Triển khai (UML Deployment Diagram)
 
-Mô hình triển khai **100% gói miễn phí** gồm 1 Docker container duy nhất trên Render, cơ sở dữ liệu Neon PostgreSQL và kho lưu trữ ảnh riêng tư Cloudflare R2.
+Mô hình triển khai trong [hạn mức miễn phí](../runbooks/deploy.md) gồm 1 Docker container duy nhất trên Render, cơ sở dữ liệu Neon PostgreSQL và kho lưu trữ ảnh riêng tư Cloudflare R2.
 
 ```mermaid
 flowchart TB
@@ -17,11 +17,11 @@ flowchart TB
         FastAPI --- MatchCore
     end
 
-    subgraph NeonNode["Neon Serverless PostgreSQL (Free · 512 MB · TLS)"]
-        PG[("PostgreSQL 16 (pool_pre_ping, pool_recycle=240, prepare_threshold=None)")]
+    subgraph NeonNode["Neon Serverless PostgreSQL (Free · 1 GB/dự án · TLS)"]
+        PG[("PostgreSQL 18 (pool_pre_ping, pool_recycle=240, prepare_threshold=None)")]
     end
 
-    subgraph CloudflareNode["Cloudflare R2 (Private Bucket: campusfind · 10 GB · 0 Egress)"]
+    subgraph CloudflareNode["Cloudflare R2 (Private Bucket: campusfind · 10 GB-tháng · 0 phí egress)"]
         R2[("Private S3 Storage (r2.dev TẮT hoàn toàn, orig.webp & blur.webp)")]
     end
 
@@ -34,7 +34,7 @@ flowchart TB
     Browser -- "HTTPS GET (Presigned URL 5m / 15m)" --> R2
     FastAPI -- "TLS PostgreSQL" --> PG
     FastAPI -- "S3 SigV4 (PUT / DELETE / Sign GET)" --> R2
-    CI -- "Deploy Hook sau khi main xanh" --> RenderNode
+    CI -. "Kiểm tra trước khi triển khai" .-> RenderNode
     Cron -- "HTTPS + X-Cron-Secret (CR-01)" --> FastAPI
 ```
 

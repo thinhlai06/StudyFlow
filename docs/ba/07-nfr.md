@@ -45,7 +45,7 @@ Tài liệu đặc tả các tiêu chuẩn chất lượng đo lường được
 - **Giao diện người dùng (UI):** Ứng dụng web responsive tiếng Việt thiết kế theo hệ thị giác **Ký Gửi Khuôn Viên** (chi tiết tại [docs/ux/ui-ux-spec.md](../ux/ui-ux-spec.md) và [docs/ux/design-tokens.md](../ux/design-tokens.md)), hỗ trợ Chrome/Edge/Safari/Firefox bản hiện đại trên di động và máy tính.
 - **Giao diện phần cứng:** Sử dụng camera và thư viện ảnh của điện thoại qua thẻ `<input type="file" accept="image/*">`, xử lý nén ảnh bằng HTML5 `<canvas>` trên trình duyệt trước khi gửi lên mạng di động.
 - **Giao diện phần mềm:**
-  - **Neon PostgreSQL 16:** Kết nối qua SQLAlchemy 2.0 đồng bộ + `psycopg[binary]` (tự chuẩn hóa `postgresql+psycopg://`, SSL bắt buộc trên production, Alembic migration dùng `DATABASE_DIRECT_URL or DATABASE_URL`).
+  - **Neon PostgreSQL 18:** Kết nối qua SQLAlchemy 2.0 đồng bộ + `psycopg[binary]` (tự chuẩn hóa `postgresql+psycopg://`, SSL bắt buộc trên production, Alembic migration dùng `DATABASE_DIRECT_URL or DATABASE_URL`).
   - **Cloudflare R2 (`campusfind`):** Tương tác qua giao thức S3 SigV4 (`boto3`) với `r2.dev` tắt hoàn toàn; môi trường local/CI thay bằng `LocalDiskStorage` phục vụ URL ký HMAC nội bộ.
   - **GitHub Actions Cron (`CR-01`):** Gọi HTTPS `POST /api/v1/internal/cron/expire-reports` mang header `X-Cron-Secret` mỗi ngày.
   - **Cổng gửi Email (`IEmailSender`):** Giao diện mở rộng trong `notifications/ports.py`; bản v1.0 gắn `LogEmailSender`, sẵn sàng cắm adapter HTTP (Resend/Brevo) ở v1.2.

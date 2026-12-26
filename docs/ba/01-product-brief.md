@@ -52,5 +52,5 @@ CampusFind gom trọn chuỗi nghiệp vụ thành một vòng lặp an toàn kh
 
 ## Ràng buộc hạ tầng
 
-- **100% gói miễn phí:** 1 container Render Web Service (`512 MB RAM`, đĩa tạm ephemeral, ngủ sau 15 phút), Neon PostgreSQL (`512 MB`), Cloudflare R2 bucket `campusfind` (chế độ Private, tắt `r2.dev`, 10 GB/tháng, 0 phí băng thông).
+- **Vận hành trong [hạn mức miễn phí](../runbooks/deploy.md)** với 1 container Render Web Service (`512 MB RAM`, đĩa tạm, ngủ sau 15 phút), Neon PostgreSQL 18 (`1 GB/dự án`) và Cloudflare R2 bucket `campusfind` (chế độ Private, tắt `r2.dev`, Standard 10 GB-tháng, 0 phí băng thông ra).
 - Duy trì mức tiêu thụ bộ nhớ nền `~170–190 MB RSS` (trần ổn định DoD `<= 220 MB`, cảnh báo sớm `> 300 MB`, đỉnh `< 350 MB` trong trần cứng `512 MB`), không đóng gói `torch`/`opencv`/`scikit-learn` vào image production.

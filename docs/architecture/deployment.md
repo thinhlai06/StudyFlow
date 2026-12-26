@@ -1,6 +1,6 @@
 # Kiến trúc Triển khai & Ngân sách Tài nguyên (Deployment Architecture)
 
-CampusFind được thiết kế để vận hành ổn định, miễn phí 100% trên bộ hạ tầng sẵn có của nhóm: **Render Free + Neon Free + Cloudflare R2 (`campusfind`)**.
+CampusFind dùng lại Render Free, dự án Neon Free chạy [PostgreSQL 18](../adr/0012-postgresql-18.md) và bucket riêng tư Cloudflare R2 Standard `campusfind`. Đối chiếu mức dùng của cả tài khoản trước khi triển khai theo [runbook](../runbooks/deploy.md). Render và R2 có thể tính phí khi vượt hạn mức.
 
 ## 1. Cấu trúc Container Production (Multi-Stage Dockerfile)
 
