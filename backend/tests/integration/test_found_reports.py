@@ -287,8 +287,13 @@ def test_found_close_during_upload_rechecks_and_rolls_back(clients, monkeypatch)
     assert not list(state.storage.root.rglob("*.webp"))
 
 
-def test_found_hint_is_private_and_atomic(clients, monkeypatch):
+@pytest.mark.parametrize("matching", [False, True])
+def test_found_hint_is_private_and_atomic(clients, monkeypatch, matching):
     finder, owner, _ = clients
+    if not matching:
+        from app.modules.platform.events import DomainEventBus
+
+        monkeypatch.setattr(owner.app.state, "events", DomainEventBus())
     lost = make_lost(owner)
     linked = fields(hintLostReportId=lost, secretVerificationNote=SECRET)
     assert owner.post(ROOT, data=linked).status_code == 403
@@ -297,8 +302,10 @@ def test_found_hint_is_private_and_atomic(clients, monkeypatch):
     )
     item = create(finder, linked)
     notices = owner.get(BELL).json()
-    assert notices["unreadCount"] == 1 and finder.get(BELL).json()["unreadCount"] == 0
-    notice = notices["items"][0]
+    assert notices["unreadCount"] == (2 if matching else 1)
+    assert finder.get(BELL).json()["unreadCount"] == 0
+    (notice,) = [n for n in notices["items"] if n["type"] == "LOST_HINT_FOUND"]
+    assert sum(n["type"] == "MATCH_FOUND" for n in notices["items"]) == int(matching)
     assert (
         notice["type"] == "LOST_HINT_FOUND"
         and notice["targetUrl"] == "/reports/" + item["id"]
@@ -319,7 +326,7 @@ def test_found_hint_is_private_and_atomic(clients, monkeypatch):
         monkeypatch.setattr(type(service.notifications), "notify", fail)
     with pytest.raises(RuntimeError, match="rollback"):
         finder.post(ROOT, data=fields(hintLostReportId=second), files=[photo()])
-    assert owner.get(BELL).json()["unreadCount"] == 1
+    assert owner.get(BELL).json()["unreadCount"] == (3 if matching else 1)
     assert not list(state.storage.root.rglob("*.webp"))
     with state.engine.connect() as db:
         assert [

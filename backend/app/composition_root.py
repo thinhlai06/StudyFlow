@@ -1,5 +1,9 @@
+import json
+import logging
 import re
 from contextlib import contextmanager
+from functools import lru_cache
+from importlib.resources import files
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -18,19 +22,26 @@ from app.modules.auth.infrastructure.security import (
     local_secret,
 )
 from app.modules.auth.presentation.http import check_write, register_auth
+from app.modules.matching.application.service import MatchingService
+from app.modules.matching.domain.images import LightweightImageFeatureAdapter
+from app.modules.matching.domain.terms import TextFeatures
+from app.modules.matching.infrastructure.repository import MatchRepository
+from app.modules.matching.presentation.http import register_matching
 from app.modules.notifications.application.service import Notifications
+from app.modules.notifications.infrastructure.batch import NotificationBatch
 from app.modules.notifications.infrastructure.repository import (
     LogEmailSender,
     NotificationRepository,
 )
 from app.modules.notifications.presentation.http import register_notifications
-from app.modules.platform.events import DomainEventBus
+from app.modules.platform.events import DomainEventBus, ReportPublishedEvent
 from app.modules.platform.infrastructure.database import (
     SqlAlchemyUnitOfWork,
     StorageCleanupQueue,
     SystemClock,
 )
 from app.modules.platform.infrastructure.storage import LocalDiskStorage, R2FileStorage
+from app.modules.platform.ports import DomainError
 from app.modules.platform.presentation.http import (
     problem,
     register_errors,
@@ -38,17 +49,37 @@ from app.modules.platform.presentation.http import (
     register_local_images,
 )
 from app.modules.reports.application.reports import Reports, UploadLimits
-from app.modules.reports.domain.lost import LimitReached, PublicText
+from app.modules.reports.domain.lost import LimitReached
 from app.modules.reports.infrastructure.catalog import load_catalog
 from app.modules.reports.infrastructure.images import (
-    NoOpImageFeatureAdapter,
+    _SLOTS,
     blurred,
     webp,
 )
+from app.modules.reports.infrastructure.matching import MatchingReports
 from app.modules.reports.infrastructure.reports import ReportRepository
 from app.modules.reports.ports import ICampusCatalogPort
 from app.modules.reports.presentation.catalog import register_catalog
-from app.modules.reports.presentation.reports import register_reports
+from app.modules.reports.presentation.reports import (
+    preview,
+    public_fields,
+    register_reports,
+)
+
+
+@lru_cache(maxsize=1)
+def text_model():
+    corpus = files("evaluation").joinpath("dataset/background_corpus.json")
+    docs = json.loads(corpus.read_text(encoding="utf-8"))["documents"]
+    return TextFeatures([(doc["title"], doc["publicDescription"]) for doc in docs])
+
+
+def public_card(service, row):
+    return {
+        **public_fields(service, row),
+        "matchSnippet": None,
+        "thumbnail": preview(service, row, row) if row.image_id else None,
+    }
 
 
 def build_storage(config: Settings, clock: SystemClock):
@@ -192,6 +223,8 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
     register_notifications(app)
 
     app.state.upload_limits = UploadLimits()
+    app.state.image_features = LightweightImageFeatureAdapter(_SLOTS)
+    app.state.text_features = text_model()
 
     def delete_objects(keys):
         from botocore.exceptions import BotoCoreError, ClientError
@@ -217,8 +250,8 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 app.state.upload_limits,
                 snapshot,
                 webp,
-                NoOpImageFeatureAdapter(),
-                PublicText(),
+                app.state.image_features,
+                app.state.text_features,
                 delete_objects,
                 (OSError, SQLAlchemyError),
                 blurred,
@@ -227,6 +260,43 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
 
     app.state.report_session = report_session
     register_reports(app)
+
+    @contextmanager
+    def matching_session():
+        if engine is None or storage is None:
+            raise HTTPException(503)
+        with Session(engine) as db:
+            snapshot = load_catalog(db)
+            yield MatchingService(
+                MatchingReports(db, text_model(), snapshot, storage, public_card),
+                snapshot,
+                text_model(),
+                MatchRepository(db),
+                NotificationBatch(db, Users(db), app.state.clock, LogEmailSender()),
+                app.state.clock,
+                SqlAlchemyUnitOfWork(db),
+            )
+
+    def published(event):
+        try:
+            with app.state.matching_session() as matching:
+                matching.compute_matches_for_report(event.report_id)
+        except (
+            DomainError,
+            HTTPException,
+            SQLAlchemyError,
+            RuntimeError,
+            ValueError,
+            OSError,
+        ) as error:
+            # Publication is already committed. Recompute can retry independently.
+            logging.getLogger(__name__).warning(
+                "Matching deferred (%s)", type(error).__name__
+            )
+
+    app.state.matching_session = matching_session
+    app.state.events.subscribe(ReportPublishedEvent, published)
+    register_matching(app)
     register_frontend(app, dist)
 
 

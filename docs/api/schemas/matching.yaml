@@ -71,6 +71,8 @@ MatchCandidateItem:
       $ref: '#/MatchConfidenceTier'
     publicReasons:
       type: array
+      minItems: 2
+      maxItems: 4
       items:
         type: string
     studentBreakdown:
@@ -99,5 +101,6 @@ MatchListResponse:
       example: v1.0
     items:
       type: array
+      maxItems: 10
       items:
         $ref: '#/MatchCandidateItem'

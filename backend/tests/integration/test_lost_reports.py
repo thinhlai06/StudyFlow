@@ -37,8 +37,17 @@ def create(owner, fields, count=0):
     return response.json()
 
 
-def test_publish_and_private_detail(clients, fields):
+@pytest.mark.parametrize("legacy", [False, True])
+def test_publish_and_private_detail(clients, fields, monkeypatch, legacy):
     owner, other, guest = clients
+    if legacy:
+        from app.modules.reports.domain.lost import PublicText
+        from app.modules.reports.infrastructure.images import NoOpImageFeatureAdapter
+
+        monkeypatch.setattr(
+            owner.app.state, "image_features", NoOpImageFeatureAdapter()
+        )
+        monkeypatch.setattr(owner.app.state, "text_features", PublicText())
     events = []
     owner.app.state.events.subscribe(ReportPublishedEvent, events.append)
     assert guest.post(ROOT, data=fields).status_code == 401
@@ -80,7 +89,11 @@ def test_publish_and_private_detail(clients, fields):
         ).one()
         assert "chia khoa do" in row[0] and "thu vien" in row[0]
         assert "saobimat" not in str(row).lower()
-        assert row[1]["đỏ"] == 1 and row[2:] == (None, None, None)
+        if legacy:
+            assert row[1]["đỏ"] == 1 and row[2:] == (None, None, None)
+        else:
+            assert row[1]["đỏ"] == 2 and len(row[2]) == 16
+            assert len(row[3]) == 128 and len(row[4]) == 32
 
 
 def test_reject_invalid_time_input_and_images(clients, fields):

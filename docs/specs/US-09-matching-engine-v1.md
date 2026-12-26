@@ -40,6 +40,15 @@ Là hệ thống CampusFind, tôi muốn trích xuất đặc trưng ảnh khi t
 - Nối `IImageFeaturePort`, `ITextFeaturePort` và lắng nghe `ReportPublishedEvent` tại `composition_root.py` (0 import từ `reports` sang `matching`; `matching` được phép import `auth.ports`, `reports.ports`, `notifications.ports`, `platform`).
 - Tuân thủ `R3`, `R4`, `R8`, `R10`, `R12`.
 
+## Chi tiết triển khai và kiểm chứng
+
+- Dùng bộ chuyển đổi trong `matching/domain/images.py` với ảnh WebP sạch, chung giới hạn hai lượt xử lý đồng thời của báo cáo. Chuẩn hóa ảnh màu về 100×100 để chia chính xác vùng giữa 60×60. Hướng biên vô hướng chia 8 khoảng trên nửa vòng tròn, trọng số theo độ lớn gradient. Ảnh phẳng có véc-tơ biên bằng không. Tính pHash từ ảnh xám gốc thu về 32×32 theo ADR-0011.
+- `matching/domain/terms.py` lưu số lần xuất hiện của từ, cặp từ và cụm ba ký tự từ trường công khai. Tiêu đề tính hai lần, không ghép qua biên trường. Dùng tối đa 2.000 đặc trưng theo tần suất rồi thứ tự từ điển. Tính riêng cosine có dấu và không dấu, dùng IDF làm trơn `1 + ln((N+1)/(df+1))` trên 80 mô tả tổng hợp cố định trong `backend/evaluation/dataset/background_corpus.json` theo giao thức đánh giá. Với tin cũ, tái tạo đặc trưng từ trường công khai khi đọc. Không dùng mã hồ sơ hoặc ghi chú riêng.
+- `matching/domain/scorer.py` quy đổi khoảng cách theo US-03 AC3. Lần lượt 0, 1, 2 và từ 3 bước nhận 1,00, 0,60, 0,30 và 0,15. Không rõ khu vực nhận 0,50.
+- `reports/infrastructure/matching.py` cung cấp dữ liệu cho cổng đọc của báo cáo. Lọc trước khi giới hạn theo khoảng cách thời gian đến tin nguồn, gần nhất trước, phá hòa bằng mã định danh. Lấy ảnh và chính sách làm mờ cùng phiên đọc. Không truy vấn kho ảnh để chấm lại.
+- `matching/application/service.py` và `matching/infrastructure/repository.py` lưu cặp qua `0007_match_candidates.py`. Nếu sau khi sửa tin, cặp không còn trong kết quả đạt ngưỡng thì đặt `is_current=false`. Khi khớp lại, dùng cùng định danh và giữ cờ ẩn. Thông báo khớp chỉ phát lần đầu, độc lập với thông báo liên kết thủ công của US-05. Lỗi xử lý sự kiện không đảo ngược tin đã lưu.
+- `matching/presentation/http.py` trả cùng cấu trúc với US-10, tối đa 10 gợi ý còn hiệu lực, ưu tiên điểm cao. Kiểm thử tại `backend/tests/unit/test_matching.py` và `backend/tests/integration/test_matching_api.py`.
+
 ## Giao diện
 
 - Không có màn hình riêng (hiển thị và nút `"Tính lại gợi ý"` nằm ở `US-10`).

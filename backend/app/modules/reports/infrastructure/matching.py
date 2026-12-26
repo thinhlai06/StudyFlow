@@ -1,0 +1,135 @@
+from collections import defaultdict
+
+from sqlalchemy import text
+
+from app.modules.platform.ports import ConflictError
+
+from ..ports import ImageFeatureVector, MatchingCandidateReport
+
+
+class MatchingReports:
+    """Read only public text and feature vectors. Keep private storage keys inside reports."""
+
+    def __init__(self, db, model, catalog, storage, card):
+        self.db, self.model, self.catalog, self.storage, self.card = (
+            db,
+            model,
+            catalog,
+            storage,
+            card,
+        )
+        self.zones = {z.code: z.name for z in catalog.zones}
+
+    def get_report_summary(self, report_id):
+        return self.get_report_summaries([report_id]).get(report_id)
+
+    def get_report_summaries(self, report_ids):
+        reports = self.db.execute(
+            text("""
+            SELECT id,reporter_id,type,status,category_code,zone_code,occurred_at,updated_at,
+                   title,public_description,masked_identifier,text_term_counts
+            FROM reports WHERE id=ANY(:ids)
+        """),
+            {"ids": report_ids},
+        ).all()
+        images = defaultdict(list)
+        for row in self.db.execute(
+            text("""
+            SELECT report_id,hsv_histogram,edge_orientation_32,phash_hex
+            FROM report_images WHERE report_id=ANY(:ids)
+              AND hsv_histogram IS NOT NULL AND edge_orientation_32 IS NOT NULL AND phash_hex IS NOT NULL
+            ORDER BY report_id,sort_order
+        """),
+            {"ids": report_ids},
+        ):
+            images[row.report_id].append(ImageFeatureVector(*row[1:]))
+        result = {}
+        for r in reports:
+            # Sprint 1 stored unweighted unigrams. Rebuild from the same public fields.
+            counts = r.text_term_counts or {}
+            if not counts or any(key.startswith("char:") for key in counts):
+                counts = self.model.extract_term_counts(
+                    r.title,
+                    r.public_description,
+                    r.masked_identifier,
+                    self.zones.get(r.zone_code),
+                )
+            result[r.id] = MatchingCandidateReport(*r[:8], counts, tuple(images[r.id]))
+        return result
+
+    def list_matching_candidates(
+        self,
+        target_type,
+        compatible_category_codes,
+        min_occurred_at,
+        max_occurred_at,
+        exclude_reporter_id,
+        limit=200,
+        *,
+        source,
+    ):
+        # Lock the union in canonical order. A concurrent edit must not mix
+        # old descriptors and a new blur policy or invalidate a newer result.
+        locked = self.db.execute(
+            text("""
+            WITH nearest AS (
+                SELECT id FROM reports
+                WHERE type=:kind AND reporter_id<>:owner AND category_code=ANY(:categories)
+                  AND (status='OPEN' OR (type='FOUND' AND status='UNDER_VERIFICATION'))
+                  AND occurred_at BETWEEN :start AND :end
+                ORDER BY abs(extract(epoch FROM occurred_at-:anchor)),id LIMIT :cap
+            )
+            SELECT id,updated_at,status FROM reports WHERE id=:source OR id IN (SELECT id FROM nearest)
+            ORDER BY id FOR UPDATE
+        """),
+            {
+                "kind": target_type,
+                "owner": exclude_reporter_id,
+                "categories": compatible_category_codes,
+                "start": min_occurred_at,
+                "end": max_occurred_at,
+                "anchor": source.occurred_at,
+                "source": source.id,
+                "cap": min(limit, 200),
+            },
+        ).all()
+        current = next((r for r in locked if r.id == source.id), None)
+        if (
+            current is None
+            or current.updated_at != source.updated_at
+            or current.status != source.status
+        ):
+            raise ConflictError(
+                "Tin vừa thay đổi. Vui lòng thử lại.", code="REPORT_CHANGED"
+            )
+        ids = [
+            r.id
+            for r in locked
+            if r.id != source.id and r.status in ("OPEN", "UNDER_VERIFICATION")
+        ]
+        if not ids:
+            return []
+        return [
+            r
+            for r in self.get_report_summaries(ids).values()
+            if r.category_code in compatible_category_codes
+            and min_occurred_at <= r.occurred_at <= max_occurred_at
+        ]
+
+    def public_cards(self, report_ids):
+        if not report_ids:
+            return {}
+        rows = self.db.execute(
+            text("""
+            SELECT r.id,r.type,r.status,r.case_code,r.category_code,r.zone_code,r.title,
+                r.masked_identifier,r.occurred_at,r.created_at,r.handover_mode,r.blur_public_photo,
+                i.id AS image_id,i.sort_order,i.orig_r2_key,i.blur_r2_key
+            FROM reports r LEFT JOIN LATERAL (
+                SELECT id,sort_order,orig_r2_key,blur_r2_key FROM report_images
+                WHERE report_id=r.id ORDER BY sort_order LIMIT 1
+            ) i ON true
+            WHERE r.id=ANY(:ids) AND (r.status='OPEN' OR (r.type='FOUND' AND r.status='UNDER_VERIFICATION'))
+        """),
+            {"ids": report_ids},
+        ).mappings()
+        return {r.id: self.card(self, r) for r in rows}

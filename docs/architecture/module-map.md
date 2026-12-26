@@ -33,6 +33,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 
 ### `notifications/ports.py`
 - `INotificationService`: `notify(user_id, notif_type, title, message, target_url)`
+- `INotificationBatch.notify_many(deliveries, notif_type, title, message)` tại US-09 nhận các cặp người nhận và đường dẫn. Bộ chuyển đổi `notifications/infrastructure/batch.py` tra người nhận và ghi theo lô trong cùng giao dịch, giữ từng thông báo và một lần gọi cổng email cho mỗi cặp.
 - `IEmailSender`: `send(to_email, subject, body)` *(v1.0 dùng `LogEmailSender`)*
 
 ### `reports/ports.py`
@@ -41,7 +42,8 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 - `ICampusCatalogPort`: `get_category(code)`, `get_category_affinity(c1, c2) -> float`, `get_compatible_category_codes(code) -> list[str]`, `get_zone_distance(z1, z2) -> int | None`
 - `IReportReadPort`:
   - `get_report_summary(report_id)` và `get_report_summaries(report_ids: list[UUID]) -> dict[UUID, ReportSummary]`
-  - `list_matching_candidates(target_type, compatible_category_codes, min_occurred_at, max_occurred_at, exclude_reporter_id, limit=200) -> list[MatchingCandidateReport]` *(kèm vector ảnh & `text_term_counts`)*
+  - `list_matching_candidates(target_type, compatible_category_codes, min_occurred_at, max_occurred_at, exclude_reporter_id, limit=200, *, source) -> list[MatchingCandidateReport]` *(kèm vector ảnh và `text_term_counts`, dùng tin nguồn để xếp theo khoảng cách thời gian và khóa theo thứ tự mã)*
+  - `public_cards(report_ids) -> dict[UUID, dict]` trả các thẻ công khai của tin còn hoạt động.
   - `get_moderation_report_detail(report_id)`
   - `list_report_image_r2_keys(report_id) -> list[str]`
   - `get_dashboard_report_stats() -> DashboardReportStats`

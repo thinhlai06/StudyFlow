@@ -29,6 +29,10 @@
     tags: [Matching]
     summary: Tính lại danh sách gợi ý khớp cho báo cáo (chủ tin hoặc MODERATOR, giới hạn 5 req/phút/user)
     operationId: recomputeMatchesForReport
+    description: |
+      Trả tối đa 10 gợi ý còn hiệu lực, giữ lựa chọn đã ẩn và không thông báo lại cho cặp cũ.
+      Chủ tin nhận điểm thành phần theo bậc 10%. Chỉ kiểm duyệt viên nhận thêm điểm thực.
+      Tin mất phải còn mở. Tin nhặt được có thể đang mở hoặc đang xác minh.
     security:
       - accessCookie: []
         csrfHeader: []
@@ -45,6 +49,8 @@
         $ref: ../common/responses.yaml#/responses/Forbidden
       '404':
         $ref: ../common/responses.yaml#/responses/NotFound
+      '409':
+        $ref: ../common/responses.yaml#/responses/Conflict
       '429':
         $ref: ../common/responses.yaml#/responses/TooManyRequests
 
