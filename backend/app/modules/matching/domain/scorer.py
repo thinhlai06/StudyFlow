@@ -3,6 +3,8 @@ from math import exp, sqrt, sumprod
 
 from app.modules.reports.ports import ImageFeatureVector
 
+from .images import LightweightImageFeatureAdapter
+
 THRESHOLD = 0.55
 VERSION = "v1.0"
 
@@ -17,9 +19,14 @@ def pair(a: ImageFeatureVector, b: ImageFeatureVector) -> float:
     return min(1.0, 0.55 * hsv + 0.35 * edge + 0.10 * calibrated)
 
 
-def image_score(left, right):
-    best = sorted((pair(a, b) for a in left for b in right), reverse=True)[:2]
+def image_score(left, right, similarity=pair):
+    best = sorted((similarity(a, b) for a in left for b in right), reverse=True)[:2]
     return 0.75 * best[0] + 0.25 * sum(best) / len(best) if best else None
+
+
+class LightweightImageScorer(LightweightImageFeatureAdapter):
+    def score(self, left, right):
+        return image_score(left, right)
 
 
 def context_score(affinity, hops, lost, found):

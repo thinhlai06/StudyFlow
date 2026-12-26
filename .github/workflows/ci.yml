@@ -122,6 +122,7 @@ jobs:
           from pathlib import Path
           assert os.getuid() != 0
           assert Path("frontend/dist/index.html").is_file()
+          assert not any(Path("/srv").rglob("*.onnx"))
           data = Path("backend/evaluation")
           assert {p.relative_to(data).as_posix() for p in data.rglob("*") if p.is_file()} == {
               "__init__.py", "dataset/background_corpus.json"

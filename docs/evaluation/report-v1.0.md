@@ -115,3 +115,34 @@ SHA-256 đầu vào của `lightweight_v10` là `2831879e3047e693f1d1a7c8b76b6e3
   ]
 }
 ```
+
+## US-20 · Đối chứng ảnh trên 36 cặp
+
+Cùng ngưỡng 0,55 và cùng kho nền. Recall@5 tính trước cắt ngưỡng. Mỗi tiến trình đo một luồng CPU, tách thời gian trích đặc trưng của 24 ảnh khỏi giải mã và nạp mô hình.
+
+| Chiến lược | Precision | Recall | F1 | Recall@5 | ms/ảnh | RSS đỉnh (MiB) |
+|---|---:|---:|---:|---:|---:|---:|
+| lightweight_v10 | 0.5417 | 0.9286 | 0.6842 | 1.0000 | 2.374 | 46.56 |
+| onnx_v10 | 0.5600 | 1.0000 | 0.7179 | 1.0000 | 5.300 | 85.98 |
+
+Python 3.12.13, NumPy 2.5.5, Pillow 13.0.0, ONNX Runtime 1.32.0, SHA-256 `6808afe3c911792569f84cd40e958ab2d2e4f2c87cbd0bbefd0315a410c2ea8e`.
+
+### Lỗi của MobileNetV3-Small
+
+| Cặp | Lỗi | Đặc điểm của cặp |
+|---|---|---|
+| HN-01 | FP | Cụm “nhỏ” và “trên bàn” cùng phông gỗ lấn át khác biệt giữa hộp và miếng tròn. |
+| HN-02 | FP | Tên đĩa sứ gần trùng và phông gỗ giống nhau. Hình tròn và hình tim vẫn được ghép. |
+| HN-04 | FP | Hai tiêu đề cùng nhắc mô hình và màu. Đĩa tim khác trụ cao dù nằm trên cùng nền. |
+| HN-05 | FP | Hai đĩa gia vị trùng công dụng và bối cảnh. Hình tim và hình vuông chưa đủ tách biệt. |
+| HN-06 | FP | Cụm “cốc cao không quai” và phông gỗ trùng nhau dù một vật là trụ đỏ. |
+| HN-07 | FP | Cùng mô tả thú nhồi bông. Điểm ngữ cảnh cao bù cho khác biệt giữa khăn đỏ và mũ xanh. |
+| HN-08 | FP | Hai tiêu đề cùng nhắc gấu nâu mặt trắng dù một vật là con lười và một vật đội mũ. |
+| HN-09 | FP | Tên đồ chơi và màu sắc trùng nhau. Điểm ảnh thấp của xe và búp bê chỉ chiếm một phần tư. |
+| HN-10 | FP | Tiêu đề cùng nhắc búp bê thú bông. Ngữ cảnh gần trùng bù cho hình dáng và màu khác nhau. |
+| HN-11 | FP | Cùng chuột không dây màu đen. Thiếu ảnh nên tiêu đề giống nhau lấn át khác biệt pin liền và pin rời. |
+| HN-12 | FP | Cùng sổ bìa xanh dây chun. Khi thiếu ảnh, khác biệt về khổ sổ và ruột giấy chưa đủ giảm điểm. |
+
+Số lỗi đã khắc phục là 1 (P-07).
+Số lỗi mới là 0.
+Đối chứng chỉ dùng ngoại tuyến. Mẫu nhỏ và có ảnh lặp lại, chưa đủ để đổi chiến lược triển khai.

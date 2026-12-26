@@ -1,21 +1,43 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, TypeVar
 from uuid import UUID
 
+from PIL import Image
+
 from .domain.images import LightweightImageFeatureAdapter
-from .domain.scorer import context_score, image_score, total_score
+from .domain.scorer import (
+    LightweightImageScorer,
+    context_score,
+    image_score,
+    total_score,
+)
 from .domain.terms import TextFeatures, compare
+from .infrastructure.onnx import OnnxImageScorer
 
 __all__ = [
+    "IImageScorer",
     "IMatchingService",
     "LightweightImageFeatureAdapter",
+    "LightweightImageScorer",
     "ModeratorMatchHint",
+    "OnnxImageScorer",
     "TextFeatures",
     "compare",
     "context_score",
     "image_score",
     "total_score",
 ]
+
+
+Feature = TypeVar("Feature")
+
+
+class IImageScorer(Protocol[Feature]):
+    def extract_features(self, image: Image.Image) -> Feature: ...
+    def score(
+        self, left: Sequence[Feature], right: Sequence[Feature]
+    ) -> float | None: ...
 
 
 @dataclass(frozen=True)

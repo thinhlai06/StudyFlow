@@ -50,13 +50,20 @@ def main(argv=None):
     parser.add_argument("--dataset", type=Path, default=validation.DATASET)
     parser.add_argument("--background-corpus", type=Path, default=validation.CORPUS)
     parser.add_argument(
-        "--scorer", choices=["lightweight_v10"], default="lightweight_v10"
+        "--scorer", choices=["lightweight_v10", "onnx_v10"], default="lightweight_v10"
     )
+    parser.add_argument("--compare-scorers", choices=["lightweight_v10,onnx_v10"])
     parser.add_argument("--threshold", type=float, default=0.55)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--sweep", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
+    if (args.compare_scorers or args.scorer == "onnx_v10") and (
+        args.check or args.sweep or args.threshold != 0.55
+    ):
+        parser.error(
+            "Image comparison uses the frozen threshold 0.55 without --check or --sweep"
+        )
     if not 0 <= args.threshold <= 1 or (args.check and args.threshold != 0.55):
         parser.error("Expected a threshold from 0 to 1, fixed at 0.55 for --check")
     try:
@@ -92,6 +99,10 @@ def run(args):
     digest = validation.fingerprint(args.dataset, args.background_corpus)
     # Set before importing the scoring engine (which loads NumPy).
     os.environ["OPENBLAS_NUM_THREADS"] = os.environ["OMP_NUM_THREADS"] = "1"
+    if args.compare_scorers or args.scorer == "onnx_v10":
+        from .comparison import compare_images
+
+        return compare_images(args, digest, REPORT)
     import numpy
     import PIL
 
@@ -119,10 +130,16 @@ def run(args):
         result, measurements, digest, args.threshold, args.sweep or args.check
     )
     if args.check:
-        if previous != content:
-            locate_drift(previous, content)
+        from .comparison import SECTION, verify_archive
+
+        baseline = previous.partition(SECTION)[0]
+        if baseline != content:
+            locate_drift(baseline, content)
             raise ValueError("Report mismatch")
+        verify_archive(previous)
     elif args.output:
+        if args.output.resolve() == REPORT.resolve():
+            raise ValueError("Use a separate output for new measurements")
         args.output.write_text(content, encoding="utf8", newline="\n")
     else:
         sys.stdout.buffer.write(content.encode())

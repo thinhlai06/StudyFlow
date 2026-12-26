@@ -9,16 +9,15 @@ from time import perf_counter_ns
 from PIL import Image
 
 from app.modules.matching.ports import (
-    LightweightImageFeatureAdapter,
+    IImageScorer,
+    LightweightImageScorer,
     TextFeatures,
     compare,
     context_score,
-    image_score,
     total_score,
 )
 from app.modules.platform.ports import normalize_vietnamese_ascii
 from app.modules.reports.ports import (
-    ImageFeatureVector,
     LocationGraph,
     category_affinity,
 )
@@ -79,7 +78,7 @@ class Features:
     zone: str
     occurred: datetime
     counts: dict[str, int]
-    images: tuple[ImageFeatureVector, ...]
+    images: tuple
 
 
 @dataclass(frozen=True)
@@ -108,18 +107,18 @@ class Result:
 
 
 class Engine:
-    def __init__(self, pairs, corpus, directory):
+    def __init__(self, pairs, corpus, directory, scorer: IImageScorer | None = None):
         self.pairs = pairs
         self.graph = LocationGraph(NEIGHBORS)
         self.text = TextFeatures(
             [(doc["title"], doc["publicDescription"]) for doc in corpus]
         )
-        adapter = LightweightImageFeatureAdapter()
+        self.scorer = scorer or LightweightImageScorer()
 
         @lru_cache(maxsize=24)
         def extract(name):
             with Image.open(directory / name) as raw, raw.convert("RGB") as rgb:
-                return adapter.extract_features(rgb)
+                return self.scorer.extract_features(rgb)
 
         def prepare(report):
             zone = report["zoneCode"]
@@ -141,7 +140,7 @@ class Engine:
         affinity = category_affinity(lost.category, found.category)
         hops = self.graph.distance(lost.zone, found.zone)
         context = context_score(affinity, hops, lost.occurred, found.occurred)
-        image = image_score(lost.images, found.images)
+        image = self.scorer.score(lost.images, found.images)
         total = None
         if context is not None and (retrieval or affinity > 0):
             total = total_score(text, image, context)
