@@ -191,3 +191,5 @@ US-02 tạo `users`, `refresh_tokens` và khóa ngoại từ `audit_logs.actor_i
 US-03 tạo ba bảng danh mục. Mỗi cặp mã nguồn và đích trong `zone_edges` là duy nhất, hai mã phải khác nhau. Khi xóa khu vực, cả hai khóa ngoại đều xóa theo các cạnh liên quan.
 
 US-04 tạo `reports`, `report_images` và khóa ngoại `audit_logs.report_id` với `ON DELETE SET NULL`. Mỗi báo cáo có tối đa ba vị trí ảnh không trùng nhau.
+
+US-11 tạo bảng `notifications`. Mỗi dòng thuộc đúng một người nhận và bị xóa theo tài khoản. Ghi thông báo trong cùng giao dịch với thay đổi nghiệp vụ.

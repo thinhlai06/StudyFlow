@@ -3,6 +3,9 @@
     tags: [Notifications]
     summary: Lấy danh sách thông báo In-App và số lượng chưa đọc
     operationId: listMyNotifications
+    description: Mới nhất trước, cùng thời gian thì sắp mã giảm dần. Tổng số chưa đọc tính trên toàn bộ hộp thư của tài khoản. Không lưu đệm.
+    security:
+      - accessCookie: []
     parameters:
       - $ref: ../common/parameters.yaml#/parameters/Page
       - $ref: ../common/parameters.yaml#/parameters/PageSize
@@ -15,6 +18,8 @@
               $ref: ../schemas/notifications.yaml#/NotificationListResponse
       '401':
         $ref: ../common/responses.yaml#/responses/Unauthorized
+      '422':
+        $ref: ../common/responses.yaml#/responses/UnprocessableEntity
 
 /api/v1/notifications/{notificationId}/read:
   parameters:
@@ -23,6 +28,7 @@
     tags: [Notifications]
     summary: Đánh dấu một thông báo đã đọc
     operationId: markNotificationRead
+    description: Gọi lại trên thông báo đã đọc vẫn trả 204. Trả 403 nếu thông báo thuộc tài khoản khác.
     security:
       - accessCookie: []
         csrfHeader: []
@@ -35,6 +41,8 @@
         $ref: ../common/responses.yaml#/responses/Forbidden
       '404':
         $ref: ../common/responses.yaml#/responses/NotFound
+      '422':
+        $ref: ../common/responses.yaml#/responses/UnprocessableEntity
 
 /api/v1/notifications/read-all:
   post:

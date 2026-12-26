@@ -1,7 +1,8 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { Bell, ClipboardList, Handshake, LayoutDashboard, LogOut, Newspaper, Plus, ScanSearch,
+import { ClipboardList, Handshake, LayoutDashboard, LogOut, Newspaper, Plus, ScanSearch,
   ShieldCheck, UserRound, type LucideIcon } from 'lucide-react'
 import { session, signOut, type Profile } from '../features/auth/client'
+import { NotificationPopover } from '../features/notifications/NotificationPopover'
 import { expired, loginTarget, subscribe } from './apiClient'
 import { AccessibleDialog, NoticeBanner } from './components'
 import './shell.css'
@@ -26,9 +27,9 @@ function links(items: Destination[], count = 0) {
 }
 
 type NavProps = {
-  role?: Profile['role'], name?: string, onLogout?: () => void, notifications?: ReactNode, count?: number
+  role?: Profile['role'], name?: string, onLogout?: () => void, count?: number
 }
-export function Navigation({ role, name, onLogout, notifications, count }: NavProps) {
+export function Navigation({ role, name, onLogout, count }: NavProps) {
   const staff = role === 'MODERATOR'
   const [account, setAccount] = useState(false)
   const mobile: Destination[] = staff ? [queue, handover, feed, dashboard] : role ? [feed, matches, create, mine] :
@@ -45,7 +46,7 @@ export function Navigation({ role, name, onLogout, notifications, count }: NavPr
         </> : <>
           {staff ? <div className="cf-quick">{links([dashboard])}</div> :
             <a className="cf-create" href="/reports/new"><Plus size={16} aria-hidden="true" />Đăng tin</a>}
-          {notifications ?? <button type="button" disabled aria-label="Thông báo"><Bell size={20} /></button>}
+          <NotificationPopover />
           <button type="button" className="cf-profile" aria-label="Tài khoản" onClick={() => setAccount(true)}>
             <UserRound size={18} aria-hidden="true" /><span>{name}</span>
           </button>
@@ -93,7 +94,8 @@ export function AppShell({children}: {children: ReactNode}) {
     } catch { setError('Chưa thể đăng xuất. Vui lòng thử lại.') }
   }
   return <div className={'cf-shell' + (current?.role === 'MODERATOR' ? ' cf-staff' : '')}>
-    <Navigation role={current ? current.role ?? 'USER' : undefined} name={current?.fullName} onLogout={logout} />
+    <Navigation role={current ? current.role ?? 'USER' : undefined} name={current?.fullName} onLogout={logout}
+      key={current?.id} />
     <div className="cf-body">
       {demo && <NoticeBanner tone="indigo">Bản thử nghiệm học thuật. Vui lòng không nhập thông tin cá nhân thật.</NoticeBanner>}
       {error && <NoticeBanner tone="rust">{error} <button onClick={() => location.reload()}>Thử lại</button></NoticeBanner>}

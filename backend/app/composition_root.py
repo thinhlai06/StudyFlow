@@ -18,6 +18,12 @@ from app.modules.auth.infrastructure.security import (
     local_secret,
 )
 from app.modules.auth.presentation.http import check_write, register_auth
+from app.modules.notifications.application.service import Notifications
+from app.modules.notifications.infrastructure.repository import (
+    LogEmailSender,
+    NotificationRepository,
+)
+from app.modules.notifications.presentation.http import register_notifications
 from app.modules.platform.events import DomainEventBus
 from app.modules.platform.infrastructure.database import (
     SqlAlchemyUnitOfWork,
@@ -160,6 +166,27 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
         return response
 
     app.state.viewer, app.state.writer = viewer, writer
+
+    def notifications(db):
+        return Notifications(
+            NotificationRepository(db),
+            Users(db),
+            app.state.clock,
+            LogEmailSender(),
+            SqlAlchemyUnitOfWork(db),
+        )
+
+    @contextmanager
+    def notification_session():
+        if engine is None:
+            raise HTTPException(503)
+        with Session(engine) as db:
+            yield notifications(db)
+
+    app.state.notifications = notifications
+    app.state.notification_session = notification_session
+    register_notifications(app)
+
     app.state.upload_limits = UploadLimits()
 
     def delete_objects(keys):

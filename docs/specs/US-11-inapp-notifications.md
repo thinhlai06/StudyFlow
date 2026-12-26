@@ -34,10 +34,15 @@ Là sinh viên hoặc kiểm duyệt viên, tôi muốn nhận và quản lý th
 
 ## Dữ liệu & Luật áp dụng
 
+- `0005_notifications.py` và `backend/app/modules/notifications/` gồm `domain/policy.py`, `application/service.py`, `infrastructure/repository.py`, `presentation/http.py` và `ports.py`. Khởi tạo dịch vụ trong `composition_root.py`. Bên gọi quyết định commit. Bộ gửi phiên bản đầu chỉ ghi nhật ký chung, không ghi địa chỉ, tiêu đề hay nội dung.
+- Phân trang mặc định 20 dòng, tối đa 50, trang tính từ 1. Sắp xếp giảm dần theo thời gian rồi mã. Trang vượt phạm vi vẫn trả tổng toàn hộp thư. Không nhận mã người dùng từ trình duyệt.
+
 - **Migration sở hữu:** Tạo bảng `notifications` (kèm `FK -> users.id ON DELETE CASCADE`, `CHECK` trên `type`, và chỉ mục `idx_notifications_user_unread (user_id, is_read, created_at DESC)`).
 - Công bố `INotificationService` và `IEmailSender` trong `notifications/ports.py` (`notifications -> auth.ports` là cạnh cùng tầng T1 duy nhất được phép). Tuân thủ `R1`, `R10`, `R11`.
 
 ## Giao diện
+
+- `frontend/src/features/notifications/NotificationPopover.tsx`, `notifications.css` và `NotificationPopover.test.tsx` kết nối với `shared/AppShell.tsx`. Lần đầu tải khi đã đăng nhập và tab hiển thị. Không gọi chồng khi lấy lại tiêu điểm. Dừng lịch và hủy yêu cầu đọc khi tab ẩn. Dùng phím Esc để đóng và trả tiêu điểm về chuông. Chỉ chuyển đến đường dẫn nội bộ sau khi đánh dấu thành công.
 
 - `NotificationPopover` (`docs/ux/components.md` & `ui-ux-spec.md` §4.5): biểu tượng chuông `Bell` trên vỏ Postal Indigo + badge đỏ (`1..9`, `9+`); desktop dropdown `360px`, mobile `375px–390px` sheet toàn chiều rộng; bấm 1 mục đánh dấu đọc và điều hướng thẳng tới `targetUrl`.
 

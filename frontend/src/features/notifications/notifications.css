@@ -1,0 +1,41 @@
+.inbox { position: relative; }
+.inbox-badge {
+  display: grid; place-items: center; position: absolute; top: 0; right: 0;
+  min-width: 19px; height: 19px; padding: 0 3px; border-radius: var(--cf-radius-pill);
+  background: var(--cf-rust); color: white; border: 1px solid var(--cf-shell-ink); font-size: 11px;
+}
+.inbox-panel {
+  position: absolute; right: 0; top: 50px; z-index: 10; width: 360px; overflow: auto;
+  max-height: min(620px, 100dvh - 72px); overscroll-behavior: contain;
+  background: var(--cf-surface); border: 1px solid var(--cf-rule-strong);
+  border-radius: var(--cf-radius-panel); color: var(--cf-ink); font-size: 14px;
+}
+.inbox-panel header, .inbox-panel footer {
+  position: sticky; display: flex; align-items: center; justify-content: space-between;
+  background: var(--cf-surface); padding: 4px 8px 4px 16px;
+}
+.inbox-panel header { top: 0; border-bottom: 1px solid var(--cf-rule); }
+.inbox-panel h2 { color: var(--cf-shell); margin: 0; font-size: 18px; }
+.inbox-panel footer { bottom: 0; border-top: 1px solid var(--cf-rule); }
+.inbox-panel ul { padding: 0; margin: 0; list-style: none; }
+.inbox-panel p { text-align: center; color: var(--cf-ink-muted); padding: 24px; }
+.inbox-panel [role=alert] { padding: 12px; color: var(--cf-rust); background: var(--cf-rust-bg); }
+.cf-top .inbox-panel button { font-size: 14px; color: var(--cf-teal-ink-2); }
+.cf-top .inbox-panel :focus-visible { outline: 2px solid var(--cf-focus); outline-offset: -3px; }
+.cf-top .inbox-panel li button {
+  align-items: start; width: 100%; gap: 12px; padding: 16px; text-align: start;
+  border-radius: 0; border-top: 1px solid var(--cf-rule);
+}
+.cf-top .inbox-panel .inbox-all { padding: 0 16px; }
+.cf-top .inbox-panel button:disabled { color: var(--cf-ink-muted); }
+.cf-top .inbox-panel button:enabled:hover { background: var(--cf-tint); }
+.cf-top .inbox-panel .inbox-new { background: var(--cf-indigo-bg); color: var(--cf-indigo-ink); }
+.inbox-panel li svg { margin-top: 2px; }
+.inbox-panel li span { display: block; font-weight: 400; width: 100%; overflow-wrap: anywhere; }
+.inbox-panel li span span { color: var(--cf-ink-2); margin: 4px 0; }
+.inbox-new span span { color: var(--cf-indigo-ink-2); }
+.inbox-panel time { font: 12px var(--cf-font-mono); }
+.inbox-panel small { margin-left: 12px; font-weight: 700; }
+@media (max-width: 640px) {
+  .inbox-panel { position: fixed; inset: 54px 0 auto; width: 100%; max-height: calc(100dvh - 54px); border-radius: 0; }
+}
