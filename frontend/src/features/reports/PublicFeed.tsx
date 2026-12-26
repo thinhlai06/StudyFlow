@@ -8,7 +8,7 @@ import { MaskedBadge } from './FoundReport'
 import { vietnamTime, type Photo } from './reportClient'
 import './feed.css'
 
-type Card = {
+export type Card = {
   id: string, caseCode: string, type: 'LOST' | 'FOUND', status: ReportStatus, title: string,
   categoryCode: string, categoryName: string, zoneName?: string | null, occurredAt: string,
   maskedIdentifier?: string | null, handoverMode?: keyof typeof StatusLabelMap.handover | null,

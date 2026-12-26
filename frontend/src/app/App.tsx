@@ -1,4 +1,5 @@
 import { AuthPage } from '../features/auth/AuthPage'
+import { Matches } from '../features/matching/Matches'
 import { ReportDetail } from '../features/reports/ReportDetail'
 import { PublicFeed } from '../features/reports/PublicFeed'
 import { ReportEditor } from '../features/reports/FoundReport'
@@ -14,7 +15,8 @@ export function App() {
     <ColdStartBanner />
     {auth ? <AuthPage register={location.pathname === '/register'} /> : <AppShell>
       {location.pathname === '/reports/new' || edit ? <ReportEditor id={edit?.[1]} />
-        : report ? <ReportDetail key={report[1]} id={report[1]} /> : <PublicFeed />}
+        : report ? <ReportDetail key={report[1]} id={report[1]} />
+        : location.pathname === '/matches' ? <Matches /> : <PublicFeed />}
     </AppShell>}
   </>
 }

@@ -50,18 +50,33 @@ class MatchRepository:
         )
         return [r.lost_report_id for r in saved if r.id in proposed]
 
-    def top(self, source, lost_side):
+    def lost_id(self, match_id):
+        return self.db.scalar(
+            text("SELECT lost_report_id FROM match_candidates WHERE id=:id"),
+            {"id": match_id},
+        )
+
+    def dismiss(self, match_id):
+        self.db.execute(
+            text(
+                "UPDATE match_candidates SET is_dismissed_by_loser=true WHERE id=:id AND NOT is_dismissed_by_loser"
+            ),
+            {"id": match_id},
+        )
+
+    def ranked(self, source, lost_side):
         key, other = (
             ("lost_report_id", "found_report_id")
             if lost_side
             else ("found_report_id", "lost_report_id")
         )
-        return self.db.execute(
+        with self.db.execute(
             text(f"""
             SELECT *,{other} AS other_id FROM match_candidates
             WHERE {key}=:source AND is_current AND NOT is_dismissed_by_loser
               AND total_score>=:threshold AND scorer_version=:version
-            ORDER BY total_score DESC,id LIMIT 10
-        """),
+            ORDER BY total_score DESC,id
+        """).execution_options(yield_per=10),
             {"source": source, "threshold": THRESHOLD, "version": VERSION},
-        ).all()
+        ) as result:
+            yield from result.partitions(10)

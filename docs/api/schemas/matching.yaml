@@ -5,7 +5,7 @@ MatchConfidenceTier:
 StudentMatchBreakdown:
   type: object
   description: Điểm thành phần làm tròn bậc 10% dành cho Sinh viên để chống Oracle Attack (R3).
-  required: [textBandPercent, contextBandPercent, usedImageWeight]
+  required: [textBandPercent, imageBandPercent, contextBandPercent, usedImageWeight]
   properties:
     textBandPercent:
       type: integer
@@ -31,7 +31,7 @@ StudentMatchBreakdown:
 ModeratorMatchBreakdown:
   type: object
   description: Điểm số thực chi tiết dành riêng cho Kiểm duyệt viên (R3).
-  required: [textScore, contextScore, totalScore, usedImageWeight]
+  required: [textScore, imageScore, contextScore, totalScore, usedImageWeight]
   properties:
     textScore:
       type: number
@@ -60,6 +60,7 @@ MatchCandidateItem:
     - confidenceTier
     - publicReasons
     - studentBreakdown
+    - moderatorBreakdown
     - computedAt
   properties:
     id:

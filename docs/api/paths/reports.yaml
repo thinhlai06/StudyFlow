@@ -427,6 +427,9 @@
     tags: [Reports]
     summary: Danh sách báo cáo LOST/FOUND do người dùng hiện tại đã đăng
     operationId: listMyReports
+    description: |
+      Chỉ tin của chủ phiên, gồm cả lịch sử đóng, đã giải quyết và bị gỡ. Xếp theo thời điểm tạo rồi mã định danh giảm dần.
+      Chỉ trả thẻ công khai. Không cấp ảnh cho tin đã gỡ. Bộ chọn gợi ý lọc các tin còn hoạt động trên các trang.
     parameters:
       - $ref: ../common/parameters.yaml#/parameters/Page
       - $ref: ../common/parameters.yaml#/parameters/PageSize
@@ -439,3 +442,5 @@
               $ref: ../schemas/reports.yaml#/PublicReportListResponse
       '401':
         $ref: ../common/responses.yaml#/responses/Unauthorized
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest

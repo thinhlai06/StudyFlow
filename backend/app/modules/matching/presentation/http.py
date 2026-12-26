@@ -29,6 +29,23 @@ class RecomputeLimit:
 def register_matching(app: FastAPI):
     limit = RecomputeLimit()
 
+    @app.get("/api/v1/reports/{report_id}/matches")
+    def matches(report_id: UUID, request: Request, response: Response):
+        user = app.state.viewer(request)
+        if user is None:
+            raise HTTPException(401)
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers.add_vary_header("Cookie")
+        with app.state.matching_session() as service:
+            return service.list_matches(report_id, user)
+
+    @app.post("/api/v1/matches/{match_id}/dismiss", status_code=204)
+    def dismiss(match_id: UUID, request: Request):
+        user = app.state.writer(request)
+        with app.state.matching_session() as service:
+            service.dismiss(match_id, user)
+        return Response(status_code=204)
+
     @app.post("/api/v1/reports/{report_id}/matches/recompute")
     def recompute(report_id: UUID, request: Request, response: Response):
         user = app.state.writer(request)

@@ -123,7 +123,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 | `confidence_tier` | `VARCHAR(16)` | `NOT NULL, CHECK IN ('HIGH','MEDIUM','POSSIBLE')` | `>=0.80` / `[0.65,0.80)` / `[0.55,0.65)` |
 | `used_image_weight` | `BOOLEAN` | `NOT NULL` | `true` = `0.50/0.25/0.25`, `false` = `0.70/0.30` |
 | `public_reasons` | `JSONB` | `NOT NULL` | Mảng chuỗi lý do chỉ từ dữ liệu công khai (R3) |
-| `is_dismissed_by_loser` | `BOOLEAN` | `NOT NULL DEFAULT false` | Ẩn khi chủ tin `LOST` bấm *"Không phải đồ của tôi"* |
+| `is_dismissed_by_loser` | `BOOLEAN` | `NOT NULL DEFAULT false` | Chỉ chủ tin mất được đặt thành đúng. Ẩn cặp ở cả hai chiều, giữ nguyên khi tính lại và khi ẩn nhiều lần. |
 | `is_current` | `BOOLEAN` | `NOT NULL DEFAULT true` | Lần tính gần nhất vẫn xếp cặp vào nhóm đạt ngưỡng. Cặp hết hiệu lực giữ mã và cờ ẩn để tránh thông báo trùng. Khi đọc luôn kiểm tra cả trạng thái hai tin. |
 | `scorer_version` | `VARCHAR(16)` | `NOT NULL DEFAULT 'v1.0'` | `'v1.0'` hoặc `'v1.1'` ở `CR-01` |
 | `computed_at` | `TIMESTAMPTZ` | `NOT NULL` | |

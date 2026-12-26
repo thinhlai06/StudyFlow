@@ -128,3 +128,12 @@ test('the lost owner confirms a resolution and the report becomes read-only', as
     expect.objectContaining({method:'POST',body:JSON.stringify({resolution:'RESOLVED'})}))
   expect(screen.queryByRole('link',{name:'Sửa'})).toBeNull()
 })
+
+test('matching opens the preparation step with the selected lost report without submitting', async () => {
+  const lostId = '626dccdc-c44e-4915-a4af-256ffe72de6c'
+  history.replaceState(null,'','/reports/' + id + '?foundReportId=' + id + '&lostReportId=' + lostId)
+  mockApi({ ...found,canSubmitClaim:true },true)
+  render(<ReportDetail id={id} />)
+  const dialog = await screen.findByRole('dialog')
+  expect(dialog.querySelector('a')?.getAttribute('href')).toBe('/reports/' + lostId)
+})

@@ -24,13 +24,17 @@ from ..domain.scorer import (
 from ..domain.terms import TextFeatures, compare
 
 
+def active(report):
+    return report.status == "OPEN" or (
+        report.type == "FOUND" and report.status == "UNDER_VERIFICATION"
+    )
+
+
 def authorize(report, user):
     if report is None:
         raise NotFoundError("Không tìm thấy tin.", code="REPORT_NOT_FOUND")
     if user and user.id != report.reporter_id and user.role != "MODERATOR":
         raise ForbiddenError("Bạn không có quyền xem gợi ý này.", code="NOT_OWNER")
-    if report.status not in ("OPEN", "UNDER_VERIFICATION"):
-        raise ConflictError("Tin đã ngừng nhận gợi ý.", code="INACTIVE_REPORT")
 
 
 def project(row, card, moderator):
@@ -85,10 +89,49 @@ class MatchingService:
     def recompute(self, report_id, user):
         return self._calculate(report_id, user)
 
+    def list_matches(self, report_id, user):
+        with self.work:
+            source = self.reports.get_report_summary(report_id)
+            authorize(source, user)
+            return self._response(source, user)
+
+    def _response(self, source, user):
+        items = []
+        if active(source):
+            # A closed candidate must not consume one of the ten places.
+            for batch in self.repo.ranked(source.id, source.type == "LOST"):
+                cards = self.reports.public_cards([r.other_id for r in batch])
+                items.extend(
+                    project(r, cards[r.other_id], user.role == "MODERATOR")
+                    for r in batch
+                    if r.other_id in cards
+                )
+                if len(items) >= 10:
+                    break
+        return {
+            "reportId": source.id,
+            "scorerVersion": VERSION,
+            "threshold": THRESHOLD,
+            "items": items[:10],
+        }
+
+    def dismiss(self, match_id, user):
+        with self.work:
+            lost_id = self.repo.lost_id(match_id)
+            if lost_id is None:
+                raise NotFoundError("Không tìm thấy gợi ý.", code="MATCH_NOT_FOUND")
+            lost = self.reports.get_report_summary(lost_id)
+            if not lost or lost.reporter_id != user.id:
+                raise ForbiddenError("Chỉ chủ tin mất được ẩn gợi ý.", code="NOT_OWNER")
+            self.repo.dismiss(match_id)
+            self.work.commit()
+
     def _calculate(self, report_id, user):
         with self.work:
             source = self.reports.get_report_summary(report_id)
             authorize(source, user)
+            if not active(source):
+                raise ConflictError("Tin đã ngừng nhận gợi ý.", code="INACTIVE_REPORT")
             lost_side = source.type == "LOST"
             candidates = self.reports.list_matching_candidates(
                 "FOUND" if lost_side else "LOST",
@@ -118,20 +161,7 @@ class MatchingService:
                     "Có gợi ý mới cho tin báo mất",
                     "Một tin nhặt được có đặc điểm tương đồng. Hãy đối chiếu trước khi gửi xác minh.",
                 )
-            result = None
-            if user:
-                rows = self.repo.top(report_id, lost_side)
-                cards = self.reports.public_cards([r.other_id for r in rows])
-                result = {
-                    "reportId": report_id,
-                    "scorerVersion": VERSION,
-                    "threshold": THRESHOLD,
-                    "items": [
-                        project(r, cards[r.other_id], user.role == "MODERATOR")
-                        for r in rows
-                        if r.other_id in cards
-                    ],
-                }
+            result = self._response(source, user) if user else None
             self.work.commit()
             return result
 

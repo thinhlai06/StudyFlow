@@ -200,3 +200,5 @@ US-05 sử dụng các cột đã có ở US-04. Một tin nhặt được có t
 US-06 bổ sung mã hồ sơ vào dữ liệu tìm kiếm của các tin đã tạo, giữ nguyên cấu trúc bảng và chỉ mục.
 
 US-07 chỉ đọc quan hệ giữa báo cáo, người đăng và ảnh hiện có. Không cần thay đổi cấu trúc dữ liệu.
+
+US-10 đọc cặp gợi ý từ hai phía và kiểm tra trạng thái của cả hai tin. Chỉ người đăng tin mất có quyền ẩn cặp. Không thay đổi khóa, cột hay chỉ mục.
