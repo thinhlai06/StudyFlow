@@ -174,7 +174,7 @@ def test_ranking_scores_all_candidates_and_only_gates_by_time():
     )
 
 
-def test_check_is_read_only_and_rejects_wrong_report(tmp_path):
+def test_check_is_read_only_and_rejects_wrong_report(tmp_path, capsys):
     output = tmp_path / "copy.md"
     expected = REPORT.read_bytes()
     output.write_bytes(expected)
@@ -184,6 +184,8 @@ def test_check_is_read_only_and_rejects_wrong_report(tmp_path):
     changed = expected.replace(b"0.55", b"0.51", 1)
     output.write_bytes(changed)
     assert cli.main(args) != 0 and output.read_bytes() == changed
+    diagnostic = capsys.readouterr().err
+    assert "line 3" in diagnostic and "0.51" not in diagnostic
     assert sha256(REPORT.read_bytes()).hexdigest() == sha256(expected).hexdigest()
     assert (
         sha256(expected).hexdigest()

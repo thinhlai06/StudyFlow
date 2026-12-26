@@ -5,6 +5,7 @@ import os
 import platform
 import sys
 from hashlib import sha256
+from itertools import zip_longest
 from pathlib import Path
 
 from . import validation
@@ -103,6 +104,30 @@ def run(args):
     )
     if args.check:
         if previous != content:
+            # Locate drift without printing report text from user-supplied files.
+            for number, (saved, computed) in enumerate(
+                zip_longest(
+                    previous.splitlines(keepends=True),
+                    content.splitlines(keepends=True),
+                    fillvalue="",
+                ),
+                1,
+            ):
+                if saved != computed:
+                    field = next(
+                        (
+                            i
+                            for i, (a, b) in enumerate(
+                                zip_longest(saved.split("|"), computed.split("|"))
+                            )
+                            if a != b
+                        ),
+                        0,
+                    )
+                    print(
+                        f"Report mismatch at line {number}, field {field}",
+                        file=sys.stderr,
+                    )
             raise ValueError("Report mismatch")
     elif args.output:
         args.output.write_text(content, encoding="utf8", newline="\n")
