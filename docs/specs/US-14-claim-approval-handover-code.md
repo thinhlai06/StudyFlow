@@ -6,7 +6,7 @@
 | Ưu tiên | Must |
 | Story point | 4 |
 | Sprint | Sprint 2 |
-| Phụ trách | Quang Anh *(Dũng review lớp router `moderation`)* |
+| Phụ trách | Quang Anh *(rà soát lớp router `moderation`)* |
 | Phụ thuộc | `US-12`, `US-13` |
 
 ## Bối cảnh

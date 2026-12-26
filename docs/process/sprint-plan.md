@@ -8,7 +8,7 @@ Sprint 0 tách bạch rõ với `US-01` (3 SP ở Sprint 1) để tránh trùng 
 
 | Mã | Issue | Công việc Sprint 0 (Dọn mã cũ, Hạ tầng & Khung rỗng) | Phụ trách | Tiêu chí hoàn tất (Exit Criteria) |
 |---|---|---|---|---|
-| `S0-01` | `#145` | Loại bỏ toàn bộ mã nguồn dự án `.NET 10` cũ khỏi `main` | Thịnh (`@thinhlai06`) | Không còn `.sln`, `.csproj`, `src/`, `tests/`, `design-system/` cũ trên `main` |
+| `S0-01` | `#145` | Loại bỏ toàn bộ mã nguồn dự án cũ khỏi `main` | Thịnh (`@thinhlai06`) | Không còn `.sln`, `.csproj`, `src/`, `tests/`, `design-system/` cũ trên `main` |
 | `S0-02` | `#146` | Hợp nhất nhánh `docs/campusfind-foundation` vào `main` & cập nhật `README.md`, `CLAUDE.md`, hướng dẫn AI | Hiếu (`@dtc235140044`) | `main` chứa trọn bộ 89 tệp tài liệu CampusFind xanh Redocly & `0` emoji |
 | `S0-03` | `#147` | Cập nhật `.github` templates, `CODEOWNERS`, Branch Protection & tạo 21 GitHub Issues (`US-01..US-21`) | Dũng (`@phamdungx1303-dev`) | Cấm push trực tiếp `main`, đủ 21 issue gắn Milestone/Label/Assignee |
 | `S0-04` | `#148` | Cấp phát Neon PostgreSQL `campusfind`, Cloudflare R2 Private (tắt `r2.dev`), Render Free 512 MB & `.env.example` | Thịnh (`@thinhlai06`) | Biến môi trường sẵn sàng trên Render; gọi trực tiếp R2 trả `403`, không lộ secret |
@@ -55,7 +55,7 @@ Sprint 0 tách bạch rõ với `US-01` (3 SP ở Sprint 1) để tránh trùng 
 | **M1 — Cuối Sprint 1** | Chiều Ngày 7 | Link HTTPS Render sống; `docker run --memory=512m` đạt (`RSS <= 220 MB` ổn định); đăng tin `FOUND` có ảnh nhạy cảm chỉ hiện `blur.webp`, `orig.webp` chặn `401`/`403` với Guest/User khác; tìm kiếm tiếng Việt không dấu và Trung tâm Thông báo In-App chạy đúng trên Mobile `375px–390px` & Desktop `1280px`. |
 | **M2 — Cuối Sprint 2** | Chiều Ngày 14 | Luồng đầu-cuối chạy mượt trên link thật: đăng `LOST` → đăng `FOUND` → nhận thông báo khớp → gửi Claim kín → Moderator đối chiếu 2 cột + Lightbox → Duyệt (`ON_HOLD` các Claim khác, không lộ `handover_code` cho Mod) → Claimant thấy Phiếu nhận đồ + mã 6 ký tự; 24 ảnh thật & `pairs_v1.json` sẵn sàng. |
 | **M3 — Feature Freeze `v1.0.0`** | **17:00 Ngày 18** | Hoàn tất **100% Must (`US-01..US-16, US-19`)** + các Should hoàn thành (`US-17, US-18, US-20`), xuất xong `docs/evaluation/report-v1.0.md` (36 cặp), CI xanh 100%, **gắn tag Git `v1.0.0`**. |
-| **M4 — Hoàn tất `CR-01` (`v1.1.0`) & Demo** | Ngày 19–21 | Merge nhánh `maintenance/CR-01-...` (qua các sub-PR có review chéo), `tests/regression/` xanh 100%, đối chứng `v1.0 vs v1.1` trên 36 frozen + 12 unseen holdout pairs (tạo sau `v1.0.0`), gắn tag **`v1.1.0`**, hoàn tất Review/Retrospective & diễn tập demo. |
+| **M4 — Hoàn tất `CR-01` (`v1.1.0`) & Demo** | Ngày 19–21 | Merge nhánh `maintenance/CR-01-...` (qua các sub-PR đã được tự rà soát), `tests/regression/` xanh 100%, đối chứng `v1.0 vs v1.1` trên 36 frozen + 12 unseen holdout pairs (tạo sau `v1.0.0`), gắn tag **`v1.1.0`**, hoàn tất Review/Retrospective & diễn tập demo. |
 
 ## 5. Ma trận Rủi ro & Biện pháp Giảm thiểu
 

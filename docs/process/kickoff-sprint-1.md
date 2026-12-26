@@ -20,11 +20,11 @@ Dựng khung chạy thật trên Internet (1 container Render + Neon PostgreSQL 
 | **3** | Hoàn tất `US-02` (Argon2id 19 MiB, JWT Cookie `Secure`, CSRF, 10s refresh grace, `python -m app.seed`); tái kiểm `512m` | Hoàn tất `US-04` (backend + form `LOST`); bắt đầu `US-05` (`FOUND` + EXIF strip + `400px r=28` blur) | Hoàn tất `ColdStartBanner`, `BlurredPrivacyImage`, Mobile Bottom Bar (`US-08`) | Hoàn tất UI Chuông Thông báo `NotificationPopover` (`US-11`); viết TDD `search_text_ascii` (`đ -> d`) & `pg_trgm` (`US-06`) |
 | **4** | Check-in giữa Sprint; review PR `US-03`, `US-04`, `US-08`, `US-11` | Tiếp tục `US-05` (upload R2 ngoài DB tx, `masked_identifier` regex guard, nối `INotificationService` cho `hintLostReportId`) | Hoàn tất `US-08`; bắt đầu `US-07` (Chi tiết phân tầng riêng tư `PublicReportDetail` vs `OwnerReportDetail` + nút *"Tôi nhặt được món này"*) | Cài đặt backend `GET /api/v1/reports` (lọc đa tiêu chí, `matchSnippet`, phân trang, test không lộ bí mật — `US-06`) |
 | **5–6** | Review bảo mật `orig.webp` ACL, `POST/DELETE images`, R2 cleanup queue; chuẩn bị khung `matching` cho Sprint 2 | Hoàn tất `US-05` (kèm `<canvas>` nén `<= 1280px` & PII guard) | Hoàn tất `US-07` (kiểm thử Guest/User/Owner tách biệt DTO) | Kết nối frontend bảng tin & bộ lọc với `US-06`, kiểm thử Mobile `375px–390px` & Desktop `1280px` |
-| **7** | Demo trên link HTTPS Render; kiểm tra `RSS <= 220 MB`; Sprint Review & Retrospective | Nghiệm thu 9 US Sprint 1 theo từng AC | Review chéo & dọn lỗi nhỏ | Review chéo & xác nhận 0 lỗi Console |
+| **7** | Demo trên link HTTPS Render; kiểm tra `RSS <= 220 MB`; Sprint Review & Retrospective | Nghiệm thu 9 US Sprint 1 theo từng AC | Tự rà soát & dọn lỗi nhỏ | Tự rà soát & xác nhận 0 lỗi Console |
 
 ## Điểm kiểm tra Go / No-Go Cuối Sprint 1
 
 - `GET /health` (có `demoMode`) và `GET /health/ready` trên Render trả `200 OK` (`storage=r2`).
 - Gọi trực tiếp link R2 không chữ ký trả `403`; gọi `variant=orig` trên `FOUND` đang che mờ bằng Guest trả `401`, User khác trả `403`.
 - Tạo `FOUND` kèm `hintLostReportId` sinh thông báo In-App `LOST_HINT_FOUND` thật trên Chuông thông báo.
-- Cả 4 thành viên đều có PR được review chéo và merge xanh CI.
+- Mọi PR đều có bằng chứng tự rà soát và chỉ hợp nhất sau khi CI đạt trên đúng SHA.

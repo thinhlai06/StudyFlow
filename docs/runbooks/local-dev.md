@@ -16,10 +16,10 @@ Tài liệu hướng dẫn thiết lập môi trường chạy local cho cả 4 
    - `ALLOWED_ORIGINS=http://localhost:5173,http://localhost:8000` *(cho phép kiểm tra CSRF `Origin` qua Vite proxy)*
    - `STORAGE_BACKEND=local`
    - `LOCAL_STORAGE_DIR=backend/.local_storage` *(đã được chặn trong `.gitignore`)*
-   - `DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5433/campusfind`
+   - `DATABASE_URL` — Địa chỉ PostgreSQL cục bộ theo cấu hình Docker Compose. Không dùng Neon khi chạy kiểm thử.
    - `JWT_SECRET_KEY=dev-only-secret-change-in-production-32bytes`
    - `SEED_MODERATOR_EMAIL=mod@campusfind.local`
-   - `SEED_MODERATOR_PASSWORD=ModPassword123!`
+   - `SEED_MODERATOR_PASSWORD` — Mật khẩu riêng cho tài khoản kiểm duyệt thử nghiệm trên máy.
 2. Khởi động PostgreSQL local:
    ```powershell
    docker compose -f ci-cd/docker/docker-compose.yml up -d postgres

@@ -6,7 +6,7 @@
 | Ưu tiên | Must |
 | Story point | 2 |
 | Sprint | Sprint 1 |
-| Phụ trách | Quang Anh *(sub-task module `reports`, Hiếu review)* |
+| Phụ trách | Quang Anh *(sub-task module `reports`)* |
 | Phụ thuộc | `US-05`, `US-06`, `US-08` |
 
 ## Bối cảnh

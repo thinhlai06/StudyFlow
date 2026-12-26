@@ -7,7 +7,7 @@ Quy ước ngôn ngữ: tài liệu trong `docs/` viết bằng **tiếng Việt
 ## Thứ tự đọc
 
 1. [AGENTS.md](../AGENTS.md): hợp đồng làm việc bắt buộc cho người và AI agent
-2. [process/git-workflow.md](process/git-workflow.md): nhánh, commit, PR, review chéo và tag phát hành
+2. [process/git-workflow.md](process/git-workflow.md): nhánh, commit, PR, tự rà soát và tag phát hành
 3. [process/dor-dod.md](process/dor-dod.md): Definition of Ready và Definition of Done
 4. [ba/](ba/01-product-brief.md): sản phẩm, chân dung người dùng, phạm vi, SRS & 21 User Stories, 12 quy tắc nghiệp vụ (R1–R12), NFR
 5. [uml/](uml/use-case-diagram.md): 5 mô hình UML (Use Case, Domain Class, Sequence, State Machines, Deployment)

@@ -75,6 +75,6 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 
 ## 3. Quy tắc kiểm soát tệp dùng chung & Phân quyền Router
 
-- `backend/app/composition_root.py`, `backend/app/main.py`, `ci-cd/`, `alembic/env.py` và `tests/architecture/` do **Thịnh (SM)** phụ trách rà soát (khi Thịnh mở PR đụng các tệp này, **Quang Anh** review bắt buộc).
+- `backend/app/composition_root.py`, `backend/app/main.py`, `ci-cd/`, `alembic/env.py` và `tests/architecture/` là các tệp dùng chung. Tác giả tự rà soát tác động lên các module liên quan và ghi kết quả trong PR.
 - **`moderation/presentation/router.py` (Tầng 4)** sở hữu toàn bộ nhóm route `/api/v1/moderation/*` (ủy quyền nghiệp vụ `approve`, `request-info`, `reject`, `revoke` sang `claims.ports.IClaimResolutionPort`) và điều phối endpoint cron `CR-01` `POST /api/v1/internal/cron/expire-reports` (để hợp lệ khi gọi đồng thời `reports`, `claims`, `notifications` và `platform` mà không vi phạm DAG).
 - Mọi PR có file migration Alembic mới phải gắn nhãn **`migration`**, vượt qua kiểm tra `alembic heads == 1` và merge tuần tự từng PR một (không sửa migration đã merge).

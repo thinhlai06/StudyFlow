@@ -48,7 +48,7 @@ CampusFind gom trọn chuỗi nghiệp vụ thành một vòng lặp an toàn kh
 | Thuật toán Matching & Báo cáo đánh giá ≥ 30 cặp | 20% | Bộ 36 cặp v1.0 (+ 12 cặp unseen cho `CR-01`), script tái lập Precision/Recall/F1 |
 | Quy trình xác minh bảo vệ riêng tư & Chất lượng kiểm thử | 20% | Kiểm thử cách ly quyền `orig.webp`, khóa duyệt trùng ACID, TDD & Architecture tests |
 | Kiến trúc, Mẫu thiết kế & Bộ tài liệu SRS/UML | 15% | Hexagonal DAG 4 tầng, Pattern Rationale, 5 sơ đồ UML, 10 ADR, OpenAPI 3.1 |
-| Quản lý Git, Code Review & Bảo trì (`CR-01` + Regression) | 10% | Lịch sử PR review chéo, tag `v1.0.0` → `v1.1.0`, Regression tests xanh 100% |
+| Quản lý Git, Code Review & Bảo trì (`CR-01` + Regression) | 10% | Lịch sử PR kèm bằng chứng tự rà soát và CI, tag `v1.0.0` → `v1.1.0`, Regression tests xanh 100% |
 
 ## Ràng buộc hạ tầng
 

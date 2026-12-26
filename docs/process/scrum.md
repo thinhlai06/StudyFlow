@@ -1,6 +1,6 @@
 # Quy trình Scrum Rút gọn (3 Sprint × 7 Ngày)
 
-Nhóm 4 thành viên áp dụng Scrum rút gọn tối ưu cho tiến độ 21 ngày sau Sprint 0 (mỗi thành viên ~3 giờ/ngày).
+Kế hoạch ban đầu ước tính 21 ngày sau Sprint 0 cho 4 người, mỗi người khoảng 3 giờ/ngày. Khi phát triển cá nhân, một người đảm nhiệm mọi vai trò, tự đối chiếu tiêu chí nghiệm thu và ghi kết quả theo [quy trình Git](git-workflow.md). Phân công và lịch dưới đây là cơ sở ước lượng ban đầu.
 
 ## 1. Vai trò trong Nhóm
 
@@ -23,7 +23,7 @@ Nhóm 4 thành viên áp dụng Scrum rút gọn tối ưu cho tiến độ 21 n
 
 - **Tối Ngày 16:** Check-in giữa Sprint 3 (sớm hơn 2 ngày để kịp kích hoạt cắt giảm nhóm `Should` trước Feature Freeze).
 - **17:00 Ngày 18 (Feature Freeze `v1.0.0`):** Merge sạch toàn bộ 18/18 Must + các Should đã hoàn thành, CI xanh 100%, gắn tag **`v1.0.0`** trên `main`.
-- **Ngày 19 – 20 (Bảo trì `CR-01` → `v1.1.0`):** Mở nhánh `maintenance/CR-01-...` sau tag `v1.0.0`, hợp nhất các sub-PR có review chéo, chạy xanh bộ `tests/regression/` và đối chứng 36 frozen + 12 unseen holdout pairs, gắn tag **`v1.1.0`**.
+- **Ngày 19 – 20 (Bảo trì `CR-01` → `v1.1.0`):** Mở nhánh `maintenance/CR-01-...` sau tag `v1.0.0`, hợp nhất các sub-PR đã được tự rà soát, chạy xanh bộ `tests/regression/` và đối chứng 36 frozen + 12 unseen holdout pairs, gắn tag **`v1.1.0`**.
 - **Ngày 21:** Sprint 3 Review, Retrospective cuối dự án và Diễn tập Demo hoàn chỉnh.
 
 ## 3. Quy tắc Xử lý Khi Trễ Tiến độ (Thứ tự Cắt giảm An toàn)
@@ -34,4 +34,4 @@ Nếu đến mốc Check-in Giữa Sprint tỷ lệ hoàn thành dưới 50% ho�
    1. Cắt trước `US-20` (đối chứng ONNX, giữ nguyên chiến lược `lightweight` cho báo cáo 36+12 cặp).
    2. Rút gọn biểu đồ nâng cao của `US-18` (giữ các thẻ KPI bắt buộc và danh sách quá hạn 72h).
    3. Rút gọn bộ lọc nâng cao của `US-17` (giữ danh sách 3 tab, Phiếu nhận đồ và ô nhập mã của Finder).
-3. **Không bao giờ cắt** kiểm thử tự động, kiểm thử phân quyền `orig.webp`, kiểm thử đồng thời ACID, hay quy trình review chéo.
+3. **Không bao giờ cắt** kiểm thử tự động, kiểm thử phân quyền `orig.webp`, kiểm thử đồng thời ACID, hay quy trình tự rà soát.

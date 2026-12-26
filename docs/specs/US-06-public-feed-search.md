@@ -6,7 +6,7 @@
 | Ưu tiên | Must |
 | Story point | 3 |
 | Sprint | Sprint 1 |
-| Phụ trách | Dũng *(read-path bảng tin `reports`, Hiếu review)* |
+| Phụ trách | Dũng *(read-path bảng tin `reports`)* |
 | Phụ thuộc | `US-03`, `US-04`, `US-05` |
 
 ## Bối cảnh

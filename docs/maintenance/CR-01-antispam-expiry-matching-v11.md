@@ -78,7 +78,7 @@ Mọi kiểm thử sau phải chạy **XANH 100%** sau khi áp dụng `CR-01`:
 
 ## 5. Bằng chứng Xác minh (Hoàn thiện khi đóng PR `CR-01` → tag `v1.1.0`)
 
-- **Nhánh & Sub-PRs:** `maintenance/CR-01-antispam-expiry-matching-v11` (liên kết sub-PR `CR-01a`, `CR-01b`, `CR-01c`, `CR-01d` kèm người review chéo từng sub-PR).
+- **Nhánh & Sub-PRs:** `maintenance/CR-01-antispam-expiry-matching-v11` (liên kết sub-PR `CR-01a`, `CR-01b`, `CR-01c`, `CR-01d` kèm kết quả tự rà soát từng PR).
 - **Kết quả CI:** Link chạy GitHub Actions xanh 100% (`pytest backend/tests`, `tests/regression/`, `tests/architecture/`, `redocly lint`, `frontend build/test`, `check-no-emoji`).
 - **Kết quả Benchmark đối chứng:** Tệp `docs/evaluation/report-cr01-comparison.md` (xuất từ CLI ở `US-21`: bảng `v1.0` vs `v1.1` trên 36 frozen + 12 unseen + Stratified 5-fold CV).
 - **Tag phát hành:** `v1.0.0` (trước CR-01) → `v1.1.0` (sau khi merge CR-01).

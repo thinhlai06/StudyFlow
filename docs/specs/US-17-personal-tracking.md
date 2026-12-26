@@ -6,7 +6,7 @@
 | Ưu tiên | Should |
 | Story point | 2 |
 | Sprint | Sprint 3 |
-| Phụ trách | Quang Anh *(Hiếu review endpoint `/me/reports`)* |
+| Phụ trách | Quang Anh *(rà soát endpoint `/me/reports`)* |
 | Phụ thuộc | `US-04`, `US-05`, `US-12`, `US-14`, `US-15` |
 
 ## Bối cảnh

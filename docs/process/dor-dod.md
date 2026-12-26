@@ -22,4 +22,4 @@ Một User Story chỉ được bắt đầu viết code khi đáp ứng đủ:
    - Đạt kiểm tra không emoji (`check-no-emoji`), không lộ tên enum kỹ thuật tiếng Anh, tuân thủ `docs/ux/ui-ux-spec.md`.
 5. **Migration, Review & Merge sạch:**
    - Nếu PR có Alembic migration: vượt qua kiểm tra `alembic heads == 1` và `upgrade/downgrade/upgrade` sạch.
-   - CI GitHub Actions xanh 100%, đã có review chéo từ đồng đội, cập nhật spec nếu hành vi thay đổi và tạo PR sạch không AI attribution.
+   - CI GitHub Actions xanh 100%, đã ghi bằng chứng tự rà soát trên đúng SHA của PR, cập nhật spec nếu hành vi thay đổi và tạo PR sạch không AI attribution.
