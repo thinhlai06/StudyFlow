@@ -6,6 +6,7 @@ import { photoUrl } from '../reports/reportClient'
 import { HandoverForm } from '../claims/Handover'
 import { apiClient } from '../../shared/apiClient'
 import { failure, localTime, review, type Case, type Decision, type Dossier, type Entry, type Queue, type Tab } from './review'
+import { Removal } from './Removal'
 import './workbench.css'
 
 const queueUrl = '/moderation/queue'
@@ -215,6 +216,7 @@ function Compare({original,evidence,note,close}: {original:ReactNode, evidence:R
 
 function Desk({initial}: {initial:Case}) {
   const [item,setItem] = useState(initial)
+  const [removed,setRemoved] = useState(false)
   const [selected,setSelected] = useState(() => initial.claims.find(c=>c.status==='APPROVED')?.id ?? initial.claims[0]?.id)
   const [seen,setSeen] = useState(() => new Set([selected]))
   const [index,setIndex] = useState(0)
@@ -224,7 +226,7 @@ function Desk({initial}: {initial:Case}) {
   const claim = item.claims.find(c => c.id === selected)
   const image = item.images[index]
   const proof = claim?.evidencePhotos[evidenceIndex]
-  const canCompare = !!(image && proof)
+  const canCompare = !removed && !!(image && proof)
   const close = () => setModal(undefined)
   useEffect(() => {
     function key(event: KeyboardEvent) {
@@ -246,6 +248,15 @@ function Desk({initial}: {initial:Case}) {
     setSeen(new Set([...seen,id]))
     setNotice('')
   }
+  if (removed) return <>
+    <h1>Đã gỡ tin</h1>
+    <p role="status">Tin {item.caseCode} đã được ẩn. Hệ thống đã ghi nhận quyết định của bạn.</p>
+    <div className="review-controls">
+      <a href={queueUrl}>Về hàng đợi</a>
+      <button className="review-tool" onClick={() => setModal('audit')}>Nhật ký kiểm toán</button>
+    </div>
+    {modal==='audit' && <Audit id={item.id} close={close} />}
+  </>
   function handedOver() {
     setItem(current=>({...current,status:'RESOLVED',auditLogCount:current.auditLogCount+1,
       claims:current.claims.map(c=>({...c,status:c.status==='APPROVED' ? 'HANDED_OVER'
@@ -266,6 +277,8 @@ function Desk({initial}: {initial:Case}) {
       <span>{reportLabel(item.status,'FOUND')}</span>
       <button className="review-tool" onClick={() => setModal('audit')}>
         <History size={17} aria-hidden="true" />Nhật ký kiểm toán ({item.auditLogCount})</button>
+      {item.status!=='REMOVED' && <Removal kind="remove" type="FOUND" name={item.title}
+        id={item.id} done={() => setRemoved(true)} />}
     </div>
     <div className="review-desk">
       <section className="review-source">
@@ -316,6 +329,11 @@ function Desk({initial}: {initial:Case}) {
             onAttempts={count=>setItem(current=>({...current,claims:current.claims.map(c=>
               c.id===claim.id ? {...c,handoverAttempts:count} : c)}))}
             desk={item.handoverMode==='DROPPED_AT_DESK'} done={handedOver} />}
+          {claim.status==='APPROVED' && <Removal kind="revoke" name={claim.claimantName} id={claim.id}
+            done={result => {
+              setItem(result)
+              setNotice('Đã thu hồi phê duyệt và vô hiệu hóa mã bàn giao.')
+            }} />}
           {canReview(claim) && <div className="review-actions">
             <button className="cf-action review-approve" onClick={() => setModal('approve')}>
               <BadgeCheck size={18} aria-hidden="true" />Phê duyệt trao trả</button>

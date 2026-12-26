@@ -1,6 +1,21 @@
 import re
 from datetime import UTC, datetime, timedelta, timezone
 
+from app.modules.platform.ports import ConflictError, DomainError
+
+
+def decision_reason(value):
+    reason = value.strip() if isinstance(value, str) else ""
+    if not 10 <= len(reason) <= 1000 or "\x00" in reason:
+        raise DomainError("Cần nhập lý do từ 10 đến 1000 ký tự.", code="INVALID_REASON")
+    return reason
+
+
+def require_removable(status):
+    if status == "REMOVED":
+        raise ConflictError("Tin đã được gỡ.", code="REPORT_REMOVED")
+
+
 ICT = timezone(timedelta(hours=7))
 STAMP = re.compile(r"\n\n--- Bổ sung \((\d{2}/\d{2}/\d{4} \d{2}:\d{2}) ICT\) ---\n")
 

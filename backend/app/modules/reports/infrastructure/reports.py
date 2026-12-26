@@ -115,11 +115,22 @@ class ReportRepository:
             raise NotFoundError("Không tìm thấy tin.", code="REPORT_NOT_FOUND")
         return result
 
+    def mark_removed(self, report_id):
+        self.db.execute(
+            text("""
+            UPDATE reports SET status='REMOVED',updated_at=now() WHERE id=:id
+        """),
+            {"id": report_id},
+        )
+        self.db.execute(
+            text("DELETE FROM report_images WHERE report_id=:id"), {"id": report_id}
+        )
+
     def mark_under_verification(self, found_id):
         self.db.execute(
             text("""
             UPDATE reports SET status='UNDER_VERIFICATION',updated_at=now()
-            WHERE id=:id AND type='FOUND' AND status='OPEN'
+            WHERE id=:id AND type='FOUND' AND status IN ('OPEN','AWAITING_HANDOVER')
         """),
             {"id": found_id},
         )
@@ -137,7 +148,7 @@ class ReportRepository:
         self.db.execute(
             text("""
             UPDATE reports SET status='OPEN',updated_at=now()
-            WHERE id=:id AND type='FOUND' AND status='UNDER_VERIFICATION'
+            WHERE id=:id AND type='FOUND' AND status IN ('UNDER_VERIFICATION','AWAITING_HANDOVER')
         """),
             {"id": found_id},
         )

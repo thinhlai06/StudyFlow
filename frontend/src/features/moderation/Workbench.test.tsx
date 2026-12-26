@@ -30,6 +30,12 @@ function visit(path:string, stale=false) {
     }
     if(url.endsWith('/claims/a/request-info') && new Headers(init.headers).get('X-CSRF-Token')==='test' &&
       JSON.parse(String(init.body)).reason==='Mô tả kỹ hơn về móc khóa?')return Response.json({...item,claims:[{...proof,status:'NEED_MORE_INFO'}]})
+    if(init.method==='POST' && new Headers(init.headers).get('X-CSRF-Token')==='test'){
+      const {reason}=JSON.parse(String(init.body))
+      if(url.endsWith('/claims/a/revoke') && reason==='Sai Thẻ SV')return Response.json({...item,claims:[{...proof,status:'REVOKED'},item.claims[1]]})
+      if(url.endsWith('/reports/'+id+'/remove') && reason==='Tin chứa thông tin riêng tư')return stale
+        ? new Response(null,{status:409}) : Response.json({...item,status:'REMOVED',images:[]})
+    }
     throw Error()
   })
   vi.stubGlobal('fetch',api)
@@ -103,4 +109,44 @@ test('requests a fresh case after a concurrent approval',async()=>{
   fireEvent.click(screen.getByRole('button',{name:'Xác nhận phê duyệt'}))
   await screen.findByRole('button',{name:'Tải lại trạng thái'})
   expect(screen.getByRole('dialog').textContent).toMatch(/đã thay đổi/i)
+})
+
+test('opens revoke empty each time, restores review and clears the handover form',async()=>{
+  visit('/moderation/reports/'+id)
+  fireEvent.click(await screen.findByRole('button',{name:'Phê duyệt trao trả'}))
+  fireEvent.click(screen.getByRole('button',{name:'Xác nhận phê duyệt'}))
+  const revoke = await screen.findByRole('button',{name:'Thu hồi phê duyệt'})
+  fireEvent.click(revoke)
+  const reason=()=>screen.getByLabelText('Lý do') as HTMLTextAreaElement
+  expect(reason().value).toBe('')
+  expect((screen.getByRole('button',{name:'Xác nhận thu hồi'}) as HTMLButtonElement).disabled).toBe(true)
+  for(const name of ['Quá 72 giờ không đến','Sai sót đối chiếu']){
+    fireEvent.click(screen.getByRole('button',{name}))
+    expect(reason().value).toBe(name)
+  }
+  fireEvent(screen.getByRole('dialog'),new Event('cancel'))
+  fireEvent.click(revoke)
+  expect(reason().value).toBe('')
+  fireEvent.click(screen.getByRole('button',{name:'Sai Thẻ SV'}))
+  fireEvent.click(screen.getByRole('button',{name:'Xác nhận thu hồi'}))
+  await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull())
+  expect(screen.getByText('Đối chiếu').getAttribute('aria-current')).toBe('step')
+  expect(screen.queryByText('Thu hồi phê duyệt')).toBeNull()
+})
+
+test.each([true,false])('warns before removal and handles concurrent changes %s',async(stale)=>{
+  visit('/moderation/reports/'+id,stale)
+  fireEvent.click(await screen.findByRole('button',{name:'Gỡ tin'}))
+  expect(screen.getByRole('dialog').textContent).toMatch(/không thể hoàn tác/i)
+  const submit=screen.getByRole('button',{name:'Xác nhận gỡ tin'}) as HTMLButtonElement
+  fireEvent.change(screen.getByLabelText('Lý do'),{target:{value:' 123456789 '}})
+  expect(submit.disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText('Lý do'),{target:{value:' Tin chứa thông tin riêng tư '}})
+  fireEvent.click(submit)
+  if(stale)await screen.findByRole('button',{name:'Tải lại trạng thái'})
+  else {
+    await screen.findByText('Đã gỡ tin')
+    expect(document.querySelector('img[src="/original"]')).toBeNull()
+    expect(screen.queryByText('Phê duyệt trao trả')).toBeNull()
+  }
 })

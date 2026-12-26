@@ -8,6 +8,7 @@ import { BlindProofClaimModal } from '../claims/BlindProofClaimModal'
 import { MaskedBadge } from './FoundReport'
 import { message } from './LostReport'
 import { photoUrl, reportRequest, vietnamTime, type Detail, type Photo } from './reportClient'
+import { Removal } from '../moderation/Removal'
 import './detail.css'
 
 function Gallery({item}: {item: Detail}) {
@@ -112,8 +113,10 @@ function VisitorActions({item, signedIn, onChange}: {item: Detail, signedIn: boo
   return <a href={login('/reports/' + item.id + location.search)} className="cf-action">Đăng nhập để gửi xác minh</a>
 }
 
-function View({initial,signedIn}: {initial: Detail, signedIn: boolean}) {
+function View({initial,signedIn,moderator}: {initial: Detail, signedIn: boolean, moderator: boolean}) {
   const [item,setItem] = useState(initial)
+  const [removed,setRemoved] = useState(false)
+  if (removed) return <><h1>Đã gỡ tin</h1><p role="status">Tin {item.caseCode} đã được ẩn khỏi bảng tin.</p></>
   const found = item.type === 'FOUND'
   const time = vietnamTime(item.occurredAt)
   return <>
@@ -144,13 +147,15 @@ function View({initial,signedIn}: {initial: Detail, signedIn: boolean}) {
           <PrivateInfo item={item} />
           <OwnerActions item={item} onChange={setItem} />
         </> : <VisitorActions item={item} signedIn={signedIn} onChange={setItem} />}
+        {moderator && !item.isOwner && item.status !== 'REMOVED' && <Removal kind="remove"
+          type={item.type} name={item.title} id={item.id} done={() => setRemoved(true)} />}
       </div>
     </div>
   </>
 }
 
 export function ReportDetail({id}: {id: string}) {
-  const [view, setView] = useState<{item: Detail, signedIn: boolean}>()
+  const [view, setView] = useState<{item: Detail, signedIn: boolean, moderator: boolean}>()
   const [error, setError] = useState('')
   const ended = useSyncExternalStore(subscribe, expired)
   useEffect(() => {
@@ -159,7 +164,7 @@ export function ReportDetail({id}: {id: string}) {
       const user = await session()
       if (!active) return
       const item = await reportRequest('/' + id)
-      if (active) setView({item,signedIn: Boolean(user)})
+      if (active) setView({item,signedIn: Boolean(user),moderator: user?.role === 'MODERATOR'})
     }
     function restore(event: PageTransitionEvent) {
       if (event.persisted) location.reload()
@@ -173,6 +178,6 @@ export function ReportDetail({id}: {id: string}) {
     <a className="detail-back" href="/"><ArrowLeft size={18} aria-hidden="true" />Bảng tin</a>
     {failed ? <NoticeBanner tone="rust">{failed}<button onClick={() => location.reload()}>Thử lại</button></NoticeBanner>
       : !view ? <div role="status">Đang tải tin…<div className="cf-skeleton" /></div>
-        : <View initial={view.item} signedIn={view.signedIn} />}
+        : <View initial={view.item} signedIn={view.signedIn} moderator={view.moderator} />}
   </main>
 }

@@ -23,6 +23,11 @@ def approval(found_status, claim_status, now):
     )
 
 
+def require_approval(found_status, claim_status):
+    if found_status != "AWAITING_HANDOVER" or claim_status != "APPROVED":
+        raise ConflictError("Hồ sơ không còn chờ bàn giao.", code="CLAIM_STATE")
+
+
 def approval_note(note):
     if note is None:
         return None

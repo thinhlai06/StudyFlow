@@ -7,6 +7,7 @@ from ..domain.policy import (
     approval_note,
     independent,
     reopen,
+    require_approval,
     review_decision,
 )
 
@@ -70,6 +71,56 @@ class ClaimReview:
             {},
         )
         return found.id
+
+    def revoke_approval(self, claim_id, moderator_id, reason):
+        found, row = self._lock(claim_id, moderator_id)
+        require_approval(found.status, row.status)
+        self.repo.revoke(row, moderator_id, reason, self.clock.now_utc())
+        if self.repo.has_active(found.id):
+            self.reports.mark_under_verification(found.id)
+        else:
+            self.reports.mark_open(found.id)
+        self.notifications.notify(
+            row.claimant_id,
+            "CLAIM_REVOKED",
+            "Đã thu hồi phê duyệt",
+            "Phiếu nhận đồ hết hiệu lực. Vui lòng kiểm tra lại yêu cầu của bạn.",
+            "/me",
+        )
+        if found.handover_mode == "HELD_BY_FINDER":
+            self.notifications.notify(
+                found.reporter_id,
+                "CLAIM_REVOKED",
+                "Tạm dừng bàn giao đồ",
+                "Phê duyệt đã được thu hồi. Vui lòng giữ lại đồ và chờ thông báo mới.",
+                f"/reports/{found.id}",
+            )
+        self.audit.record(
+            moderator_id,
+            "MODERATOR",
+            "REVOKE_APPROVAL",
+            "CLAIM",
+            claim_id,
+            found.id,
+            reason,
+            {},
+        )
+        return found.id
+
+    def cancel_all_open_claims_for_removed_report(self, found_id, moderator_id, reason):
+        users = self.repo.cancel_open(found_id, moderator_id, self.clock.now_utc())
+        for user in users:
+            self.notifications.notify(
+                user,
+                "REPORT_REMOVED",
+                "Tin nhặt được đã được gỡ",
+                "Yêu cầu nhận đồ đã được hủy. Việc này không ảnh hưởng đến hồ sơ của bạn.",
+                "/me",
+            )
+        return self.repo.remove_evidence(found_id)
+
+    def unlink_removed_lost_report(self, lost_id):
+        self.repo.unlink(lost_id, self.clock.now_utc())
 
     def _decide(self, ident, actor, reason, ask):
         found, row = self._lock(ident, actor)

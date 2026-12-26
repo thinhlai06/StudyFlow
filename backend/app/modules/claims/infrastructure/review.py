@@ -133,6 +133,61 @@ class ReviewRepository(ClaimRepository):
             {"found": row.found_report_id, "now": now},
         )
 
+    def revoke(self, row, actor, reason, now):
+        self.db.execute(
+            text("""
+            UPDATE claims SET status='REVOKED',reviewed_by_id=:actor,reviewed_at=:now,
+                updated_at=:now,moderator_note=:reason,handover_code=NULL,handover_expires_at=NULL
+            WHERE id=:id
+        """),
+            {"id": row.id, "actor": actor, "reason": reason, "now": now},
+        )
+        self.db.execute(
+            text("""
+            UPDATE claims SET status=pre_hold_status,pre_hold_status=NULL,updated_at=:now
+            WHERE found_report_id=:found AND status='ON_HOLD'
+        """),
+            {"found": row.found_report_id, "now": now},
+        )
+
+    def linked_found_ids(self, lost_id):
+        return set(
+            self.db.scalars(
+                text("""
+            SELECT DISTINCT found_report_id FROM claims WHERE lost_report_id=:lost
+        """),
+                {"lost": lost_id},
+            )
+        )
+
+    def unlink(self, lost_id, now):
+        self.db.execute(
+            text("""
+            UPDATE claims SET lost_report_id=NULL,updated_at=:now WHERE lost_report_id=:lost
+        """),
+            {"lost": lost_id, "now": now},
+        )
+
+    def cancel_open(self, found_id, actor, now):
+        return self.db.scalars(
+            text("""
+            UPDATE claims SET status='CANCELLED',pre_hold_status=NULL,handover_code=NULL,
+                handover_expires_at=NULL,reviewed_by_id=:actor,reviewed_at=:now,updated_at=:now
+            WHERE found_report_id=:found AND status IN ('APPROVED','ON_HOLD','PENDING','NEED_MORE_INFO')
+            RETURNING claimant_id
+        """),
+            {"found": found_id, "actor": actor, "now": now},
+        ).all()
+
+    def remove_evidence(self, found_id):
+        return self.db.scalars(
+            text("""
+            DELETE FROM claim_evidence_images i USING claims c
+            WHERE i.claim_id=c.id AND c.found_report_id=:found RETURNING i.r2_key
+        """),
+            {"found": found_id},
+        ).all()
+
     def review(self, ident, actor, status, reason, now):
         self.db.execute(
             text("""

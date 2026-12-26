@@ -113,3 +113,15 @@
   .review-actions, .review-controls { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
   .review-head .review-tool { width: 100%; }
 }
+
+.removal-trigger, .removal button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-weight: 700; min-height: 44px; cursor: pointer;
+}
+.removal-trigger { color: var(--cf-rust); border-color: var(--cf-rust-rule); }
+.removal-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.removal-options button { border-radius: 24px; font-size: 14px; }
+.removal small { color: var(--cf-ink-2); }
+.removal .cf-action:enabled { color: white; background: var(--cf-rust); }
+.removal button:disabled { cursor: not-allowed; color: var(--cf-ink-2); background: var(--cf-tint); }
+.removal { overflow-wrap: anywhere; }

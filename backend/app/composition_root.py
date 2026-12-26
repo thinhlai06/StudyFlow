@@ -34,6 +34,7 @@ from app.modules.matching.domain.images import LightweightImageFeatureAdapter
 from app.modules.matching.domain.terms import TextFeatures
 from app.modules.matching.infrastructure.repository import MatchRepository
 from app.modules.matching.presentation.http import register_matching
+from app.modules.moderation.application.removal import Removal
 from app.modules.moderation.application.workbench import Workbench
 from app.modules.moderation.presentation.router import register_moderation
 from app.modules.notifications.application.service import Notifications
@@ -379,6 +380,18 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 clock,
                 work,
             )
+            removal = Removal(
+                reports,
+                ReportRepository(db),
+                queries,
+                decisions,
+                notifications(db),
+                audit,
+                StorageCleanupQueue(db, clock),
+                delete_objects,
+                clock,
+                work,
+            )
             yield Workbench(
                 actor,
                 queries,
@@ -390,6 +403,7 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 storage,
                 clock,
                 work,
+                removal,
             )
 
     app.state.moderation_session = moderation_session

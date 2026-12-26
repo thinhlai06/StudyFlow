@@ -96,7 +96,8 @@ class StorageCleanupQueue:
         self.session = session
         self.clock = clock
 
-    def enqueue(self, r2_keys: list[str], reason: str) -> None:
+    def enqueue(self, r2_keys: list[str], reason: str) -> list[UUID]:
+        ids = {key: uuid4() for key in r2_keys}
         if r2_keys:
             self.session.execute(
                 text("""
@@ -105,14 +106,15 @@ class StorageCleanupQueue:
             """),
                 [
                     {
-                        "id": uuid4(),
+                        "id": ids[key],
                         "key": key,
                         "reason": reason,
                         "now": self.clock.now_utc(),
                     }
-                    for key in dict.fromkeys(r2_keys)
+                    for key in ids
                 ],
             )
+        return list(ids.values())
 
     def fetch_pending(self, limit: int, max_retries: int = 5) -> list[CleanupItem]:
         rows = self.session.execute(
