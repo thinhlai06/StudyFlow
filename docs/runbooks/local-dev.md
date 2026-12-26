@@ -17,7 +17,7 @@ Tài liệu hướng dẫn thiết lập môi trường chạy local cho cả 4 
    - `STORAGE_BACKEND=local`
    - `LOCAL_STORAGE_DIR=backend/.local_storage` *(đã được chặn trong `.gitignore`)*
    - `DATABASE_URL` — Địa chỉ PostgreSQL cục bộ theo cấu hình Docker Compose. Không dùng Neon khi chạy kiểm thử.
-   - `JWT_SECRET_KEY=dev-only-secret-change-in-production-32bytes`
+   - `JWT_SECRET` — Tạo khóa ngẫu nhiên riêng trên máy, tối thiểu 32 byte.
    - `SEED_MODERATOR_EMAIL=mod@campusfind.local`
    - `SEED_MODERATOR_PASSWORD` — Mật khẩu riêng cho tài khoản kiểm duyệt thử nghiệm trên máy.
 2. Khởi động PostgreSQL local:

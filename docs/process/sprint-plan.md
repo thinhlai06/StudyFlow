@@ -9,7 +9,7 @@ Sprint 0 tách bạch rõ với `US-01` (3 SP ở Sprint 1) để tránh trùng 
 | Mã | Issue | Công việc Sprint 0 (Dọn mã cũ, Hạ tầng & Khung rỗng) | Phụ trách | Tiêu chí hoàn tất (Exit Criteria) |
 |---|---|---|---|---|
 | `S0-01` | `#145` | Loại bỏ toàn bộ mã nguồn dự án cũ khỏi `main` | Thịnh (`@thinhlai06`) | Không còn `.sln`, `.csproj`, `src/`, `tests/`, `design-system/` cũ trên `main` |
-| `S0-02` | `#146` | Hợp nhất nhánh `docs/campusfind-foundation` vào `main` & cập nhật `README.md`, `CLAUDE.md`, hướng dẫn AI | Hiếu (`@dtc235140044`) | `main` chứa trọn bộ 89 tệp tài liệu CampusFind xanh Redocly & `0` emoji |
+| `S0-02` | `#146` | Hợp nhất nhánh `docs/campusfind-foundation` vào `main` & cập nhật `README.md`, `CLAUDE.md`, hướng dẫn AI | Hiếu (`@dtc235140044`) | `main` chứa `AGENTS.md` và 88 tệp trong `docs/` (89 tệp nền), Redocly đạt và `0` emoji |
 | `S0-03` | `#147` | Cập nhật `.github` templates, `CODEOWNERS`, Branch Protection & tạo 21 GitHub Issues (`US-01..US-21`) | Dũng (`@phamdungx1303-dev`) | Cấm push trực tiếp `main`, đủ 21 issue gắn Milestone/Label/Assignee |
 | `S0-04` | `#148` | Cấp phát Neon PostgreSQL `campusfind`, Cloudflare R2 Private (tắt `r2.dev`), Render Free 512 MB & `.env.example` | Thịnh (`@thinhlai06`) | Biến môi trường sẵn sàng trên Render; gọi trực tiếp R2 trả `403`, không lộ secret |
 | `S0-05` | `#149` | Dựng khung Monorepo rỗng `backend/` (FastAPI) + `frontend/` (React) + Docker 512 MB & CI GitHub Actions | Quang Anh (`@dangquanganh-0909`) | `pytest`, `npm lint/test/build`, `redocly lint`, `check-no-emoji` & `docker build` xanh |
