@@ -60,16 +60,26 @@
     tags: [Claims]
     summary: Danh sách yêu cầu nhận đồ cá nhân kèm Phiếu nhận đồ nếu đã APPROVED
     operationId: listMyClaims
+    description: |
+      Chỉ các yêu cầu của chủ phiên. Xếp APPROVED trước khi phân trang, sau đó theo
+      created_at và id giảm dần. Phiếu chỉ có ở yêu cầu đã duyệt của người dùng
+      thông thường. Không cấp phiếu cho kiểm duyệt viên, kể cả khi là người nộp.
     parameters:
       - $ref: ../common/parameters.yaml#/parameters/Page
       - $ref: ../common/parameters.yaml#/parameters/PageSize
     responses:
       '200':
         description: Danh sách Claim của người dùng hiện tại.
+        headers:
+          Cache-Control:
+            schema:
+              const: 'private, no-store'
         content:
           application/json:
             schema:
               $ref: ../schemas/claims.yaml#/ClaimListResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
       '401':
         $ref: ../common/responses.yaml#/responses/Unauthorized
 

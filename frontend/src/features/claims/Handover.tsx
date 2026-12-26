@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { CheckCheck, Clock3, Handshake } from 'lucide-react'
+import { CheckCheck, Clock3 } from 'lucide-react'
 import { apiClient } from '../../shared/apiClient'
 import { ChainOfCustodyStrip, NoticeBanner } from '../../shared/components'
 import { vietnamTime } from '../reports/reportClient'
@@ -103,28 +103,4 @@ export function FinderHandoverCard({item}: {item:FinderItem}) {
       <HandoverForm item={item} desk={false} done={()=>setFinished(true)} />
     </>}
   </article>
-}
-
-export function FinderHandovers() {
-  const [items,setItems] = useState<FinderItem[]>()
-  const [error,setError] = useState(false)
-  useEffect(()=>{
-    const controller = new AbortController()
-    apiClient('/api/v1/me/finder-handovers',{signal:controller.signal,cache:'no-store'})
-      .then(response=>response.ok ? response.json() : Promise.reject())
-      .then(result=>setItems(result.items))
-      .catch(()=>{if(!controller.signal.aborted) setError(true)})
-    return ()=>controller.abort()
-  },[])
-  return <main className="finder-handovers">
-    <h1>Tin tôi đã đăng</h1>
-    <h2><Handshake size={22} aria-hidden="true" />Chờ bàn giao</h2>
-    {error ? <NoticeBanner tone="rust">Chưa tải được danh sách. <button onClick={()=>location.reload()}>Thử lại</button></NoticeBanner>
-      : !items ? <p role="status">Đang tải…</p>
-      : items.length===0 ? <p>Bạn không có món đồ nào đang chờ bàn giao.</p>
-      : <>
-        <p>Chỉ nhập mã khi gặp trực tiếp người nhận và đã đối chiếu món đồ.</p>
-        {items.map(item=><FinderHandoverCard key={item.claimId} item={item} />)}
-      </>}
-  </main>
 }

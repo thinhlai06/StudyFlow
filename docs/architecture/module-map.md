@@ -49,6 +49,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
   - `public_cards(report_ids) -> dict[UUID, dict]` trả các thẻ công khai của tin còn hoạt động.
   - `get_moderation_report_detail(report_id)`
   - `pickup_details(report_id) -> PickupDetails` chỉ mang thông tin nhận đồ theo cách lưu giữ, không mang số tủ hay ghi chú xác minh.
+  - `claim_cards(report_ids)` lấy thẻ tin nhặt theo lô, gồm lịch sử. `pickup_locations(report_ids)` chỉ đọc nơi nhận cho những yêu cầu đã duyệt đủ quyền xem phiếu.
   - `list_report_image_r2_keys(report_id) -> list[str]`
   - `get_dashboard_report_stats() -> DashboardReportStats`
 - `IReportStatusPort`:

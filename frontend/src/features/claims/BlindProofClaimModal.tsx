@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { ImagePlus, LockKeyhole, Send, ShieldCheck, X } from 'lucide-react'
 import { apiClient } from '../../shared/apiClient'
 import { AccessibleDialog, BlurredPrivacyImage, NoticeBanner } from '../../shared/components'
@@ -9,7 +9,7 @@ import { compressPhoto, type Detail } from '../reports/reportClient'
 import { PickupSlipBand, type PickupSlip } from './PickupSlipBand'
 import './claims.css'
 
-type Claim = {
+export type Claim = {
   id: string, status: keyof typeof StatusLabelMap.claim, foundReport: Card,
   proofText: string, moderatorNote: string | null, evidencePhotos: {id: string}[]
   isHandoverLocked: boolean, pickupSlip: PickupSlip | null
@@ -63,8 +63,9 @@ function Thumbnail({file, index, remove, busy}: {file: File, index: number, remo
 }
 
 function EvidenceForm({item, linked, claim, busy, setBusy, onChange}: {
-  item: Detail, linked?: string, claim?: Claim, busy: boolean, setBusy: (busy: boolean) => void, onChange: Change
+  item: Pick<Card, 'id' | 'categoryCode'>, linked?: string, claim?: Claim, busy: boolean, setBusy: (busy: boolean) => void, onChange: Change
 }) {
+  const field = useId()
   const [choices, setChoices] = useState<Card[]>()
   const [lost, setLost] = useState(linked ?? '')
   const [loadFailed, setLoadFailed] = useState(false)
@@ -134,13 +135,13 @@ function EvidenceForm({item, linked, claim, busy, setBusy, onChange}: {
       </NoticeBanner>}
     </>}
     <div>
-      <label htmlFor="proof-text">{claim ? 'Bằng chứng bổ sung' : 'Đặc điểm chỉ bạn biết'}</label>
-      <div className="proof-hints" id="proof-hints">{(hints[item.categoryCode] ?? hints.OTHER).map(h =>
+      <label htmlFor={field}>{claim ? 'Bằng chứng bổ sung' : 'Đặc điểm chỉ bạn biết'}</label>
+      <div className="proof-hints" id={field+'-hints'}>{(hints[item.categoryCode] ?? hints.OTHER).map(h =>
         <span key={h}>{h}</span>)}</div>
-      <textarea id="proof-text" value={proof} disabled={busy} rows={4} required maxLength={2000}
-        aria-describedby="proof-hints proof-count" placeholder={claim ? 'Trả lời câu hỏi của kiểm duyệt viên…' : 'Mô tả một dấu hiệu giúp đối chiếu với món đồ…'}
+      <textarea id={field} value={proof} disabled={busy} rows={4} required maxLength={2000}
+        aria-describedby={field+'-hints '+field+'-count'} placeholder={claim ? 'Trả lời câu hỏi của kiểm duyệt viên…' : 'Mô tả một dấu hiệu giúp đối chiếu với món đồ…'}
         onChange={e => setProof(e.target.value)} />
-      <div className="proof-count" id="proof-count">
+      <div className="proof-count" id={field+'-count'}>
         <span aria-live="polite">{['Cần chi tiết hơn','Khá rõ ràng','Chi tiết dễ đối chiếu'][level]}</span>
         <span>{count < minimum ? 'Tối thiểu ' + minimum + ' ký tự' : count + ' / 2000'}</span>
       </div>
@@ -182,7 +183,9 @@ function EvidenceImage({claimId, imageId, index}: {claimId: string, imageId: str
   return <BlurredPrivacyImage previewUrl={url} alt={'Bằng chứng số ' + (index+1)} isBlurred={false} renew={() => evidenceUrl(path)} />
 }
 
-function Submitted({item, claim, onChange}: {item: Detail, claim: Claim, onChange: Change}) {
+export function Submitted({item, claim, onChange, inline=false}: {
+  item: Pick<Card, 'id' | 'categoryCode'>, claim: Claim, onChange: Change, inline?: boolean
+}) {
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -198,12 +201,14 @@ function Submitted({item, claim, onChange}: {item: Detail, claim: Claim, onChang
   }
 
   return <section className="proof-record" aria-label="Yêu cầu của bạn">
-    <h2 tabIndex={-1}><LockKeyhole size={16} aria-hidden="true" />Yêu cầu của bạn</h2>
+    {!inline && <h2 tabIndex={-1}><LockKeyhole size={16} aria-hidden="true" />Yêu cầu của bạn</h2>}
     <strong role="status">{StatusLabelMap.claim[claim.status]}</strong>
-    {claim.status === 'APPROVED' && claim.pickupSlip &&
+    {!inline && claim.status === 'APPROVED' && claim.pickupSlip &&
       <PickupSlipBand slip={claim.pickupSlip} locked={claim.isHandoverLocked} />}
-    <p className="proof-sent">{claim.proofText}</p>
-    {!!claim.evidencePhotos.length && <div className="proof-saved">
+    {inline && claim.moderatorNote && ['REJECTED','REVOKED'].includes(claim.status) &&
+      <NoticeBanner tone="rust">{claim.moderatorNote}</NoticeBanner>}
+    {!inline && <p className="proof-sent">{claim.proofText}</p>}
+    {!inline && !!claim.evidencePhotos.length && <div className="proof-saved">
       {claim.evidencePhotos.map((image,index) => <EvidenceImage key={image.id} claimId={claim.id} imageId={image.id} index={index} />)}
     </div>}
     {claim.status === 'NEED_MORE_INFO' && <>
