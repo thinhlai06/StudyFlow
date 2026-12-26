@@ -138,6 +138,7 @@ ClaimListResponse:
 
 FinderHandoverItem:
   type: object
+  additionalProperties: false
   description: Dữ liệu tối giản cho Người nhặt (HELD_BY_FINDER) nhập mã xác nhận bàn giao — tuyệt đối không chứa handoverCode, proofText hay evidencePhotos (R2, R6).
   required:
     - claimId
@@ -171,6 +172,7 @@ FinderHandoverItem:
       minimum: 0
     maxHandoverAttempts:
       type: integer
+      const: 5
       example: 5
     isHandoverLocked:
       type: boolean
@@ -191,7 +193,7 @@ ConfirmHandoverRequest:
     handoverCode:
       type: string
       minLength: 6
-      maxLength: 8
+      pattern: '^[\s-]*([A-Za-z0-9][\s-]*){6}$'
       description: Cho phép nhập khoảng trắng/gạch ngang (VD `K7M 49P`); backend tự xóa ký tự ngăn cách và chuyển chữ hoa trước khi so `hmac.compare_digest`.
       example: K7M49P
     verifiedStudentId:
@@ -204,6 +206,7 @@ ConfirmHandoverRequest:
 
 ConfirmHandoverResponse:
   type: object
+  additionalProperties: false
   description: Phản hồi tối giản an toàn riêng tư sau khi xác nhận trao trả thành công (không lộ proofText hay ảnh chứng minh của Claimant cho Finder — R2).
   required:
     - claimId
@@ -217,12 +220,12 @@ ConfirmHandoverResponse:
       type: string
       format: uuid
     claimStatus:
-      $ref: '#/ClaimStatus'
+      const: HANDED_OVER
     foundReportId:
       type: string
       format: uuid
     foundReportStatus:
-      $ref: ./reports.yaml#/ReportStatus
+      const: RESOLVED
     linkedLostReportId:
       type: [string, 'null']
       format: uuid

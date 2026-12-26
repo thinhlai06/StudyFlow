@@ -1,9 +1,13 @@
+from pathlib import Path
 from secrets import token_hex
 from uuid import UUID, uuid4
 
 import pytest
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
+from alembic.script import ScriptDirectory
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import Session
 
 from app.config import Settings
@@ -101,3 +105,29 @@ def accounts(local_settings):
 def clients(accounts):
     account, guest = accounts
     return account(), account(), guest
+
+
+@pytest.fixture
+def isolated_accounts(accounts):
+    # Real commits from independent connections need an isolated, append-only audit log.
+    engine = accounts[1].app.state.engine
+    schema = "approval_" + uuid4().hex
+    scripts = ScriptDirectory(str(Path(__file__).resolve().parents[2] / "alembic"))
+
+    def use_schema(connection):
+        connection.exec_driver_sql(f"SET LOCAL search_path TO {schema}, public")
+
+    with engine.begin() as db:
+        db.exec_driver_sql(f"CREATE SCHEMA {schema}")
+        use_schema(db)
+        with Operations.context(MigrationContext.configure(db)):
+            for revision in reversed(list(scripts.walk_revisions())):
+                revision.module.upgrade()
+
+    event.listen(engine, "begin", use_schema)
+    try:
+        yield accounts
+    finally:
+        event.remove(engine, "begin", use_schema)
+        with engine.begin() as db:
+            db.exec_driver_sql(f"DROP SCHEMA {schema} CASCADE")

@@ -21,6 +21,7 @@ export type Queue = {
   meta: { page: number, totalItems: number, totalPages: number }
 }
 export type Dossier = {
+  handoverAttempts: number, handoverExpiresAt?: string | null,
   id: string, status: keyof typeof StatusLabelMap.claim, claimantName: string, claimantEmail: string,
   claimantPastRejections: number, claimantAccountCreatedAt: string, createdAt: string,
   evidencePhotos: {id: string, presignedUrl: string}[], moderatorNote?: string,

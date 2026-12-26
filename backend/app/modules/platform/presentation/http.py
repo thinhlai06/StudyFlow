@@ -28,7 +28,10 @@ def problem(status: int, **fields) -> JSONResponse:
 def register_errors(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     def domain_error(request: Request, error: DomainError):
-        return problem(error.status, detail=str(error), code=error.code)
+        extra = {}
+        if error.remaining_attempts is not None:
+            extra["remainingAttempts"] = error.remaining_attempts
+        return problem(error.status, detail=str(error), code=error.code, **extra)
 
     @app.exception_handler(HTTPException)
     def http_error(request: Request, error: HTTPException):

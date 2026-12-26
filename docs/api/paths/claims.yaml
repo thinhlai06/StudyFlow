@@ -84,6 +84,10 @@
     responses:
       '200':
         description: Danh sách hồ sơ đang chờ Người nhặt nhập mã bàn giao.
+        headers:
+          Cache-Control:
+            schema:
+              const: 'private, no-store'
         content:
           application/json:
             schema:
@@ -200,6 +204,8 @@
     description: |
       Chuẩn hóa `handoverCode` (xóa khoảng trắng/gạch ngang, chuyển chữ hoa) trước khi so bằng `hmac.compare_digest`.
       Khi mã sai, server bắt buộc commit `handover_attempts += 1` trước khi trả `400` (còn lượt) hoặc `423 Locked` (đủ 5 lần).
+      Trả số lượt còn lại trong `remainingAttempts`. Từ chối người nộp trước khi xét trạng thái. Ưu tiên trạng thái không phù hợp, khóa, quá hạn rồi mới kiểm tra thẻ và mã.
+      Chỉ tính lượt sai sau khi đã xác minh thẻ tại quầy. Ở đúng mốc hết hạn vẫn được xác nhận. Lỗi quá hạn có mã `HANDOVER_EXPIRED`.
       Trả `ConfirmHandoverResponse` tối giản — tuyệt đối không lộ `proofText` hay `evidencePhotos` của Claimant cho Finder (R2).
     operationId: confirmHandover
     security:

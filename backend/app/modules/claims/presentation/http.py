@@ -70,6 +70,22 @@ def register_claims(app: FastAPI, image_route):
                 [i.file for i in evidenceImages or []],
             )
 
+    @app.get("/api/v1/me/finder-handovers")
+    def finder_handovers(request: Request, response: Response):
+        user = viewer(request)
+        private(response)
+        with app.state.handover_session() as service:
+            return service.list_finder_handovers(user.id)
+
+    @app.post(ROOT + "/confirm-handover")
+    def confirm_handover(
+        claim_id: UUID, request: Request, response: Response, data: dict | None = None
+    ):
+        user = app.state.writer(request)
+        private(response)
+        with app.state.handover_session() as service:
+            return service.confirm(user, claim_id, data or {})
+
     @app.post(ROOT + "/withdraw")
     def withdraw(claim_id: UUID, request: Request, response: Response):
         user = app.state.writer(request)

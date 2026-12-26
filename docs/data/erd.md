@@ -208,3 +208,5 @@ US-12 tạo `claims` và `claim_evidence_images`. Một yêu cầu tham chiếu 
 US-13 dùng các liên kết hiện có giữa báo cáo, yêu cầu, ảnh, người dùng và cặp khớp. Mỗi quyết định trên yêu cầu ghi cả mã yêu cầu và mã tin nhặt trong nhật ký. Không thêm bảng hay cột.
 
 US-14 dùng chỉ mục duy nhất có điều kiện của US-12 cùng khóa dòng tin nhặt để chỉ duyệt một người. Giao dịch cập nhật yêu cầu, tin, thông báo và nhật ký. Phiếu được dựng khi đọc từ yêu cầu đã duyệt và nơi giữ đồ, không lưu thêm bảng.
+
+US-15 khóa toàn bộ tin liên quan theo mã tăng dần trước khi khóa yêu cầu. Khi tin mất còn mở, các yêu cầu chưa được duyệt cùng liên kết được rút trong giao dịch bàn giao. Bỏ trạng thái trước tạm giữ khi rút hoặc tự đóng. Giữ nguyên các yêu cầu đã được duyệt trên món khác.

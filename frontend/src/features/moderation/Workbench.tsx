@@ -3,6 +3,7 @@ import { ArrowLeft, BadgeCheck, ChevronRight, Clock3, History, Images, LockKeyho
 import { AccessibleDialog, BlurredPrivacyImage, ChainOfCustodyStrip, NoticeBanner } from '../../shared/components'
 import { reportLabel, StatusLabelMap } from '../../shared/StatusLabelMap'
 import { photoUrl } from '../reports/reportClient'
+import { HandoverForm } from '../claims/Handover'
 import { apiClient } from '../../shared/apiClient'
 import { failure, localTime, review, type Case, type Decision, type Dossier, type Entry, type Queue, type Tab } from './review'
 import './workbench.css'
@@ -214,7 +215,7 @@ function Compare({original,evidence,note,close}: {original:ReactNode, evidence:R
 
 function Desk({initial}: {initial:Case}) {
   const [item,setItem] = useState(initial)
-  const [selected,setSelected] = useState(initial.claims[0]?.id)
+  const [selected,setSelected] = useState(() => initial.claims.find(c=>c.status==='APPROVED')?.id ?? initial.claims[0]?.id)
   const [seen,setSeen] = useState(() => new Set([selected]))
   const [index,setIndex] = useState(0)
   const [evidenceIndex,setEvidenceIndex] = useState(0)
@@ -244,6 +245,12 @@ function Desk({initial}: {initial:Case}) {
     setEvidenceIndex(0)
     setSeen(new Set([...seen,id]))
     setNotice('')
+  }
+  function handedOver() {
+    setItem(current=>({...current,status:'RESOLVED',auditLogCount:current.auditLogCount+1,
+      claims:current.claims.map(c=>({...c,status:c.status==='APPROVED' ? 'HANDED_OVER'
+        : c.status==='ON_HOLD' ? 'AUTO_CLOSED' : c.status}))}))
+    setNotice('Đã bàn giao đồ và thông báo cho hai bên.')
   }
   function update(result: Case) {
     setItem(result)
@@ -303,6 +310,12 @@ function Desk({initial}: {initial:Case}) {
                 <ZoomIn size={16} aria-hidden="true" />Phóng to</button>}
             </div>
           </div>}
+          {claim.status==='APPROVED' && claim.handoverExpiresAt && <HandoverForm key={claim.id}
+            item={{claimId:claim.id,handoverAttempts:claim.handoverAttempts,maxHandoverAttempts:5,
+              isHandoverLocked:claim.handoverAttempts>=5,handoverExpiresAt:claim.handoverExpiresAt}}
+            onAttempts={count=>setItem(current=>({...current,claims:current.claims.map(c=>
+              c.id===claim.id ? {...c,handoverAttempts:count} : c)}))}
+            desk={item.handoverMode==='DROPPED_AT_DESK'} done={handedOver} />}
           {canReview(claim) && <div className="review-actions">
             <button className="cf-action review-approve" onClick={() => setModal('approve')}>
               <BadgeCheck size={18} aria-hidden="true" />Phê duyệt trao trả</button>

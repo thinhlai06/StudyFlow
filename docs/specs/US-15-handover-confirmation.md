@@ -38,6 +38,10 @@ Là kiểm duyệt viên (tại quầy) hoặc người nhặt đang giữ đồ
 
 ## Dữ liệu & Luật áp dụng
 
+- Kiểm tra lại tập tin nhặt liên quan sau khi lấy khóa. Nếu xuất hiện liên kết mới ngoài tập khóa thì hoàn tác và đọc lại trước khi thay đổi dữ liệu. Khi chủ tin tự đánh dấu đã tìm thấy, xử lý `LostReportResolvedEvent` sau giao dịch để tự rút các yêu cầu liên kết còn mở theo sơ đồ trạng thái.
+- Chỉ tính lần sai sau khi đã kiểm tra quyền, trạng thái, khóa, thời hạn và xác nhận thẻ tại quầy. Mã thiếu hoặc sai định dạng sau bước này cũng là một lần sai. Ghi chú tùy chọn tối đa 500 ký tự, không cho ghi mã vừa dùng vào nhật ký. Xóa mã đã dùng, không đưa mã vào thông báo.
+- Phản hồi trả `linkedLostReportResolved=true` chỉ khi chính giao dịch này giải quyết tin mất. Nếu không có liên kết, không trả trường mã tin mất. Người nhặt xem danh sách cần bàn giao tại `/me`.
+
 - Bảng `claims`, `reports`, `audit_logs`, `notifications`; thực thi `R2`, `R4`, `R5`, `R6`, `R7`.
 
 ## Giao diện
