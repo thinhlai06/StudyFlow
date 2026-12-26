@@ -9,6 +9,7 @@ from .domain.catalog import Category, LocationGraph, Zone, category_affinity
 
 __all__ = [
     "Category",
+    "DashboardReportStats",
     "ICampusCatalogPort",
     "IClaimParticipationPort",
     "IImageFeaturePort",
@@ -123,6 +124,16 @@ class PickupDetails:
     preferred_meetup_note: str | None
 
 
+@dataclass(frozen=True)
+class DashboardReportStats:
+    opened: int
+    awaiting: int
+    resolved: int
+    total_found: int
+    by_category: list[dict]
+    by_zone: list[dict]
+
+
 class IReportReadPort(Protocol):
     def pickup_details(self, report_id: UUID) -> PickupDetails: ...
     def claim_cards(self, report_ids: list[UUID]) -> dict[UUID, dict]: ...
@@ -148,7 +159,7 @@ class IReportReadPort(Protocol):
     ) -> tuple[ReviewReport, list[OriginalImage], Category, str | None]: ...
     def linked_lost_reports(self, report_ids: list[UUID]) -> dict[UUID, LinkedLost]: ...
     def list_report_image_r2_keys(self, report_id: UUID) -> list[str]: ...
-    def get_dashboard_report_stats(self): ...
+    def get_dashboard_report_stats(self) -> DashboardReportStats: ...
 
 
 class IReportStatusPort(Protocol):

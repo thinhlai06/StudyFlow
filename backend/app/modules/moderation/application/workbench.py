@@ -10,7 +10,14 @@ from app.modules.platform.ports import (
 )
 from app.modules.reports.ports import IReportReadPort
 
-from ..domain.policy import alert_for, decision_reason, history, instant, overdue
+from ..domain.policy import (
+    alert_for,
+    decision_reason,
+    history,
+    instant,
+    overdue,
+    recovery_rate,
+)
 from .removal import Removal
 
 
@@ -71,6 +78,20 @@ class Workbench:
         self.users, self.matches, self.audit = users, matches, audit
         self.storage, self.clock, self.work = storage, clock, work
         self.removal = removal
+
+    def dashboard(self):
+        reports = self.reports.get_dashboard_report_stats()
+        claims = self.claims.get_dashboard_claim_stats(self.clock.now_utc())
+        return {
+            "openReportsCount": reports.opened,
+            "pendingClaimsCount": claims.pending,
+            "awaitingHandoverCount": reports.awaiting,
+            "overdueHandoverCount": claims.overdue,
+            "resolvedReportsCount": reports.resolved,
+            "recoveryRatePercent": recovery_rate(reports.resolved, reports.total_found),
+            "byCategory": reports.by_category,
+            "byZone": reports.by_zone,
+        }
 
     def queue(self, tab, page, size):
         total, rows = self.claims.list_queue_grouped_by_found(tab, page, size)

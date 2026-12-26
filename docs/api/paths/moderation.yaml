@@ -269,9 +269,14 @@
     tags: [Moderation]
     summary: Thống kê tổng quan cho Kiểm duyệt viên (US-18)
     operationId: getModeratorDashboard
+    description: Chỉ kiểm duyệt viên. Tổng hợp toàn trường tại cùng một thời điểm, không trả hồ sơ cá nhân.
     responses:
       '200':
         description: Các chỉ số vận hành, tỷ lệ trao trả, hàng đợi quá hạn 72h và phân bố theo khu vực/danh mục.
+        headers:
+          Cache-Control:
+            schema:
+              const: 'private, no-store'
         content:
           application/json:
             schema:

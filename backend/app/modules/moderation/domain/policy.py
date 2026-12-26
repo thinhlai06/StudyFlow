@@ -1,7 +1,15 @@
 import re
 from datetime import UTC, datetime, timedelta, timezone
+from decimal import ROUND_HALF_UP, Decimal
 
 from app.modules.platform.ports import ConflictError, DomainError
+
+
+def recovery_rate(resolved: int, total: int) -> float:
+    if total == 0:
+        return 0.0
+    percent = Decimal(resolved * 100) / total
+    return float(percent.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
 def decision_reason(value):

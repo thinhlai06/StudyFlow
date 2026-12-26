@@ -189,6 +189,12 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 - US-16 ghi từng khóa ảnh duy nhất vào hàng đợi và xóa hàng ảnh tương ứng trong cùng giao dịch để ngừng cấp URL. Với tin nhặt, bao gồm ảnh bằng chứng cả ở yêu cầu đã kết thúc. Với tin mất, chỉ xóa ảnh tin mất. Sau commit, xóa đúng các hàng đợi đã xử lý thành công theo ID. Nếu kho lỗi, giữ hàng, tăng `retry_count` và ghi `last_attempt_at`. Trạng thái `REMOVED` ngăn gỡ lặp ở v1.0.
   - **Index:** `idx_cleanup_created (created_at ASC)`.
 
+## Thống kê cho kiểm duyệt viên (US-18)
+
+Đọc cùng một ảnh chụp dữ liệu, không lưu bảng tổng hợp. Đếm tin đang mở hoặc đang xác minh của cả hai loại. Chỉ tin nhặt được dùng để tính số chờ bàn giao, số đã trao trả và tỷ lệ đã trao trả trên tổng tin nhặt chưa bị gỡ. Cả hai phân bố loại tin đã gỡ, giữ đủ tám dòng theo `sort_order`. Tin chưa xác định khu vực vẫn đóng góp vào danh mục.
+
+Đếm từng yêu cầu chờ duyệt hoặc chờ bổ sung, không đếm yêu cầu tạm giữ. Chỉ yêu cầu đã duyệt có `handover_expires_at < now_utc` mới quá hạn. Thống kê toàn trường không chứa mã bàn giao hay dữ liệu nhận dạng.
+
 ## Quyền đọc chi tiết (US-07)
 
 `isOwner` và `canSubmitClaim` được tính từ phiên hiện hành, chủ tin, loại và trạng thái báo cáo. Không lưu các cờ này trong bảng. Chỉ chính chủ nhận `ownerDetails` qua API chi tiết thông thường.

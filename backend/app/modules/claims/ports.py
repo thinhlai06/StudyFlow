@@ -44,6 +44,12 @@ class Evidence:
     sort_order: int
 
 
+@dataclass(frozen=True)
+class DashboardClaimStats:
+    pending: int
+    overdue: int
+
+
 class IClaimQueryPort(Protocol):
     def linked_found_ids(self, lost_id: UUID) -> set[UUID]: ...
     def require_independent(self, found_id: UUID, reporter_id: UUID) -> None: ...
@@ -55,7 +61,7 @@ class IClaimQueryPort(Protocol):
         self, status_tab, page, page_size
     ) -> tuple[int, list[QueueGroup]]: ...
     def list_finder_handovers(self, finder_user_id: UUID): ...
-    def get_dashboard_claim_stats(self, now_utc): ...
+    def get_dashboard_claim_stats(self, now_utc: datetime) -> DashboardClaimStats: ...
 
 
 class IClaimResolutionPort(Protocol):

@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from app.modules.platform.ports import ConflictError
 
 from ..domain.policy import independent
-from ..ports import Evidence, QueueGroup, ReviewClaim
+from ..ports import DashboardClaimStats, Evidence, QueueGroup, ReviewClaim
 from .repository import ClaimRepository
 
 # One read-only projection for grouping, precedence and pagination before loading dossiers.
@@ -57,6 +57,17 @@ class ReviewRepository(ClaimRepository):
     def __init__(self, db, moderator_id):
         super().__init__(db)
         self.moderator_id = moderator_id
+
+    def get_dashboard_claim_stats(self, now_utc) -> DashboardClaimStats:
+        counts = self.db.execute(
+            text("""
+                SELECT count(*) FILTER (WHERE status IN ('PENDING','NEED_MORE_INFO')),
+                       count(*) FILTER (WHERE status='APPROVED' AND handover_expires_at < :now)
+                FROM claims
+            """),
+            {"now": now_utc},
+        ).one()
+        return DashboardClaimStats(*counts)
 
     def require_independent(self, found_id, reporter_id):
         independent(
