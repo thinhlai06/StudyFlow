@@ -66,4 +66,18 @@ def register_moderation(app: FastAPI):
         with open_board(request, response) as service:
             return service.decide(claim_id, (payload or {}).get("reason"), ask=False)
 
+    @router.post("/claims/{claim_id}/revoke")
+    def revoke(
+        claim_id: UUID, request: Request, response: Response, payload: Payload = None
+    ):
+        with open_board(request, response) as service:
+            return service.revoke(claim_id, (payload or {}).get("reason"))
+
+    @router.post("/reports/{report_id}/remove")
+    def remove(
+        report_id: UUID, request: Request, response: Response, payload: Payload = None
+    ):
+        with open_board(request, response) as service:
+            return service.remove(report_id, (payload or {}).get("reason"))
+
     app.include_router(router)

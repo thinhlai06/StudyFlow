@@ -173,6 +173,10 @@
     tags: [Moderation]
     summary: Thu hồi phê duyệt (REVOKED) và tự động khôi phục các Claim ON_HOLD về pre_hold_status (R7)
     operationId: revokeClaimApproval
+    description: |
+      Yêu cầu kiểm duyệt viên độc lập. Chỉ thu hồi khi yêu cầu đã duyệt và tin đang chờ bàn giao,
+      kể cả khi mã hết hạn hoặc bị khóa. Hủy mã, giữ câu hỏi khi khôi phục các yêu cầu tạm giữ.
+      Trả hồ sơ sau cập nhật. Trạng thái không phù hợp trả 409.
     security:
       - accessCookie: []
         csrfHeader: []
@@ -207,6 +211,11 @@
     tags: [Moderation]
     summary: Gỡ báo cáo vi phạm (REMOVED), chuyển Claim mở sang CANCELLED (nếu FOUND) hoặc unlink LOST và xếp hàng đợi xóa ảnh R2 (R7, R9)
     operationId: removeReport
+    description: |
+      Kiểm duyệt viên độc lập có thể gỡ cả tin đã đóng hoặc đã trả. Gỡ lần hai trả 409.
+      Gỡ tin nhặt hủy các yêu cầu mở và dọn cả ảnh bằng chứng. Gỡ tin mất chỉ ngắt liên kết
+      với yêu cầu. Phản hồi công khai không có ảnh, thông tin chủ tin hay quyền gửi yêu cầu.
+      Thử xóa tệp sau khi giao dịch đã ghi hàng đợi. Lỗi kho lưu trữ sẽ được thử lại.
     security:
       - accessCookie: []
         csrfHeader: []

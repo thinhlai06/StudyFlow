@@ -44,7 +44,13 @@ Là kiểm duyệt viên, tôi muốn thu hồi quyết định phê duyệt đ�
 - Bảng `reports`, `claims`, `audit_logs`, `notifications`, `storage_cleanup_queue`.
 - Tuân thủ `R5`, `R7`, `R9`, `R11`.
 
+- Cả hai thao tác yêu cầu kiểm duyệt viên độc lập, CSRF hợp lệ và lý do đã bỏ khoảng trắng hai đầu. Không gửi lý do nội bộ trong thông báo. Thu hồi được cả khi mã hết hạn hoặc khóa.
+- Khi gỡ tin mất, lấy danh sách các tin nhặt liên quan, khóa đầy đủ theo thứ tự tăng dần rồi đọc lại. Nếu phát sinh liên kết chưa khóa, kết thúc giao dịch và lấy lại toàn bộ khóa theo R5 trước khi sửa yêu cầu.
+- Gỡ tin nhặt vô hiệu hóa mã và xóa trạng thái tạm giữ trên yêu cầu bị hủy. Gỡ hàng ảnh trong giao dịch ghi hàng đợi để không ký URL mới khi xóa tệp lỗi. URL đã cấp có thể còn hiệu lực đến khi xóa thành công hoặc hết hạn.
+
 ## Giao diện
+
+- Cho phép gỡ ngay từ chi tiết tin với kiểm duyệt viên độc lập, kể cả tin mất hoặc tin chưa có yêu cầu. Cảnh báo hậu quả trước khi xác nhận. Hủy rồi mở lại phải nhập lý do mới.
 
 - Tích hợp ngay trong Bàn kiểm duyệt 2 cột (`docs/ux/ui-ux-spec.md` mục 4.4); sau khi thu hồi duyệt, `ChainOfCustodyStrip` tự lùi về chặng `Đối chiếu` và Audit Dialog ghi mốc giờ `HH:mm` bằng tiếng Việt tự nhiên.
 

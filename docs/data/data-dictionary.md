@@ -185,6 +185,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
   - **Indexes:** `idx_audit_report (report_id, created_at DESC)`, `idx_audit_entity (entity_type, entity_id, created_at DESC)`.
 - **`storage_cleanup_queue` (Module `platform`):**
   - `id UUID PK`, `r2_key VARCHAR(255) NOT NULL`, `reason VARCHAR(40) NOT NULL` (`'IMAGE_DELETED'`, `'REPORT_REMOVED'`, `'PII_30D_PURGE'`), `retry_count INT NOT NULL DEFAULT 0 CHECK (retry_count >= 0)`, `created_at TIMESTAMPTZ NOT NULL`, `last_attempt_at TIMESTAMPTZ NULL`.
+- US-16 ghi từng khóa ảnh duy nhất vào hàng đợi và xóa hàng ảnh tương ứng trong cùng giao dịch để ngừng cấp URL. Với tin nhặt, bao gồm ảnh bằng chứng cả ở yêu cầu đã kết thúc. Với tin mất, chỉ xóa ảnh tin mất. Sau commit, xóa đúng các hàng đợi đã xử lý thành công theo ID. Nếu kho lỗi, giữ hàng, tăng `retry_count` và ghi `last_attempt_at`. Trạng thái `REMOVED` ngăn gỡ lặp ở v1.0.
   - **Index:** `idx_cleanup_created (created_at ASC)`.
 
 ## Quyền đọc chi tiết (US-07)

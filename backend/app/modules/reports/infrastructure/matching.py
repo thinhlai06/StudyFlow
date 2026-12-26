@@ -43,6 +43,15 @@ class MatchingReports:
             self.zones.get(row.zone_code),
         )
 
+    def list_report_image_r2_keys(self, report_id):
+        rows = self.db.execute(
+            text("""
+            SELECT orig_r2_key, blur_r2_key FROM report_images WHERE report_id=:id
+        """),
+            {"id": report_id},
+        )
+        return [key for row in rows for key in row if key]
+
     def linked_lost_reports(self, report_ids):
         if not report_ids:
             return {}

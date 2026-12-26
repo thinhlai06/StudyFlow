@@ -25,7 +25,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 - `IDomainEventBus`: `publish(event)`, `subscribe(event_type, handler)` *(sự kiện: `ReportPublishedEvent`, `LostReportResolvedEvent`)*
 - `IAuditLogger`: `record(actor_id: UUID | None, actor_role: str, action: str, entity_type: str, entity_id: UUID, report_id: UUID | None, reason: str | None, metadata: dict)`
 - `IAuditLogReader`: `list_by_report(report_id: UUID) -> list[AuditLogRecord]`, `count_by_report(report_id: UUID) -> int`
-- `IStorageCleanupQueue`: `enqueue(r2_keys: list[str], reason: str)`, `fetch_pending(limit: int, max_retries: int = 5)`, `mark_deleted(ids: list[UUID])`, `record_failure(id: UUID, now_utc: datetime)`
+- `IStorageCleanupQueue`: `enqueue(r2_keys: list[str], reason: str) -> list[UUID]`, `fetch_pending(limit: int, max_retries: int = 5)`, `mark_deleted(ids: list[UUID])`, `record_failure(id: UUID, now_utc: datetime)`
 
 ### `auth/ports.py`
 - `ICurrentUser`: `get_optional() -> AuthenticatedUser | None`, `require_user() -> AuthenticatedUser`, `require_moderator() -> AuthenticatedUser`
@@ -69,6 +69,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
 - `IClaimQueryPort`:
   - `require_independent(found_id, reporter_id)` chặn người tham gia xử lý hồ sơ của chính mình. Truy vấn nhóm hàng đợi chỉ đọc thông tin từ các bảng liên quan để lọc, sắp xếp và phân trang trong một lần truy vấn. Dữ liệu trả qua cổng là các đối tượng bất biến.
   - `list_claims_for_found_report(found_id)`
+  - `linked_found_ids(lost_id) -> set[UUID]` (gồm cả yêu cầu đã kết thúc để khóa đủ tin trước khi gỡ liên kết)
   - `count_past_rejections(user_id) -> int`
   - `list_queue_grouped_by_found(status_tab, page, page_size)`
   - `list_finder_handovers(finder_user_id) -> list[FinderHandoverItem]` *(phục vụ `GET /api/v1/me/finder-handovers` — không lộ `handover_code` hay `proof_text`)*
@@ -77,7 +78,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
   - `approve_claim(claim_id, moderator_id, note)`
   - `request_more_info(claim_id, moderator_id, question)`
   - `reject_claim(claim_id, moderator_id, reason)`
-  - `revoke_approval(claim_id, moderator_id, reason)`
+  - `revoke_approval(claim_id, moderator_id, reason) -> UUID` (trả mã định danh tin nhặt)
   - `cancel_all_open_claims_for_removed_report(found_id, moderator_id, reason) -> list[str]` *(trả danh sách R2 key `claim_evidence_images` cần đưa vào `storage_cleanup_queue`)*
   - `unlink_removed_lost_report(lost_id)`
   - `collect_evidence_r2_keys_for_reports(report_ids: list[UUID]) -> list[str]` *(CR-01 dọn ảnh sau 30 ngày)*

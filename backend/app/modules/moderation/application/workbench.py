@@ -10,7 +10,8 @@ from app.modules.platform.ports import (
 )
 from app.modules.reports.ports import IReportReadPort
 
-from ..domain.policy import alert_for, history, instant, overdue
+from ..domain.policy import alert_for, decision_reason, history, instant, overdue
+from .removal import Removal
 
 
 def queue_item(row, tab, now):
@@ -59,6 +60,7 @@ class Workbench:
         storage: IFileStorage,
         clock: IClock,
         work: IUnitOfWork,
+        removal: Removal,
     ):
         self.actor, self.claims, self.decisions, self.reports = (
             actor,
@@ -68,6 +70,7 @@ class Workbench:
         )
         self.users, self.matches, self.audit = users, matches, audit
         self.storage, self.clock, self.work = storage, clock, work
+        self.removal = removal
 
     def queue(self, tab, page, size):
         total, rows = self.claims.list_queue_grouped_by_found(tab, page, size)
@@ -224,6 +227,14 @@ class Workbench:
 
     def approve(self, ident, note):
         return self._apply(self.decisions.approve_claim, ident, note)
+
+    def revoke(self, ident, reason):
+        return self._apply(
+            self.decisions.revoke_approval, ident, decision_reason(reason)
+        )
+
+    def remove(self, ident, reason):
+        return self.removal.remove(self.actor, ident, decision_reason(reason))
 
     def _apply(self, action, ident, reason):
         with self.work:

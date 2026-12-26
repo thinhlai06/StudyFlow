@@ -308,6 +308,7 @@ ApproveClaimRequest:
       maxLength: 500
 
 ModerationReasonRequest:
+  description: Lý do dài 10 đến 1000 ký tự sau khi bỏ khoảng trắng hai đầu. Lỗi trả 400.
   type: object
   required: [reason]
   properties:
