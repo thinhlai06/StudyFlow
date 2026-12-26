@@ -22,8 +22,10 @@ from app.modules.auth.infrastructure.security import (
     local_secret,
 )
 from app.modules.auth.presentation.http import check_write, register_auth
+from app.modules.claims.application.handover import Handover
 from app.modules.claims.application.review import ClaimReview
 from app.modules.claims.application.service import Claims
+from app.modules.claims.infrastructure.handover import HandoverRepository
 from app.modules.claims.infrastructure.repository import ClaimRepository
 from app.modules.claims.infrastructure.review import ReviewRepository
 from app.modules.claims.presentation.http import register_claims
@@ -41,7 +43,11 @@ from app.modules.notifications.infrastructure.repository import (
     NotificationRepository,
 )
 from app.modules.notifications.presentation.http import register_notifications
-from app.modules.platform.events import DomainEventBus, ReportPublishedEvent
+from app.modules.platform.events import (
+    DomainEventBus,
+    LostReportResolvedEvent,
+    ReportPublishedEvent,
+)
 from app.modules.platform.infrastructure.database import (
     AuditRepo,
     SqlAlchemyUnitOfWork,
@@ -288,6 +294,27 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 (OSError, SQLAlchemyError),
             )
 
+    @contextmanager
+    def handover_session():
+        if engine is None:
+            raise HTTPException(503)
+        with Session(engine) as db:
+            clock = app.state.clock
+            yield Handover(
+                HandoverRepository(db),
+                SqlAlchemyUnitOfWork(db),
+                ReportRepository(db),
+                AuditRepo(db, clock),
+                notifications(db),
+                clock,
+            )
+
+    def lost_resolved(event):
+        with handover_session() as service:
+            service.on_lost_resolved(event)
+
+    app.state.events.subscribe(LostReportResolvedEvent, lost_resolved)
+    app.state.handover_session = handover_session
     app.state.claim_session = claim_session
     register_claims(app, ImageRoute)
 

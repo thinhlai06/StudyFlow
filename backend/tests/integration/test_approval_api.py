@@ -1,45 +1,15 @@
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from threading import Barrier
 from uuid import uuid4
 
 import pytest
-from alembic.migration import MigrationContext
-from alembic.operations import Operations
-from alembic.script import ScriptDirectory
 from sqlalchemy import event, text
 from test_claims_api import CLAIMS, REPORTS, mod, notices, post, publish
 from test_moderation_api import ACTION, QUESTION, QUEUE, REPORT
 
 from app.modules.platform.infrastructure.database import AuditRepo
-
-
-@pytest.fixture
-def isolated_accounts(accounts):
-    # Real commits from independent connections need an isolated, append-only audit log.
-    engine = accounts[1].app.state.engine
-    schema = "approval_" + uuid4().hex
-    scripts = ScriptDirectory(str(Path(__file__).resolve().parents[2] / "alembic"))
-
-    def use_schema(connection):
-        connection.exec_driver_sql(f"SET LOCAL search_path TO {schema}, public")
-
-    with engine.begin() as db:
-        db.exec_driver_sql(f"CREATE SCHEMA {schema}")
-        use_schema(db)
-        with Operations.context(MigrationContext.configure(db)):
-            for revision in reversed(list(scripts.walk_revisions())):
-                revision.module.upgrade()
-
-    event.listen(engine, "begin", use_schema)
-    try:
-        yield accounts
-    finally:
-        event.remove(engine, "begin", use_schema)
-        with engine.begin() as db:
-            db.exec_driver_sql(f"DROP SCHEMA {schema} CASCADE")
 
 
 def approve(client, ident, **data):

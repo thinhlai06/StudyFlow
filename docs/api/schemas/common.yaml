@@ -20,6 +20,11 @@ ProblemDetails:
     code:
       type: string
       example: CLAIM_CONCURRENT_CONFLICT
+    remainingAttempts:
+      type: integer
+      minimum: 0
+      maximum: 4
+      description: Số lần nhập mã bàn giao còn lại sau khi ghi nhận một lần sai. Bằng 0 khi mã đã bị khóa.
     errors:
       type: object
       additionalProperties:

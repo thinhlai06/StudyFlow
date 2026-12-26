@@ -256,6 +256,9 @@ class ReportRepository:
             {"id": ident, "now": now},
         )
 
+    def mark_resolved(self, report_id, resolved_at):
+        self.close(report_id, "RESOLVED", resolved_at)
+
     def close(self, ident, status, now):
         self.db.execute(
             text("""

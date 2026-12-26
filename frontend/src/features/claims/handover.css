@@ -1,0 +1,27 @@
+.finder-handovers { max-width: 720px; margin: 0 auto; padding: 24px 16px; color: var(--cf-ink); }
+.finder-handovers :is(h1,h2,p) { margin: 0; }
+.finder-handovers h1 { font-size: 25px; letter-spacing: -.025em; color: var(--cf-shell); }
+.finder-handovers h2 { display: flex; align-items: center; gap: 9px; margin: 22px 0 6px; font-size: 18px; color: var(--cf-teal-ink-2); }
+.finder-exchange { margin-top: 16px; padding: 18px; border: 1px solid var(--cf-rule); border-radius: var(--cf-radius-panel);
+  background: var(--cf-surface); display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; overflow-wrap: anywhere; }
+.finder-exchange > a { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 44px;
+  color: var(--cf-shell); text-decoration: none; font-size: 18px; font-weight: 700; }
+.finder-exchange > a:hover { text-decoration: underline; }
+.finder-exchange code { font: 13px var(--cf-font-mono); color: var(--cf-ink-2); }
+.finder-exchange p strong { margin-inline-start: 6px; }
+.handover { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; border-top: 1px solid var(--cf-rule); padding-top: 12px; }
+.handover-info, .handover-info time, .handover-card-check, .handover-entry { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.handover-info { justify-content: space-between; font-size: 13px; color: var(--cf-ink-2); }
+.handover-info strong { color: var(--cf-ochre-ink-2); }
+.handover-card-check { min-height: 44px; font-weight: 600; cursor: pointer; }
+.handover-card-check input { width: 20px; height: 20px; accent-color: var(--cf-teal); }
+.handover-entry input { flex: 1 1 130px; min-width: 0; min-height: 46px; padding: 8px 12px; font: 16px var(--cf-font-mono);
+  color: var(--cf-shell); background: var(--cf-surface); border: 1px solid var(--cf-ink-muted); border-radius: var(--cf-radius-control); }
+.handover-entry input::placeholder { font: 16px var(--cf-font-sans); color: var(--cf-ink-muted); }
+.handover-entry button { flex: 1 1 214px; min-height: 46px; }
+.handover-entry button:disabled { background: var(--cf-tint); color: var(--cf-ink-2); cursor: not-allowed; opacity: 1; }
+.review-proof > .handover { margin-top: auto; background: var(--cf-surface); }
+@media (max-width: 420px) {
+  .finder-exchange { padding: 14px; }
+  .handover-entry input { flex-basis: 100%; }
+}

@@ -144,7 +144,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 | `moderator_note` | `TEXT` | `NULL` | Câu hỏi bổ sung hoặc lý do từ chối/thu hồi gần nhất |
 | `handover_code` | `VARCHAR(6)` | `NULL` | Sinh khi `APPROVED` từ bộ 31 ký tự và đặt lại số lần thử về 0. Đặt `NULL` khi `REVOKED`. Chỉ trả cho `claimant_id` theo R6. Không chép vào thông báo hoặc nhật ký. |
 | `handover_expires_at` | `TIMESTAMPTZ` | `NULL` | `reviewed_at + 72 giờ` |
-| `handover_attempts` | `INT` | `NOT NULL DEFAULT 0, CHECK (handover_attempts >= 0)` | Khóa ở `>= 5` lần nhập sai |
+| `handover_attempts` | `INT` | `NOT NULL DEFAULT 0, CHECK (handover_attempts >= 0)` | Ghi từng lần sai trước khi trả lỗi, khóa từ lần thứ 5. Khi bàn giao xong giữ số lần thử và thời điểm bàn giao, xóa mã đã dùng. |
 | `reviewed_by_id` | `UUID` | `FK -> users.id ON DELETE SET NULL, NULL` | Kiểm duyệt viên ra quyết định |
 | `reviewed_at` / `handed_over_at` | `TIMESTAMPTZ` | `NULL` | Thời điểm xét và thời điểm bàn giao. Hỏi hoặc từ chối cập nhật người duyệt và thời điểm xét. Khi hỏi, `audit_logs.metadata.proofLength` là số ký tự trước khi bổ sung, không chứa bản sao bằng chứng. |
 | `created_at` / `updated_at` | `TIMESTAMPTZ` | `NOT NULL` | |
