@@ -52,6 +52,7 @@ test('pins one slip across tabs and places the handover only on the matching rep
   expect(screen.getByText(/Zalo/)).toBeTruthy()
   const input=await screen.findByLabelText('Mã 6 ký tự')
   expect(input.closest('article')?.textContent).toContain('FND-01')
+  expect(input.closest('article')?.textContent).toMatch(/chỉ nhập mã khi gặp trực tiếp/i)
   expect(input.closest('article')?.textContent).not.toContain('LST-01')
   expect(screen.getByText('Hải')).toBeTruthy()
   fireEvent.click(claims())

@@ -100,6 +100,7 @@ export function FinderHandoverCard({item}: {item:FinderItem}) {
     <ChainOfCustodyStrip type="FOUND" mode="HELD_BY_FINDER" status={finished ? 'RESOLVED' : 'AWAITING_HANDOVER'} />
     {finished ? <NoticeBanner tone="teal">Đã bàn giao đồ cho {item.claimantDisplayName}.</NoticeBanner> : <>
       <p>Người nhận <strong>{item.claimantDisplayName}</strong></p>
+      <NoticeBanner tone="ochre">Chỉ nhập mã khi gặp trực tiếp người nhận và đã đối chiếu món đồ.</NoticeBanner>
       <HandoverForm item={item} desk={false} done={()=>setFinished(true)} />
     </>}
   </article>
