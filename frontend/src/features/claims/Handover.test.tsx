@@ -21,6 +21,9 @@ function visit(responses:Response[],desk=false) {
   vi.stubGlobal('fetch',async (url:string,init:RequestInit={})=>{
     if(url==='/health')return Response.json({demoMode:false})
     if(url.endsWith('/auth/me'))return Response.json({role:desk?'MODERATOR':'USER',id:'user',fullName:'Thanh'})
+    if(url.includes('/me/reports'))return Response.json({items:[{id,title:item.foundTitle,caseCode:item.foundCaseCode,
+      type:'FOUND',handoverMode:'HELD_BY_FINDER',status:'AWAITING_HANDOVER',occurredAt:date}],meta:{page:1,totalPages:1,totalItems:1}})
+    if(url.includes('/me/claims'))return Response.json({items:[],meta:{page:1,totalPages:0,totalItems:0}})
     if(url.endsWith('/me/finder-handovers'))return Response.json({items:[item]})
     if(url.endsWith('/moderation/reports/'+id))return Response.json({
       id,title:item.foundTitle,caseCode:item.foundCaseCode,occurredAt:date,images:[],auditLogCount:1,

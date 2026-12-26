@@ -160,15 +160,23 @@ class MatchingReports:
     def public_cards(self, report_ids):
         return self._cards(report_ids, active_only=True)
 
-    def pickup_details(self, report_id):
-        row = self.db.execute(
+    def claim_cards(self, report_ids):
+        return self._cards(report_ids, active_only=False)
+
+    def pickup_locations(self, report_ids):
+        if not report_ids:
+            return {}
+        rows = self.db.execute(
             text("""
-            SELECT reporter_id,handover_mode,desk_name,finder_contact_info,preferred_meetup_note
-            FROM reports WHERE id=:id AND type='FOUND'
+            SELECT id,reporter_id,handover_mode,desk_name,finder_contact_info,preferred_meetup_note
+            FROM reports WHERE id=ANY(:ids) AND type='FOUND'
         """),
-            {"id": report_id},
-        ).one()
-        return PickupDetails(*row)
+            {"ids": report_ids},
+        )
+        return {r.id: PickupDetails(*r[1:]) for r in rows}
+
+    def pickup_details(self, report_id):
+        return self.pickup_locations([report_id])[report_id]
 
     def claim_card(self, report_id):
         return self._cards([report_id], active_only=False)[report_id]

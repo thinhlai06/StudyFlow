@@ -165,6 +165,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 - **Indexes bổ sung:**
   - `idx_claims_found_status (found_report_id, status, created_at ASC)`
   - `idx_claims_claimant (claimant_id, created_at DESC)`
+    - Trang cá nhân lọc theo người nộp trong phiên trước khi đếm. Ưu tiên yêu cầu đã duyệt, tiếp theo sắp xếp theo `created_at DESC, id DESC` rồi mới phân trang. Không lưu bản sao phiếu nhận đồ.
   - `idx_claims_lost_open (lost_report_id) WHERE lost_report_id IS NOT NULL AND status IN ('PENDING','NEED_MORE_INFO','ON_HOLD')`
 - **Delta `CR-01` (Chống spam Claim `429`):** Không thêm bảng/cột mới; truy vấn trực tiếp lịch sử bảng `claims` hỗ trợ bởi chỉ mục **`idx_claims_found_claimant_created (found_report_id, claimant_id, created_at DESC)`**.
 - **Bảng `claim_evidence_images`:**

@@ -70,6 +70,27 @@ def register_claims(app: FastAPI, image_route):
                 [i.file for i in evidenceImages or []],
             )
 
+    @app.get("/api/v1/me/claims")
+    def personal(
+        request: Request, response: Response, page: str = "1", pageSize: str = "20"
+    ):
+        user = viewer(request)
+        if not (
+            page.isascii()
+            and page.isdecimal()
+            and len(page) <= 19
+            and pageSize.isascii()
+            and pageSize.isdecimal()
+            and len(pageSize) <= 2
+            and 1 <= int(pageSize) <= 50
+            and 0 < int(page)
+            and (int(page) - 1) * int(pageSize) <= 2**63 - 1
+        ):
+            raise HTTPException(400)
+        private(response)
+        with app.state.claim_session() as service:
+            return service.personal(user, int(page), int(pageSize))
+
     @app.get("/api/v1/me/finder-handovers")
     def finder_handovers(request: Request, response: Response):
         user = viewer(request)

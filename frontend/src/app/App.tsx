@@ -1,5 +1,5 @@
 import { AuthPage } from '../features/auth/AuthPage'
-import { FinderHandovers } from '../features/claims/Handover'
+import { Tracking } from '../features/claims/Tracking'
 import { Matches } from '../features/matching/Matches'
 import { ModerationQueue, Workbench } from '../features/moderation/Workbench'
 import { ReportDetail } from '../features/reports/ReportDetail'
@@ -21,7 +21,7 @@ export function App() {
         : report ? <ReportDetail key={report[1]} id={report[1]} />
         : dossier ? <Workbench key={dossier[1]} id={dossier[1]} />
         : location.pathname === '/moderation/queue' ? <ModerationQueue />
-        : location.pathname === '/me' ? <FinderHandovers />
+        : location.pathname === '/me' ? <Tracking />
         : location.pathname === '/matches' ? <Matches /> : <PublicFeed />}
     </AppShell>}
   </>

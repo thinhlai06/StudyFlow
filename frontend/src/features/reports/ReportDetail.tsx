@@ -70,7 +70,7 @@ function PrivateInfo({item}: {item: Detail}) {
   </section>
 }
 
-function OwnerActions({item, onChange}: {item: Detail, onChange: (next: Detail) => void}) {
+export function OwnerActions({item, onChange}: {item: Pick<Detail, 'id' | 'type' | 'status'>, onChange: (next: Detail) => void}) {
   const [resolution, setResolution] = useState('')
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')

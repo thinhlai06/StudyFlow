@@ -142,8 +142,50 @@ class Claims:
             self.work.commit()
         return result
 
-    def _pickup_slip(self, row):
-        details = self.cards.pickup_details(row.found_report_id)
+    def personal(self, actor, page, size):
+        total, rows, images = self.repo.personal_page(actor.id, page, size)
+        cards = self.cards.claim_cards(list({r.found_report_id for r in rows}))
+        approved = [r for r in rows if self._can_show_slip(r, actor.role == "USER")]
+        locations = self.cards.pickup_locations([r.found_report_id for r in approved])
+        finders = self.users.get_by_ids(
+            list(
+                {
+                    d.reporter_id
+                    for d in locations.values()
+                    if d.handover_mode == "HELD_BY_FINDER"
+                }
+            )
+        )
+        slips = {
+            r.id: self._pickup_slip(r, locations[r.found_report_id], finders)
+            for r in approved
+        }
+        return {
+            "items": [
+                self._present(
+                    r, cards[r.found_report_id], images[r.id], slips.get(r.id)
+                )
+                for r in rows
+            ],
+            "meta": {
+                "page": page,
+                "pageSize": size,
+                "totalItems": total,
+                "totalPages": (total + size - 1) // size,
+            },
+        }
+
+    @staticmethod
+    def _can_show_slip(row, allowed):
+        return (
+            allowed
+            and row.status == "APPROVED"
+            and row.handover_code
+            and row.handover_expires_at
+        )
+
+    def _pickup_slip(self, row, details, finders=None):
+        # A list supplies the already loaded directory for this page.
         slip = {
             "handoverMode": details.handover_mode,
             "handoverCode": row.handover_code,
@@ -152,7 +194,11 @@ class Claims:
         if details.handover_mode == "DROPPED_AT_DESK":
             slip["deskName"] = details.desk_name
         else:
-            finder = self.users.get_by_id(details.reporter_id)
+            finder = (
+                self.users.get_by_id(details.reporter_id)
+                if finders is None
+                else finders[details.reporter_id]
+            )
             slip.update(
                 finderDisplayName=finder.full_name,
                 finderContactInfo=details.finder_contact_info,
@@ -164,23 +210,27 @@ class Claims:
         row = self.repo.get(ident)
         policy.require_owner(row, actor)
         slip = None
-        if (
-            include_slip
-            and row.status == "APPROVED"
-            and row.handover_code
-            and row.handover_expires_at
-        ):
-            slip = self._pickup_slip(row)
+        if self._can_show_slip(row, include_slip):
+            slip = self._pickup_slip(
+                row, self.cards.pickup_details(row.found_report_id)
+            )
+        return self._present(
+            row,
+            self.cards.claim_card(row.found_report_id),
+            self.repo.images(ident),
+            slip,
+        )
+
+    @staticmethod
+    def _present(row, card, images, slip):
         return {
-            "id": ident,
-            "foundReport": self.cards.claim_card(row.found_report_id),
+            "id": row.id,
+            "foundReport": card,
             "lostReportId": row.lost_report_id,
             "status": row.status,
             "proofText": row.proof_text,
             "moderatorNote": row.moderator_note,
-            "evidencePhotos": [
-                {"id": i.id, "sortOrder": i.sort_order} for i in self.repo.images(ident)
-            ],
+            "evidencePhotos": [{"id": i.id, "sortOrder": i.sort_order} for i in images],
             "handoverAttempts": row.handover_attempts,
             "isHandoverLocked": row.handover_attempts >= 5,
             "pickupSlip": slip,

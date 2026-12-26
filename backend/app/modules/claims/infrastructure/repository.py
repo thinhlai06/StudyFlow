@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
@@ -7,6 +9,36 @@ from app.modules.platform.ports import ConflictError, NotFoundError
 class ClaimRepository:
     def __init__(self, db):
         self.db = db
+
+    def personal_page(self, actor, page, size):
+        # Read one consistent snapshot across the page, evidence and pickup lookups.
+        self.db.execute(
+            text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        )
+        args = {"actor": actor, "skip": (page - 1) * size, "size": size}
+        total = self.db.scalar(
+            text("SELECT count(*) FROM claims WHERE claimant_id=:actor"), args
+        )
+        rows = self.db.execute(
+            text("""
+            SELECT id,found_report_id,lost_report_id,status,proof_text,moderator_note,
+                   handover_attempts,created_at,updated_at,handover_code,handover_expires_at
+            FROM claims WHERE claimant_id=:actor
+            ORDER BY (status='APPROVED') DESC,created_at DESC,id DESC LIMIT :size OFFSET :skip
+        """),
+            args,
+        ).all()
+        images = defaultdict(list)
+        if rows:
+            for image in self.db.execute(
+                text("""
+                SELECT claim_id,id,sort_order FROM claim_evidence_images
+                WHERE claim_id=ANY(:ids) ORDER BY sort_order
+            """),
+                {"ids": [r.id for r in rows]},
+            ):
+                images[image.claim_id].append(image)
+        return total, rows, images
 
     def parent(self, ident):
         found = self.db.scalar(

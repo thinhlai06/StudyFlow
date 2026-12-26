@@ -1,0 +1,36 @@
+.tracking {
+  max-width: 810px; margin-inline: auto; padding: 26px 18px 40px;
+  color: var(--cf-ink); overflow-wrap: anywhere;
+}
+.tracking :is(h1,h2,p) { margin: 0; }
+.tracking h1 { color: var(--cf-shell); font-size: 26px; letter-spacing: -.03em; }
+.tracking h2, .tracking .finder-exchange > a { font-size: 18px; color: var(--cf-shell); line-height: 1.45; }
+.tracking h2 a { color: inherit; text-decoration: none; display: flex; align-items: center; flex-wrap: wrap; min-height: 44px; }
+.tracking h2 a:hover { text-decoration: underline; }
+.tracking code:not(.pickup-code code) { font: 13px var(--cf-font-mono); color: var(--cf-ink-2); margin-right: 10px; }
+.tracking-tabs, .tracking-pages, .tracking-meta { display: flex; align-items: center; gap: 8px; }
+.tracking-tabs { margin: 20px 0 12px; border-radius: var(--cf-radius-control); background: var(--cf-tint); padding: 4px; gap: 2px; }
+.tracking-tabs button, .tracking-pages button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  color: var(--cf-shell); font: inherit; font-weight: 700; min-height: 44px; padding: 6px;
+  background: transparent; border: 0; border-radius: var(--cf-radius-control); cursor: pointer;
+}
+.tracking-tabs button { flex: 1; }
+.tracking-tabs [aria-pressed="true"] { background: var(--cf-shell); color: white; }
+.tracking-row, .tracking-ticket, .tracking .finder-exchange {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; padding: 14px 0 22px;
+  margin: 0; border: 0; border-bottom: 1px solid var(--cf-rule); border-radius: 0; background: transparent;
+}
+.tracking-row .proof-record { border: 0; padding: 0; }
+.tracking-meta { color: var(--cf-ink-2); flex-wrap: wrap; gap: 6px 16px; }
+.tracking-meta strong { color: var(--cf-indigo-ink); margin-inline-start: auto; }
+.tracking .cf-chain { margin-block: 6px; }
+.tracking-pages { margin-top: 20px; justify-content: space-between; }
+.tracking-pages button:disabled { color: var(--cf-ink-muted); cursor: default; }
+.tracking-empty { display: grid; justify-items: center; text-align: center; padding-block: 52px; gap: 18px; color: var(--cf-ink-2); }
+.tracking-empty a { text-decoration: none; }
+@media (max-width: 480px) {
+  .tracking { padding: 18px 16px 32px; }
+  .tracking-tabs button { font-size: 13px; gap: 4px; }
+  .tracking h2 { font-size: 17px; }
+}
