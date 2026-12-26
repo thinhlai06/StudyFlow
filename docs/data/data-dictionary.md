@@ -170,6 +170,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
     - Trang cá nhân lọc theo người nộp trong phiên trước khi đếm. Ưu tiên yêu cầu đã duyệt, tiếp theo sắp xếp theo `created_at DESC, id DESC` rồi mới phân trang. Không lưu bản sao phiếu nhận đồ.
   - `idx_claims_lost_open (lost_report_id) WHERE lost_report_id IS NOT NULL AND status IN ('PENDING','NEED_MORE_INFO','ON_HOLD')`
 - **Delta `CR-01` (Chống spam Claim `429`):** Không thêm bảng/cột mới; truy vấn trực tiếp lịch sử bảng `claims` hỗ trợ bởi chỉ mục **`idx_claims_found_claimant_created (found_report_id, claimant_id, created_at DESC)`**.
+  Sau khi khóa tin, đếm số dòng và lấy thời điểm tạo gần nhất của cùng người gửi trên tin đó, loại cả yêu cầu bị hủy và tự đóng. Khôi phục yêu cầu tạm giữ không tạo dòng mới hay đổi thời điểm tạo.
 - **Bảng `claim_evidence_images`:**
   - Khóa riêng `claims/{claimId}/{imageId}.webp`. Chỉ cấp liên kết 300 giây cho người nộp và kiểm duyệt viên. Không dùng khóa này trên thẻ công khai.
   - `id UUID PK`, `claim_id UUID FK -> claims.id ON DELETE CASCADE NOT NULL`, `r2_key VARCHAR(255) NOT NULL`, `mime_type VARCHAR(40) NOT NULL DEFAULT 'image/webp'`, `byte_size INT NOT NULL CHECK (byte_size > 0 AND byte_size <= 5242880)`, `sort_order INT NOT NULL CHECK (sort_order IN (0, 1))`, `created_at TIMESTAMPTZ NOT NULL`.

@@ -31,7 +31,10 @@ def register_errors(app: FastAPI) -> None:
         extra = {}
         if error.remaining_attempts is not None:
             extra["remainingAttempts"] = error.remaining_attempts
-        return problem(error.status, detail=str(error), code=error.code, **extra)
+        response = problem(error.status, detail=str(error), code=error.code, **extra)
+        if error.retry_after is not None:
+            response.headers["Retry-After"] = str(error.retry_after)
+        return response
 
     @app.exception_handler(HTTPException)
     def http_error(request: Request, error: HTTPException):

@@ -264,6 +264,14 @@ def test_withdraw_reopens_last_and_preserves_handover(clients, accounts):
         other.post(CLAIMS + second + "/withdraw").json()["foundReport"]["status"]
         == "OPEN"
     )
+    # CR-01: repeat the original handover flow after both cooldowns expire.
+    assert post(owner, found).status_code == 429
+    assert post(other, found).status_code == 429
+    update(
+        owner,
+        "UPDATE claims SET created_at=created_at-interval '15 minutes' WHERE found_report_id=:id",
+        id=found,
+    )
     ident = post(owner, found).json()["id"]
     approved = post(other, found).json()["id"]
     update(
@@ -344,7 +352,9 @@ def test_partial_upload_with_failed_cleanup_is_queued(clients, monkeypatch):
     assert len(pending) == 1
     with state.engine.begin() as db:
         reason = db.scalar(
-            text("DELETE FROM storage_cleanup_queue WHERE r2_key=:key RETURNING reason"),
+            text(
+                "DELETE FROM storage_cleanup_queue WHERE r2_key=:key RETURNING reason"
+            ),
             {"key": pending[0]},
         )
         assert reason == "IMAGE_DELETED"

@@ -3,8 +3,11 @@ from secrets import token_urlsafe
 
 import pytest
 from sqlalchemy import text
-from test_claims_api import REPORTS, photo, post, update
+from test_approval_api import approve
+from test_claims_api import CLAIMS, REPORTS, mod, photo, post, update
+from test_handover_api import confirm, held, read, slip
 from test_matching_api import matches, path, publish
+from test_revoke_remove_api import revoke
 
 CRON = "/api/v1/internal/cron/expire-reports"
 
@@ -193,3 +196,106 @@ def test_cr01_30day_expiry_lazy_and_cron_idempotent(
             )
             == 0
         )
+
+
+def test_v10_claim_approve_on_hold_revoke_restore_no_spam_penalty(isolated_accounts):
+    account, _ = isolated_accounts
+    staff, owner, rival = mod(account), account(), account()
+    found = held(account())
+    winner = post(owner, found).json()["id"]
+    other = post(rival, found).json()["id"]
+    created = read(rival, other).created_at
+    assert approve(staff, winner).status_code == 200
+    assert read(rival, other).status == "ON_HOLD"
+    assert revoke(staff, winner).status_code == 200
+    restored = read(rival, other)
+    assert restored.status == "PENDING" and restored.created_at == created
+    assert rival.post(CLAIMS + other + "/withdraw").status_code == 200
+    for _ in range(2):
+        update(
+            rival,
+            "UPDATE claims SET created_at=created_at-interval '15 minutes' WHERE found_report_id=:id",
+            id=found,
+        )
+        another = post(rival, found)
+        assert another.status_code == 201
+        assert (
+            rival.post(CLAIMS + another.json()["id"] + "/withdraw").status_code == 200
+        )
+
+
+def test_v10_handover_code_and_lost_auto_resolve_intact(isolated_accounts):
+    account, _ = isolated_accounts
+    staff, owner, finder = mod(account), account(), account()
+    found, lost = held(finder), publish(owner)
+    claim = post(owner, found, lost=lost).json()["id"]
+    assert approve(staff, claim).status_code == 200
+    code = slip(owner, claim)
+    assert len(code) == 6
+    assert confirm(finder, claim, handoverCode=code).status_code == 200
+    assert read(owner, claim).status == "HANDED_OVER"
+    for report in (lost, found):
+        assert read(owner, report, "reports").status == "RESOLVED"
+
+
+def test_v10_active_claim_409_precedes_cr01_429(isolated_accounts):
+    account, _ = isolated_accounts
+    owner, found = account(), held(account())
+    for _ in range(2):
+        ident = post(owner, found).json()["id"]
+        assert owner.post(CLAIMS + ident + "/withdraw").status_code == 200
+        update(
+            owner,
+            "UPDATE claims SET created_at=created_at-interval '15 minutes' WHERE id=:id",
+            id=ident,
+        )
+    assert post(owner, found).status_code == 201
+    duplicate = post(owner, found)
+    assert duplicate.status_code == 409 and duplicate.json()["code"] == "ACTIVE_CLAIM"
+    assert "Retry-After" not in duplicate.headers
+
+
+def test_cr01_claim_antispam_returns_429_with_retry_after(
+    isolated_accounts, monkeypatch
+):
+    account, guest = isolated_accounts
+    owner, finder = account(), account()
+    found = held(finder)
+    now = guest.app.state.clock.now_utc()
+    monkeypatch.setattr(guest.app.state.clock, "now_utc", lambda: now)
+    for status in ("CANCELLED", "AUTO_CLOSED"):
+        item = post(owner, found)
+        assert item.status_code == 201
+        update(
+            owner,
+            "UPDATE claims SET status=:s WHERE id=:id",
+            s=status,
+            id=item.json()["id"],
+        )
+    for attempt in range(3):
+        response = post(owner, found)
+        assert response.status_code == 201
+        ident = response.json()["id"]
+        assert owner.post(CLAIMS + ident + "/withdraw").status_code == 200
+        update(
+            owner,
+            "UPDATE claims SET created_at=:at WHERE id=:id",
+            at=now - timedelta(seconds=899, microseconds=900000),
+            id=ident,
+        )
+        blocked = post(owner, found)
+        assert blocked.status_code == 429
+        if attempt == 2:
+            assert blocked.json()["code"] == "CLAIM_MAX_ATTEMPTS_REACHED"
+            assert "Retry-After" not in blocked.headers
+        else:
+            assert blocked.json()["code"] == "CLAIM_COOLDOWN_ACTIVE"
+            assert blocked.headers["Retry-After"] == "1"
+        update(
+            owner,
+            "UPDATE claims SET created_at=:at WHERE id=:id",
+            at=now - timedelta(minutes=15),
+            id=ident,
+        )
+    assert post(account(), found).status_code == 201
+    assert post(owner, held(finder)).status_code == 201

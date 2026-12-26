@@ -95,6 +95,7 @@ class Claims:
             found = rows[found_id]
             policy.check_target(actor, found, rows.get(lost_id))
             now = self.clock.now_utc()
+            policy.check_history(*self.repo.history(found_id, actor), now)
             self.repo.create(ident, actor, found_id, lost_id, proof, now)
             self.repo.add_images(ident, images, 0, now)
             if found.status == "OPEN":

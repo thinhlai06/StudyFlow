@@ -9,7 +9,10 @@
       Trả 404 nếu thiếu tin tham chiếu hoặc tin nhặt đã đóng hay bị gỡ. Trả 409 nếu tin nhặt đang chờ bàn giao hoặc đã giải quyết,
       tin mất không còn mở hoặc người gửi đã có yêu cầu hoạt động trên cùng món đồ.
       Mỗi ảnh tối đa 5 MiB. Thông báo cho kiểm duyệt viên, không gửi người nhặt. Phản hồi riêng tư không được lưu đệm.
-      Áp dụng giới hạn tải ảnh `20 ảnh/giờ/user` (v1.0) và mở rộng chống spam Claim (`CLAIM_MAX_ATTEMPTS_REACHED` / `CLAIM_COOLDOWN_ACTIVE` kèm `Retry-After`) ở `CR-01` (`429`).
+      Giữ hạn mức tải 20 ảnh/giờ/người. Kiểm tra yêu cầu đang hoạt động (409) trước giới hạn nghiệp vụ (429).
+      Đếm theo người gửi và tin nhặt, bỏ qua CANCELLED và AUTO_CLOSED. Đủ ba lần trả
+      CLAIM_MAX_ATTEMPTS_REACHED, không kèm Retry-After. Nếu chưa đủ 15 phút kể từ lần gửi gần nhất,
+      trả CLAIM_COOLDOWN_ACTIVE kèm Retry-After là số giây còn lại làm tròn lên.
     operationId: submitClaim
     security:
       - accessCookie: []
