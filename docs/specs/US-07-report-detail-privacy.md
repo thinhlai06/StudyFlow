@@ -34,14 +34,17 @@ Là khách hoặc sinh viên, tôi muốn xem chi tiết báo cáo công khai an
 
 ## Dữ liệu & Luật áp dụng
 
-- Tuân thủ `R2`, `R3`, `R11`.
+- Tuân thủ `R1`–`R4`, `R7`, `R11`. Dùng lại dữ liệu và chính sách ảnh của US-04/05. `backend/app/modules/reports/presentation/reports.py` trả `Cache-Control: private, no-store` và `Vary: Cookie` cho JSON chi tiết và JSON chứa URL, phân biệt với chính sách bộ nhớ đệm của chính tệp ảnh. Không đổi bảng.
 
 ## Giao diện
 
+- `frontend/src/app/App.tsx` mở `features/reports/ReportDetail.tsx` cho `/reports/:id`, dùng `reportClient.ts` và `detail.css`. Kiểm tra phiên trước khi tải tin, bỏ ảnh gốc khi chuyển ảnh hoặc ẩn. Chỉ hiển thị trường riêng của chính chủ sau khi họ mở phần thông tin riêng. Khi tin đang mở, chủ tin có thể sửa, đóng hoặc xác nhận đã tìm thấy đồ với tin mất.
+- Tin mất đang mở của người khác dẫn tới `/reports/new?type=FOUND` kèm mã tin gợi ý, danh mục và khu vực nếu có. Khách qua đăng nhập giữ đường dẫn đích. Với tin nhặt được, nút xác minh mở hướng dẫn chuẩn bị bằng chứng riêng tư. Biểu mẫu và thao tác gửi thuộc US-12. Tin đã kết thúc chỉ cho xem.
 - Hiển thị `ChainOfCustodyStrip` tương ứng loại/trạng thái hồ sơ, `BlurredPrivacyImage` có fallback `ImageOff` + nút `Tải lại` khi Presigned URL hết hạn, nút bật/tắt `Xem ảnh gốc của tôi` (`Eye`/`EyeOff`) riêng cho chính chủ tin `FOUND`, và CTA rõ ràng theo loại tin (`Gửi xác minh` cho `FOUND`, `Tôi nhặt được món này` cho `LOST`).
 
 ## Kiểm thử (TDD — Viết trước khi code)
 
+- Tệp kiểm thử `backend/tests/integration/test_report_detail.py` và `frontend/src/features/reports/ReportDetail.test.tsx`.
 - Integration test (bắt buộc bảo mật): kiểm đủ ma trận 4 vai trò (Guest, User khác, Chủ tin/Finder, Moderator) trên cả `GET /reports/{reportId}` (`PublicReportDetail` vs `OwnerReportDetail`, `canSubmitClaim`) và `variant=public|orig` (`401`/`403`/`404`/`200`), kiểm tra `CLOSED`/`REMOVED` trả `404` cho người ngoài.
 - Trình duyệt: bấm từ Guest → Login → quay đúng form `FOUND` có sẵn `hintLostReportId`.
 

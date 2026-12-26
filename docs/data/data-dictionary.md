@@ -184,3 +184,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 - **`storage_cleanup_queue` (Module `platform`):**
   - `id UUID PK`, `r2_key VARCHAR(255) NOT NULL`, `reason VARCHAR(40) NOT NULL` (`'IMAGE_DELETED'`, `'REPORT_REMOVED'`, `'PII_30D_PURGE'`), `retry_count INT NOT NULL DEFAULT 0 CHECK (retry_count >= 0)`, `created_at TIMESTAMPTZ NOT NULL`, `last_attempt_at TIMESTAMPTZ NULL`.
   - **Index:** `idx_cleanup_created (created_at ASC)`.
+
+## Quyền đọc chi tiết (US-07)
+
+`isOwner` và `canSubmitClaim` được tính từ phiên hiện hành, chủ tin, loại và trạng thái báo cáo. Không lưu các cờ này trong bảng. Chỉ chính chủ nhận `ownerDetails` qua API chi tiết thông thường.

@@ -1,3 +1,4 @@
+import type { ReportStatus, StatusLabelMap } from '../../shared/StatusLabelMap'
 import { apiClient } from '../../shared/apiClient'
 
 export type Photo = { id: string, previewUrl: string, isBlurred: boolean }
@@ -26,11 +27,26 @@ export type Report = {
   }
 }
 
+export type Detail = Report & {
+  type: 'LOST' | 'FOUND'
+  status: ReportStatus
+  zoneName: string | null
+  categoryName: string
+  canSubmitClaim: boolean
+  handoverMode: keyof typeof StatusLabelMap.handover | null
+}
+
+export async function photoUrl(id: string, imageId: string, variant: 'public' | 'orig'): Promise<string> {
+  const response = await apiClient('/api/v1/reports/' + id + '/images/' + imageId + '/url?variant=' + variant)
+  if (!response.ok) throw new Error('Chưa thể tải ảnh. Vui lòng thử lại.')
+  return (await response.json()).url
+}
+
 export function vietnamTime(instant: string) {
   return new Date(Date.parse(instant) + 7 * 3600000).toISOString().slice(0, 16)
 }
 
-export async function reportRequest(path: string, method = 'GET', body?: FormData | object): Promise<Report> {
+export async function reportRequest(path: string, method = 'GET', body?: FormData | object): Promise<Detail> {
   const headers = new Headers()
   if (body && !(body instanceof FormData)) headers.set('Content-Type', 'application/json')
   const response = await apiClient('/api/v1/reports' + path, {
@@ -58,7 +74,7 @@ export async function reportRequest(path: string, method = 'GET', body?: FormDat
     422: 'Kiểm tra lại danh mục, tiêu đề và thời điểm xảy ra.',
     429: 'Đã đạt giới hạn đăng tin hoặc tải ảnh.' + (wait ? ' Thử lại sau ' + wait + ' phút.' : ''),
   }
-  throw new Error(errors[response.status] ?? 'Chưa lưu được thay đổi. Vui lòng thử lại.')
+  throw new Error(errors[response.status] ?? (method === 'GET' ? 'Chưa tải được tin. Vui lòng thử lại.' : 'Chưa lưu được thay đổi. Vui lòng thử lại.'))
 }
 
 export async function compressPhoto(file: File): Promise<File> {

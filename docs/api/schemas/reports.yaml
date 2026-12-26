@@ -139,6 +139,7 @@ ReportDetailFields:
           type: boolean
         canSubmitClaim:
           type: boolean
+          description: Chỉ đúng với người đã đăng nhập xem tin nhặt được của người khác đang mở hoặc đang xác minh.
 
 PublicReportDetail:
   description: Phản hồi cho người xem không phải chủ tin, loại trừ dữ liệu riêng.

@@ -197,3 +197,5 @@ US-11 tạo bảng `notifications`. Mỗi dòng thuộc đúng một người nh
 US-05 sử dụng các cột đã có ở US-04. Một tin nhặt được có thể gợi ý cho một tin mất qua `hint_lost_report_id`. Nhiều tin nhặt được có thể cùng tham chiếu tin mất đó. Ghi liên kết và thông báo cho chủ tin mất trong cùng giao dịch.
 
 US-06 bổ sung mã hồ sơ vào dữ liệu tìm kiếm của các tin đã tạo, giữ nguyên cấu trúc bảng và chỉ mục.
+
+US-07 chỉ đọc quan hệ giữa báo cáo, người đăng và ảnh hiện có. Không cần thay đổi cấu trúc dữ liệu.
