@@ -30,6 +30,9 @@ from app.modules.platform.presentation.http import (
     register_frontend,
     register_local_images,
 )
+from app.modules.reports.infrastructure.catalog import load_catalog
+from app.modules.reports.ports import ICampusCatalogPort
+from app.modules.reports.presentation.catalog import register_catalog
 
 
 def build_storage(config: Settings, clock: SystemClock):
@@ -123,6 +126,15 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
     app.state.secure_cookies = config.cookie_secure or config.app_env != "local"
     app.state.auth_session = auth_factory(engine, app.state.clock, config, tokens)
     register_auth(app)
+
+    def catalog() -> ICampusCatalogPort:
+        if engine is None:
+            raise HTTPException(503)
+        with Session(engine) as session:
+            return load_catalog(session)
+
+    app.state.catalog = catalog
+    register_catalog(app)
     register_frontend(app, dist)
 
 

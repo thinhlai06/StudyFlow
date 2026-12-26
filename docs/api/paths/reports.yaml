@@ -6,11 +6,13 @@
     security: []
     responses:
       '200':
-        description: Danh sách danh mục kèm cờ bắt buộc che mờ.
+        description: Tám danh mục theo sortOrder tăng dần, kèm cờ bắt buộc che mờ ảnh nhặt được.
         content:
           application/json:
             schema:
               type: array
+              minItems: 8
+              maxItems: 8
               items:
                 $ref: ../schemas/reports.yaml#/CategoryItem
 
@@ -22,11 +24,13 @@
     security: []
     responses:
       '200':
-        description: Danh sách khu vực khuôn viên.
+        description: Tám khu vực và danh sách mã liền kề, cùng sắp xếp theo sortOrder tăng dần.
         content:
           application/json:
             schema:
               type: array
+              minItems: 8
+              maxItems: 8
               items:
                 $ref: ../schemas/reports.yaml#/CampusZoneItem
 
