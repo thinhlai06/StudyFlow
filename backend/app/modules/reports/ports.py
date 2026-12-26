@@ -3,6 +3,8 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
+from PIL import Image
+
 from .domain.catalog import Category, Zone
 
 
@@ -24,7 +26,7 @@ class ImageFeatureVector:
 
 
 class IImageFeaturePort(Protocol):
-    def extract_features(self, image_bytes: bytes) -> ImageFeatureVector | None: ...
+    def extract_features(self, image: Image.Image) -> ImageFeatureVector | None: ...
 
 
 class ITextFeaturePort(Protocol):
@@ -37,9 +39,24 @@ class ITextFeaturePort(Protocol):
     ) -> dict[str, int]: ...
 
 
+@dataclass(frozen=True)
+class MatchingCandidateReport:
+    id: UUID
+    reporter_id: UUID
+    type: str
+    status: str
+    category_code: str
+    zone_code: str | None
+    occurred_at: datetime
+    updated_at: datetime
+    text_term_counts: dict[str, int]
+    images: tuple[ImageFeatureVector, ...]
+
+
 class IReportReadPort(Protocol):
-    def get_report_summary(self, report_id: UUID): ...
+    def get_report_summary(self, report_id: UUID) -> MatchingCandidateReport | None: ...
     def get_report_summaries(self, report_ids: list[UUID]): ...
+    def public_cards(self, report_ids: list[UUID]) -> dict[UUID, dict]: ...
     def list_matching_candidates(
         self,
         target_type,
@@ -48,7 +65,9 @@ class IReportReadPort(Protocol):
         max_occurred_at,
         exclude_reporter_id,
         limit=200,
-    ): ...
+        *,
+        source: MatchingCandidateReport,
+    ) -> list[MatchingCandidateReport]: ...
     def get_moderation_report_detail(self, report_id: UUID): ...
     def list_report_image_r2_keys(self, report_id: UUID) -> list[str]: ...
     def get_dashboard_report_stats(self): ...

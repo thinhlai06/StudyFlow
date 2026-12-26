@@ -31,6 +31,9 @@ eval-onnx = ["onnxruntime>=1.20,<2"]
 include = ["app", "app.*", "evaluation", "evaluation.*"]
 namespaces = false
 
+[tool.setuptools.package-data]
+evaluation = ["dataset/background_corpus.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

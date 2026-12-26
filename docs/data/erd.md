@@ -99,6 +99,7 @@ erDiagram
         boolean used_image_weight
         jsonb public_reasons
         boolean is_dismissed_by_loser
+        boolean is_current
         varchar scorer_version
         timestamptz computed_at
     }
