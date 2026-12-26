@@ -27,7 +27,7 @@ CampusFind dùng lại Render Free, dự án Neon Free chạy [PostgreSQL 18](..
 - **Entrypoint script (`ci-cd/docker/entrypoint.sh`):**
   1. Thử chạy `alembic upgrade head` tối đa 3 lần (cách nhau 5 giây) để chịu được nhịp thức giấc của Neon Serverless. `alembic/env.py` ưu tiên `DATABASE_DIRECT_URL` (lùi về `DATABASE_URL` khi local/CI) và tự chuẩn hóa tiền tố `postgresql://` → `postgresql+psycopg://`.
   2. Migration dữ liệu idempotent tự động gieo sẵn 8 `item_categories`, 8 `campus_zones` và `zone_edges`. Tài khoản khởi tạo (`MODERATOR` + demo users ở `local`/`demo`) được tạo qua lệnh riêng `python -m app.seed` (fail-closed ở `production` nếu thiếu `SEED_MODERATOR_*`).
-  3. Chạy `exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips="*"`.
+  3. Chạy `exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --no-access-log --proxy-headers --forwarded-allow-ips="*"`. Tắt nhật ký truy cập để tránh lưu các đường dẫn ảnh đã ký.
 - **Health Check:**
   - Render Health Check gọi `GET /health` (trả `200 {"status": "ok", "demoMode": <bool>}` không chạm DB để không giữ Neon thức liên tục, đồng thời cho phép SPA đọc cờ `demoMode` runtime).
   - Kiểm tra sau deploy gọi `GET /health/ready` (chạy `SELECT 1` và kiểm tra cấu hình R2).

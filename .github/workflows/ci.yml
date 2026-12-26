@@ -76,16 +76,17 @@ jobs:
                   assert db.execute("SELECT similarity('campus', 'campus')").fetchone() == (1.0,)
           PY
       - run: ruff check backend
-      - run: pytest backend/tests
       - name: Validate the Alembic graph
         run: |
           heads=$(alembic -c backend/alembic.ini heads)
-          if [ -n "$heads" ]; then
-            test "$(echo "$heads" | wc -l)" -eq 1
-            alembic -c backend/alembic.ini upgrade head
-            alembic -c backend/alembic.ini downgrade -1
-            alembic -c backend/alembic.ini upgrade head
-          fi
+          test -n "$heads" && test "$(echo "$heads" | wc -l)" -eq 1 || exit 1
+          alembic -c backend/alembic.ini upgrade head
+          alembic -c backend/alembic.ini downgrade -1
+          alembic -c backend/alembic.ini upgrade head
+      - name: Verify behavior, architecture and domain coverage
+        run: |
+          pytest backend/tests --cov=app --cov-report=
+          coverage report --include='*/domain/*.py,*/application/*.py' --fail-under=80
 
   frontend:
     name: Frontend
@@ -121,12 +122,28 @@ jobs:
           packages = {d.name.lower().replace("_", "-") for d in distributions()}
           assert not any(n.startswith(blocked) for n in packages)
           PY
-      - name: Check /health in 512 MB without external services
+      - name: Check migration, readiness, SPA and RSS in 512 MB
         run: |
-          docker run -d --name campusfind-ci --memory=512m --memory-swap=512m -e APP_ENV=demo -e PORT=8080 -p 127.0.0.1:8080:8080 campusfind:ci
-          trap 'docker rm -f campusfind-ci' EXIT
+          docker network create campusfind-ci
+          trap 'docker rm -fv campusfind-ci db; docker network rm campusfind-ci' EXIT
+          docker run -d --name db --network campusfind-ci -e POSTGRES_DB=campusfind \
+            -e POSTGRES_USER=campusfind -e POSTGRES_HOST_AUTH_METHOD=trust postgres:18-alpine
+          docker run -d --name campusfind-ci --network campusfind-ci --memory=512m --memory-swap=512m \
+            -e DATABASE_URL=postgresql://campusfind@db/campusfind -e STORAGE_BACKEND=local \
+            -e APP_ENV=demo -e PORT=8080 -p 127.0.0.1:8080:8080 campusfind:ci
           curl -fsS --retry 12 --retry-delay 2 --retry-all-errors --max-time 4 http://127.0.0.1:8080/health |
             python -c 'import json,sys; assert json.load(sys.stdin) == {"status": "ok", "demoMode": True}'
+          curl -fsS http://127.0.0.1:8080/health/ready |
+            python -c 'import json,sys; assert json.load(sys.stdin) == {"status":"ok","database":"ok","storage":"local","demoMode":True}'
+          curl -fsS http://127.0.0.1:8080/reports/123 | grep -q 'id="root"'
+          docker exec db psql -U campusfind -d campusfind -v ON_ERROR_STOP=1 -c 'SELECT id FROM audit_logs LIMIT 0'
+          docker exec campusfind-ci cat /proc/1/status | awk '
+            /^VmRSS:/ {rss=$2}
+            /^VmHWM:/ {peak=$2}
+            END {
+              printf "RSS %.2f MiB, peak %.2f MiB\n", rss/1024, peak/1024
+              if (rss <= 0 || peak <= 0 || rss > 220*1024 || peak >= 350*1024) exit 1
+            }'
 
   build-test:
     name: Build and test

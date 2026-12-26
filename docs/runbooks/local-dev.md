@@ -2,11 +2,11 @@
 
 Tài liệu hướng dẫn thiết lập môi trường chạy local cho người phát triển. **Không cần tài khoản đám mây hay khóa Cloudflare R2** để phát triển và chạy toàn bộ kiểm thử tự động.
 
-## Phạm vi khung S0-05
+## Phạm vi US-01
 
-Tại S0-05 chỉ có `GET /health` và trang khởi động Vite. Chạy hai lệnh cài đặt và khởi động của từng phần dưới đây. Chưa cần database, migration, seed hoặc R2 để kiểm tra `/health`. Kiểm tra sẵn sàng và phục vụ giao diện từ FastAPI bắt đầu ở US-01.
+Từ US-01, chạy `docker compose -f ci-cd/docker/docker-compose.yml up --build` sau khi đặt mật khẩu PostgreSQL cục bộ ở bước 2. Mở `http://localhost:8000`. Container tự chạy migration, dùng volume ảnh riêng và phục vụ bản build Vite. Các bước 3–5 bên dưới dành cho chạy trực tiếp trên máy.
 
-Các kiểm thử ban đầu gồm `backend/tests/integration/test_health_skeleton.py`, `backend/tests/unit/test_config.py` và `frontend/src/app/App.test.tsx`. Vite dùng `frontend/index.html`, `src/main.tsx`, `src/app/App.tsx` và `src/app/App.css`, cấu hình qua `vite.config.ts`, `tsconfig.json` và `eslint.config.js`. Cài đặt tái lập bằng `package-lock.json`.
+`GET /health` trả trạng thái tiến trình ngay cả khi thiếu DB. `GET /health/ready` cần PostgreSQL và thư mục ảnh ghi được. Mỗi lần khởi động lại, cần xin liên kết ảnh cục bộ mới vì khóa ký chỉ tồn tại trong tiến trình. Không bật nhật ký truy cập chứa liên kết đã ký.
 
 ## 1. Yêu cầu môi trường
 
@@ -32,14 +32,13 @@ Theo [ADR-0012](../adr/0012-postgresql-18.md), Compose dùng volume mới `campu
    ```powershell
    docker compose -f ci-cd/docker/docker-compose.yml up -d postgres
    ```
-3. Cài đặt Backend (editable package khai báo cả `app` và `evaluation` trong `backend/pyproject.toml`), chạy migration (đã tự động gieo sẵn 8 danh mục, 8 khu vực & `zone_edges`) và gieo tài khoản demo (1 Moderator + 2 Student):
+3. Cài đặt backend và chạy migration từ thư mục gốc. US-01 tạo nhật ký và hàng đợi dọn ảnh. Khởi tạo tài khoản thuộc US-02 và danh mục thuộc US-03.
    ```powershell
    python -m venv .venv
    .\.venv\Scripts\Activate.ps1
    pip install -e "backend[dev]"
    alembic -c backend/alembic.ini upgrade head
-   python -m app.seed
-   uvicorn app.main:app --app-dir backend --reload --port 8000
+   uvicorn app.main:app --app-dir backend --reload --port 8000 --no-access-log
    ```
    *(Cơ chế ảnh cục bộ: khi `STORAGE_BACKEND=local`, ứng dụng tự động đăng ký route nội bộ `GET /api/v1/local-storage/{signed_token}` — **KHÔNG** đăng ký khi `STORAGE_BACKEND=r2`. `LocalDiskStorage.presign_get(...)` sinh chữ ký HMAC-SHA256 kèm hạn `exp` và phản hồi đúng `Cache-Control: private, no-store` cho `orig.webp`/ảnh Claim, giúp kiểm thử ACL & hết hạn Presigned URL giống hệt Cloudflare R2.)*
 4. Khởi chạy Frontend (Vite proxy `/api` và `/health` sang `http://localhost:8000` giữ nguyên `Origin` để giữ chung cookie):
@@ -72,7 +71,7 @@ python -m evaluation.evaluate_matching --dataset backend/evaluation/dataset/pair
 
 ## 4. Tách kiểm thử cục bộ khỏi nghiệm thu dịch vụ thật
 
-Local và CI dùng PostgreSQL cục bộ và `STORAGE_BACKEND=local`. Không nạp cấu hình Neon hoặc khóa R2 vào các lần chạy này. Kiểm tra dịch vụ thật thuộc [quy trình triển khai](deploy.md) và cần xác minh hạn mức trước.
+Local và CI dùng PostgreSQL cục bộ và `STORAGE_BACKEND=local`. Chạy migration trước pytest trên DB thử nghiệm riêng, trống dữ liệu nghiệp vụ, tại địa chỉ loopback. Kiểm thử dùng giao dịch lồng nhau và hoàn tác khi kết thúc. Không nạp cấu hình Neon hoặc khóa R2 vào các lần chạy này. Kiểm tra dịch vụ thật thuộc [quy trình triển khai](deploy.md) và cần xác minh hạn mức trước.
 
 ## 5. Cài đặt gói Đối chứng ONNX (Tùy chọn cho `US-20`)
 

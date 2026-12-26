@@ -99,4 +99,4 @@ flowchart TB
 1. Đăng ký `/health`, `/health/ready` và toàn bộ router `/api/v1/*` trước tiên (riêng `/api/v1/local-storage/{signed_token}` chỉ đăng ký khi `STORAGE_BACKEND=local`).
 2. Đăng ký route chặn `/api/{path:path}` trả về `404 application/problem+json` (tuyệt đối không để SPA fallback nuốt lỗi API thành `200 index.html`).
 3. Mount `/assets` của React build với `Cache-Control: public, max-age=31536000, immutable`.
-4. SPA catch-all trả `frontend/dist/index.html` kèm `Cache-Control: no-cache, no-store, must-revalidate` (có kiểm tra chống path-traversal).
+4. SPA catch-all trả `frontend/dist/index.html` kèm `Cache-Control: no-cache, no-store` (có kiểm tra chống path-traversal).

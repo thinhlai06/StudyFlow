@@ -56,7 +56,8 @@ PresignedUrlResponse:
   properties:
     url:
       type: string
-      format: uri
+      format: uri-reference
+      description: Đường dẫn cùng nguồn ở local hoặc URL HTTPS có chữ ký của R2.
     expiresInSeconds:
       type: integer
       example: 300
@@ -69,13 +70,20 @@ HealthResponse:
   properties:
     status:
       type: string
-      enum: [ok, degraded]
+      const: ok
     demoMode:
       type: boolean
       description: "`true` khi `APP_ENV=demo` để frontend bật banner cảnh báo học thuật & điền nhanh tài khoản Sinh viên (R12)."
-    database:
-      type: string
-      enum: [ok, error]
-    storage:
-      type: string
-      enum: [r2, local, error]
+
+ReadyResponse:
+  allOf:
+    - $ref: '#/HealthResponse'
+    - type: object
+      required: [database, storage]
+      properties:
+        database:
+          type: string
+          const: ok
+        storage:
+          type: string
+          enum: [r2, local]

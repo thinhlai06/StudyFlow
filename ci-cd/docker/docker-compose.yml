@@ -24,9 +24,15 @@ services:
     environment:
       APP_ENV: local
       STORAGE_BACKEND: local
+      DATABASE_URL: postgresql://campusfind@postgres/campusfind
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set a local PostgreSQL password}
+    mem_limit: 512m
+    volumes:
+      - campusfind-images:/srv/backend/.local_storage
     depends_on:
       postgres:
         condition: service_healthy
 
 volumes:
   campusfind-db-18:
+  campusfind-images:
