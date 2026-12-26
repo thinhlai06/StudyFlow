@@ -38,13 +38,22 @@ Là sinh viên hoặc nhân viên quầy nhặt được đồ, tôi muốn đă
 
 ## Dữ liệu & Luật áp dụng
 
+- Dùng lại cấu trúc của US-04. Trong `backend/app/modules/reports/`, thêm chính sách `domain/found.py`, dùng chung `domain/lost.py`, `application/reports.py`, `infrastructure/reports.py`, `infrastructure/images.py` và `presentation/reports.py`. Nối dịch vụ thông báo và tạo ảnh mờ tại `composition_root.py`.
+- Kiểm tra cả khi sửa. Không cho dãy từ 8 chữ số trong tiêu đề hoặc mô tả công khai tin nhặt được. Nếu chuyển khỏi nhóm thẻ, tự bỏ mã đã che. Xóa trường riêng không còn phù hợp khi đổi cách giữ. Chỉ trường công khai vào chỉ mục. Thông báo chỉ dẫn đến `/reports/{reportId}`, không chứa thông tin liên hệ.
+- Cả hai bản ảnh đều được tạo trước giao dịch. Dùng `GET /api/v1/reports/{reportId}/images/{imageId}/url` theo R2 và US-07. Khi bật che mờ, ngừng cấp liên kết công khai mới cho bản gốc. Liên kết công khai đã cấp trước đó có thể còn hiệu lực tối đa 15 phút.
+
+- Đọc cấu hình che mờ và danh sách ảnh bằng một truy vấn nhất quán. Không dùng quyền công khai cũ để ký ảnh mới khi có người sửa tin đồng thời.
 - Bảng `reports`, `report_images`; thực thi `R2`, `R3`, `R7`, `R9`, `R10`, `R12`.
 
 ## Giao diện
 
+- `frontend/src/features/reports/FoundReport.tsx`, `found.css` và `FoundReport.test.tsx` dùng chung `LostReport.tsx`, `CatalogFields.tsx`, `reportClient.ts` tại `/reports/new` và `/reports/:id/edit`. Chọn loại tin, hoặc nhận sẵn `type`, `categoryCode`, `zoneCode`, `hintLostReportId` từ đường dẫn. Đặt huy hiệu mã đã che trong phần xem trước để dùng lại trên bảng tin US-06. Chỉnh ảnh lưu ngay khi sửa. Cảnh báo khi tắt che mờ.
+
 - Form 2 bước (`docs/ux/ui-ux-spec.md` mục 4.2): Bước 1 đặt **1. Danh mục** trước **2. Ảnh & khóa che mờ** (đổi danh mục không nhảy cuộn, tự nén ảnh `<canvas>` `<= 1280px` `< 600 KB`, cập nhật placeholder theo danh mục, `PiiGuardTextarea` chặn chuyển bước khi còn cảnh báo PII); Bước 2 chọn nơi gửi đồ & Két xác minh kèm chip gợi ý theo danh mục.
 
 ## Kiểm thử (TDD — Viết trước khi code)
+
+- Dùng chung bộ dữ liệu kiểm thử trong `backend/tests/integration/conftest.py` cho `test_lost_reports.py` và `test_found_reports.py`. Chính sách ở `backend/tests/unit/test_found_policy.py`.
 
 - Unit test: ép `blur_public_photo=true` cho 3 nhóm nhạy cảm, kiểm kích thước `blur.webp <= 400px` không EXIF, regex backend `maskedIdentifier` từ chối MSSV trần (`422`), chặn mọi `PATCH`/ảnh/`close` khi `FOUND != OPEN` (`409`), ràng buộc `handoverMode` & `secretVerificationNote`.
 - Integration test: tạo `FOUND` đủ 2 chế độ lưu giữ, kiểm DTO công khai không lộ `secretVerificationNote`/`deskLockerDetail`/`finderContactInfo`, kiểm `hintLostReportId` sinh bản ghi `LOST_HINT_FOUND` trong `notifications` (`US-11`), kiểm `DELETE image` đưa key vào `storage_cleanup_queue`.

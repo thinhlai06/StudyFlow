@@ -193,3 +193,5 @@ US-03 tạo ba bảng danh mục. Mỗi cặp mã nguồn và đích trong `zone
 US-04 tạo `reports`, `report_images` và khóa ngoại `audit_logs.report_id` với `ON DELETE SET NULL`. Mỗi báo cáo có tối đa ba vị trí ảnh không trùng nhau.
 
 US-11 tạo bảng `notifications`. Mỗi dòng thuộc đúng một người nhận và bị xóa theo tài khoản. Ghi thông báo trong cùng giao dịch với thay đổi nghiệp vụ.
+
+US-05 sử dụng các cột đã có ở US-04. Một tin nhặt được có thể gợi ý cho một tin mất qua `hint_lost_report_id`. Nhiều tin nhặt được có thể cùng tham chiếu tin mất đó. Ghi liên kết và thông báo cho chủ tin mất trong cùng giao dịch.

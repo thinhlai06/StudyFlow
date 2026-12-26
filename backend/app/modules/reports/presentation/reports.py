@@ -67,18 +67,37 @@ def iso(value):
     return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
+def sign_photo(service, report, photo, user, variant="public"):
+    private = variant == "orig" and report["blur_public_photo"]
+    if private:
+        if user is None:
+            raise HTTPException(401)
+        if user.id != report["reporter_id"] and user.role != "MODERATOR":
+            raise HTTPException(403)
+    key = (
+        photo.blur_r2_key
+        if report["blur_public_photo"] and not private
+        else photo.orig_r2_key
+    )
+    if not key:
+        raise HTTPException(404)
+    ttl, cache = (300, "private, no-store") if private else (900, "public, max-age=600")
+    return {
+        "url": service.storage.presign_get(key, ttl, cache),
+        "expiresInSeconds": ttl,
+    }
+
+
 def detail(service, ident, user, response):
     report, photos = service.detail(ident, user)
     owner = bool(user and report["reporter_id"] == user.id)
     response.headers["Cache-Control"] = "private, no-store"
     images = [
         {
-            "id": str(p.id),
+            "id": str(p.image_id),
             "sortOrder": p.sort_order,
-            "isBlurred": False,
-            "previewUrl": service.storage.presign_get(
-                p.orig_r2_key, 900, "public, max-age=600"
-            ),
+            "isBlurred": report["blur_public_photo"],
+            "previewUrl": sign_photo(service, report, p, user)["url"],
         }
         for p in photos
     ]
@@ -99,12 +118,24 @@ def detail(service, ident, user, response):
         "createdAt": iso(report["created_at"]),
         "images": images,
         "isOwner": owner,
-        "canSubmitClaim": False,
+        "canSubmitClaim": bool(
+            user
+            and not owner
+            and report["type"] == "FOUND"
+            and report["status"] in ("OPEN", "UNDER_VERIFICATION")
+        ),
+        "maskedIdentifier": report["masked_identifier"],
+        "handoverMode": report["handover_mode"],
     }
     if owner:
         result["ownerDetails"] = {
             "privateProofNote": report["private_proof_note"],
-            "blurPublicPhoto": False,
+            "blurPublicPhoto": report["blur_public_photo"],
+            "secretVerificationNote": report["secret_verification_note"],
+            "deskName": report["desk_name"],
+            "deskLockerDetail": report["desk_locker_detail"],
+            "finderContactInfo": report["finder_contact_info"],
+            "preferredMeetupNote": report["preferred_meetup_note"],
         }
         result["updatedAt"] = iso(report["updated_at"])
     return result
@@ -126,10 +157,27 @@ def register_reports(app: FastAPI):
         with app.state.report_session() as service:
             return detail(service, report_id, user, response)
 
+    @app.get(ROOT + "/{report_id}/images/{image_id}/url")
+    def image_url(
+        report_id: UUID,
+        image_id: UUID,
+        variant: Literal["public", "orig"],
+        request: Request,
+        response: Response,
+    ):
+        user = app.state.viewer(request)
+        with app.state.report_session() as service:
+            report, photos = service.detail(report_id, user)
+            photo = next((p for p in photos if p.image_id == image_id), None)
+            if not photo:
+                raise HTTPException(404)
+            response.headers["Cache-Control"] = "private, no-store"
+            return sign_photo(service, report, photo, user, variant)
+
     @uploads.post(ROOT, status_code=201)
     def create(
         response: Response,
-        type: Annotated[Literal["LOST"], Form()],
+        type: Annotated[Literal["LOST", "FOUND"], Form()],
         categoryCode: Annotated[str, Form()],
         title: Annotated[str, Form()],
         occurredAt: Annotated[str, Form()],
@@ -137,9 +185,28 @@ def register_reports(app: FastAPI):
         zoneCode: Annotated[str | None, Form()] = None,
         publicDescription: Annotated[str, Form()] = "",
         privateProofNote: Annotated[str | None, Form()] = None,
+        maskedIdentifier: Annotated[str | None, Form()] = None,
+        secretVerificationNote: Annotated[str | None, Form()] = None,
+        handoverMode: Annotated[str | None, Form()] = None,
+        deskName: Annotated[str | None, Form()] = None,
+        deskLockerDetail: Annotated[str | None, Form()] = None,
+        finderContactInfo: Annotated[str | None, Form()] = None,
+        preferredMeetupNote: Annotated[str | None, Form()] = None,
+        blurPublicPhoto: Annotated[bool, Form()] = True,
+        hintLostReportId: Annotated[UUID | None, Form()] = None,
         images: list[UploadFile] | None = None,
     ):
         fields = {
+            "type": type,
+            "maskedIdentifier": maskedIdentifier,
+            "secretVerificationNote": secretVerificationNote,
+            "handoverMode": handoverMode,
+            "deskName": deskName,
+            "deskLockerDetail": deskLockerDetail,
+            "finderContactInfo": finderContactInfo,
+            "preferredMeetupNote": preferredMeetupNote,
+            "blurPublicPhoto": blurPublicPhoto,
+            "hintLostReportId": hintLostReportId,
             "categoryCode": categoryCode,
             "title": title,
             "occurredAt": occurredAt,
@@ -160,6 +227,14 @@ def register_reports(app: FastAPI):
             "zoneCode",
             "publicDescription",
             "privateProofNote",
+            "maskedIdentifier",
+            "secretVerificationNote",
+            "handoverMode",
+            "deskName",
+            "deskLockerDetail",
+            "finderContactInfo",
+            "preferredMeetupNote",
+            "blurPublicPhoto",
         }:
             raise InvalidReport()
         with app.state.report_session() as service:

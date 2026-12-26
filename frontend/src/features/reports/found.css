@@ -1,0 +1,48 @@
+.found-choices { max-width: 580px; margin: min(7vh,60px) auto; color: var(--cf-ink-2); }
+.found-choices a {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center;
+  padding: 22px 18px; margin-top: 16px; border-radius: var(--cf-radius-panel);
+  color: var(--cf-shell); background: var(--cf-surface); text-decoration: none;
+  font-size: 18px; font-weight: 700; border: 1px solid var(--cf-rule-strong);
+}
+.found-choices a:first-of-type { color: white; background: var(--cf-teal); border-color: var(--cf-teal); }
+.found-choices a:hover { outline: 2px solid var(--cf-focus); outline-offset: 3px; }
+.found-choices small { display: block; font-size: 14px; font-weight: 400; margin-top: 4px; }
+.found h1:focus { outline: none; }
+.found h1 { scroll-margin-top: 80px; }
+.found h2 { font-size: 19px; margin: 0; color: var(--cf-shell); }
+.found h2 svg { vertical-align: -2px; }
+.found > .cf-notice { margin-block: 16px; }
+.found-progress {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px;
+  padding: 0; margin: 18px 0 28px; list-style: none; font-size: 15px; font-weight: 600;
+}
+.found-progress li { padding: 8px 0; border-bottom: 3px solid var(--cf-rule); color: var(--cf-ink-2); }
+.found-progress [aria-current] { color: var(--cf-teal-ink-2); border-color: var(--cf-teal); }
+.found-step { min-width: 0; margin: 0; padding: 0; border: 0; }
+.found-step:disabled { margin-bottom: 24px; }
+.found .catalog-fields { display: block; width: 100%; margin: 0; padding: 0; border: none; }
+.found .catalog-options button { font-size: 14px; line-height: 1.45; }
+.found .catalog-options { grid-auto-rows: 1fr; }
+.found .lost-images .cf-photo { width: 100%; height: 100%; }
+.found .lost-actions button { gap: 10px; }
+.found-mask {
+  width: fit-content; color: var(--cf-ochre-ink-2); background: var(--cf-ochre-bg);
+  font: 14px var(--cf-font-mono); border: 1px solid var(--cf-ochre-rule);
+  padding: 3px 8px; border-radius: var(--cf-radius-control); white-space: nowrap;
+}
+.found-prompts, .found-mode { display: flex; flex-wrap: wrap; gap: 8px; }
+.found-mode button, .found-prompts button {
+  display: flex; align-items: center; gap: 8px; border-radius: var(--cf-radius-control);
+  border: 1px solid var(--cf-ink-muted); background: var(--cf-surface); color: var(--cf-ink);
+  min-height: 46px; font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; cursor: pointer;
+}
+.found-mode button { flex: 1 0 auto; }
+.found-prompts button { border-radius: var(--cf-radius-pill); color: var(--cf-teal-ink-2); }
+.found-mode button[aria-pressed=true] { color: white; background: var(--cf-teal); border-color: var(--cf-teal); }
+.found-mode button[aria-pressed=false]:hover, .found-prompts button:hover { background: var(--cf-teal-bg); }
+@media (max-width: 480px) {
+  .found-progress, .found-mode button, .found .catalog-options button { font-size: 13px; }
+  .found-mode button { padding-inline: 8px; }
+  .found-choices a { gap: 10px; padding: 18px 14px; }
+}

@@ -40,7 +40,11 @@ from app.modules.platform.presentation.http import (
 from app.modules.reports.application.reports import Reports, UploadLimits
 from app.modules.reports.domain.lost import LimitReached, PublicText
 from app.modules.reports.infrastructure.catalog import load_catalog
-from app.modules.reports.infrastructure.images import NoOpImageFeatureAdapter, webp
+from app.modules.reports.infrastructure.images import (
+    NoOpImageFeatureAdapter,
+    blurred,
+    webp,
+)
 from app.modules.reports.infrastructure.reports import ReportRepository
 from app.modules.reports.ports import ICampusCatalogPort
 from app.modules.reports.presentation.catalog import register_catalog
@@ -217,6 +221,8 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 PublicText(),
                 delete_objects,
                 (OSError, SQLAlchemyError),
+                blurred,
+                notifications(db),
             )
 
     app.state.report_session = report_session

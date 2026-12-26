@@ -51,17 +51,18 @@ type Props = {
   catalog: Catalog
   value: Selection
   onChange: (next: Selection) => void
+  only?: 'category' | 'zone'
   preview?: boolean
   allowUnknown?: boolean
 }
 
-export function CatalogFields({ catalog, value, onChange, preview, allowUnknown }: Props) {
+export function CatalogFields({ catalog, value, onChange, preview, allowUnknown, only }: Props) {
   const category = catalog.categories.find(c => c.code === value.categoryCode)
   const zone = catalog.zones.find(z => z.code === value.zoneCode)
   const neighbors = catalog.zones.filter(z => zone?.adjacentZoneCodes.includes(z.code))
   return <div className="catalog-fields">
-    <fieldset>
-      <legend>Danh mục đồ vật</legend>
+    {only !== 'zone' && <fieldset>
+      <legend>{only === 'category' && '1. '}Danh mục đồ vật</legend>
       <div className="catalog-options">
         {catalog.categories.map(item => {
           const Icon = icons[item.code] ?? Package
@@ -75,8 +76,8 @@ export function CatalogFields({ catalog, value, onChange, preview, allowUnknown 
       {preview && <p aria-live="polite">{!category ? 'Chọn một loại đồ để xem quy tắc hiển thị ảnh.'
         : category.forceBlurFound ? 'Ảnh đồ nhặt được thuộc nhóm này bắt buộc che mờ.'
           : 'Ảnh mặc định được che mờ. Người nhặt có thể tắt chế độ này.'}</p>}
-    </fieldset>
-    <fieldset>
+    </fieldset>}
+    {only !== 'category' && <fieldset>
       <legend>Khu vực trong trường</legend>
       <div className="catalog-options">
         {catalog.zones.map(item =>
@@ -87,7 +88,7 @@ export function CatalogFields({ catalog, value, onChange, preview, allowUnknown 
       </div>
       {preview && <p aria-live="polite">{zone ? 'Liền kề với ' + neighbors.map(z => z.name).join(', ') + '.'
         : 'Chọn một khu để xem các địa điểm lân cận.'}</p>}
-    </fieldset>
+    </fieldset>}
   </div>
 }
 

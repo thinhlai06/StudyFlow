@@ -1,7 +1,7 @@
 from io import BytesIO
 from threading import BoundedSemaphore
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 from app.modules.platform.ports import DomainError
 
@@ -35,3 +35,13 @@ def webp(stream) -> bytes:
                 return out.getvalue()
         except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
             raise DomainError("Ảnh không hợp lệ.", code="INVALID_IMAGE") from None
+
+
+def blurred(data: bytes) -> bytes:
+    with _SLOTS, Image.open(BytesIO(data), formats=["WEBP"]) as image:
+        image.thumbnail((400, 400), Image.Resampling.LANCZOS)
+        with image.filter(ImageFilter.GaussianBlur(radius=28)) as preview:
+            preview.info.clear()
+            out = BytesIO()
+            preview.save(out, format="WEBP", quality=85)
+            return out.getvalue()
