@@ -190,10 +190,12 @@ OwnerReportDetail:
 
 PublicReportListResponse:
   type: object
+  description: Chỉ trả trường công khai. Tổng tính cho toàn bộ kết quả, kể cả khi trang yêu cầu rỗng.
   required: [items, meta]
   properties:
     items:
       type: array
+      maxItems: 50
       items:
         $ref: '#/PublicReportCard'
     meta:

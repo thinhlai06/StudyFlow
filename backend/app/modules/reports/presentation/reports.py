@@ -16,6 +16,7 @@ from fastapi.routing import APIRoute
 from pydantic import BaseModel
 from starlette.formparsers import MultiPartException, MultiPartParser
 
+from ..domain.feed import snippet
 from ..domain.lost import InvalidReport
 
 ROOT = "/api/v1/reports"
@@ -88,23 +89,20 @@ def sign_photo(service, report, photo, user, variant="public"):
     }
 
 
-def detail(service, ident, user, response):
-    report, photos = service.detail(ident, user)
-    owner = bool(user and report["reporter_id"] == user.id)
-    response.headers["Cache-Control"] = "private, no-store"
-    images = [
-        {
-            "id": str(p.image_id),
-            "sortOrder": p.sort_order,
-            "isBlurred": report["blur_public_photo"],
-            "previewUrl": sign_photo(service, report, p, user)["url"],
-        }
-        for p in photos
-    ]
+def preview(service, report, photo):
+    return {
+        "id": str(photo.image_id),
+        "sortOrder": photo.sort_order,
+        "isBlurred": report["blur_public_photo"],
+        "previewUrl": sign_photo(service, report, photo, None)["url"],
+    }
+
+
+def public_fields(service, report):
     category = service.catalog.get_category(report["category_code"])
     zones = {z.code: z.name for z in service.catalog.zones}
-    result = {
-        "id": str(ident),
+    return {
+        "id": str(report["id"]),
         "caseCode": report["case_code"],
         "type": report["type"],
         "status": report["status"],
@@ -113,9 +111,21 @@ def detail(service, ident, user, response):
         "zoneCode": report["zone_code"],
         "zoneName": zones.get(report["zone_code"]),
         "title": report["title"],
-        "publicDescription": report["public_description"],
         "occurredAt": iso(report["occurred_at"]),
         "createdAt": iso(report["created_at"]),
+        "maskedIdentifier": report["masked_identifier"],
+        "handoverMode": report["handover_mode"],
+    }
+
+
+def detail(service, ident, user, response):
+    report, photos = service.detail(ident, user)
+    owner = bool(user and report["reporter_id"] == user.id)
+    response.headers["Cache-Control"] = "private, no-store"
+    images = [preview(service, report, p) for p in photos]
+    result = {
+        **public_fields(service, report),
+        "publicDescription": report["public_description"],
         "images": images,
         "isOwner": owner,
         "canSubmitClaim": bool(
@@ -124,8 +134,6 @@ def detail(service, ident, user, response):
             and report["type"] == "FOUND"
             and report["status"] in ("OPEN", "UNDER_VERIFICATION")
         ),
-        "maskedIdentifier": report["masked_identifier"],
-        "handoverMode": report["handover_mode"],
     }
     if owner:
         result["ownerDetails"] = {
@@ -150,6 +158,21 @@ authenticated = Depends(writer)
 
 def register_reports(app: FastAPI):
     uploads = APIRouter(route_class=ImageRoute)
+
+    @app.get(ROOT)
+    def feed(request: Request, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        with app.state.report_session() as service:
+            rows, terms, meta = service.feed(request.query_params)
+            items = [
+                {
+                    **public_fields(service, row),
+                    "matchSnippet": snippet(row.title, row.public_description, terms),
+                    "thumbnail": preview(service, row, row) if row.image_id else None,
+                }
+                for row in rows
+            ]
+            return {"items": items, "meta": meta}
 
     @app.get(ROOT + "/{report_id}")
     def get(report_id: UUID, request: Request, response: Response):

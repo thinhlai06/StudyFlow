@@ -60,7 +60,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 | `zone_code` | `VARCHAR(40)` | `FK -> campus_zones.code ON DELETE RESTRICT, NULL` | `NULL` = *"Không nhớ rõ khu vực"* (`C_loc = 0.50`) |
 | `title` | `VARCHAR(160)` | `NOT NULL` | Tiêu đề công khai |
 | `public_description` | `TEXT` | `NOT NULL DEFAULT ''` | Mô tả công khai (không chứa bí mật/SĐT/MSSV đầy đủ) |
-| `search_text_ascii` | `TEXT` | `NOT NULL DEFAULT ''` | Chuỗi công khai đã chuẩn hóa qua `platform/domain/text_norm.py` (`đ->d` + bỏ dấu NFD) ghép từ `title`, `public_description`, `masked_identifier`, tên khu vực — phục vụ `US-06` (không bao giờ chứa trường bí mật) |
+| `search_text_ascii` | `TEXT` | `NOT NULL DEFAULT ''` | Chuỗi công khai đã chuẩn hóa qua `platform/domain/text_norm.py` (`đ->d` + bỏ dấu NFD) ghép từ `title`, `public_description`, `masked_identifier`, tên khu vực và `case_code` viết thường ở cuối. Không chứa trường bí mật. |
 | `masked_identifier` | `VARCHAR(40)` | `NULL` | Gợi ý che mã cho `DOCUMENTS_CARDS`, VD `***044` (R2) |
 | `occurred_at` | `TIMESTAMPTZ` | `NOT NULL` | Thời điểm ước lượng mất/nhặt (`[now - 365d, now + 15m]`) |
 | `secret_verification_note` | `TEXT` | `NULL` | Chỉ dùng cho `FOUND`; ẩn công khai, cấm đưa vào tìm kiếm/Matching (R2, R3) |
