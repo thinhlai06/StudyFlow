@@ -76,6 +76,11 @@
 .review-evidence > div:first-child { width: min(100%,210px); height: 136px; }
 .review-actions { position: sticky; bottom: 0; z-index: 1; background: var(--cf-surface); padding: 12px 0; border-top: 1px solid var(--cf-rule); margin-top: auto; justify-content: end; flex-wrap: wrap; }
 .review-decision { display: grid; gap: 16px; padding-top: 16px; }
+@media (min-width: 768px) {
+  .review-actions .review-approve { flex-basis: 100%; }
+}
+.review-decision .cf-notice button { margin-top: 8px; }
+.review-source .cf-chain { padding: 2px 0 4px; }
 .review-decision textarea { display: block; margin-top: 6px; width: 100%; padding: 10px; font: inherit; font-size: 16px; border: 1px solid var(--cf-ink-muted); border-radius: var(--cf-radius-control); resize: vertical; }
 .review .cf-dialog::backdrop { backdrop-filter: blur(4px); }
 .review .cf-dialog:has(.compare-stage) { width: 98vw; max-width: 98vw; height: 96dvh; max-height: 96dvh; padding: 0; }
@@ -105,6 +110,6 @@
   .review-log time { grid-column: 1; grid-row: 2; }
 }
 @media (max-width: 767px) {
-  .review-actions, .review-controls { flex-direction: column; align-items: stretch; }
+  .review-actions, .review-controls { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
   .review-head .review-tool { width: 100%; }
 }

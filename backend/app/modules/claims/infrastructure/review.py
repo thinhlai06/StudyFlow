@@ -1,6 +1,9 @@
 from collections import defaultdict
 
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+
+from app.modules.platform.ports import ConflictError
 
 from ..domain.policy import independent
 from ..ports import Evidence, QueueGroup, ReviewClaim
@@ -96,6 +99,39 @@ class ReviewRepository(ClaimRepository):
             ):
                 images[image.claim_id].append(Evidence(*image[1:]))
         return [ReviewClaim(*row) for row in rows], images
+
+    def approve(self, row, actor, code, expires, now):
+        try:
+            self.db.execute(
+                text("""
+                UPDATE claims SET status='APPROVED', reviewed_by_id=:actor,
+                    reviewed_at=:now, updated_at=:now, handover_code=:code,
+                    handover_expires_at=:expires, handover_attempts=0
+                WHERE id=:id
+            """),
+                {
+                    "actor": actor,
+                    "now": now,
+                    "code": code,
+                    "expires": expires,
+                    "id": row.id,
+                },
+            )
+        except IntegrityError as error:
+            if error.orig.diag.constraint_name != "uq_claims_one_approved_per_report":
+                raise
+            raise ConflictError(
+                "Đã duyệt người nhận khác.", code="CLAIM_STATE"
+            ) from None
+
+        # PostgreSQL evaluates the right-hand side against the pre-update row.
+        self.db.execute(
+            text("""
+            UPDATE claims SET pre_hold_status=status, status='ON_HOLD', updated_at=:now
+            WHERE found_report_id=:found AND status IN ('PENDING','NEED_MORE_INFO')
+        """),
+            {"found": row.found_report_id, "now": now},
+        )
 
     def review(self, ident, actor, status, reason, now):
         self.db.execute(

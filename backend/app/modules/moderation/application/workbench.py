@@ -217,10 +217,16 @@ class Workbench:
         }
 
     def decide(self, ident, reason, *, ask):
+        action = (
+            self.decisions.request_more_info if ask else self.decisions.reject_claim
+        )
+        return self._apply(action, ident, reason)
+
+    def approve(self, ident, note):
+        return self._apply(self.decisions.approve_claim, ident, note)
+
+    def _apply(self, action, ident, reason):
         with self.work:
-            action = (
-                self.decisions.request_more_info if ask else self.decisions.reject_claim
-            )
             report_id = action(ident, self.actor, reason)
             result = self.case(report_id)
             self.work.commit()

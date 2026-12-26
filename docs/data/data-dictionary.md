@@ -142,7 +142,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 | `pre_hold_status` | `VARCHAR(20)` | `NULL, CHECK IN ('PENDING','NEED_MORE_INFO')` | Lưu trạng thái gốc trước khi vào `ON_HOLD` |
 | `proof_text` | `TEXT` | `NOT NULL` | Lần đầu 15–2000 ký tự. Mỗi lần bổ sung 10–2000 ký tự kèm mốc giờ Việt Nam. Không cắt lịch sử theo giới hạn của từng lần nhập. |
 | `moderator_note` | `TEXT` | `NULL` | Câu hỏi bổ sung hoặc lý do từ chối/thu hồi gần nhất |
-| `handover_code` | `VARCHAR(6)` | `NULL` | Sinh khi `APPROVED` (31-char Crockford); đặt `NULL` khi `REVOKED`; chỉ trả cho `claimant_id` (R6) |
+| `handover_code` | `VARCHAR(6)` | `NULL` | Sinh khi `APPROVED` từ bộ 31 ký tự và đặt lại số lần thử về 0. Đặt `NULL` khi `REVOKED`. Chỉ trả cho `claimant_id` theo R6. Không chép vào thông báo hoặc nhật ký. |
 | `handover_expires_at` | `TIMESTAMPTZ` | `NULL` | `reviewed_at + 72 giờ` |
 | `handover_attempts` | `INT` | `NOT NULL DEFAULT 0, CHECK (handover_attempts >= 0)` | Khóa ở `>= 5` lần nhập sai |
 | `reviewed_by_id` | `UUID` | `FK -> users.id ON DELETE SET NULL, NULL` | Kiểm duyệt viên ra quyết định |

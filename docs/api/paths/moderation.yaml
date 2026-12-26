@@ -65,6 +65,10 @@
     tags: [Moderation]
     summary: Phê duyệt Claim (khóa ACID, sinh mã 6 ký tự, đưa Claim khác sang ON_HOLD — R5, R7)
     operationId: approveClaim
+    description: |
+      Chỉ duyệt yêu cầu đang chờ xét hoặc chờ bổ sung trên tin đang xác minh.
+      Ghi chú tùy chọn tối đa 500 ký tự chỉ lưu trong nhật ký. Cấp phiếu 72 giờ cho người nhận.
+      Tạm giữ những yêu cầu cạnh tranh còn mở và bảo toàn trạng thái cũ. Nếu đã có quyết định khác, trả 409.
     security:
       - accessCookie: []
         csrfHeader: []
@@ -81,6 +85,8 @@
           application/json:
             schema:
               $ref: ../schemas/moderation.yaml#/ModeratorCaseDetailResponse
+      '400':
+        $ref: ../common/responses.yaml#/responses/BadRequest
       '401':
         $ref: ../common/responses.yaml#/responses/Unauthorized
       '403':

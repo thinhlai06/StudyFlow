@@ -46,6 +46,7 @@ Tài liệu xác định rõ ranh giới sở hữu giữa 4 thành viên để 
   - `list_matching_candidates(target_type, compatible_category_codes, min_occurred_at, max_occurred_at, exclude_reporter_id, limit=200, *, source) -> list[MatchingCandidateReport]` *(kèm vector ảnh và `text_term_counts`, dùng tin nguồn để xếp theo khoảng cách thời gian và khóa theo thứ tự mã)*
   - `public_cards(report_ids) -> dict[UUID, dict]` trả các thẻ công khai của tin còn hoạt động.
   - `get_moderation_report_detail(report_id)`
+  - `pickup_details(report_id) -> PickupDetails` chỉ mang thông tin nhận đồ theo cách lưu giữ, không mang số tủ hay ghi chú xác minh.
   - `list_report_image_r2_keys(report_id) -> list[str]`
   - `get_dashboard_report_stats() -> DashboardReportStats`
 - `IReportStatusPort`:

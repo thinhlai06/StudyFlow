@@ -98,7 +98,7 @@
     tags: [Claims]
     summary: Xem chi tiết một Claim của chính mình (chứa handoverCode khi APPROVED — R6)
     operationId: getMyClaimDetail
-    description: Chỉ người nộp xem được hồ sơ cá nhân. Kiểm duyệt viên xem qua bàn kiểm duyệt. Không lưu đệm.
+    description: Chỉ người nộp xem được hồ sơ cá nhân. Chỉ trả phiếu khi đã duyệt và tài khoản người nhận không có vai trò kiểm duyệt. Các trường hợp khác trả pickupSlip bằng null. Không lưu đệm.
     responses:
       '200':
         description: Chi tiết Claim cá nhân.

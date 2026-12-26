@@ -10,6 +10,7 @@ from ..ports import (
     LinkedLost,
     MatchingCandidateReport,
     OriginalImage,
+    PickupDetails,
     ReviewReport,
 )
 from .reports import ReportRepository
@@ -149,6 +150,16 @@ class MatchingReports:
 
     def public_cards(self, report_ids):
         return self._cards(report_ids, active_only=True)
+
+    def pickup_details(self, report_id):
+        row = self.db.execute(
+            text("""
+            SELECT reporter_id,handover_mode,desk_name,finder_contact_info,preferred_meetup_note
+            FROM reports WHERE id=:id AND type='FOUND'
+        """),
+            {"id": report_id},
+        ).one()
+        return PickupDetails(*row)
 
     def claim_card(self, report_id):
         return self._cards([report_id], active_only=False)[report_id]

@@ -105,7 +105,7 @@ class ReportRepository:
     def lock_reports_for_update(self, report_ids):
         rows = self.db.execute(
             text("""
-            SELECT id,reporter_id,type,status FROM reports
+            SELECT id,reporter_id,type,status,handover_mode FROM reports
             WHERE id=ANY(:ids) ORDER BY id ASC FOR UPDATE
         """),
             {"ids": report_ids},
@@ -120,6 +120,15 @@ class ReportRepository:
             text("""
             UPDATE reports SET status='UNDER_VERIFICATION',updated_at=now()
             WHERE id=:id AND type='FOUND' AND status='OPEN'
+        """),
+            {"id": found_id},
+        )
+
+    def mark_awaiting_handover(self, found_id):
+        self.db.execute(
+            text("""
+            UPDATE reports SET status='AWAITING_HANDOVER',updated_at=now()
+            WHERE id=:id AND type='FOUND' AND status='UNDER_VERIFICATION'
         """),
             {"id": found_id},
         )

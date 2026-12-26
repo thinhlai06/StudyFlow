@@ -6,11 +6,13 @@ import { StatusLabelMap } from '../../shared/StatusLabelMap'
 import { activeReports } from '../matching/Matches'
 import type { Card } from '../reports/PublicFeed'
 import { compressPhoto, type Detail } from '../reports/reportClient'
+import { PickupSlipBand, type PickupSlip } from './PickupSlipBand'
 import './claims.css'
 
 type Claim = {
   id: string, status: keyof typeof StatusLabelMap.claim, foundReport: Card,
   proofText: string, moderatorNote: string | null, evidencePhotos: {id: string}[]
+  isHandoverLocked: boolean, pickupSlip: PickupSlip | null
 }
 type Change = (next: Claim) => void
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
@@ -198,6 +200,8 @@ function Submitted({item, claim, onChange}: {item: Detail, claim: Claim, onChang
   return <section className="proof-record" aria-label="Yêu cầu của bạn">
     <h2 tabIndex={-1}><LockKeyhole size={16} aria-hidden="true" />Yêu cầu của bạn</h2>
     <strong role="status">{StatusLabelMap.claim[claim.status]}</strong>
+    {claim.status === 'APPROVED' && claim.pickupSlip &&
+      <PickupSlipBand slip={claim.pickupSlip} locked={claim.isHandoverLocked} />}
     <p className="proof-sent">{claim.proofText}</p>
     {!!claim.evidencePhotos.length && <div className="proof-saved">
       {claim.evidencePhotos.map((image,index) => <EvidenceImage key={image.id} claimId={claim.id} imageId={image.id} index={index} />)}

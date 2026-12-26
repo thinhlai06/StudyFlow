@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, ChevronRight, Clock3, History, Images, LockKeyhole, MessageCircleQuestion, XCircle, ZoomIn } from 'lucide-react'
-import { AccessibleDialog, BlurredPrivacyImage, NoticeBanner } from '../../shared/components'
+import { ArrowLeft, BadgeCheck, ChevronRight, Clock3, History, Images, LockKeyhole, MessageCircleQuestion, XCircle, ZoomIn } from 'lucide-react'
+import { AccessibleDialog, BlurredPrivacyImage, ChainOfCustodyStrip, NoticeBanner } from '../../shared/components'
 import { reportLabel, StatusLabelMap } from '../../shared/StatusLabelMap'
 import { photoUrl } from '../reports/reportClient'
 import { apiClient } from '../../shared/apiClient'
@@ -107,6 +107,48 @@ function DecisionDialog({claim, action, close, update}: {
   </AccessibleDialog>
 }
 
+function canReview(claim: Dossier) {
+  return claim.status === 'PENDING' || claim.status === 'NEED_MORE_INFO'
+}
+
+function ApprovalDialog({item, claim, seen, close, select, update}: {
+  item:Case, claim:Dossier, seen:Set<string>, close:()=>void, select:(id:string)=>void, update:(result:Case)=>void
+}) {
+  const others = item.claims.filter(c => c.id !== claim.id && canReview(c))
+  const unseen = others.filter(c => !seen.has(c.id))
+  const [note,setNote] = useState('')
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState('')
+  async function confirm() {
+    if (busy || error) return
+    setBusy(true)
+    try {
+      update(await review<Case>('claims/'+claim.id+'/approve',{note:note.trim() || null}))
+    } catch (e) {
+      setError(failure(e))
+      setBusy(false)
+    }
+  }
+  return <AccessibleDialog title="Phê duyệt trao trả" onDismiss={() => { if (!busy) close() }}>
+    <div className="review-decision">
+      <p>Cấp phiếu nhận <strong>{item.title}</strong> cho <strong>{claim.claimantName}</strong> trong 72 giờ.</p>
+      {others.length > 0 && <p>Yêu cầu sẽ tạm giữ · {others.map(c => c.claimantName).join(', ')}</p>}
+      {unseen.length > 0 && <NoticeBanner tone="ochre">
+        <strong>Bạn chưa xem yêu cầu của {unseen.map(c => c.claimantName).join(', ')}.</strong>
+        <button className="review-tool" disabled={busy} onClick={() => { close(); select(unseen[0].id) }}>Quay lại xem</button>
+      </NoticeBanner>}
+      <label>Ghi chú cho nhật ký (không bắt buộc)
+        <textarea rows={3} maxLength={500} value={note} disabled={busy} onChange={event => setNote(event.target.value)} />
+      </label>
+      {error ? <NoticeBanner tone="rust">{error}
+        <button onClick={() => location.reload()}>Tải lại trạng thái</button>
+      </NoticeBanner> : <button className="cf-action" disabled={busy} onClick={confirm}>
+        {busy ? 'Đang phê duyệt…' : 'Xác nhận phê duyệt'}
+      </button>}
+    </div>
+  </AccessibleDialog>
+}
+
 function Narrative({claim}: {claim:Dossier}) {
   const alert = claim.poachingAlert
   const match = claim.linkedMatchBreakdown
@@ -176,7 +218,7 @@ function Desk({initial}: {initial:Case}) {
   const [seen,setSeen] = useState(() => new Set([selected]))
   const [index,setIndex] = useState(0)
   const [evidenceIndex,setEvidenceIndex] = useState(0)
-  const [modal,setModal] = useState<Decision|'compare'|'audit'>()
+  const [modal,setModal] = useState<Decision|'approve'|'compare'|'audit'>()
   const [notice,setNotice] = useState('')
   const claim = item.claims.find(c => c.id === selected)
   const image = item.images[index]
@@ -205,7 +247,8 @@ function Desk({initial}: {initial:Case}) {
   }
   function update(result: Case) {
     setItem(result)
-    setNotice(modal==='reject' ? 'Đã từ chối yêu cầu và thông báo cho người gửi.' : 'Đã gửi câu hỏi cho người nộp yêu cầu.')
+    setNotice(modal==='approve' ? 'Đã cấp phiếu nhận đồ có hiệu lực trong 72 giờ.'
+      : modal==='reject' ? 'Đã từ chối yêu cầu và thông báo cho người gửi.' : 'Đã gửi câu hỏi cho người nộp yêu cầu.')
     close()
   }
   return <>
@@ -220,6 +263,7 @@ function Desk({initial}: {initial:Case}) {
     <div className="review-desk">
       <section className="review-source">
         <h2>Thông tin người nhặt</h2>
+        <ChainOfCustodyStrip type="FOUND" status={item.status} mode={item.handoverMode} />
         <div className="review-original">{original || 'Chưa có ảnh gốc'}</div>
         <div className="review-controls">
           {item.images.length>1 && item.images.map((photo,i) => <button key={photo.id} className="review-tool"
@@ -259,16 +303,19 @@ function Desk({initial}: {initial:Case}) {
                 <ZoomIn size={16} aria-hidden="true" />Phóng to</button>}
             </div>
           </div>}
-          {['PENDING','NEED_MORE_INFO'].includes(claim.status) && <div className="review-actions">
+          {canReview(claim) && <div className="review-actions">
+            <button className="cf-action review-approve" onClick={() => setModal('approve')}>
+              <BadgeCheck size={18} aria-hidden="true" />Phê duyệt trao trả</button>
             <button className="review-tool review-decline" onClick={() => setModal('reject')}>
               <XCircle size={18} aria-hidden="true" />Từ chối</button>
-            {claim.status==='PENDING' && <button className="cf-action" onClick={() => setModal('request-info')}>
+            {claim.status==='PENDING' && <button className="review-tool" onClick={() => setModal('request-info')}>
               <MessageCircleQuestion size={18} aria-hidden="true" />Hỏi thêm bằng chứng</button>}
           </div>}
         </>}
       </section>
     </div>
     {modal==='audit' && <Audit id={item.id} close={close} />}
+    {claim && modal==='approve' && <ApprovalDialog item={item} claim={claim} seen={seen} close={close} select={select} update={update} />}
     {modal==='compare' && canCompare && <Compare original={original} evidence={evidence} note={item.secretVerificationNote} close={close} />}
     {claim && (modal==='reject' || modal==='request-info') &&
       <DecisionDialog action={modal} claim={claim} close={close} update={update} />}

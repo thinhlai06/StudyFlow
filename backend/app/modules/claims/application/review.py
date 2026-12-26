@@ -2,7 +2,13 @@ from app.modules.notifications.ports import INotificationService
 from app.modules.platform.ports import IAuditLogger, IClock
 from app.modules.reports.ports import IReportStatusPort
 
-from ..domain.policy import independent, reopen, review_decision
+from ..domain.policy import (
+    approval,
+    approval_note,
+    independent,
+    reopen,
+    review_decision,
+)
 
 
 class ClaimReview:
@@ -25,11 +31,49 @@ class ClaimReview:
     def reject_claim(self, claim_id, moderator_id, reason):
         return self._decide(claim_id, moderator_id, reason, False)
 
-    def _decide(self, ident, actor, reason, ask):
+    def _lock(self, ident, actor):
         found_id = self.repo.parent(ident)
         found = self.reports.lock_reports_for_update([found_id])[found_id]
         independent(found.reporter_id, actor, self.repo.has_claim(found_id, actor))
-        row = self.repo.get(ident, lock=True)
+        return found, self.repo.get(ident, lock=True)
+
+    def approve_claim(self, claim_id, moderator_id, note):
+        found, row = self._lock(claim_id, moderator_id)
+        note = approval_note(note)
+        now = self.clock.now_utc()
+        code, expires = approval(found.status, row.status, now)
+        self.repo.approve(row, moderator_id, code, expires, now)
+        self.reports.mark_awaiting_handover(found.id)
+        self.notifications.notify(
+            row.claimant_id,
+            "CLAIM_APPROVED",
+            "Yêu cầu nhận đồ đã được duyệt",
+            "Mở phiếu nhận đồ để xem nơi nhận và thời hạn bàn giao.",
+            f"/reports/{found.id}?claimId={claim_id}",
+        )
+        if found.handover_mode == "HELD_BY_FINDER":
+            self.notifications.notify(
+                found.reporter_id,
+                "CLAIM_APPROVED",
+                "Đã xác minh người nhận đồ",
+                "Chỉ trao đồ khi gặp trực tiếp và xác nhận bàn giao thành công.",
+                f"/reports/{found.id}",
+            )
+        self.audit.record(
+            moderator_id,
+            "MODERATOR",
+            "APPROVE_CLAIM",
+            "CLAIM",
+            claim_id,
+            found.id,
+            note,
+            {},
+        )
+        return found.id
+
+    def _decide(self, ident, actor, reason, ask):
+        found, row = self._lock(ident, actor)
+        found_id = found.id
         reason = review_decision(row.status, ask, reason)
         status = "NEED_MORE_INFO" if ask else "REJECTED"
         self.repo.review(ident, actor, status, reason, self.clock.now_utc())
