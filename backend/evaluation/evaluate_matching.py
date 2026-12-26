@@ -71,6 +71,22 @@ def main(argv=None):
     return 0
 
 
+def locate_drift(previous: str, content: str):
+    """Locate differences without printing text from user-supplied reports."""
+    lines = zip_longest(
+        previous.splitlines(True), content.splitlines(True), fillvalue=""
+    )
+    for number, (saved, computed) in enumerate(lines, 1):
+        for field, (left, right) in enumerate(
+            zip_longest(saved.split("|"), computed.split("|"))
+        ):
+            if left != right:
+                print(
+                    f"Report mismatch at line {number}, field {field}", file=sys.stderr
+                )
+                break
+
+
 def run(args):
     pairs, corpus = validation.load_dataset(args.dataset, args.background_corpus)
     digest = validation.fingerprint(args.dataset, args.background_corpus)
@@ -104,30 +120,7 @@ def run(args):
     )
     if args.check:
         if previous != content:
-            # Locate drift without printing report text from user-supplied files.
-            for number, (saved, computed) in enumerate(
-                zip_longest(
-                    previous.splitlines(keepends=True),
-                    content.splitlines(keepends=True),
-                    fillvalue="",
-                ),
-                1,
-            ):
-                if saved != computed:
-                    field = next(
-                        (
-                            i
-                            for i, (a, b) in enumerate(
-                                zip_longest(saved.split("|"), computed.split("|"))
-                            )
-                            if a != b
-                        ),
-                        0,
-                    )
-                    print(
-                        f"Report mismatch at line {number}, field {field}",
-                        file=sys.stderr,
-                    )
+            locate_drift(previous, content)
             raise ValueError("Report mismatch")
     elif args.output:
         args.output.write_text(content, encoding="utf8", newline="\n")

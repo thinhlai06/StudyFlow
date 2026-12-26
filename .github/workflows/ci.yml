@@ -80,16 +80,6 @@ jobs:
         run: |
           python -m evaluation.evaluate_matching --check
           git diff --exit-code -- backend/evaluation docs/evaluation
-      - name: Compare CPU paths for image scoring
-        if: failure()
-        run: |
-          python - <<'PY'
-          import numpy as np
-          v = np.arange(1, 1021, dtype=np.float32)
-          for y, x in [(v,v), (-v,-v), (-v,v), (v,-v)]:
-              print(np.unique(((np.arctan2(y,x)%np.pi)*(8/np.pi)).astype(int)%8,return_counts=True))
-          PY
-          NPY_DISABLE_CPU_FEATURES=AVX512F,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX512_SPR python -m evaluation.evaluate_matching --check
       - name: Validate the Alembic graph
         run: |
           heads=$(alembic -c backend/alembic.ini heads)
@@ -101,6 +91,7 @@ jobs:
         run: |
           pytest backend/tests --cov=app --cov-report=
           coverage report --include='*/domain/*.py,*/application/*.py' --fail-under=80
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest

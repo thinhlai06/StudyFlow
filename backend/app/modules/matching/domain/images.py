@@ -31,7 +31,11 @@ def edges(image: Image.Image) -> list[float]:
     dy = a[2:] - a[:-2]
     x = dx[:-2] + 2 * dx[1:-1] + dx[2:]
     y = dy[:, :-2] + 2 * dy[:, 1:-1] + dy[:, 2:]
-    direction = (np.arctan2(y, x) % np.pi * (8 / np.pi)).astype(int) % 8
+    # Integer Sobel components hit bin boundaries only on axes and diagonals.
+    # atan2 can round an exact diagonal down by one ULP on another CPU.
+    direction = np.arctan2(y.astype(np.float64), x) % np.pi * (8 / np.pi)
+    boundary = (x == 0) | (y == 0) | (np.abs(x) == np.abs(y))
+    direction = np.where(boundary, np.rint(direction), direction).astype(int) % 8
     rows, cols = np.ogrid[:100, :100]
     bins = (rows // 50) * 16 + (cols // 50) * 8 + direction
     vector = np.bincount(bins.ravel(), weights=np.hypot(x, y).ravel(), minlength=32)

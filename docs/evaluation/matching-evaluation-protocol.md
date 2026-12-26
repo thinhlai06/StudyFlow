@@ -55,6 +55,8 @@ Lệnh sinh báo cáo đo một lượt làm nóng rồi 21 lượt chấm 200 �
 
 Để xem số đo mới, chạy `python -m evaluation.evaluate_matching --sweep` hoặc dùng `--output` với một tệp riêng. Chế độ `--check` chỉ xác nhận bản lưu v1.0, kể cả khi chỉ định đường dẫn khác. Dấu SHA-256 của mẫu đo tính trên khối JSON UTF-8 gốc (LF, bỏ hai dòng đánh dấu Markdown và ký tự xuống dòng cuối). Dấu đầu vào tính trên chuỗi các giá trị băm SHA-256 dạng byte của tệp cặp, kho nền (UTF-8, LF) rồi các WebP theo thứ tự tên tệp.
 
+Với Sobel, chia hướng vô dấu thành tám khoảng nửa mở trái đóng, phải mở trên [0°, 180°). Góc 45° thuộc ô 2 và 135° thuộc ô 6 khi đếm từ 0. Gán đúng các hướng trục và đường chéo từ thành phần gradient nguyên để sai số làm tròn của hàm lượng giác trên các CPU không đẩy cạnh sang ô trước. Không thay đổi trọng số hay kích thước vector.
+
 ## 4. Chỉ số Báo cáo Bắt buộc (`docs/evaluation/report-v1.0.md` sinh ở `US-19`)
 
 1. **Ma trận nhầm lẫn (Confusion Matrix):** `TP`, `FP`, `FN`, `TN` tại ngưỡng tài liệu hóa (`0.55`).
