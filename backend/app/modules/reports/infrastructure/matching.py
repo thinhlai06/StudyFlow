@@ -117,6 +117,17 @@ class MatchingReports:
         ]
 
     def public_cards(self, report_ids):
+        return self._cards(report_ids, active_only=True)
+
+    def claim_card(self, report_id):
+        return self._cards([report_id], active_only=False)[report_id]
+
+    def reporter_id(self, report_id):
+        return self.db.execute(
+            text("SELECT reporter_id FROM reports WHERE id=:id"), {"id": report_id}
+        ).scalar_one()
+
+    def _cards(self, report_ids, *, active_only):
         if not report_ids:
             return {}
         rows = self.db.execute(
@@ -126,10 +137,10 @@ class MatchingReports:
                 i.id AS image_id,i.sort_order,i.orig_r2_key,i.blur_r2_key
             FROM reports r LEFT JOIN LATERAL (
                 SELECT id,sort_order,orig_r2_key,blur_r2_key FROM report_images
-                WHERE report_id=r.id ORDER BY sort_order LIMIT 1
+                WHERE report_id=r.id AND r.status NOT IN ('REMOVED','CLOSED') ORDER BY sort_order LIMIT 1
             ) i ON true
-            WHERE r.id=ANY(:ids) AND (r.status='OPEN' OR (r.type='FOUND' AND r.status='UNDER_VERIFICATION'))
+            WHERE r.id=ANY(:ids) AND (NOT :active_only OR r.status='OPEN' OR (r.type='FOUND' AND r.status='UNDER_VERIFICATION'))
         """),
-            {"ids": report_ids},
+            {"ids": report_ids, "active_only": active_only},
         ).mappings()
         return {r.id: self.card(self, r) for r in rows}

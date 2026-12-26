@@ -42,7 +42,7 @@ def session(local_settings):
 
 
 @pytest.fixture
-def clients(local_settings):
+def accounts(local_settings):
     settings = local_settings.model_copy(
         update={
             "allowed_origins": ORIGIN,
@@ -71,10 +71,17 @@ def clients(local_settings):
         return client
 
     try:
-        yield account(), account(), TestClient(app, base_url=ORIGIN)
+        yield account, TestClient(app, base_url=ORIGIN)
     finally:
         with app.state.engine.begin() as db:
             if db.scalar(text("SELECT to_regclass('reports')")):
+                if db.scalar(text("SELECT to_regclass('claims')")):
+                    db.execute(
+                        text(
+                            "DELETE FROM claims WHERE claimant_id=ANY(:users) OR found_report_id IN (SELECT id FROM reports WHERE reporter_id=ANY(:users))"
+                        ),
+                        {"users": users},
+                    )
                 db.execute(
                     text("""
                     DELETE FROM storage_cleanup_queue WHERE split_part(r2_key,'/',2) IN (
@@ -88,3 +95,9 @@ def clients(local_settings):
                 )
             db.execute(text("DELETE FROM users WHERE id=ANY(:users)"), {"users": users})
         app.state.engine.dispose()
+
+
+@pytest.fixture
+def clients(accounts):
+    account, guest = accounts
+    return account(), account(), guest

@@ -37,6 +37,7 @@ Là sinh viên bị mất đồ, tôi muốn gửi, bổ sung khi được hỏi
 | POST | `/api/v1/reports/{foundReportId}/claims` | Nộp Claim kín kèm tối đa 2 ảnh |
 | POST | `/api/v1/claims/{claimId}/supplement` | Bổ sung bằng chứng khi `NEED_MORE_INFO` (tích lũy `<= 2` ảnh) |
 | POST | `/api/v1/claims/{claimId}/withdraw` | Rút Claim (`PENDING`/`NEED_MORE_INFO`/`ON_HOLD`) |
+| GET | `/api/v1/claims/{claimId}` | Chỉ người gửi đăng nhập được xem lại bằng chứng và câu hỏi của mình. Người khác nhận 403, hồ sơ không tồn tại nhận 404 |
 | GET | `/api/v1/claims/{claimId}/evidence/{imageId}/url` | Presigned URL 5m `private, no-store` cho ảnh chứng minh |
 
 ## Dữ liệu & Luật áp dụng
@@ -46,6 +47,10 @@ Là sinh viên bị mất đồ, tôi muốn gửi, bổ sung khi được hỏi
 
 ## Giao diện
 
+- Từ tin nhặt hoặc gợi ý khớp, người dùng mở biểu mẫu trên trang chi tiết. Khi nộp xong, trang dùng `/reports/{foundReportId}?claimId=...` để tải lại đúng hồ sơ sau khi làm mới. Chỉ chấp nhận hồ sơ thuộc tin đang xem. Bổ sung khi có câu hỏi và xác nhận trước khi rút. Trang tổng hợp cá nhân thuộc US-17.
+- Thông báo nội bộ cho kiểm duyệt viên trỏ tới `/moderation/reports/{foundReportId}`, không chứa nội dung bằng chứng. Ảnh tải lên dùng chung giới hạn và bộ xử lý ảnh của báo cáo, lưu ngoài giao dịch và dọn nếu không ghi được hồ sơ.
+
+- Người nhặt không nhận thông báo hoặc xem ảnh bằng chứng trên tin mình đăng, kể cả khi tài khoản có vai trò kiểm duyệt (AC5, R2).
 - `BlindProofClaimModal` (`docs/ux/components.md`): tự chọn `lostReportId`, chip gợi ý theo danh mục, chỉ báo độ chi tiết thời gian thực, xem trước thumbnail ảnh đính kèm, hiển thị lại nội dung đã gửi ở trạng thái `Chờ duyệt`.
 
 ## Kiểm thử (TDD — Viết trước khi code)

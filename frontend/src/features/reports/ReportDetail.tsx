@@ -4,6 +4,7 @@ import { expired, subscribe } from '../../shared/apiClient'
 import { AccessibleDialog, BlurredPrivacyImage, ChainOfCustodyStrip, NoticeBanner } from '../../shared/components'
 import { reportLabel, StatusLabelMap } from '../../shared/StatusLabelMap'
 import { session } from '../auth/client'
+import { BlindProofClaimModal } from '../claims/BlindProofClaimModal'
 import { MaskedBadge } from './FoundReport'
 import { message } from './LostReport'
 import { photoUrl, reportRequest, vietnamTime, type Detail, type Photo } from './reportClient'
@@ -96,12 +97,7 @@ function OwnerActions({item, onChange}: {item: Detail, onChange: (next: Detail) 
   </div>
 }
 
-function VisitorActions({item, signedIn}: {item: Detail, signedIn: boolean}) {
-  const query = new URLSearchParams(location.search)
-  const lost = query.get('lostReportId') ?? ''
-  const linked = query.get('foundReportId') === item.id && lost !== item.id &&
-    /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(lost)
-  const [guide, setGuide] = useState(linked)
+function VisitorActions({item, signedIn, onChange}: {item: Detail, signedIn: boolean, onChange: (next: Detail) => void}) {
   const login = (path: string) => '/login?next=' + encodeURIComponent(path)
   if (item.type === 'LOST' && item.status === 'OPEN') {
     const params = new URLSearchParams({type:'FOUND',hintLostReportId:item.id,categoryCode:item.categoryCode})
@@ -110,18 +106,10 @@ function VisitorActions({item, signedIn}: {item: Detail, signedIn: boolean}) {
     return <a href={signedIn ? path : login(path)} className="cf-action">
       <KeyRound size={18} aria-hidden="true" />Tôi nhặt được món này</a>
   }
-  if (item.type !== 'FOUND' || !['OPEN','UNDER_VERIFICATION'].includes(item.status)) return null
-  if (!signedIn) return <a href={login('/reports/' + item.id)} className="cf-action">Đăng nhập để gửi xác minh</a>
-  if (!item.canSubmitClaim) return null
-  return <>
-    <button className="cf-action" onClick={() => setGuide(true)}>
-      <ShieldCheck size={18} aria-hidden="true" />Gửi xác minh</button>
-    {guide && <AccessibleDialog title="Chuẩn bị bằng chứng" onDismiss={() => setGuide(false)}>
-      {linked && <a className="detail-back" href={'/reports/' + lost}>Xem tin báo mất liên kết</a>}
-      <p>Hãy chuẩn bị một đặc điểm chỉ bạn biết, như vết xước hoặc vật bên trong. Ảnh bạn chụp trước khi mất đồ cũng giúp đối chiếu.</p>
-      <p>Chỉ bạn và Kiểm duyệt viên được xem bằng chứng. Chưa có yêu cầu nào được gửi từ đây.</p>
-    </AccessibleDialog>}
-  </>
+  if (item.type !== 'FOUND') return null
+  if (signedIn) return <BlindProofClaimModal item={item} onStatus={status => onChange({...item,status})} />
+  if (!['OPEN','UNDER_VERIFICATION'].includes(item.status)) return null
+  return <a href={login('/reports/' + item.id + location.search)} className="cf-action">Đăng nhập để gửi xác minh</a>
 }
 
 function View({initial,signedIn}: {initial: Detail, signedIn: boolean}) {
@@ -140,7 +128,7 @@ function View({initial,signedIn}: {initial: Detail, signedIn: boolean}) {
       <div className="detail-body">
         <ChainOfCustodyStrip type={item.type} status={item.status} mode={item.handoverMode ?? undefined} />
         {found && item.status === 'UNDER_VERIFICATION' && <NoticeBanner tone="indigo">
-          Món đồ đang có yêu cầu chờ duyệt. Nếu đây là đồ của bạn, bạn vẫn có thể gửi bằng chứng để Kiểm duyệt viên đối chiếu.
+          Món đồ đang có yêu cầu chờ duyệt. Kiểm duyệt viên sẽ đối chiếu từng hồ sơ riêng.
         </NoticeBanner>}
         <div className="detail-facts">
           <p><MapPin aria-hidden="true" size={18} />{item.zoneName ?? 'Chưa rõ khu vực'}</p>
@@ -155,7 +143,7 @@ function View({initial,signedIn}: {initial: Detail, signedIn: boolean}) {
         {item.isOwner && signedIn ? <>
           <PrivateInfo item={item} />
           <OwnerActions item={item} onChange={setItem} />
-        </> : <VisitorActions item={item} signedIn={signedIn} />}
+        </> : <VisitorActions item={item} signedIn={signedIn} onChange={setItem} />}
       </div>
     </div>
   </>

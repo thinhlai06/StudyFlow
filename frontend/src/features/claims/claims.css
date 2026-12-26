@@ -1,0 +1,52 @@
+.cf-dialog:has(.proof-form) { width: min(94vw, 540px); max-height: 94dvh; overscroll-behavior: contain; }
+.proof-form, .proof-record { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.cf-dialog .proof-form { padding-top: 14px; }
+.proof-privacy, .proof-record h2, .proof-files, .proof-add, .proof-hints, .proof-count {
+  display: flex; align-items: center; gap: 8px;
+}
+.proof-privacy {
+  align-items: flex-start; background: var(--cf-teal-bg); color: var(--cf-teal-ink-2);
+  border-radius: var(--cf-radius-control); padding: 12px; font-size: 13px; line-height: 1.5;
+}
+.proof-form label { color: var(--cf-shell); font-weight: 700; }
+.proof-form label span { color: var(--cf-ink-2); font-weight: 400; }
+.proof-hints, .proof-files, .proof-count { flex-wrap: wrap; color: var(--cf-ink-2); font-size: 12px; }
+.proof-hints { gap: 6px; margin-top: 8px; }
+.proof-hints span { background: var(--cf-tint); padding: 4px 9px; border-radius: var(--cf-radius-pill); }
+.proof-form :is(textarea, select) {
+  display: block; width: 100%; min-width: 0; min-height: 44px; margin-top: 8px; padding: 9px;
+  border: 1px solid var(--cf-ink-muted); border-radius: var(--cf-radius-control); color: var(--cf-ink);
+  font: inherit; font-size: 16px; line-height: 1.45; background: var(--cf-surface); resize: vertical;
+}
+.proof-form textarea::placeholder { color: var(--cf-ink-muted); }
+.proof-count { margin-top: 6px; justify-content: space-between; }
+.proof-count span:first-child { color: var(--cf-teal); font-weight: 700; }
+.proof-link, .proof-add, .proof-thumb button {
+  display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; border: 0;
+  cursor: pointer; color: var(--cf-teal); background: transparent; padding: 0; font: inherit; font-weight: 700;
+}
+.proof-link { font-size: 14px; text-decoration: underline; }
+.proof-add {
+  position: relative; padding: 8px 12px; border-radius: var(--cf-radius-control); font-size: 14px;
+  border: 1px dashed var(--cf-teal);
+}
+.proof-add:focus-within { outline: 2px solid var(--cf-focus); outline-offset: 2px; }
+.proof-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.proof-thumb { position: relative; }
+.proof-thumb img { display: block; width: 90px; height: 76px; object-fit: cover; border-radius: var(--cf-radius-control); }
+.proof-thumb button { position: absolute; top: 0; right: 0; justify-content: center; color: white;
+  background: var(--cf-stage-bg); border-radius: var(--cf-radius-control); }
+.proof-form button:disabled { cursor: not-allowed; color: var(--cf-ink-2); background: var(--cf-tint); }
+.proof-record { border-top: 1px solid var(--cf-rule); padding-top: 16px; gap: 12px; }
+.proof-record > strong { color: var(--cf-indigo-ink); }
+.proof-sent { white-space: pre-wrap; overflow-wrap: anywhere; }
+.proof-saved { display: flex; gap: 12px; }
+.proof-saved .cf-photo { width: min(46%, 210px); aspect-ratio: 4 / 3; height: auto; }
+.proof-saved .cf-photo img { object-fit: contain; }
+.proof-withdraw { justify-self: start; color: var(--cf-rust); }
+.cf-action.proof-danger { margin-inline-start: auto; background: var(--cf-rust); }
+@media (max-width: 480px) {
+  .cf-dialog:has(.proof-form) { padding: 8px 14px 16px; }
+  .proof-form { gap: 12px; }
+  .proof-form textarea { height: 102px; }
+}

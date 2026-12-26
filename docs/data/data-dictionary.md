@@ -140,7 +140,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 | `claimant_id` | `UUID` | `FK -> users.id ON DELETE RESTRICT, NOT NULL` | Khác `found_report.reporter_id` |
 | `status` | `VARCHAR(20)` | `NOT NULL, CHECK IN ('PENDING','NEED_MORE_INFO','ON_HOLD','APPROVED','HANDED_OVER','REJECTED','REVOKED','WITHDRAWN','AUTO_CLOSED','CANCELLED')` | Trạng thái FSM (R5, R7) |
 | `pre_hold_status` | `VARCHAR(20)` | `NULL, CHECK IN ('PENDING','NEED_MORE_INFO')` | Lưu trạng thái gốc trước khi vào `ON_HOLD` |
-| `proof_text` | `TEXT` | `NOT NULL` | Bằng chứng nhận dạng + phần bổ sung có đánh dấu thời gian |
+| `proof_text` | `TEXT` | `NOT NULL` | Lần đầu 15–2000 ký tự. Mỗi lần bổ sung 10–2000 ký tự kèm mốc giờ Việt Nam. Không cắt lịch sử theo giới hạn của từng lần nhập. |
 | `moderator_note` | `TEXT` | `NULL` | Câu hỏi bổ sung hoặc lý do từ chối/thu hồi gần nhất |
 | `handover_code` | `VARCHAR(6)` | `NULL` | Sinh khi `APPROVED` (31-char Crockford); đặt `NULL` khi `REVOKED`; chỉ trả cho `claimant_id` (R6) |
 | `handover_expires_at` | `TIMESTAMPTZ` | `NULL` | `reviewed_at + 72 giờ` |
@@ -168,6 +168,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
   - `idx_claims_lost_open (lost_report_id) WHERE lost_report_id IS NOT NULL AND status IN ('PENDING','NEED_MORE_INFO','ON_HOLD')`
 - **Delta `CR-01` (Chống spam Claim `429`):** Không thêm bảng/cột mới; truy vấn trực tiếp lịch sử bảng `claims` hỗ trợ bởi chỉ mục **`idx_claims_found_claimant_created (found_report_id, claimant_id, created_at DESC)`**.
 - **Bảng `claim_evidence_images`:**
+  - Khóa riêng `claims/{claimId}/{imageId}.webp`. Chỉ cấp liên kết 300 giây cho người nộp và kiểm duyệt viên. Không dùng khóa này trên thẻ công khai.
   - `id UUID PK`, `claim_id UUID FK -> claims.id ON DELETE CASCADE NOT NULL`, `r2_key VARCHAR(255) NOT NULL`, `mime_type VARCHAR(40) NOT NULL DEFAULT 'image/webp'`, `byte_size INT NOT NULL CHECK (byte_size > 0 AND byte_size <= 5242880)`, `sort_order INT NOT NULL CHECK (sort_order IN (0, 1))`, `created_at TIMESTAMPTZ NOT NULL`.
   - **Unique & Index:** `UNIQUE (claim_id, sort_order)`, `idx_claim_evidence_claim (claim_id, sort_order)`.
 
