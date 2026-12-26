@@ -10,7 +10,7 @@ Phân bổ bắt buộc nhằm kiểm tra đồng thời độ nhạy (Recall) v
 - **12 cặp Hard-Negative (`label = 0`, `difficulty = "hard_negative"`):** **Cùng danh mục**, cùng khu vực hoặc cùng ngày nhưng **khác món đồ** (khác màu, khác hãng, khác kích thước hoặc cùng đặt trên một phông nền mặt bàn!).
 - **10 cặp Easy-Negative (`label = 0`, `difficulty = "easy_negative"`):** Khác loại đồ, khác màu/khu vực hoặc vi phạm trật tự thời gian (`Δ = found.occurred_at - lost.occurred_at < -14 ngày`).
 - **Tỷ lệ ảnh thật vs thiếu ảnh (chính xác `24 + 12 = 36`):**
-  - **Đúng 24 cặp đa phương thức (`hasImagesBothSides = true`):** Nhóm tự chụp **24 ảnh đồ vật hàng ngày** (tai nghe, bình nước, chìa khóa, balo, ví rỗng, thẻ mẫu không chứa PII thật), xóa EXIF, nén WebP mục tiêu **`< 80 KB/ảnh`** (ngưỡng CI chặn cứng **`<= 100 KB/ảnh`**, tổng `< 2 MB` trong `backend/evaluation/dataset/images/`).
+  - **Đúng 24 cặp đa phương thức (`hasImagesBothSides = true`):** Chọn **24 ảnh thật có giấy phép** từ [bảng nguồn](labelled-pairs-schema.md) (ba lô, giày, thú bông, đồ chơi và đồ dùng trên bàn), xóa EXIF, nén WebP mục tiêu **`< 80 KB/ảnh`** (ngưỡng CI chặn cứng **`<= 100 KB/ảnh`**, tổng `< 2 MB` trong `backend/evaluation/dataset/images/`).
   - **Đúng 12 cặp thiếu ảnh (`hasImagesBothSides = false`):** Thiếu ảnh ở ít nhất 1 phía để kiểm chứng **Dynamic Weighting (`0.70 Text + 0.30 Context`)**.
 
 ### B. Tập kiểm chứng khái quát hóa cho `CR-01` (`pairs_cr01_holdout.json` — đúng 12 cặp mới)
@@ -20,7 +20,7 @@ Phân bổ bắt buộc nhằm kiểm tra đồng thời độ nhạy (Recall) v
   2. Tập 12 cặp unseen holdout (`v1.0` vs `v1.1`), và
   3. **Stratified 5-fold out-of-fold cross-validation** (`seed=42`, tiêu chí chọn ngưỡng: cực đại hóa `F1`, hòa thì ưu tiên `Precision` cao hơn) trên toàn bộ 48 cặp khi kiểm chứng hiệu chỉnh ngưỡng.
 
-## 2. Quy tắc Chụp ảnh Chống Rò rỉ Phông nền (Cross-Background Rule)
+## 2. Quy tắc Chọn ảnh Chống Rò rỉ Phông nền (Cross-Background Rule)
 
 Để tránh lỗi `Center-HSV` chỉ nhận diện màu mặt bàn thay vì vật thể:
 1. Hai ảnh của một **cặp Positive** bắt buộc chụp ở **2 bối cảnh/phông nền và góc sáng khác nhau** (ví dụ: ảnh `LOST` chụp trên bàn gỗ sáng, ảnh `FOUND` chụp trên nền gạch xám hoặc mặt ghế nhựa).
@@ -48,6 +48,12 @@ Phân bổ bắt buộc nhằm kiểm tra đồng thời độ nhạy (Recall) v
 | `--cv-folds <int>` | `0` | Khi đặt `5`, chạy Stratified 5-fold CV (`seed=42`) trên 36+12 cặp |
 | `--output <path>` | *(stdout)* | Xuất báo cáo Markdown (VD `docs/evaluation/report-v1.0.md`) |
 | `--check` | `false` | Chế độ kiểm định CI (exit code khác 0 nếu lỗi schema/dataset) |
+
+Khi phân loại, áp dụng cổng danh mục và thời gian như v1.0. Khi xếp hạng chỉ giữ cổng thời gian, nếu điểm bằng nhau ưu tiên mã cặp theo thứ tự từ điển. Mỗi ứng viên là một tin riêng. Không dùng ảnh vật đích của truy vấn dương cho tin nhặt gây nhiễu. Các tin âm có thể dùng chung ảnh trong ngữ cảnh giả lập khác nhau.
+
+Lệnh sinh báo cáo đo một lượt làm nóng rồi 21 lượt chấm 200 ứng viên luân phiên từ 36 tin, một luồng CPU, tính cả tạo vector từ tần suất từ đã lưu. Dùng phân vị theo hạng gần nhất. Lưu mẫu thô theo nano giây, RSS đỉnh theo byte và môi trường đo trong báo cáo. Lệnh `--check` kiểm định dữ liệu, tính lại toàn bộ chỉ số và bảng quét, dựng lại các phân vị và RSS từ mẫu đã khóa rồi so sánh toàn văn. Không lấy thời gian chạy trên máy CI khác để so bằng tuyệt đối với mẫu đã lưu. CI kiểm tra dấu SHA-256 của đầu vào và báo cáo trong kiểm thử. Mẫu đo chỉ đại diện cho tiến trình CLI.
+
+Để xem số đo mới, chạy `python -m evaluation.evaluate_matching --sweep` hoặc dùng `--output` với một tệp riêng. Chế độ `--check` chỉ xác nhận bản lưu v1.0, kể cả khi chỉ định đường dẫn khác. Dấu SHA-256 của mẫu đo tính trên khối JSON UTF-8 gốc (LF, bỏ hai dòng đánh dấu Markdown và ký tự xuống dòng cuối). Dấu đầu vào tính trên chuỗi các giá trị băm SHA-256 dạng byte của tệp cặp, kho nền (UTF-8, LF) rồi các WebP theo thứ tự tên tệp.
 
 ## 4. Chỉ số Báo cáo Bắt buộc (`docs/evaluation/report-v1.0.md` sinh ở `US-19`)
 

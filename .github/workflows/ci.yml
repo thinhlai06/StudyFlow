@@ -87,6 +87,10 @@ jobs:
         run: |
           pytest backend/tests --cov=app --cov-report=
           coverage report --include='*/domain/*.py,*/application/*.py' --fail-under=80
+      - name: Recompute the frozen matching benchmark
+        run: |
+          python -m evaluation.evaluate_matching --check
+          git diff --exit-code -- backend/evaluation docs/evaluation
 
   frontend:
     name: Frontend
@@ -118,6 +122,10 @@ jobs:
           from pathlib import Path
           assert os.getuid() != 0
           assert Path("frontend/dist/index.html").is_file()
+          data = Path("backend/evaluation")
+          assert {p.relative_to(data).as_posix() for p in data.rglob("*") if p.is_file()} == {
+              "__init__.py", "dataset/background_corpus.json"
+          }
           blocked = ("torch", "tensorflow", "opencv", "scikit-learn", "scipy", "onnx", "imagehash")
           packages = {d.name.lower().replace("_", "-") for d in distributions()}
           assert not any(n.startswith(blocked) for n in packages)

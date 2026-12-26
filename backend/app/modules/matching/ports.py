@@ -2,6 +2,21 @@ from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
 
+from .domain.images import LightweightImageFeatureAdapter
+from .domain.scorer import context_score, image_score, total_score
+from .domain.terms import TextFeatures, compare
+
+__all__ = [
+    "IMatchingService",
+    "LightweightImageFeatureAdapter",
+    "ModeratorMatchHint",
+    "TextFeatures",
+    "compare",
+    "context_score",
+    "image_score",
+    "total_score",
+]
+
 
 @dataclass(frozen=True)
 class ModeratorMatchHint:

@@ -28,7 +28,7 @@ Quy ước ngôn ngữ: tài liệu trong `docs/` viết bằng **tiếng Việt
 | [data/](data/erd.md) | [ERD (PostgreSQL)](data/erd.md), [Từ điển dữ liệu](data/data-dictionary.md) | Data Design |
 | [api/openapi.yaml](api/openapi.yaml) | Hợp đồng OpenAPI 3.1 tách theo `paths/`, `schemas/`, `common/` (kiểm tra bằng Redocly CLI) | API Contract |
 | [ux/](ux/ui-ux-spec.md) | [UI/UX Spec](ux/ui-ux-spec.md), [Design Tokens](ux/design-tokens.md), [Components](ux/components.md), [Icon Guidelines](ux/icon-guidelines.md) | Responsive UI/UX |
-| [evaluation/](evaluation/matching-evaluation-protocol.md) | [Giao thức đánh giá Matching](evaluation/matching-evaluation-protocol.md), [Schema bộ 36+12 cặp](evaluation/labelled-pairs-schema.md) | Matching Evaluation Report |
+| [evaluation/](evaluation/matching-evaluation-protocol.md) | [Giao thức đánh giá Matching](evaluation/matching-evaluation-protocol.md), [Schema và nguồn ảnh](evaluation/labelled-pairs-schema.md), [Kết quả v1.0](evaluation/report-v1.0.md) | Matching Evaluation Report |
 | [maintenance/](maintenance/change-request-process.md) | [Quy trình Bảo trì](maintenance/change-request-process.md), [CR-01 Anti-Spam, Hết hạn 30 ngày & Matching v1.1](maintenance/CR-01-antispam-expiry-matching-v11.md) | Maintenance CR & Regression Tests |
 | [process/](process/sprint-plan.md) | [Git Workflow](process/git-workflow.md), [DoR/DoD](process/dor-dod.md), [Scrum](process/scrum.md), [Sprint Plan](process/sprint-plan.md), [Kickoff S1](process/kickoff-sprint-1.md), [S2](process/kickoff-sprint-2.md), [S3](process/kickoff-sprint-3.md) | SE Lifecycle, Git & Review Evidence |
 | [runbooks/](runbooks/local-dev.md) | [Chạy local & test](runbooks/local-dev.md), [Hướng dẫn triển khai Render/Neon/R2](runbooks/deploy.md) | Deployment Guide |
@@ -57,7 +57,7 @@ Quy ước ngôn ngữ: tài liệu trong `docs/` viết bằng **tiếng Việt
 | [US-12 Gửi, bổ sung & rút Claim bằng chứng riêng tư](specs/US-12-private-claim-submission.md) | `claims` | Must | 4 | Quang Anh |
 | [US-13 Bàn làm việc Kiểm duyệt viên 2 cột, Lightbox & Nhật ký](specs/US-13-moderator-workbench.md) | `moderation` | Must | 5 | Dũng |
 | [US-14 FSM ON_HOLD, Khóa chống duyệt trùng & Mã bàn giao 6 ký tự](specs/US-14-claim-approval-handover-code.md) | `claims` | Must | 4 | Quang Anh |
-| [US-19 (Phần 1/2: Chụp 24 ảnh thật không PII & gán nhãn 36 cặp)](specs/US-19-matching-evaluation-36-pairs.md) | `evaluation` | Must | 2/4 | Hiếu (cùng Thịnh DRI) |
+| [US-19 (Phần 1/2: Chọn 24 ảnh thật không PII & gán nhãn 36 cặp)](specs/US-19-matching-evaluation-36-pairs.md) | `evaluation` | Must | 2/4 | Hiếu (cùng Thịnh DRI) |
 
 ## Danh sách Spec Sprint 3 (Ngày 15–21 · 6 US + Phần 2 US-19 · 19 SP)
 
