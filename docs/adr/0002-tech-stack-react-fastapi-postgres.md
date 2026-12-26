@@ -1,6 +1,6 @@
 # ADR-0002: Stack React (Vite + TypeScript) + FastAPI (Sync SQLAlchemy 2.0) + PostgreSQL
 
-- Trạng thái: Đã chấp nhận
+- Trạng thái đã chấp nhận. [ADR-0012](0012-postgresql-18.md) thay thế phần phiên bản PostgreSQL.
 - Ngày: 2026-12-23
 - Người quyết định: Cả nhóm
 

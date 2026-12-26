@@ -1,6 +1,6 @@
 # Sơ đồ Thực thể Quan hệ (ERD — PostgreSQL)
 
-Sơ đồ mô tả **13 bảng dữ liệu chuẩn v1.0** của CampusFind trong PostgreSQL 16 (Neon). Các trường và chỉ mục bổ sung ở gói bảo trì `CR-01` (`reports.expires_at`, `reports.media_purged_at`, `idx_claims_found_claimant_created`, `REPORT_EXPIRED`) được đánh dấu rõ trong [data-dictionary.md](data-dictionary.md) và [CR-01](../maintenance/CR-01-antispam-expiry-matching-v11.md).
+Sơ đồ mô tả **13 bảng dữ liệu chuẩn v1.0** của CampusFind trong PostgreSQL 18 (Neon). Các trường và chỉ mục bổ sung ở gói bảo trì `CR-01` (`reports.expires_at`, `reports.media_purged_at`, `idx_claims_found_claimant_created`, `REPORT_EXPIRED`) được đánh dấu rõ trong [data-dictionary.md](data-dictionary.md) và [CR-01](../maintenance/CR-01-antispam-expiry-matching-v11.md).
 
 ```mermaid
 erDiagram

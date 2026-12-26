@@ -1,4 +1,4 @@
-# Từ điển Dữ liệu (PostgreSQL 16 Data Dictionary)
+# Từ điển Dữ liệu (PostgreSQL 18 Data Dictionary)
 
 Mọi khóa chính nghiệp vụ dùng `UUID` (`uuid4`), mọi mốc thời gian dùng `TIMESTAMPTZ` lưu UTC (R4), chuỗi enum kiểm tra bằng ràng buộc `CHECK` trong PostgreSQL. Migration đầu tiên bật `CREATE EXTENSION IF NOT EXISTS pg_trgm;` để tối ưu tìm kiếm tiếng Việt không dấu `search_text_ascii`.
 

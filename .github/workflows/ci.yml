@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:18-alpine
         env:
           POSTGRES_DB: campusfind
           POSTGRES_USER: campusfind
@@ -51,6 +51,30 @@ jobs:
           assert not any(blocked.match(dep.strip()) for dep in deps)
           PY
       - run: python -m pip install -e "backend[dev]"
+      - name: Check PostgreSQL 18 storage and search support
+        env:
+          POSTGRES_PASSWORD: compose-config-only
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          config = json.loads(subprocess.check_output([
+              "docker", "compose", "-f", "ci-cd/docker/docker-compose.yml", "config", "--format", "json"
+          ]))
+          postgres = config["services"]["postgres"]
+          mount, = postgres["volumes"]
+          assert postgres["image"] == "postgres:18-alpine", postgres["image"]
+          assert mount["type"] == "volume" and mount["target"] == "/var/lib/postgresql"
+          assert mount["source"] == "campusfind-db-18"
+          assert config["volumes"][mount["source"]]["name"] == "campusfind_campusfind-db-18"
+          PY
+          python - <<'PY'
+          import os, psycopg
+          with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=5) as db:
+              assert db.info.server_version // 10000 == 18, db.info.server_version
+              with db.transaction(force_rollback=True):
+                  db.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
+                  assert db.execute("SELECT similarity('campus', 'campus')").fetchone() == (1.0,)
+          PY
       - run: ruff check backend
       - run: pytest backend/tests
       - name: Validate the Alembic graph

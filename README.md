@@ -10,7 +10,7 @@ CampusFind giúp sinh viên và nhân viên trường tìm lại đồ thất l�
 
 ## Kiến trúc
 
-[Kiến trúc hệ thống](docs/architecture/system-architecture.md) dùng React, Vite và TypeScript cho giao diện. FastAPI phục vụ API và giao diện đã biên dịch trong một container Render 512 MB. SQLAlchemy kết nối Neon PostgreSQL 16. Ảnh được lưu riêng tư trên Cloudflare R2.
+[Kiến trúc hệ thống](docs/architecture/system-architecture.md) dùng React, Vite và TypeScript cho giao diện. FastAPI phục vụ API và giao diện đã biên dịch trong một container Render 512 MB. SQLAlchemy kết nối Neon PostgreSQL 18. Ảnh được lưu riêng tư trên Cloudflare R2.
 
 ## Bắt đầu
 

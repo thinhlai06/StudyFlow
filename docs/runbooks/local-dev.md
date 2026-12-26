@@ -12,7 +12,9 @@ Các kiểm thử ban đầu gồm `backend/tests/integration/test_health_skelet
 
 - Python `3.12+` (khuyến nghị `venv` hoặc `uv`)
 - Node.js `22+` và `npm`
-- Docker Desktop (chạy PostgreSQL 16 cục bộ; dùng cổng `5433` nếu cổng `5432` đã bị chiếm trên Windows)
+- Docker Desktop chạy PostgreSQL 18 cục bộ tại `127.0.0.1:5433`.
+
+Theo [ADR-0012](../adr/0012-postgresql-18.md), Compose dùng volume mới `campusfind-db-18` tại `/var/lib/postgresql`. Lần chạy đầu sẽ có database trống. Dữ liệu của PostgreSQL 16 vẫn ở volume `campusfind-db`. Không gắn volume cũ cho bản 18 và không xóa volume khi chuyển phiên bản.
 
 ## 2. Khởi chạy nhanh (Full Stack Local)
 
@@ -68,10 +70,9 @@ powershell -ExecutionPolicy Bypass -File ci-cd/scripts/check-no-emoji.ps1
 python -m evaluation.evaluate_matching --dataset backend/evaluation/dataset/pairs_v1.json
 ```
 
-## 4. Kiểm thử Kết nối Cloudflare R2 Cục bộ (Tùy chọn)
+## 4. Tách kiểm thử cục bộ khỏi nghiệm thu dịch vụ thật
 
-- Lưu cấu hình R2 riêng tư trong tệp bị `.gitignore` chặn (ví dụ `.env.campusfind.local`), đặt `STORAGE_BACKEND=r2`.
-- Không bao giờ in hoặc commit `R2_ACCESS_KEY_ID` hay `R2_SECRET_ACCESS_KEY`.
+Local và CI dùng PostgreSQL cục bộ và `STORAGE_BACKEND=local`. Không nạp cấu hình Neon hoặc khóa R2 vào các lần chạy này. Kiểm tra dịch vụ thật thuộc [quy trình triển khai](deploy.md) và cần xác minh hạn mức trước.
 
 ## 5. Cài đặt gói Đối chứng ONNX (Tùy chọn cho `US-20`)
 
