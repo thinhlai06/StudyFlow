@@ -54,3 +54,9 @@ responses:
       application/problem+json:
         schema:
           $ref: ../schemas/common.yaml#/ProblemDetails
+  AuthUnavailable:
+    description: Dịch vụ xác thực chưa được cấu hình đầy đủ.
+    content:
+      application/problem+json:
+        schema:
+          $ref: ../schemas/common.yaml#/ProblemDetails

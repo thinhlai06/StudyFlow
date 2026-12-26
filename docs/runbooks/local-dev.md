@@ -28,6 +28,7 @@ Theo [ADR-0012](../adr/0012-postgresql-18.md), Compose dùng volume mới `campu
    - `JWT_SECRET_KEY` — Tạo khóa ngẫu nhiên riêng trên máy, tối thiểu 32 byte.
    - `SEED_MODERATOR_EMAIL=mod@campusfind.local`
    - `SEED_MODERATOR_PASSWORD` — Mật khẩu riêng cho tài khoản kiểm duyệt thử nghiệm trên máy.
+   - `SEED_STUDENT_PASSWORD` — Mật khẩu mẫu khác với mật khẩu kiểm duyệt viên, dài 8–128 ký tự.
 2. Đặt biến `POSTGRES_PASSWORD` trong phiên shell bằng mật khẩu chỉ dành cho PostgreSQL cục bộ. Dùng cùng mật khẩu trong `DATABASE_URL`, tên người dùng và cơ sở dữ liệu đều là `campusfind`. Giữ địa chỉ kết nối ngoài Git. Khởi động PostgreSQL cục bộ bằng lệnh sau.
    ```powershell
    docker compose -f ci-cd/docker/docker-compose.yml up -d postgres
@@ -38,6 +39,7 @@ Theo [ADR-0012](../adr/0012-postgresql-18.md), Compose dùng volume mới `campu
    .\.venv\Scripts\Activate.ps1
    pip install -e "backend[dev]"
    alembic -c backend/alembic.ini upgrade head
+   python -m app.seed
    uvicorn app.main:app --app-dir backend --reload --port 8000 --no-access-log
    ```
    *(Cơ chế ảnh cục bộ: khi `STORAGE_BACKEND=local`, ứng dụng tự động đăng ký route nội bộ `GET /api/v1/local-storage/{signed_token}` — **KHÔNG** đăng ký khi `STORAGE_BACKEND=r2`. `LocalDiskStorage.presign_get(...)` sinh chữ ký HMAC-SHA256 kèm hạn `exp` và phản hồi đúng `Cache-Control: private, no-store` cho `orig.webp`/ảnh Claim, giúp kiểm thử ACL & hết hạn Presigned URL giống hệt Cloudflare R2.)*
@@ -47,6 +49,8 @@ Theo [ADR-0012](../adr/0012-postgresql-18.md), Compose dùng volume mới `campu
    npm --prefix frontend run dev
    ```
 5. Mở trình duyệt tại `http://localhost:5173`, kiểm tra sức khỏe API tại `http://localhost:8000/health/ready`.
+
+Tại US-02, đặt thêm `SEED_STUDENT_PASSWORD` trong tệp môi trường cục bộ khi gieo dữ liệu mẫu. Hai địa chỉ `student1@campusfind.local` và `student2@campusfind.local` chỉ được tạo khi chạy lệnh gieo ở local hoặc demo. Lệnh không đổi mật khẩu hoặc nâng quyền tài khoản đã tồn tại. Khi chạy trực tiếp ở local mà chưa đặt khóa JWT, ứng dụng tạo khóa tạm và phiên truy cập phải được làm mới sau khi khởi động lại. Ở demo và production phải đặt khóa riêng ít nhất 32 byte. Đường dẫn giao diện là `/login` và `/register`.
 
 ## 3. Lệnh Kiểm thử Bắt buộc trước khi mở PR
 

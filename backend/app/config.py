@@ -15,6 +15,15 @@ class Settings(BaseSettings):
     )
 
     app_env: Literal["local", "demo", "production"] = "local"
+    allowed_origins: str = (
+        "http://localhost:5173,http://localhost:8000,http://127.0.0.1:8000"
+    )
+    allowed_email_domains: str = ""
+    cookie_secure: bool = False
+    jwt_secret_key: SecretStr | None = None
+    seed_moderator_email: str | None = None
+    seed_moderator_password: SecretStr | None = None
+    seed_student_password: SecretStr | None = None
     database_url: SecretStr | None = None
     database_direct_url: SecretStr | None = None
     storage_backend: Literal["local", "r2"] = "local"

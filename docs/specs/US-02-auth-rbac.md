@@ -40,12 +40,21 @@ Là sinh viên hoặc kiểm duyệt viên, tôi muốn đăng ký, đăng nhậ
 
 ## Dữ liệu & Luật áp dụng
 
+- Từ US-02, khi thiếu khóa ký phiên hợp lệ, API xác thực và `/health/ready` trả `503`, còn `/health` vẫn trả `200`. Khóa cần ít nhất 32 byte, chỉ local được tự tạo khóa tạm khi bỏ trống. CI tạo khóa ngẫu nhiên cho mỗi lần chạy Docker. Hai vai trò gieo mẫu phải dùng mật khẩu riêng.
+- Đếm cả yêu cầu có JSON sai cú pháp trong giới hạn đăng ký, đăng nhập theo IP. Khi mất kết nối lúc đăng xuất, giao diện báo lỗi bằng tiếng Việt và giữ hồ sơ để người dùng thử lại.
+
+- Migration `0002_auth.py` liên kết thêm `audit_logs.actor_id` với `users.id`. Các lớp của `auth` gồm `domain/policy.py`, `application/sessions.py`, `infrastructure/repository.py`, `infrastructure/security.py`, `presentation/http.py` và `ports.py`.
+- Đăng ký và đăng nhập công khai kiểm tra nguồn gửi khi có Origin hoặc Referer. Làm mới, đăng xuất và các thao tác ghi đã xác thực yêu cầu nguồn hợp lệ cùng CSRF. Mỗi đường dẫn đăng ký, đăng nhập có giới hạn riêng và trả `Retry-After`. Mật khẩu đăng nhập dài 1–128 ký tự.
+- Chỉ chấp nhận JWT truy cập thuộc nhóm phiên còn hiệu lực. Khi xoay, ghi cả thời điểm sử dụng và thu hồi trên dòng cũ. Đăng xuất thu hồi nhóm phiên kể cả trong cửa sổ ân hạn. Đồng bộ bằng khóa hàng PostgreSQL. Chỉ lưu giá trị băm của mã làm mới.
+
 - Bảng `users`, `refresh_tokens` (migration riêng, nhãn `migration`, `replaced_by_id FK -> refresh_tokens.id ON DELETE SET NULL`).
 - Công bố `ICurrentUser` và `IUserLookup` (`get_by_id`, `get_by_ids`, `list_moderator_ids`) trong `auth/ports.py`.
 - Seed CLI `python -m app.seed` đọc `SEED_MODERATOR_EMAIL`/`SEED_MODERATOR_PASSWORD` (fail-closed ở `APP_ENV=production` nếu thiếu; chỉ tạo thêm 2 tài khoản Sinh viên mẫu khi `APP_ENV IN ('local', 'demo')`).
 - Tuân thủ `R1`, `R10`, `R12`.
 
 ## Giao diện
+
+- `frontend/src/features/auth/` gồm `AuthPage.tsx`, `auth.css`, `client.ts`. Chỉ quay về đường dẫn nội bộ hợp lệ. Hiển thị lỗi bằng tiếng Việt và cho phép hiện hoặc ẩn mật khẩu. Ở bản học thuật, chỉ điền nhanh email Sinh viên mẫu. Người vận hành cung cấp mật khẩu mẫu riêng, không lưu mật khẩu trong mã giao diện.
 
 - Trang Đăng nhập / Đăng ký giữ tham số `?next=` để đưa Guest quay lại đúng báo cáo sau khi đăng nhập (`docs/ux/ui-ux-spec.md` mục 4.5).
 

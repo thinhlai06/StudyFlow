@@ -44,7 +44,7 @@ Hạn mức tham chiếu ngày 26/12/2026. Kiểm tra số đã dùng trong kỳ
 
 ### Bước 4: Migration Dữ liệu Danh mục & Khởi tạo Tài khoản Lần đầu
 1. Khi container khởi động, `entrypoint.sh` chạy `alembic upgrade head` — tự động tạo toàn bộ 13 bảng và gieo sẵn 8 danh mục, 8 khu vực cùng đồ thị `zone_edges` qua Alembic data migration idempotent.
-2. Chạy **một lần duy nhất** lệnh khởi tạo tài khoản Kiểm duyệt viên (và 2 tài khoản Sinh viên mẫu nếu `APP_ENV=demo`) từ máy quản trị trỏ tới `DATABASE_DIRECT_URL` (hoặc Render Shell):
+2. Chỉ sau khi được phép triển khai, chạy lệnh khởi tạo tài khoản Kiểm duyệt viên từ máy quản trị trỏ tới `DATABASE_DIRECT_URL`. Nếu `APP_ENV=demo`, đặt riêng `SEED_STUDENT_PASSWORD` để tạo hai tài khoản Sinh viên mẫu. Không dùng chung mật khẩu với Kiểm duyệt viên. Không đưa mật khẩu vào bản build giao diện.
    ```powershell
    python -m app.seed
    ```

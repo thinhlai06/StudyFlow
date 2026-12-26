@@ -1,13 +1,28 @@
 import re
+from contextlib import contextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.config import Settings
+from app.modules.auth.application.sessions import AuthService
+from app.modules.auth.domain.policy import validate_registration
+from app.modules.auth.infrastructure.repository import Users
+from app.modules.auth.infrastructure.security import (
+    AccessTokens,
+    Passwords,
+    local_secret,
+)
+from app.modules.auth.presentation.http import register_auth
 from app.modules.platform.events import DomainEventBus
-from app.modules.platform.infrastructure.database import SystemClock
+from app.modules.platform.infrastructure.database import (
+    SqlAlchemyUnitOfWork,
+    SystemClock,
+)
 from app.modules.platform.infrastructure.storage import LocalDiskStorage, R2FileStorage
 from app.modules.platform.presentation.http import (
     problem,
@@ -50,6 +65,14 @@ def build_storage(config: Settings, clock: SystemClock):
 
 def configure(app: FastAPI, config: Settings, dist: Path) -> None:
     register_errors(app)
+    standard_validation = app.exception_handlers[RequestValidationError]
+
+    @app.exception_handler(RequestValidationError)
+    def validation(request: Request, error: RequestValidationError):
+        if request.url.path in {"/api/v1/auth/register", "/api/v1/auth/login"}:
+            return problem(400, code="INVALID_REQUEST")
+        return standard_validation(request, error)
+
     app.state.clock = SystemClock()
     app.state.events = DomainEventBus()
     storage = app.state.storage = build_storage(config, app.state.clock)
@@ -69,10 +92,14 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
     except (ValueError, SQLAlchemyError):
         engine = None
     app.state.engine = engine
+    key = config.jwt_secret_key.get_secret_value() if config.jwt_secret_key else ""
+    if not key and config.app_env == "local":
+        key = local_secret()
+    tokens = AccessTokens(key) if len(key.encode()) >= 32 else None
 
     @app.get("/health/ready")
     def ready():
-        if engine is None or storage is None:
+        if engine is None or storage is None or tokens is None:
             return problem(503, code="NOT_READY")
         try:
             with engine.connect() as db:
@@ -88,4 +115,84 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
             "storage": config.storage_backend,
         }
 
+    app.state.allowed_origins = {
+        url.strip().rstrip("/")
+        for url in config.allowed_origins.split(",")
+        if url.strip()
+    }
+    app.state.secure_cookies = config.cookie_secure or config.app_env != "local"
+    app.state.auth_session = auth_factory(engine, app.state.clock, config, tokens)
+    register_auth(app)
     register_frontend(app, dist)
+
+
+def auth_factory(engine, clock, config, tokens):
+    domains = {
+        d.strip().lower() for d in config.allowed_email_domains.split(",") if d.strip()
+    }
+    passwords = Passwords()
+
+    @contextmanager
+    def factory():
+        if engine is None or tokens is None:
+            raise HTTPException(503)
+        with Session(engine) as session:
+            yield AuthService(
+                Users(session),
+                SqlAlchemyUnitOfWork(session),
+                passwords,
+                tokens,
+                clock,
+                domains,
+            )
+
+    return factory
+
+
+def seed_accounts(config: Settings):
+    if not config.seed_moderator_email or not config.seed_moderator_password:
+        raise ValueError("Missing SEED_MODERATOR configuration")
+    accounts = [
+        (
+            config.seed_moderator_email,
+            "Kiểm duyệt viên",
+            config.seed_moderator_password,
+            "MODERATOR",
+        )
+    ]
+    if config.app_env != "production":
+        if not config.seed_student_password:
+            raise ValueError("Missing SEED_STUDENT_PASSWORD")
+        if config.seed_student_password == config.seed_moderator_password:
+            raise ValueError("Seed roles require distinct passwords")
+        accounts.extend(
+            (
+                f"student{i}@campusfind.local",
+                f"Sinh viên mẫu {i}",
+                config.seed_student_password,
+                "USER",
+            )
+            for i in (1, 2)
+        )
+    engine = create_engine(
+        config.migration_url(),
+        hide_parameters=True,
+        connect_args={"prepare_threshold": None},
+    )
+    try:
+        with Session(engine) as session, SqlAlchemyUnitOfWork(session) as work:
+            users = Users(session)
+            for email, name, secret, role in accounts:
+                raw = secret.get_secret_value()
+                email, name = validate_registration(email, name, raw, set())
+                existing = users.credentials(email)
+                if existing:
+                    if existing.role != role:
+                        raise ValueError("Seed account role mismatch")
+                    continue
+                users.create(
+                    email, name, Passwords().hash(raw), role, SystemClock().now_utc()
+                )
+            work.commit()
+    finally:
+        engine.dispose()

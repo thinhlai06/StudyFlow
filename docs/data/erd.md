@@ -186,4 +186,4 @@ erDiagram
     claims ||--o{ claim_evidence_images : "has_evidence"
 ```
 
-Hai quan hệ của `audit_logs` là trạng thái đích. US-01 tạo cột, US-02 thêm liên kết tới `users` và US-04 thêm liên kết tới `reports`. Mỗi khóa ngoại được tạo trong cùng migration với bảng đích.
+US-02 tạo `users`, `refresh_tokens` và khóa ngoại từ `audit_logs.actor_id` tới `users.id` với chính sách chặn xóa. Khóa ngoại tới `reports` được tạo ở US-04 cùng bảng đích.
