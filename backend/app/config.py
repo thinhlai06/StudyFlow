@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     )
 
     app_env: Literal["local", "demo", "production"] = "local"
+    match_image_strategy: str = "lightweight"
+    onnx_model_path: Path | None = None
     allowed_origins: str = (
         "http://localhost:5173,http://localhost:8000,http://127.0.0.1:8000"
     )

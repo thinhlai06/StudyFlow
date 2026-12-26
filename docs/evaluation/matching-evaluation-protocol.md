@@ -57,6 +57,20 @@ Lệnh sinh báo cáo đo một lượt làm nóng rồi 21 lượt chấm 200 �
 
 Với Sobel, chia hướng vô dấu thành tám khoảng nửa mở trái đóng, phải mở trên [0°, 180°). Góc 45° thuộc ô 2 và 135° thuộc ô 6 khi đếm từ 0. Gán đúng các hướng trục và đường chéo từ thành phần gradient nguyên để sai số làm tròn của hàm lượng giác trên các CPU không đẩy cạnh sang ô trước. Không thay đổi trọng số hay kích thước vector.
 
+### Đối chứng ảnh ngoại tuyến (US-20)
+
+Cài `pip install -e "backend[eval-onnx]"` trong môi trường riêng. Tải [MobileNetV3-Small đã bỏ lớp phân loại](https://huggingface.co/t9749/mobilenetv3-small-features-onnx/tree/044b5f56cbeaad1be711b9b49d8dc6e62ca6a1d6) từ [trọng số timm](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k). Tệp `mnv3s_feat_fp16.onnx` có 3.064.598 byte, tác giả công bố giấy phép Apache-2.0. Kiểm tra SHA-256 `6808afe3c911792569f84cd40e958ab2d2e4f2c87cbd0bbefd0315a410c2ea8e`, đặt `ONNX_MODEL_PATH` trỏ tới tệp ngoài Git. Không cần tải PyTorch.
+
+```sh
+python -m evaluation.evaluate_matching --dataset backend/evaluation/dataset/pairs_v1.json --compare-scorers lightweight_v10,onnx_v10 --threshold 0.55 --output docs/evaluation/report-v1.0.md
+```
+
+Giữ nguyên toàn bộ báo cáo US-19 ở đầu tệp và kiểm tra dấu băm riêng trước khi nối bảng. Khi đã có phụ lục, lệnh trên in bảng vừa đo ra màn hình và giữ nguyên bản lưu. Dùng đường dẫn khác để lưu lần đo mới. Mỗi chiến lược chạy trong một tiến trình CPU riêng, một luồng, làm nóng một ảnh rồi tính trung bình thời gian trích đặc trưng trên 24 ảnh RGB đã giải mã. RSS là đỉnh tiến trình gồm cả runtime. Không so trực tiếp với thời gian chấm 200 ứng viên từ vector lưu sẵn.
+
+Kiểm thử khóa SHA-256 phần gốc `b9cc6c29a592b927c16810a684941efb565b4fa9efb988bdccdf86db13650534` và toàn tệp sau khi nối `e3eafb359d74365e63c2c4397371acc6a19f94cac91ab97002a7e8640673cf93`. Lệnh `--check` tính lại phần gốc và kiểm tra toàn tệp mà không cần tải mô hình. Chạy `pytest backend/tests/unit/evaluation -m onnx` để đo lại hai lần với mô hình thật.
+
+Đổi kích thước toàn ảnh về 224×224 khớp thẻ mô hình. Chuẩn hóa RGB theo ImageNet, dùng vector 1.024 chiều chuẩn L2, chặn cosine trong [0, 1]. Trộn 70% cosine với 30% giao histogram màu như US-09. Giữ nguyên cách gộp nhiều ảnh, trọng số tín hiệu, cổng lọc, ngưỡng và xếp hạng. Không ghi embedding vào PostgreSQL. Khi bật `MATCH_IMAGE_STRATEGY=onnx` ở local mà thiếu tệp hoặc thư viện, ứng dụng cảnh báo và dùng bộ gọn nhẹ. Lệnh đối chứng phải dừng nếu không thể thực hiện đúng chiến lược.
+
 ## 4. Chỉ số Báo cáo Bắt buộc (`docs/evaluation/report-v1.0.md` sinh ở `US-19`)
 
 1. **Ma trận nhầm lẫn (Confusion Matrix):** `TP`, `FP`, `FN`, `TN` tại ngưỡng tài liệu hóa (`0.55`).

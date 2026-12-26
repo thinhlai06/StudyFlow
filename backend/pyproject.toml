@@ -36,6 +36,7 @@ evaluation = ["dataset/background_corpus.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["onnx: run MobileNetV3 comparison with a local model and the eval-onnx extra"]
 
 [tool.ruff]
 target-version = "py312"

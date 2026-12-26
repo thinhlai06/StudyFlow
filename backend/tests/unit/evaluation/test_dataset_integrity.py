@@ -189,6 +189,11 @@ def test_check_is_read_only_and_rejects_wrong_report(tmp_path, capsys):
     assert sha256(REPORT.read_bytes()).hexdigest() == sha256(expected).hexdigest()
     assert (
         sha256(expected).hexdigest()
+        == "e3eafb359d74365e63c2c4397371acc6a19f94cac91ab97002a7e8640673cf93"
+    )
+    # US-20 appends a section. Keep the exact original US-19 bytes pinned as well.
+    assert (
+        sha256(expected.partition(b"\n## US-20")[0]).hexdigest()
         == "b9cc6c29a592b927c16810a684941efb565b4fa9efb988bdccdf86db13650534"
     )
     assert len(re.findall(rb"(?m)^\| 0\.\d\d \|", expected)) == 9

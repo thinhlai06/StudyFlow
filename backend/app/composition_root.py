@@ -30,9 +30,13 @@ from app.modules.claims.infrastructure.repository import ClaimRepository
 from app.modules.claims.infrastructure.review import ReviewRepository
 from app.modules.claims.presentation.http import register_claims
 from app.modules.matching.application.service import MatchingService
-from app.modules.matching.domain.images import LightweightImageFeatureAdapter
 from app.modules.matching.domain.terms import TextFeatures
 from app.modules.matching.infrastructure.repository import MatchRepository
+from app.modules.matching.ports import (
+    IImageScorer,
+    LightweightImageScorer,
+    OnnxImageScorer,
+)
 from app.modules.matching.presentation.http import register_matching
 from app.modules.moderation.application.removal import Removal
 from app.modules.moderation.application.workbench import Workbench
@@ -123,6 +127,19 @@ def build_storage(config: Settings, clock: SystemClock):
         config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
     )
     return R2FileStorage(client, config.r2_bucket_name)
+
+
+def build_image_scorer(config: Settings) -> IImageScorer:
+    if config.match_image_strategy.lower() == "onnx":
+        if config.app_env != "local":
+            reason = "ONNX is disabled in production and demo"
+        else:
+            try:
+                return OnnxImageScorer.load(config.onnx_model_path)
+            except ValueError as exc:
+                reason = str(exc)
+        logging.getLogger(__name__).warning("%s. Using LightweightImageScorer.", reason)
+    return LightweightImageScorer()
 
 
 def configure(app: FastAPI, config: Settings, dist: Path) -> None:
@@ -235,7 +252,13 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
     register_notifications(app)
 
     app.state.upload_limits = UploadLimits()
-    app.state.image_features = LightweightImageFeatureAdapter()
+    app.state.image_scorer = build_image_scorer(config)
+    # Only offline comparisons consume embeddings. Stored reports always use R8 vectors.
+    app.state.image_features = (
+        app.state.image_scorer
+        if isinstance(app.state.image_scorer, LightweightImageScorer)
+        else LightweightImageScorer()
+    )
     app.state.text_features = text_model()
 
     def delete_objects(keys):
