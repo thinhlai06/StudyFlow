@@ -98,6 +98,7 @@
     summary: Tạo báo cáo LOST hoặc FOUND mới kèm tối đa 3 ảnh (multipart/form-data)
     description: |
       Kiểm định `occurredAt` nằm trong `[now_utc - 365 ngày, now_utc + 15 phút]` (R4).
+      Với LOST, bỏ trống zoneCode khi không nhớ khu vực. Ảnh JPEG, PNG hoặc WebP tối đa 5 MiB mỗi tệp. Không gửi thông tin liên hệ trong mô tả công khai.
       Khi `maskedIdentifier` khác rỗng, bắt buộc khớp `^\*{2,}[0-9A-Za-z]{2,4}$` và không chứa `>= 5` số liên tiếp (R2).
       Với `FOUND` thuộc 3 nhóm nhạy cảm (`forceBlurFound=true`), server cưỡng chế `blurPublicPhoto=true`.
     operationId: createReport
@@ -167,7 +168,7 @@
                   contentMediaType: application/octet-stream
     responses:
       '201':
-        description: Tạo báo cáo thành công, ảnh lưu trên R2 và đã kích hoạt Matching.
+        description: Đã tạo báo cáo, lưu ảnh và phát sự kiện để ghép cặp.
         content:
           application/json:
             schema:
@@ -192,6 +193,7 @@
     description: |
       Chấp nhận cả Guest lẫn người dùng đã đăng nhập (`accessCookie` tùy chọn).
       Trả `PublicReportDetail` cho Guest/người dùng khác, và trả `OwnerReportDetail` (kèm `ownerDetails`) chỉ cho chính chủ tin (`isOwner=true`).
+      Tin đã đóng hoặc bị gỡ không hiển thị cho người ngoài, trừ Kiểm duyệt viên. Không lưu bộ nhớ đệm phản hồi chi tiết.
     operationId: getPublicReportDetail
     security:
       - {}
@@ -275,6 +277,8 @@
         $ref: ../common/responses.yaml#/responses/NotFound
       '409':
         $ref: ../common/responses.yaml#/responses/Conflict
+      '422':
+        $ref: ../common/responses.yaml#/responses/UnprocessableEntity
 
 /api/v1/reports/{reportId}/images:
   parameters:
@@ -283,6 +287,7 @@
     tags: [Reports]
     summary: Bổ sung ảnh cho báo cáo của chính mình khi đang OPEN (tổng tối đa 3 ảnh — R2, R7)
     operationId: addReportImages
+    description: Thêm vào cuối danh sách ảnh theo thứ tự gửi. Dừng đọc khi một ảnh vượt 5 MiB và trả lỗi 400.
     security:
       - accessCookie: []
         csrfHeader: []

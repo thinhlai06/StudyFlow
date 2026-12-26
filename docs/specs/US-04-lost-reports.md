@@ -30,6 +30,7 @@ Là sinh viên bị mất đồ, tôi muốn đăng, chỉnh sửa, bổ sung/x�
 | Method | Đường dẫn | Mô tả |
 |---|---|---|
 | POST | `/api/v1/reports` | Tạo tin `LOST` (multipart/form-data → `OwnerReportDetail`) |
+| GET | `/api/v1/reports/{reportId}` | Đọc tin mất theo quyền. Tin đóng hoặc bị gỡ trả 404 cho người ngoài, trừ Kiểm duyệt viên. |
 | PATCH | `/api/v1/reports/{reportId}` | Sửa tin `LOST` đang `OPEN` |
 | POST | `/api/v1/reports/{reportId}/images` | Thêm ảnh cho tin đang `OPEN` (tổng `<= 3`) |
 | DELETE | `/api/v1/reports/{reportId}/images/{imageId}` | Xóa ảnh của tin đang `OPEN` (xếp hàng dọn R2) |
@@ -37,13 +38,20 @@ Là sinh viên bị mất đồ, tôi muốn đăng, chỉnh sửa, bổ sung/x�
 
 ## Dữ liệu & Luật áp dụng
 
+- Migration `0004_reports.py`. Trong `backend/app/modules/reports/` dùng `domain/lost.py`, `application/reports.py`, `infrastructure/reports.py`, `infrastructure/images.py`, `presentation/reports.py` và `ports.py`. Xác thực, kho, đồng hồ và hàng đợi nối tại `composition_root.py`.
+- Ảnh tin mất hiển thị công khai sau khi xóa siêu dữ liệu, dùng khóa `reports/{reportId}/{imageId}/orig.webp`, liên kết 15 phút. Khi thêm ảnh, kiểm tra chủ tin và số ảnh trước khi tải, kiểm lại dưới khóa ngay trước ghi. Tệp sai hoặc tổng quá ba ảnh trả 400. Xếp hàng xóa và thử dọn ngay sau khi giao dịch thành công. Khi lưu thất bại, thử xóa các ảnh vừa tải.
+- Dừng đọc ngay khi một tệp multipart vượt 5 MiB, kể cả khi không có Content-Length. Tối đa ba tệp. Xóa ảnh giữ thứ tự các ảnh còn lại, ảnh mới đứng cuối. Sau khi dọn, cập nhật đúng khóa trong hàng đợi dù còn hơn 100 yêu cầu cũ. Lỗi ghi nhận kết quả dọn sau commit không hủy thao tác đã thành công, tác vụ định kỳ vẫn xử lý được khóa đang chờ.
+- Từ chối mốc giờ không có múi giờ. Khi sửa chỉ kiểm tra cửa sổ thời gian nếu thay đổi mốc giờ. Không ghi nhận chủ tin hay trạng thái từ dữ liệu người dùng gửi. Chỉ `RESOLVED` đặt `resolved_at` và phát `LostReportResolvedEvent`. Tạo, sửa và thay đổi ảnh phát `ReportPublishedEvent` sau commit.
+
 - **Migration sở hữu:** Tạo bảng `reports`, `report_images`, 2 sequence `found_case_code_seq`/`lost_case_code_seq`, các `CHECK` bất biến và chỉ mục `idx_reports_public_created`, `idx_reports_search_trgm` (`pg_trgm`), `idx_reports_feed`, `idx_reports_reporter`, `idx_reports_category_zone`. Các cột đặc trưng ảnh (`hsv_histogram`, `edge_orientation_32`, `phash_hex`) đặt **`NULL` cho phép** để chạy trơn tru ở Sprint 1 trước `US-09`.
 - Công bố `IImageFeaturePort`, `ITextFeaturePort`, `IReportReadPort`, `IReportStatusPort` trong `reports/ports.py`.
 - Tuân thủ `R1`, `R2`, `R3`, `R4`, `R7`, `R9`, `R10`, `R12`.
 
 ## Giao diện
 
-- Nén/resize ảnh qua `<canvas>` trước khi upload (`<= 1280px`, `< 600 KB`), hiển thị `PiiGuardTextarea`, hỗ trợ chọn *"Không nhớ rõ khu vực"* và mốc ngày gợi ý *"chọn ngày gần nhất bạn còn thấy đồ"*.
+- `frontend/src/features/reports/` dùng `LostReport.tsx`, `reportClient.ts`, `lost.css` và bộ chọn `CatalogFields.tsx` tại `/reports/new` và `/reports/:id/edit`. Sau khi tạo, mở trang quản lý tin vừa đăng. Thay đổi mô tả hủy xác nhận ngoại lệ trước đó. Chỉ cho phép sửa hoặc thay đổi ảnh khi tin đang mở.
+
+- Nén/resize ảnh qua `<canvas>` trước khi upload (`<= 1280px`, `< 600 KB`), hiển thị `PiiGuardTextarea`, hỗ trợ chọn *"Không nhớ rõ khu vực"* và mốc ngày gợi ý *"chọn ngày gần nhất bạn còn thấy đồ"*. Với giấy tờ và thẻ, cảnh báo ngay tại tiêu đề khi nhập dãy 8–12 số theo R2.
 
 ## Kiểm thử (TDD — Viết trước khi code)
 

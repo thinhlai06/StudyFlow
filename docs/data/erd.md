@@ -189,3 +189,5 @@ erDiagram
 US-02 tạo `users`, `refresh_tokens` và khóa ngoại từ `audit_logs.actor_id` tới `users.id` với chính sách chặn xóa. Khóa ngoại tới `reports` được tạo ở US-04 cùng bảng đích.
 
 US-03 tạo ba bảng danh mục. Mỗi cặp mã nguồn và đích trong `zone_edges` là duy nhất, hai mã phải khác nhau. Khi xóa khu vực, cả hai khóa ngoại đều xóa theo các cạnh liên quan.
+
+US-04 tạo `reports`, `report_images` và khóa ngoại `audit_logs.report_id` với `ON DELETE SET NULL`. Mỗi báo cáo có tối đa ba vị trí ảnh không trùng nhau.

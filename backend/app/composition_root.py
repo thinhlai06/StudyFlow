@@ -17,10 +17,11 @@ from app.modules.auth.infrastructure.security import (
     Passwords,
     local_secret,
 )
-from app.modules.auth.presentation.http import register_auth
+from app.modules.auth.presentation.http import check_write, register_auth
 from app.modules.platform.events import DomainEventBus
 from app.modules.platform.infrastructure.database import (
     SqlAlchemyUnitOfWork,
+    StorageCleanupQueue,
     SystemClock,
 )
 from app.modules.platform.infrastructure.storage import LocalDiskStorage, R2FileStorage
@@ -30,9 +31,14 @@ from app.modules.platform.presentation.http import (
     register_frontend,
     register_local_images,
 )
+from app.modules.reports.application.reports import Reports, UploadLimits
+from app.modules.reports.domain.lost import LimitReached, PublicText
 from app.modules.reports.infrastructure.catalog import load_catalog
+from app.modules.reports.infrastructure.images import NoOpImageFeatureAdapter, webp
+from app.modules.reports.infrastructure.reports import ReportRepository
 from app.modules.reports.ports import ICampusCatalogPort
 from app.modules.reports.presentation.catalog import register_catalog
+from app.modules.reports.presentation.reports import register_reports
 
 
 def build_storage(config: Settings, clock: SystemClock):
@@ -135,6 +141,59 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
 
     app.state.catalog = catalog
     register_catalog(app)
+
+    def viewer(request):
+        with app.state.auth_session() as service:
+            return service.identity(request.cookies.get("access_token")).get_optional()
+
+    def writer(request):
+        with app.state.auth_session() as service:
+            user = service.current(request.cookies.get("access_token"))
+        check_write(request)
+        return user
+
+    @app.exception_handler(LimitReached)
+    def limited(request: Request, error: LimitReached):
+        response = problem(429, code=error.code, detail=str(error))
+        if error.wait:
+            response.headers["Retry-After"] = str(error.wait)
+        return response
+
+    app.state.viewer, app.state.writer = viewer, writer
+    app.state.upload_limits = UploadLimits()
+
+    def delete_objects(keys):
+        from botocore.exceptions import BotoCoreError, ClientError
+
+        try:
+            storage.delete_objects(keys)
+        except (BotoCoreError, ClientError) as exc:
+            raise OSError("Object deletion incomplete") from exc
+
+    @contextmanager
+    def report_session():
+        if engine is None or storage is None:
+            raise HTTPException(503)
+        snapshot = catalog()
+        with Session(engine) as db:
+            yield Reports(
+                ReportRepository(db),
+                SqlAlchemyUnitOfWork(db),
+                storage,
+                StorageCleanupQueue(db, app.state.clock),
+                app.state.clock,
+                app.state.events,
+                app.state.upload_limits,
+                snapshot,
+                webp,
+                NoOpImageFeatureAdapter(),
+                PublicText(),
+                delete_objects,
+                (OSError, SQLAlchemyError),
+            )
+
+    app.state.report_session = report_session
+    register_reports(app)
     register_frontend(app, dist)
 
 
