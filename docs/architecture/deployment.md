@@ -22,6 +22,10 @@ CampusFind dùng lại Render Free, dự án Neon Free chạy [PostgreSQL 18](..
 | Đệm xử lý đồng thời (tối đa 2 ảnh WebP + 2 hash Argon2id) | ~80–110 MB | `Semaphore(2)` cho upload ảnh + `BoundedSemaphore(2)` cho Argon2id 19 MiB |
 | **Tổng dự kiến (Nền / DoD ổn định / Đỉnh tải)** | **~170–190 MB / `<= 220 MB` / `< 350 MB`** | **Cảnh báo sớm ở `> 300 MB`, còn `> 160 MB` dự phòng dưới trần `512 MB`** |
 
+### Đo bộ nhớ của worker Linux (US-01 AC3)
+
+Ở chế độ demo và production, mỗi tiến trình lấy mẫu khi nhận `GET /health` tối đa một lần mỗi 60 giây. `backend/app/modules/platform/infrastructure/memory.py` đọc riêng `VmRSS` và `VmHWM` của `/proc/self/status`. Ghi hai số theo KiB vào nhật ký Uvicorn, cảnh báo khi RSS vượt 307.200 KiB hoặc lần đầu thấy đỉnh vượt mốc đó. Không ghi nội dung tệp, biến môi trường hoặc thông tin yêu cầu. Nếu không đọc được số đo, bỏ qua mẫu. Không đổi HTTP, DB hay nhịp thăm dò.
+
 ## 3. Khởi động, Migration, Seed & Cold-Start
 
 - **Entrypoint script (`ci-cd/docker/entrypoint.sh`):**

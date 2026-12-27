@@ -67,6 +67,7 @@ from app.modules.platform.infrastructure.database import (
     StorageCleanupQueue,
     SystemClock,
 )
+from app.modules.platform.infrastructure.memory import MemorySampler
 from app.modules.platform.infrastructure.storage import LocalDiskStorage, R2FileStorage
 from app.modules.platform.ports import DomainError
 from app.modules.platform.presentation.http import (
@@ -201,6 +202,14 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
     if not key and config.app_env == "local":
         key = local_secret()
     tokens = AccessTokens(key) if len(key.encode()) >= 32 else None
+
+    sampler = MemorySampler() if config.app_env != "local" else None
+
+    @app.get("/health")
+    def health() -> dict[str, str | bool]:
+        if sampler is not None:
+            sampler.sample()
+        return {"status": "ok", "demoMode": config.app_env == "demo"}
 
     @app.get("/health/ready")
     def ready():

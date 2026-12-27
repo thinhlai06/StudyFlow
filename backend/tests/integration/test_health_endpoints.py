@@ -5,6 +5,41 @@ from app.config import Settings
 from app.main import create_app
 
 
+def test_health_memory(tmp_path, monkeypatch, caplog):
+    from app.modules.platform.infrastructure import memory
+
+    status = tmp_path / "status"
+    monkeypatch.setattr(memory, "STATUS", status)
+    now = 0
+    monkeypatch.setattr(memory, "monotonic", lambda: now)
+    caplog.set_level("INFO", logger="uvicorn.error")
+    settings = Settings(_env_file=None, app_env="demo", database_url=None)
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/health").status_code == 200
+        status.write_text("Name: private\nVmRSS: 102400 kB\nVmHWM: 307201 kB\n")
+        now += 60
+        for _ in range(2):
+            assert client.get("/health").json() == {"status": "ok", "demoMode": True}
+        now += 60
+        assert client.get("/health").status_code == 200
+    samples = [r for r in caplog.records if "worker_memory" in r.getMessage()]
+    assert [r.levelname for r in samples] == ["WARNING", "INFO"]
+    assert samples[0].getMessage() == "worker_memory rss_kib=102400 peak_kib=307201"
+    assert "private" not in caplog.text
+
+
+@pytest.mark.parametrize("value", ["", "VmRSS: 5 kB", "VmRSS: x kB\nVmHWM: 9 kB"])
+def test_memory_sample_skips_invalid_fields(tmp_path, monkeypatch, caplog, value):
+    from app.modules.platform.infrastructure import memory
+
+    status = tmp_path / "status"
+    status.write_text(value)
+    monkeypatch.setattr(memory, "STATUS", status)
+    caplog.set_level("INFO", logger="uvicorn.error")
+    memory.MemorySampler().sample()
+    assert "worker_memory" not in caplog.text
+
+
 def test_local_test_settings_read_only_loopback_from_dotenv(
     tmp_path, monkeypatch, request
 ):
