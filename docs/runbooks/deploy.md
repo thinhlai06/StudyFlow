@@ -38,7 +38,7 @@ Hạn mức tham chiếu ngày 26/12/2026. Kiểm tra số đã dùng trong kỳ
    - `ALLOWED_ORIGINS=https://<render-host>`
    - `ALLOWED_EMAIL_DOMAINS=` *(để trống ở `demo`; đặt `campus.edu.vn` nếu khóa theo tên miền trường)*
    - `STORAGE_BACKEND=r2`, `R2_ENDPOINT_URL`, `R2_BUCKET_NAME=campusfind`, `R2_REGION=auto`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
-   - `MATCH_THRESHOLD=0.55`, `MATCH_SCORER_VERSION=v1.0`, `MATCH_IMAGE_STRATEGY=lightweight`
+   - `MATCH_THRESHOLD=0.55`, `MATCH_SCORER_VERSION=v1.2` cho demo sau [đối chứng CR-04](../evaluation/report-cr04.md), `MATCH_IMAGE_STRATEGY=lightweight`. Giữ nhận diện ảnh bên ngoài tắt. Khi hoàn tác dùng `v1.1` hoặc `v1.0`, khởi động lại và tính lại các tin đang mở.
    - `SEED_MODERATOR_EMAIL`, `SEED_MODERATOR_PASSWORD` *(dùng chạy seed lần đầu, fail-closed ở `production` nếu thiếu)*
    - `CRON_SECRET` *(bổ sung khi triển khai `CR-01`)*
 
