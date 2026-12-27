@@ -11,14 +11,20 @@ from .domain.scorer import (
     LightweightImageScorer,
     MatchingScorerV10,
     MatchingScorerV11,
+    VisionImageScorer,
     context_score,
     image_score,
     total_score,
+    vision_similarity,
 )
 from .domain.terms import TextFeatures, compare
 from .infrastructure.onnx import OnnxImageScorer
+from .infrastructure.vision import MODEL as VISION_MODEL
+from .infrastructure.vision import PROMPT as VISION_PROMPT
 
 __all__ = [
+    "VISION_MODEL",
+    "VISION_PROMPT",
     "IImageScorer",
     "IMatchScorer",
     "IMatchingService",
@@ -29,10 +35,12 @@ __all__ = [
     "ModeratorMatchHint",
     "OnnxImageScorer",
     "TextFeatures",
+    "VisionImageScorer",
     "compare",
     "context_score",
     "image_score",
     "total_score",
+    "vision_similarity",
 ]
 
 

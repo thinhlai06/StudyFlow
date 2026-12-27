@@ -237,6 +237,7 @@ def register_reports(app: FastAPI):
         finderContactInfo: Annotated[str | None, Form()] = None,
         preferredMeetupNote: Annotated[str | None, Form()] = None,
         blurPublicPhoto: Annotated[bool, Form()] = True,
+        visionConsent: Annotated[bool, Form()] = False,
         hintLostReportId: Annotated[UUID | None, Form()] = None,
         images: list[UploadFile] | None = None,
     ):
@@ -250,6 +251,7 @@ def register_reports(app: FastAPI):
             "finderContactInfo": finderContactInfo,
             "preferredMeetupNote": preferredMeetupNote,
             "blurPublicPhoto": blurPublicPhoto,
+            "visionConsent": visionConsent,
             "hintLostReportId": hintLostReportId,
             "categoryCode": categoryCode,
             "title": title,

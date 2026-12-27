@@ -1,6 +1,6 @@
 """Classification, retrieval and timing against the same v1.0 scoring functions."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from functools import lru_cache
 from math import ceil
@@ -116,6 +116,7 @@ class Engine:
         scorer: IImageScorer | None = None,
         *,
         strategy: IMatchScorer | None = None,
+        vision_by_name=None,
     ):
         self.pairs = pairs
         self.graph = LocationGraph(NEIGHBORS)
@@ -128,7 +129,10 @@ class Engine:
         @lru_cache(maxsize=24)
         def extract(name):
             with Image.open(directory / name) as raw, raw.convert("RGB") as rgb:
-                return self.scorer.extract_features(rgb)
+                features = self.scorer.extract_features(rgb)
+                if vision_by_name and name in vision_by_name:
+                    return replace(features, vision=vision_by_name[name])
+                return features
 
         def prepare(report):
             zone = report["zoneCode"]

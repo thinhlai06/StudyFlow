@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import re
 from contextlib import contextmanager
 from functools import lru_cache
@@ -31,12 +32,14 @@ from app.modules.claims.infrastructure.review import ReviewRepository
 from app.modules.claims.presentation.http import register_claims
 from app.modules.matching.application.service import MatchingService
 from app.modules.matching.infrastructure.repository import MatchRepository
+from app.modules.matching.infrastructure.vision import OpenRouterVision
 from app.modules.matching.ports import (
     IImageScorer,
     LightweightImageScorer,
     MatchingScorerV10,
     MatchingScorerV11,
     OnnxImageScorer,
+    VisionImageScorer,
 )
 from app.modules.matching.presentation.http import register_matching
 from app.modules.moderation.application.expiry import Expiry
@@ -133,6 +136,23 @@ def build_storage(config: Settings, clock: SystemClock):
         config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
     )
     return R2FileStorage(client, config.r2_bucket_name)
+
+
+def build_vision(config: Settings):
+    if (
+        config.app_env == "local"
+        and config.storage_backend == "local"
+        and config.match_image_strategy.lower() == "lightweight"
+        and config.vision_enabled
+        and config.vision_free_account_confirmed
+        and config.openrouter_api_key
+        and not os.getenv("CI")
+        and not os.getenv("RENDER")
+    ):
+        key = config.openrouter_api_key.get_secret_value().strip()
+        if key and key.isascii() and key.isprintable():
+            return OpenRouterVision(key)
+    return None
 
 
 def build_image_scorer(config: Settings) -> IImageScorer:
@@ -258,7 +278,10 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
     register_notifications(app)
 
     app.state.upload_limits = UploadLimits()
-    app.state.image_scorer = build_image_scorer(config)
+    app.state.vision = build_vision(config)
+    app.state.image_scorer = (
+        VisionImageScorer() if app.state.vision else build_image_scorer(config)
+    )
     # Only offline comparisons consume embeddings. Stored reports always use R8 vectors.
     app.state.image_features = (
         app.state.image_scorer
@@ -273,6 +296,8 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
         else MatchingScorerV10()
     )
     match_model = text_model(scorer.version)
+    if app.state.vision:
+        scorer.version += "+vision"
 
     def delete_objects(keys):
         from botocore.exceptions import BotoCoreError, ClientError
@@ -304,6 +329,7 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 (OSError, SQLAlchemyError),
                 notifications(db),
                 ClaimRepository(db),
+                vision=app.state.vision,
             )
 
     app.state.report_session = report_session
@@ -371,7 +397,7 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                     storage,
                     public_card,
                     app.state.clock,
-                    refresh_terms=scorer.version != "v1.0",
+                    refresh_terms=config.match_scorer_version != "v1.0",
                 ),
                 snapshot,
                 match_model,
@@ -380,6 +406,7 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 NotificationBatch(db, Users(db), app.state.clock, LogEmailSender()),
                 app.state.clock,
                 SqlAlchemyUnitOfWork(db),
+                image_scorer=app.state.image_features,
             )
 
     def published(event):
@@ -421,7 +448,7 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 storage,
                 public_card,
                 app.state.clock,
-                refresh_terms=scorer.version != "v1.0",
+                refresh_terms=config.match_scorer_version != "v1.0",
             )
             decisions = ClaimReview(
                 queries, ReportRepository(db), audit, notifications(db), clock
@@ -435,6 +462,7 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
                 NotificationBatch(db, users, clock, LogEmailSender()),
                 clock,
                 work,
+                image_scorer=app.state.image_features,
             )
             removal = Removal(
                 reports,

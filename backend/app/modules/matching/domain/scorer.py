@@ -32,6 +32,30 @@ class LightweightImageScorer(LightweightImageFeatureAdapter):
         return image_score(left, right)
 
 
+def vision_similarity(a, b):
+    if a is None or b is None:
+        return None
+    known = []
+    for name, weight in (("kind", 4), ("color", 3), ("material", 2), ("pattern", 1)):
+        x, y = getattr(a, name), getattr(b, name)
+        if "unknown" not in (x, y):
+            known.append((weight, x == y))
+    if len(known) < 2:
+        return None
+    return sum(w for w, same in known if same) / sum(w for w, _ in known)
+
+
+def vision_pair(a: ImageFeatureVector, b: ImageFeatureVector) -> float:
+    local = pair(a, b)
+    semantic = vision_similarity(a.vision, b.vision)
+    return local if semantic is None else (local + semantic) / 2
+
+
+class VisionImageScorer(LightweightImageScorer):
+    def score(self, left, right):
+        return image_score(left, right, vision_pair)
+
+
 def context_score(affinity, hops, lost, found):
     days = (found - lost).total_seconds() / 86400
     if days < -14:

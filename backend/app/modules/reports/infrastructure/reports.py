@@ -1,3 +1,5 @@
+from dataclasses import asdict
+
 from psycopg.types.json import Jsonb
 from sqlalchemy import text
 
@@ -232,6 +234,24 @@ class ReportRepository:
                 "id": ident,
                 "now": now,
             },
+        )
+
+    def save_vision(self, ident, image, attributes, now):
+        self.db.execute(
+            text("""
+            UPDATE report_images SET vision_attributes=:attributes
+            WHERE report_id=:id AND id=:image AND sort_order=0
+        """),
+            {"id": ident, "image": image, "attributes": Jsonb(asdict(attributes))},
+        )
+        self.touch(ident, now)
+
+    def clear_vision(self, ident):
+        self.db.execute(
+            text(
+                "UPDATE report_images SET vision_attributes=NULL WHERE report_id=:id AND vision_attributes IS NOT NULL"
+            ),
+            {"id": ident},
         )
 
     def photos(self, ident):

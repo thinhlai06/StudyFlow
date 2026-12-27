@@ -3,6 +3,7 @@ import { Check, ImagePlus, LockKeyhole, X } from 'lucide-react'
 import { AccessibleDialog, BlurredPrivacyImage, NoticeBanner } from '../../shared/components'
 import { CatalogFields, type Catalog } from './CatalogFields'
 import { compressPhoto, reportRequest, vietnamTime, type Report } from './reportClient'
+import { VisionConsent } from './VisionConsent'
 import './lost.css'
 
 export function ReportTitle({ category, initial = '', example }: { category: string, initial?: string, example?: string }) {
@@ -184,6 +185,8 @@ export function LostForm({ catalog, initial }: { catalog: Catalog, initial: Repo
           <strong>Ảnh công khai ({(item?.images.length ?? 0) + files.length}/3)</strong>
           <small>JPEG, PNG hoặc WebP. Tránh chụp thông tin cá nhân.{item && ' Thay đổi ảnh được lưu ngay.'}</small>
           <PhotoPicker {...{item, files, setFiles, setItem, busy, run, setNotice}} />
+          {!item && <VisionConsent photo={files[0]}
+            category={catalog.categories.find(c => c.code === selection.categoryCode)} />}
         </div>
       </div>
     </div>

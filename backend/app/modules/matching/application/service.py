@@ -15,9 +15,9 @@ from app.modules.reports.ports import ICampusCatalogPort, IReportReadPort
 from ..domain.scorer import (
     THRESHOLD,
     IMatchScorer,
+    LightweightImageScorer,
     band,
     context_score,
-    image_score,
     tier,
 )
 from ..domain.terms import TextFeatures, compare
@@ -77,8 +77,10 @@ class MatchingService:
         notifications: INotificationBatch,
         clock: IClock,
         work: IUnitOfWork,
+        image_scorer=None,
     ):
         self.scorer = scorer
+        self.image_scorer = image_scorer or LightweightImageScorer()
         self.reports, self.catalog, self.model = reports, catalog, model
         self.repo, self.notifications, self.clock, self.work = (
             repo,
@@ -189,7 +191,7 @@ class MatchingService:
         context = context_score(affinity, hops, lost.occurred_at, found.occurred_at)
         if context is None or not affinity:
             return None
-        image = image_score(lost.images, found.images)
+        image = self.image_scorer.score(lost.images, found.images)
         total = self.scorer.score(
             text, image, context, lost.attribute_text, found.attribute_text
         )

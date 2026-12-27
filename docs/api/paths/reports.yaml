@@ -160,6 +160,10 @@
               preferredMeetupNote:
                 type: [string, 'null']
                 maxLength: 200
+              visionConsent:
+                type: boolean
+                default: false
+                description: Explicit one-time consent for external analysis of the first public, non-sensitive, unblurred object photo without personal information. Local experiment only.
               blurPublicPhoto:
                 type: boolean
                 default: true

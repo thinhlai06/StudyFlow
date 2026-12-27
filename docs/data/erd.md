@@ -85,6 +85,7 @@ erDiagram
         jsonb hsv_histogram
         jsonb edge_orientation_32
         varchar phash_hex
+        jsonb vision_attributes
         int sort_order
         timestamptz created_at
     }
