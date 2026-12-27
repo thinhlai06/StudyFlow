@@ -128,7 +128,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 | `public_reasons` | `JSONB` | `NOT NULL` | Mảng chuỗi lý do chỉ từ dữ liệu công khai (R3) |
 | `is_dismissed_by_loser` | `BOOLEAN` | `NOT NULL DEFAULT false` | Chỉ chủ tin mất được đặt thành đúng. Ẩn cặp ở cả hai chiều, giữ nguyên khi tính lại và khi ẩn nhiều lần. |
 | `is_current` | `BOOLEAN` | `NOT NULL DEFAULT true` | Lần tính gần nhất vẫn xếp cặp vào nhóm đạt ngưỡng. Cặp hết hiệu lực giữ mã và cờ ẩn để tránh thông báo trùng. Khi đọc luôn kiểm tra cả trạng thái hai tin. |
-| `scorer_version` | `VARCHAR(16)` | `NOT NULL DEFAULT 'v1.0'` | `'v1.0'` hoặc `'v1.1'` theo `MATCH_SCORER_VERSION`. Bộ chấm ghi rõ phiên bản mỗi lần tính lại và chỉ đọc điểm cùng phiên bản. |
+| `scorer_version` | `VARCHAR(16)` | `NOT NULL DEFAULT 'v1.0'` | `v1.0` hoặc `v1.1` theo `MATCH_SCORER_VERSION`. Thử nghiệm CR-02 dùng `v1.0+vision` hoặc `v1.1+vision`. Ghi rõ phiên bản mỗi lần tính lại và chỉ đọc điểm cùng phiên bản. |
 | `computed_at` | `TIMESTAMPTZ` | `NOT NULL` | |
 
 - **Table-level `CHECK`, Unique & Indexes:** `CHECK (lost_report_id <> found_report_id)`, `UNIQUE (lost_report_id, found_report_id)`, `idx_match_lost_score (lost_report_id, is_dismissed_by_loser, total_score DESC)`, `idx_match_found_score (found_report_id, total_score DESC)`.

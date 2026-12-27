@@ -4,6 +4,7 @@ import { AccessibleDialog, NoticeBanner } from '../../shared/components'
 import { CatalogFields, useCatalog, type Catalog } from './CatalogFields'
 import { LostForm, PhotoPicker, PiiGuardTextarea, ReportTitle, message } from './LostReport'
 import { reportRequest, vietnamTime, type Report } from './reportClient'
+import { VisionConsent } from './VisionConsent'
 import './found.css'
 
 export function ReportEditor({ id }: { id?: string }) {
@@ -182,6 +183,7 @@ export function FoundForm({catalog, initial, query}: Props) {
               ? 'Bắt buộc với nhóm này. Chỉ bạn và kiểm duyệt viên xem được ảnh gốc.'
               : blur ? 'Ảnh được che mờ để tránh người khác nhận nhầm.'
                 : 'Mọi người sẽ thấy ảnh rõ. Kiểm tra kỹ trước khi lưu.'}</small>
+            {!item && <VisionConsent category={category} photo={files[0]} blurred={blur || forced} />}
           </div>
         </div>
         <div className="lost-column">

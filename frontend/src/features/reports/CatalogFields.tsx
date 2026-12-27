@@ -10,7 +10,7 @@ const icons: Record<string, LucideIcon> = {
 }
 
 type Item = { code: string, name: string }
-type Category = Item & { forceBlurFound: boolean }
+type Category = Item & { forceBlurFound: boolean, visionAvailable?: boolean }
 type Zone = Item & { adjacentZoneCodes: string[] }
 export type Catalog = { categories: Category[], zones: Zone[] }
 export type Selection = { categoryCode: string, zoneCode: string }
