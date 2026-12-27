@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     )
 
     app_env: Literal["local", "demo", "production"] = "local"
-    match_scorer_version: Literal["v1.0", "v1.1"] = "v1.0"
+    match_scorer_version: Literal["v1.0", "v1.1", "v1.2"] = "v1.0"
     match_image_strategy: str = "lightweight"
     vision_enabled: bool = False
     vision_free_account_confirmed: bool = False

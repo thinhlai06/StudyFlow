@@ -38,6 +38,7 @@ from app.modules.matching.ports import (
     LightweightImageScorer,
     MatchingScorerV10,
     MatchingScorerV11,
+    MatchingScorerV12,
     OnnxImageScorer,
     VisionImageScorer,
 )
@@ -91,10 +92,12 @@ from app.modules.reports.presentation.reports import (
     register_reports,
 )
 
+SCORERS = {s.version: s for s in (MatchingScorerV10, MatchingScorerV11, MatchingScorerV12)}
 
-@lru_cache(maxsize=2)
+
+@lru_cache(maxsize=3)
 def text_model(version="v1.0"):
-    scorer = MatchingScorerV11() if version == "v1.1" else MatchingScorerV10()
+    scorer = SCORERS[version]()
     corpus = files("evaluation").joinpath("dataset/background_corpus.json")
     docs = json.loads(corpus.read_text(encoding="utf-8"))["documents"]
     return scorer.text_model([(doc["title"], doc["publicDescription"]) for doc in docs])
@@ -297,13 +300,9 @@ def configure(app: FastAPI, config: Settings, dist: Path) -> None:
         if isinstance(app.state.image_scorer, LightweightImageScorer)
         else LightweightImageScorer()
     )
-    # Persist v1.0 counts even when v1.1 is active so rollback never needs a migration.
+    # Keep baseline counts for rollback. Newer scorers refresh terms on read.
     app.state.text_features = text_model()
-    scorer = (
-        MatchingScorerV11()
-        if config.match_scorer_version == "v1.1"
-        else MatchingScorerV10()
-    )
+    scorer = SCORERS[config.match_scorer_version]()
     match_model = text_model(scorer.version)
     if app.state.vision:
         scorer.version += "+vision"
