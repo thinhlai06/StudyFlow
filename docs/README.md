@@ -40,6 +40,8 @@ Quy ước ngôn ngữ: tài liệu trong `docs/` viết bằng **tiếng Việt
 
 [Đối chứng Gemini CR-03](specs/CR-03-gemini.md) · [ADR-0014](adr/0014-gemini-benchmark.md) · [Kết quả](evaluation/report-cr03-gemini.md)
 
+[Lọc xung đột màu và hãng CR-04](specs/CR-04-matching.md) · [Đối chứng v1.1 và v1.2](evaluation/report-cr04.md)
+
 ## Danh sách Spec Sprint 1 (Ngày 1–7 · 9 US · 26 SP)
 
 | Spec | Module | Ưu tiên | SP | Phụ trách |

@@ -13,7 +13,9 @@ THRESHOLD = 0.55
 NAMES = ("lightweight_v10", "lightweight_v11")
 
 
-def evaluate_versions(dataset, background, holdout):
+def evaluate_versions(dataset, background, holdout, *, strategies=None):
+    if strategies is None:
+        strategies = (MatchingScorerV10(), MatchingScorerV11())
     frozen, corpus = validation.load_dataset(dataset, background)
     if validation.fingerprint(dataset, background) != validation.FROZEN_SHA:
         raise ValueError("Baseline changed")
@@ -21,7 +23,7 @@ def evaluate_versions(dataset, background, holdout):
     return tuple(
         tuple(
             Engine(pairs, corpus, folder, strategy=scorer).evaluate()
-            for scorer in (MatchingScorerV10(), MatchingScorerV11())
+            for scorer in strategies
         )
         for pairs, folder in ((frozen, dataset.parent), (unseen, holdout.parent))
     )

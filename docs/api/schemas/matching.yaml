@@ -99,7 +99,7 @@ MatchListResponse:
       example: 0.55
     scorerVersion:
       type: string
-      enum: [v1.0, v1.1, v1.0+vision, v1.1+vision]
+      enum: [v1.0, v1.1, v1.2, v1.0+vision, v1.1+vision, v1.2+vision]
       description: Phiên bản đang dùng cho cả truy vấn và tính lại. Chỉ trả kết quả cùng phiên bản.
       example: v1.1
     items:

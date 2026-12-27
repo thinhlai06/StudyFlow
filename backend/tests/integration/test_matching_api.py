@@ -488,6 +488,30 @@ def versioned_accounts(monkeypatch, request):
     return request.getfixturevalue("isolated_accounts")
 
 
+def test_v12_excludes_public_conflicts_without_reading_private_notes(monkeypatch, request):
+    monkeypatch.setenv("MATCH_SCORER_VERSION", "v1.2")
+    account, _ = request.getfixturevalue("isolated_accounts")
+    owner, finder = account(), account()
+    title = "Tai nghe bluetooth có hộp đựng kèm dây sạc màu "
+    lost = publish(owner, title=title + "đen", privateProofNote="Sony trắng riêng")
+    publish(finder, False, title=title + "trắng")
+    assert owner.post(path(lost)).json()["items"] == []
+    assert not notices(owner)
+    found = publish(
+        finder, False, title=title + "đen", secretVerificationNote="Apple đỏ riêng"
+    )
+    result = owner.post(path(lost)).json()
+    assert result["scorerVersion"] == "v1.2"
+    assert [item["candidateReport"]["id"] for item in result["items"]] == [found]
+    assert len(notices(owner)) == 1
+    with owner.app.state.engine.begin() as db:
+        db.execute(
+            text("UPDATE match_candidates SET scorer_version='v1.1' WHERE lost_report_id=:id"),
+            {"id": lost},
+        )
+    assert not owner.get(matches(lost)).json()["items"]
+
+
 def test_versioned_matches_exclude_stale_rows_and_private_attributes(
     versioned_accounts,
 ):

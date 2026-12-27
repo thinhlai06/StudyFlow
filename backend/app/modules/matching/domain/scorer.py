@@ -1,3 +1,4 @@
+import re
 from decimal import ROUND_HALF_UP, Decimal
 from math import exp, sqrt, sumprod
 from typing import Protocol
@@ -163,10 +164,56 @@ class MatchingScorerV11:
 
     def score(self, text, image, context, left, right):
         base = total_score(text, image, context)
-        for a, b in zip(attributes(left), attributes(right), strict=True):
-            if a and b and a.isdisjoint(b):
-                return max(0.0, base - 0.20)
+        colors, brands = attributes(left)
+        other_colors, other_brands = attributes(right)
+        if brands and other_brands and brands.isdisjoint(other_brands):
+            return self._conflict(base, left, right, brand=True)
+        if colors and other_colors and colors.isdisjoint(other_colors):
+            return self._conflict(base, left, right, brand=False)
         return base
+
+    def _conflict(self, base, left, right, *, brand):
+        return max(0.0, base - 0.20)
+
+
+_UNCERTAIN = re.compile(
+    r"\b(?:co the|co le|hinh nhu|khong (?:ro|chac|phai|nho|biet)|"
+    r"khong dung|khong co mau|hoac|hay la|uoc chung)\b"
+)
+_AMBIGUOUS_COLOR = re.compile(
+    r"\b(?:ghi (?:chu|am|chep|hinh)|cam (?:ket|tay|sac|ung)|qua cam|"
+    r"den (?:truong|lop|thu vien)|bac (?:ha|lieu))\b"
+)
+
+
+def _uncertain(value: str, *, brand: bool) -> bool:
+    words = tokenize_vietnamese(value)
+    plain = normalize_vietnamese_ascii(" ".join(words))
+    if "?" in value or _UNCERTAIN.search(plain):
+        return True
+    if brand:
+        return False
+    if _AMBIGUOUS_COLOR.search(plain):
+        return True
+    # Unaccented 'den' may mean lamp or arrive, 'bac' may be a direction.
+    unambiguous = [
+        word
+        for i, word in enumerate(words)
+        if word not in {"den", "bac", "ghi"} or (i and words[i - 1] in {"màu", "mau"})
+    ]
+    return len(unambiguous) != len(words) and not attributes(" ".join(unambiguous))[0]
+
+
+class MatchingScorerV12(MatchingScorerV11):
+    version = "v1.2"
+
+    def _conflict(self, base, left, right, *, brand):
+        adjusted = super()._conflict(base, left, right, brand=brand)
+        if adjusted <= 0.45 or any(
+            _uncertain(value, brand=brand) for value in (left, right)
+        ):
+            return adjusted
+        return min(0.45, adjusted)
 
 
 def tier(value):
