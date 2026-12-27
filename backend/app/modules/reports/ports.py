@@ -6,8 +6,11 @@ from uuid import UUID
 from PIL import Image
 
 from .domain.catalog import Category, LocationGraph, Zone, category_affinity
+from .domain.vision import PUBLIC_CATEGORIES, VOCABULARY, VisionAttributes
 
 __all__ = [
+    "PUBLIC_CATEGORIES",
+    "VOCABULARY",
     "Category",
     "DashboardReportStats",
     "ICampusCatalogPort",
@@ -17,6 +20,7 @@ __all__ = [
     "IReportReadPort",
     "IReportStatusPort",
     "ITextFeaturePort",
+    "IVisionPort",
     "ImageFeatureVector",
     "LinkedLost",
     "LocationGraph",
@@ -24,6 +28,7 @@ __all__ = [
     "OriginalImage",
     "PickupDetails",
     "ReviewReport",
+    "VisionAttributes",
     "Zone",
     "category_affinity",
 ]
@@ -44,6 +49,11 @@ class ImageFeatureVector:
     hsv_histogram: list[float]
     edge_orientation_32: list[float]
     phash_hex: str
+    vision: VisionAttributes | None = None
+
+
+class IVisionPort(Protocol):
+    def analyze(self, photo: bytes) -> VisionAttributes | None: ...
 
 
 class IClaimParticipationPort(Protocol):

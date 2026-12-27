@@ -11,9 +11,11 @@ from .domain.scorer import (
     LightweightImageScorer,
     MatchingScorerV10,
     MatchingScorerV11,
+    VisionImageScorer,
     context_score,
     image_score,
     total_score,
+    vision_similarity,
 )
 from .domain.terms import TextFeatures, compare
 from .infrastructure.onnx import OnnxImageScorer
@@ -29,10 +31,12 @@ __all__ = [
     "ModeratorMatchHint",
     "OnnxImageScorer",
     "TextFeatures",
+    "VisionImageScorer",
     "compare",
     "context_score",
     "image_score",
     "total_score",
+    "vision_similarity",
 ]
 
 
