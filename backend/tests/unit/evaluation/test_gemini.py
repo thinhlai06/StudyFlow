@@ -9,7 +9,7 @@ from evaluation import vision
 
 MODEL = "gemini-3.5-flash-lite"
 TOKEN = "local-test-value"
-ATTRS = dict(kind="bottle", color="blue", material="metal", pattern="plain")
+ATTRS = {"kind": "bottle", "color": "blue", "material": "metal", "pattern": "plain"}
 
 
 @pytest.fixture
