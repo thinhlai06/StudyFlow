@@ -27,10 +27,6 @@ def create_app(
     config = settings or Settings()
     application = FastAPI(title="CampusFind", lifespan=lifespan)
 
-    @application.get("/health")
-    def health() -> dict[str, str | bool]:
-        return {"status": "ok", "demoMode": config.app_env == "demo"}
-
     configure(application, config, dist_dir or Path("frontend/dist"))
     return application
 

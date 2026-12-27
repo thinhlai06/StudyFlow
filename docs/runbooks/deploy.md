@@ -61,6 +61,10 @@ Hạn mức tham chiếu ngày 26/12/2026. Kiểm tra số đã dùng trong kỳ
 3. Mở trang web trên Mobile (`375px–390px`) và Laptop (`1280px`): xác nhận 0 lỗi Console, đăng tin `FOUND` có ảnh nhạy cảm, kiểm tra bảng tin chỉ hiển thị ảnh mờ (`blur.webp`), còn gọi endpoint `variant=orig` bằng Guest trả `401` và bằng tài khoản khác trả `403`.
 4. Xác nhận gọi trực tiếp `https://<account>.r2.cloudflarestorage.com/campusfind/...` không chữ ký trả `403`.
 
+### Kiểm tra bộ nhớ mà không nâng gói
+
+Trong Logs của dịch vụ, lọc `worker_memory` sau khi khởi động, trong lúc thử đăng nhập và tải ảnh, rồi sau khi tải kết thúc. Chia `rss_kib` và `peak_kib` cho 1.024 để đọc MiB. Kiểm tra nhiều mẫu ổn định không quá 220 MiB và đỉnh dưới 350 MiB trên cùng tiến trình. Đỉnh tính từ lúc worker khởi động và đặt lại khi tiến trình khởi động lại. Đây là RSS của worker. Cần kiểm tra riêng giới hạn toàn container bằng Docker. Nếu không thấy mẫu, ghi chưa đo được. Không dùng dịch vụ giữ máy thức để thu số liệu.
+
 ## 3. Lịch chạy Tự động `CR-01` (GitHub Actions Daily Cron)
 
 Lịch `.github/workflows/cr01-daily-expiry.yml` đặt lúc 02:00 giờ Việt Nam (19:00 UTC ngày trước). Tác vụ mặc định tắt. Chỉ sau khi nghiệm thu môi trường đích, cấu hình hai bí mật kho GitHub là `RENDER_BASE_URL` (gốc HTTPS của dịch vụ Render, không kèm đường dẫn) và `CRON_SECRET` (trùng cấu hình máy chủ). Đặt biến kho `CAMPUSFIND_CRON_ENABLED=true` khi muốn chạy. Đặt lại thành `false` để dừng. Không dùng thông tin cloud để thử ở local hoặc CI.
