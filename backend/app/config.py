@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     app_env: Literal["local", "demo", "production"] = "local"
     match_scorer_version: Literal["v1.0", "v1.1"] = "v1.0"
     match_image_strategy: str = "lightweight"
+    vision_enabled: bool = False
+    vision_free_account_confirmed: bool = False
+    openrouter_api_key: SecretStr | None = None
     onnx_model_path: Path | None = None
     allowed_origins: str = (
         "http://localhost:5173,http://localhost:8000,http://127.0.0.1:8000"

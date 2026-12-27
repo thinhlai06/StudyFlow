@@ -5,6 +5,7 @@ from sqlalchemy import text
 
 from app.modules.platform.ports import ConflictError
 
+from ..domain.vision import VisionAttributes
 from ..ports import (
     DashboardReportStats,
     ImageFeatureVector,
@@ -124,14 +125,20 @@ class MatchingReports:
         images = defaultdict(list)
         for row in self.db.execute(
             text("""
-            SELECT report_id,hsv_histogram,edge_orientation_32,phash_hex
+            SELECT report_id,hsv_histogram,edge_orientation_32,phash_hex,vision_attributes
             FROM report_images WHERE report_id=ANY(:ids)
               AND hsv_histogram IS NOT NULL AND edge_orientation_32 IS NOT NULL AND phash_hex IS NOT NULL
             ORDER BY report_id,sort_order
         """),
             {"ids": report_ids},
         ):
-            images[row.report_id].append(ImageFeatureVector(*row[1:]))
+            attributes = None
+            if row.vision_attributes:
+                try:
+                    attributes = VisionAttributes(**row.vision_attributes)
+                except (ValueError, TypeError):
+                    pass
+            images[row.report_id].append(ImageFeatureVector(*row[1:4], attributes))
         result = {}
         now = self.clock.now_utc()
         for r in reports:

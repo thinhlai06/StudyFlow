@@ -17,7 +17,8 @@ from app.modules.platform.ports import (
 from ..domain.feed import FeedQuery
 from ..domain.found import check_hint
 from ..domain.lost import LimitReached, check_count, check_edit, public_fields
-from ..ports import IClaimParticipationPort
+from ..domain.vision import PUBLIC_CATEGORIES
+from ..ports import IClaimParticipationPort, IVisionPort
 
 
 class UploadLimits:
@@ -74,6 +75,7 @@ class Reports:
         cleanup_errors,
         notifications: INotificationService,
         participation: IClaimParticipationPort,
+        vision: IVisionPort | None = None,
     ):
         self.repo, self.work, self.storage, self.queue = repo, work, storage, queue
         self.clock, self.events, self.limits = clock, events, limits
@@ -81,6 +83,7 @@ class Reports:
         self.cleanup_errors = cleanup_errors
         self.notifications = notifications
         self.participation = participation
+        self.vision = vision
         self.catalog, self.prepare_image, self.features, self.text = (
             catalog,
             prepare_image,
@@ -117,7 +120,7 @@ class Reports:
         return row, photos
 
     @contextmanager
-    def upload(self, ident, files, found):
+    def upload(self, ident, files, found, *, capture=None):
         keys = []
         images = []
         committed = False
@@ -133,6 +136,8 @@ class Reports:
                     blur_key = f"reports/{ident}/{photo}/blur.webp"
                     keys.append(blur_key)
                     self.storage.put_bytes(blur_key, preview, "image/webp")
+                if capture is not None and not images:
+                    capture.append((photo, data))
                 images.append((photo, key, blur_key, len(data), vector))
             yield images
             committed = True
@@ -178,7 +183,19 @@ class Reports:
         ident = uuid4()
         hint = data.get("hintLostReportId")
         values["hint_lost_report_id"] = hint
-        with self.upload(ident, files, values["type"] == "FOUND") as images, self.work:
+        eligible = (
+            self.vision is not None
+            and data.get("visionConsent") is True
+            and values["category_code"] in PUBLIC_CATEGORIES
+            and not values["blur_public_photo"]
+        )
+        first = [] if eligible else None
+        with (
+            self.upload(
+                ident, files, values["type"] == "FOUND", capture=first
+            ) as images,
+            self.work,
+        ):
             if self.repo.open_count_locked(actor) >= 10:
                 raise LimitReached("OPEN_REPORT_LIMIT")
             if hint:
@@ -195,17 +212,43 @@ class Reports:
                     f"/reports/{ident}",
                 )
             self.work.commit()
+        if first:
+            self._analyze(ident, now, *first[0])
         self.events.publish(ReportPublishedEvent(ident))
         return ident
+
+    def _analyze(self, ident, revision, image, photo):
+        # No session transaction during inference. A concurrent edit invalidates this result.
+        try:
+            attributes = self.vision.analyze(photo)
+            if attributes is None:
+                return
+            with self.work:
+                row = self.repo.read(ident, lock=True)
+                if (
+                    row["updated_at"] != revision
+                    or row["status"] != "OPEN"
+                    or row["blur_public_photo"]
+                    or row["category_code"] not in PUBLIC_CATEGORIES
+                ):
+                    return
+                self.repo.save_vision(ident, image, attributes, self.clock.now_utc())
+                self.work.commit()
+        except (DomainError, *self.cleanup_errors):
+            logging.getLogger(__name__).warning("Optional image analysis unavailable")
 
     def patch(self, ident, actor, data):
         with self.work:
             row = self.repo.read(ident, lock=True)
             check_edit(row, actor)
             now = self.clock.now_utc()
-            self.repo.update(
-                ident, public_fields(data, self.catalog, self.text, now, row), now
-            )
+            values = public_fields(data, self.catalog, self.text, now, row)
+            if (
+                values["category_code"] != row["category_code"]
+                or values["blur_public_photo"]
+            ):
+                self.repo.clear_vision(ident)
+            self.repo.update(ident, values, now)
             self.work.commit()
         self.events.publish(ReportPublishedEvent(ident))
 
