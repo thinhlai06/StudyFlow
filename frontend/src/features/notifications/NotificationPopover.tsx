@@ -33,6 +33,7 @@ export function NotificationPopover() {
   const trigger = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const unread = data?.unreadCount ?? 0
+  const badge = unread > 9 ? '9+' : String(unread)
 
   useEffect(() => {
     let timer: number | undefined
@@ -122,13 +123,13 @@ export function NotificationPopover() {
   }
 
   return <div className="inbox">
-    <button ref={trigger} type="button" aria-label="Thông báo" aria-haspopup="dialog" aria-expanded={open}
+    <button ref={trigger} type="button" aria-label={unread ? 'Thông báo ' + badge : 'Thông báo'}
+      aria-haspopup="dialog" aria-expanded={open}
       aria-describedby={unread ? 'inbox-count' : undefined} onClick={() => setOpen(!open)}>
       <Bell size={20} aria-hidden="true" />
-      {unread > 0 && <span className="inbox-badge" id="inbox-count" aria-label={unread + ' chưa đọc'}>
-        {unread > 9 ? '9+' : unread}
-      </span>}
+      {unread > 0 && <span className="inbox-badge" aria-hidden="true">{badge}</span>}
     </button>
+    {unread > 0 && <span hidden id="inbox-count">{unread} chưa đọc</span>}
     {open && <div ref={panel} role="dialog" aria-label="Thông báo" className="inbox-panel" tabIndex={-1}>
       <header>
         <h2>Thông báo</h2>

@@ -47,8 +47,10 @@ export function Navigation({ role, name, onLogout, count }: NavProps) {
           {staff ? <div className="cf-quick">{links([dashboard])}</div> :
             <a className="cf-create" href="/reports/new"><Plus size={16} aria-hidden="true" />Đăng tin</a>}
           <NotificationPopover />
-          <button type="button" className="cf-profile" aria-label="Tài khoản" onClick={() => setAccount(true)}>
-            <UserRound size={18} aria-hidden="true" /><span>{name}</span>
+          <button type="button" className="cf-profile" onClick={() => setAccount(true)}>
+            <UserRound size={18} aria-hidden="true" />
+            <span className="cf-profile-label">Tài khoản</span>{' '}
+            <span className="cf-profile-name">{name}</span>
           </button>
           <button className="cf-logout" type="button" aria-label="Đăng xuất" title="Đăng xuất" onClick={onLogout}>
             <LogOut size={18} />

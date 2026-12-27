@@ -52,6 +52,18 @@ test('guest makes no inbox requests, hidden tabs pause, focus resumes without du
   expect(request).toHaveBeenCalledTimes(3)
 })
 
+test.each([[1, '1'], [9, '9'], [12, '9+']] as const)(
+  'bell includes the visible badge and describes the exact unread count of %i',
+  async (unreadCount, badge) => {
+    connect().mockResolvedValueOnce(Response.json({...data, unreadCount}))
+    render(<NotificationPopover />)
+    const bell = await screen.findByRole('button', {
+      name:'Thông báo ' + badge, description:unreadCount + ' chưa đọc',
+    })
+    expect(bell.textContent).toBe(badge)
+  },
+)
+
 test('opens, marks everything read, paginates, and closes with Escape', async () => {
   const request = connect()
   render(<NotificationPopover />)
