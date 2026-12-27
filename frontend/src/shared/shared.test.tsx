@@ -23,6 +23,13 @@ test('daylight palette and keyboard affordances', async () => {
     '::selection', 'caret-color', ':focus-visible', 'prefers-reduced-motion']) expect(tokens).toContain(term)
 })
 
+test('account control includes the displayed name and remains named without it', () => {
+  const { rerender } = render(<Navigation role="USER" name="An Nguyễn" />)
+  expect(screen.getByRole('button', {name:'Tài khoản An Nguyễn'})).toBeTruthy()
+  rerender(<Navigation role="MODERATOR" />)
+  expect(screen.getByRole('button', {name:'Tài khoản'})).toBeTruthy()
+})
+
 test('role specific destinations and no guest notifications', () => {
   const { rerender } = render(<Navigation />)
   expect(screen.getByText('Đăng tin').closest('a')?.search).toBe('?next=%2Freports%2Fnew')

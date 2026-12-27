@@ -30,6 +30,8 @@ Hệ thị giác **Ký Gửi Khuôn Viên** được thiết kế và kiểm đ�
 | **Student (`USER`)** | Topbar `54px` (`CampusFind` + Chuông thông báo); Bottom bar 4 mục `>=44px` (`Bảng tin`, `Gợi ý khớp`, `+ Đăng tin`, `Của tôi`) | Vỏ Postal Indigo `56px`: Logo + `Bảng tin`, `Gợi ý khớp (N)`, `Của tôi`; phải: `+ Đăng tin` (Teal) + Chuông + Menu tài khoản |
 | **Moderator** | Topbar `54px` (`CampusFind` + nút nhanh `Tổng quan` + Chuông); Bottom bar 4 mục ưu tiên trực quầy (`Hàng đợi`, `Bàn giao`, `Bảng tin`, `Tổng quan`); trên `<768px` thanh công cụ Bàn kiểm duyệt xếp dọc sạch không đè nút | Vỏ Postal Indigo `56px` + Thanh điều hướng bên trái gọn (`Hàng đợi`, `Tổng quan`, `Bảng tin`; thu gọn biểu tượng khi mở Bàn kiểm duyệt 2 cột `1280px+`) |
 
+Tên trợ năng của nút tài khoản gồm “Tài khoản” và tên người dùng nếu tên đó đang hiển thị. Khi chỉ có biểu tượng, nút giữ tên “Tài khoản”. Chuông có tên “Thông báo” kèm số trên huy hiệu khi có tin chưa đọc. Khi hiện “9+”, mô tả trợ năng cho biết số chính xác. Khi đã đọc hết, bỏ huy hiệu và mô tả số lượng. Trên điện thoại, cả liên kết đến tin báo mất trong phần đối chiếu của kiểm duyệt viên cũng phải có vùng chạm tối thiểu 44 × 44 px.
+
 ## 4. Đặc tả Đầy đủ Các Luồng Màn hình
 
 ### 4.1. Bảng tin Công khai & Tìm kiếm (`/` — Mobile `375px–390px` & Desktop `1280px`)

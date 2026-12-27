@@ -27,7 +27,8 @@
 .cf-top .cf-create:hover, .cf-action:hover { background: var(--cf-teal-hover); }
 .cf-tools { margin-inline-start: auto; gap: 0; font-size: 13px; }
 .cf-tools > a, .cf-quick a { padding-inline: 8px; }
-.cf-tabs, .cf-side, .cf-top .cf-logout, .cf-top .cf-signup, .cf-top .cf-create, .cf-profile span, .cf-quick svg { display: none; }
+.cf-tabs, .cf-side, .cf-top .cf-logout, .cf-top .cf-signup, .cf-top .cf-create, .cf-profile-name, .cf-quick svg { display: none; }
+.cf-profile-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .cf-bottom {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 5;
   background: var(--cf-surface); border-top: 1px solid var(--cf-rule-strong); gap: 0;
@@ -88,8 +89,8 @@
   .cf-shell { padding-bottom: 0; }
   .cf-top { height: 56px; padding-inline: clamp(20px, 4vw, 72px); gap: 32px; }
   .cf-tools { font-size: 14px; gap: 6px; }
-  .cf-tabs, .cf-side, .cf-top .cf-logout, .cf-top .cf-signup, .cf-top .cf-create, .cf-profile span { display: flex; }
-  .cf-profile span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 125px; }
+  .cf-tabs, .cf-side, .cf-top .cf-logout, .cf-top .cf-signup, .cf-top .cf-create { display: flex; }
+  .cf-profile-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 125px; }
   .cf-top .cf-signup { border: 1px solid var(--cf-shell-muted); padding: 6px 16px; }
   .cf-bottom, .cf-quick { display: none; }
   .cf-tabs a, .cf-side a { padding-inline: 12px; }

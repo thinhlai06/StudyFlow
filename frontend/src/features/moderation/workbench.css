@@ -94,6 +94,7 @@
 .compare-scroll .cf-photo { border-radius: 0; }
 .compare-note { background: var(--cf-ochre-bg); color: var(--cf-ochre-ink-2); padding: 14px 18px; max-height: 20dvh; overflow: auto; }
 @media (max-width: 959px) {
+  .review .cf-notice a { display: flex; align-items: center; min-height: 44px; min-width: 44px; }
   .review-head { flex-wrap: wrap; gap: 8px; }
   .review-head h1 { flex-basis: 100%; white-space: normal; }
   .review-desk { grid-template-columns: minmax(0,1fr); }

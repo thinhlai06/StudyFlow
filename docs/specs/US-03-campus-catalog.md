@@ -69,11 +69,13 @@ Là sinh viên hoặc bộ máy Matching, tôi muốn đọc danh sách danh m�
 
 ## Giao diện
 
-- `frontend/src/features/reports/CatalogFields.tsx` và `catalog.css` cung cấp bộ chọn dùng lại cho biểu mẫu đăng tin. Trên trang đầu có thể chọn thử để xem quy tắc che mờ và các khu liền kề. Không lưu lựa chọn thử vào cơ sở dữ liệu.
+- `frontend/src/features/reports/CatalogFields.tsx` và `catalog.css` cung cấp bộ chọn dùng lại cho biểu mẫu đăng tin. Trang chủ dùng hai bộ lọc danh mục và khu vực của [bảng tin US-06](US-06-public-feed-search.md). Lựa chọn lọc nằm trong URL. Quy tắc che mờ và danh sách khu liền kề được cung cấp qua API danh mục và khu vực.
 
 - Hiển thị dạng chip chạm nhanh 1 lần trên Mobile (`375px–390px`), kèm đúng 1 biểu tượng Lucide duy nhất cho mỗi danh mục theo `docs/ux/icon-guidelines.md`.
 
 ## Kiểm thử (TDD — Viết trước khi code)
+
+- Trình duyệt: chọn danh mục và khu vực trên bảng tin, kiểm tra tham số URL. Trên biểu mẫu đăng tin, dùng chuột và bàn phím chọn từng nhóm, kiểm tra đủ tám danh mục, tám khu vực và tùy chọn không nhớ khu vực khi báo mất.
 
 - Unit test: tính đối xứng đồ thị 8 khu vực (`d(A,B) == d(B,A)`), đủ các mức `0/1/2/3`, xử lý `zone_code = None` (`0.50`), bảng tương hợp 8×8 danh mục (gồm `OTHER <-> OTHER = 1.0`, `OTHER <-> KEYS = 0.30`, `WALLET_MONEY <-> DOCUMENTS_CARDS = 0.50`).
 - Integration test: kiểm tra migration idempotent (chạy lại không lỗi) và 2 endpoint GET trả đúng 8 danh mục và 8 khu vực không cần đăng nhập.
