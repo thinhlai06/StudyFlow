@@ -36,7 +36,7 @@ Quy ước ngôn ngữ: tài liệu trong `docs/` viết bằng **tiếng Việt
 
 ## Thử nghiệm sau v1.1.0
 
-[Hồ sơ CR-02](maintenance/CR-02-free-vision.md) · [Đặc tả](specs/CR-02-free-vision.md) · [ADR-0013](adr/0013-free-vision.md)
+[Hồ sơ CR-02](maintenance/CR-02-free-vision.md) · [Đặc tả](specs/CR-02-free-vision.md) · [ADR-0013](adr/0013-free-vision.md) · [Kết quả và cách chạy](evaluation/report-cr02-vision.md)
 
 ## Danh sách Spec Sprint 1 (Ngày 1–7 · 9 US · 26 SP)
 

@@ -19,8 +19,12 @@ from .domain.scorer import (
 )
 from .domain.terms import TextFeatures, compare
 from .infrastructure.onnx import OnnxImageScorer
+from .infrastructure.vision import MODEL as VISION_MODEL
+from .infrastructure.vision import PROMPT as VISION_PROMPT
 
 __all__ = [
+    "VISION_MODEL",
+    "VISION_PROMPT",
     "IImageScorer",
     "IMatchScorer",
     "IMatchingService",
