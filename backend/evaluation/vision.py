@@ -24,6 +24,7 @@ from .maintenance import THRESHOLD
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / ".worktrees" / "cr02-vision-cache.json"
+REVIEWED_SHA = "6db27283e33acdc2419e85be89e7eaf4c014a484b84c0fa4ae433da5bba67f45"
 
 
 def _reviewed(pairs):
@@ -39,7 +40,12 @@ def _reviewed(pairs):
     }
 
 
-def _collect(names, provider, cache_path, pause):
+def _collect(names, provider, cache_path, pause, model, interval):
+    # Send the exact bytes checked here, even if a file changes during the run.
+    photos = {n: (v.DATASET.parent / n).read_bytes() for n in sorted(names)}
+    digest = sha256(b"".join(sha256(p).digest() for p in photos.values()))
+    if digest.hexdigest() != REVIEWED_SHA:
+        raise ValueError("Unexpected set of reviewed photos")
     cache = (
         json.loads(cache_path.read_text("utf8"))
         if cache_path and cache_path.exists()
@@ -47,16 +53,15 @@ def _collect(names, provider, cache_path, pause):
     )
     result = {}
     called = False
-    for name in sorted(names):
-        photo = (v.DATASET.parent / name).read_bytes()
+    for name, photo in photos.items():
         key = sha256(
-            (VISION_MODEL + VISION_PROMPT + "jpeg384-v1").encode() + photo
+            (model + VISION_PROMPT + "jpeg384-v1").encode() + photo
         ).hexdigest()
         if key in cache:
             result[name] = VisionAttributes(**cache[key])
         elif provider and provider.remaining > 0:
             if called:
-                pause(3.2)
+                pause(interval)
             called = True
             attrs = provider.analyze(photo)
             if attrs is not None:
@@ -141,12 +146,16 @@ def _compare(pairs, corpus, strategy, attributes):
     }
 
 
-def evaluate(provider=None, cache_path=None, *, pause=sleep):
+def evaluate(
+    provider=None, cache_path=None, *, pause=sleep, model=VISION_MODEL, interval=3.2
+):
     frozen, corpus = v.load_dataset(v.DATASET, v.CORPUS)
     if v.fingerprint(v.DATASET, v.CORPUS) != v.FROZEN_SHA:
         raise ValueError("Frozen dataset changed")
     holdout = v.load_holdout(v.HOLDOUT, corpus, frozen, v.DATASET.parent)
-    attributes = _collect(_reviewed(frozen + holdout), provider, cache_path, pause)
+    attributes = _collect(
+        _reviewed(frozen + holdout), provider, cache_path, pause, model, interval
+    )
     return [
         _compare(pairs, corpus, strategy, attributes)
         for pairs in (frozen, holdout)

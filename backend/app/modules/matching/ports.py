@@ -21,6 +21,7 @@ from .domain.terms import TextFeatures, compare
 from .infrastructure.onnx import OnnxImageScorer
 from .infrastructure.vision import MODEL as VISION_MODEL
 from .infrastructure.vision import PROMPT as VISION_PROMPT
+from .infrastructure.vision import vision_jpeg
 
 __all__ = [
     "VISION_MODEL",
@@ -40,6 +41,7 @@ __all__ = [
     "context_score",
     "image_score",
     "total_score",
+    "vision_jpeg",
     "vision_similarity",
 ]
 

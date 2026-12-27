@@ -74,3 +74,5 @@ desktop.ini
 
 # ===== Scratch =====
 /tmp/
+/.worktrees/cr03-gemini-cache.json
+/.worktrees/cr03-gemini-cache.tmp

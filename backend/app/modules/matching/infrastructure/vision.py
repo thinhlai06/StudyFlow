@@ -76,7 +76,7 @@ def _free_endpoint(data):
     )
 
 
-def _payload(photo):
+def vision_jpeg(photo: bytes) -> bytes:
     out = BytesIO()
     with Image.open(BytesIO(photo), formats=["WEBP"]) as image:
         if max(image.size) > 1280 or image.is_animated:
@@ -85,7 +85,13 @@ def _payload(photo):
         with image.convert("RGB") as clean:
             clean.info.clear()
             clean.save(out, "JPEG", quality=82)
-    url = "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode("ascii")
+    return out.getvalue()
+
+
+def _payload(photo):
+    url = "data:image/jpeg;base64," + base64.b64encode(vision_jpeg(photo)).decode(
+        "ascii"
+    )
     return {
         "model": MODEL,
         "provider": {
