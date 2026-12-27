@@ -106,6 +106,7 @@ Sinh `case_code` bằng `nextval` trên hai sequence PostgreSQL độc lập là
 | `hsv_histogram` | `JSONB` | `NULL` | Vector Center-Weighted HSV `8×4×4` (~0.6 KB); `NULL` khi chạy `NoOpImageFeatureAdapter` ở Sprint 1 và được điền đầy đủ từ `US-09` (Sprint 2) |
 | `edge_orientation_32` | `JSONB` | `NULL` | Vector 32 chiều Sobel HOG-lite chuẩn hóa L2 (tương tự `hsv_histogram`) |
 | `phash_hex` | `VARCHAR(16)` | `NULL` | Chuỗi 64-bit Perceptual Hash (tương tự `hsv_histogram`) |
+| `vision_attributes` | `JSONB` | `NULL` | CR-02, chỉ ảnh đầu đồng ý, bốn mã kind, color, material, pattern. Không lưu phản hồi thô. Xóa khi đổi danh mục, che ảnh hoặc xóa hàng. |
 | `sort_order` | `INT` | `NOT NULL DEFAULT 0, CHECK (sort_order BETWEEN 0 AND 2)` | `0..2` |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL` | |
 

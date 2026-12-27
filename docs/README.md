@@ -34,6 +34,10 @@ Quy ước ngôn ngữ: tài liệu trong `docs/` viết bằng **tiếng Việt
 | [runbooks/](runbooks/local-dev.md) | [Chạy local & test](runbooks/local-dev.md), [Hướng dẫn triển khai Render/Neon/R2](runbooks/deploy.md) | Deployment Guide |
 | [specs/](specs/_template.md) | Mẫu spec + 21 đặc tả User Story Sprint 1, 2, 3 | TDD & Acceptance Criteria |
 
+## Thử nghiệm sau v1.1.0
+
+[Hồ sơ CR-02](maintenance/CR-02-free-vision.md) · [Đặc tả](specs/CR-02-free-vision.md) · [ADR-0013](adr/0013-free-vision.md)
+
 ## Danh sách Spec Sprint 1 (Ngày 1–7 · 9 US · 26 SP)
 
 | Spec | Module | Ưu tiên | SP | Phụ trách |

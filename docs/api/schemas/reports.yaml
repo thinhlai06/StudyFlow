@@ -21,6 +21,10 @@ CategoryItem:
     name:
       type: string
       example: Thiết bị điện tử
+    visionAvailable:
+      type: boolean
+      default: false
+      description: The local experiment accepts opt-in for this category on new, unblurred reports.
     forceBlurFound:
       type: boolean
     sortOrder:
